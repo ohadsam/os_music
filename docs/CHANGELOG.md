@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.1
+- When YouTube refuses to give a song's audio ("confirm you are not a bot"), the player now says so in plain words and points to Open on YouTube. The canary tells a refused address (skipped) from a broken search (red).
+
 ## 0.6.0
 - P3c-1: songs from the phone. "Add songs from this phone" in My library opens the system picker (several files at once, no storage permission needed); names come from the file's tags or its name, then the song is tagged, filed, favourited and searched like any other and plays with the screen off. A 📱 marks them; nothing is copied.
 - Library file format v3 (device songs); older libraries load as before. Sharing a phone song shares its name only.

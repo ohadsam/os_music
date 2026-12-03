@@ -54,6 +54,9 @@ object YouTube {
         return Track(id, TrackText.clean(i.name).ifEmpty { id }, TrackText.clean(i.uploaderName.orEmpty(), 60), maxOf(0L, i.duration))
     }
 
+    /** YouTube refused anonymous access from this address ("confirm you are not a bot" / rate limit): not our bug, usually passes later or on another network. */
+    fun isBlocked(e: Throwable): Boolean = generateSequence(e) { it.cause }.any { it is org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException || it is ReCaptchaException }
+
     /** Title/artist of one video (for a pasted link). */
     fun trackInfo(id: String): Track {
         init()

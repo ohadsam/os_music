@@ -19,7 +19,10 @@ class YouTubeLiveTest {
         val results = YouTube.search("Naomi Shemer Jerusalem of Gold")
         println("results: ${results.size}; first: ${results.firstOrNull()}")
         assertTrue(results.isNotEmpty(), "search returned nothing")
-        val url = YouTube.audioUrl(results.first().id)
+        val url = try { YouTube.audioUrl(results.first().id) } catch (e: Exception) {
+            // A refused address is not a broken app: report it, do not fail (search above already proved the extractor works).
+            assumeTrue("BLOCKED on this IP: ${e.message}", !YouTube.isBlocked(e)); throw e
+        }
         println("audio url host: ${URL(url).host}")
         assertTrue(url.startsWith("https://"))
         val c = URL(url).openConnection() as HttpURLConnection

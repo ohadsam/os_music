@@ -44,7 +44,7 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
                 startRadio()
             } else {
                 AppLog.e("player", "${ui.mediaId}: ${error.errorCodeName}")
-                ui = ui.copy(state = PlayState.ERROR, error = error.errorCodeName)
+                ui = ui.copy(state = PlayState.ERROR, error = if (error.message?.contains("yt_blocked") == true) "YT_BLOCKED" else error.errorCodeName)
             }
         }
     }

@@ -1,7 +1,7 @@
 name: YouTube canary
 
 # Does the real YouTube still answer the app's search + link resolution? Weekly and on demand. A red run = update NewPipeExtractor (docs/RELEASING.md).
-# Note: GitHub's data-center addresses are sometimes refused by YouTube even when a phone works; a red run here is a hint, not proof.
+# GitHub's data-center addresses are often refused by YouTube ("confirm you're not a bot"); that shows as SKIPPED/BLOCKED, not red. Red = search or parsing is broken.
 on:
   workflow_dispatch:
   schedule:
@@ -21,6 +21,6 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
-      - name: Live test
+      - name: Live test (search + resolve + read bytes)
         env: { OSMUSIC_LIVE: '1' }
-        run: ./gradlew :app:testDebugUnitTest --tests '*YouTubeLiveTest' -i --stacktrace 2>&1 | grep -E "results:|audio url|range read|track:|PASSED|FAILED|SKIPPED|Exception|BUILD" || true; ./gradlew :app:testDebugUnitTest --tests '*YouTubeLiveTest'
+        run: ./gradlew :app:testDebugUnitTest --tests '*YouTubeLiveTest' -i --stacktrace | grep -a -E "results:|audio url|range read|track:|PASSED|FAILED|SKIPPED|BLOCKED|BUILD"

@@ -181,4 +181,5 @@
     <string name="import_none">No new songs were added</string>
     <string name="guide_11_title">Songs from the phone</string>
     <string name="guide_11_body">In My library press Add songs from this phone and pick audio files (several at once). They get names from their tags or file names, are tagged and filed like any other song, and play with the screen off. A 📱 marks them. Nothing is copied: the app only remembers where each file is. If you move or delete a file it stops playing; remove it from the library.</string>
+    <string name="player_yt_blocked">YouTube is not letting the app play this song right now. Try again later, or tap Open on YouTube.</string>
 </resources>

@@ -35,7 +35,10 @@ class PlaybackService : MediaSessionService() {
             val id = spec.uri.getQueryParameter("v")
             if ((host == "www.youtube.com" || host == "youtube.com") && id != null) {
                 try { spec.withUri(Uri.parse(YouTube.audioUrl(id))) }
-                catch (e: Exception) { AppLog.e("youtube", "cannot resolve $id: ${e.javaClass.simpleName}: ${e.message}"); throw IOException("youtube resolve failed", e) }
+                catch (e: Exception) {
+                    AppLog.e("youtube", "cannot resolve $id: ${e.javaClass.simpleName}: ${e.message}")
+                    throw IOException(if (YouTube.isBlocked(e)) "yt_blocked" else "youtube resolve failed", e)
+                }
             } else spec
         }
         val http = ResolvingDataSource.Factory(DefaultDataSource.Factory(this, DefaultHttpDataSource.Factory()), resolver)
