@@ -1,0 +1,26 @@
+name: Radio probe
+
+# Do the radio streams still answer with audio? Weekly + on demand. Read the log; fix data/radio-candidates.json when a station moved.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 5 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/probe-radio.mjs | tee probe.log
+      - name: Fail when a station has no working stream
+        run: |
+          node -e "
+          const t=require('fs').readFileSync('probe.log','utf8').split('\n== ').slice(1);
+          const bad=t.filter(b=>!/^OK /m.test(b)).map(b=>b.split('\n')[0]);
+          if(bad.length){console.error('No working stream for: '+bad.join(', '));process.exit(1)}"
