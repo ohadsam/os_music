@@ -1,0 +1,77 @@
+package com.ohadsam.osmusic
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import com.ohadsam.osmusic.core.playlist.Selection
+import com.ohadsam.osmusic.core.search.SearchEntry
+import com.ohadsam.osmusic.ui.CrumbBar
+import com.ohadsam.osmusic.ui.HistoryBlock
+import com.ohadsam.osmusic.ui.NameDialog
+import com.ohadsam.osmusic.ui.SelectionBar
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** Behaviour of the reusable UI pieces (taps, state), run on the JVM in the normal build (Robolectric); strings are the English ones. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "en")
+class UiBehaviorTest {
+    @get:Rule val rule = createComposeRule()
+
+    @Test fun selectionBarSelectsAndClearsAll() {
+        val ids = listOf("a", "b", "c")
+        var sel by mutableStateOf(Selection().start("a"))
+        rule.setContent { SelectionBar(sel, ids, listOf("x" to "Do it"), { sel = it }) {} }
+        rule.onNodeWithText("1 selected").assertExists()
+        rule.onNodeWithText("Select all").performClick()
+        rule.onNodeWithText("3 selected").assertExists()
+        rule.onNodeWithText("Select all").assertIsNotEnabled()
+        rule.onNodeWithText("Clear all").performClick()
+        assertEquals(0, sel.count); assertTrue(sel.active)
+        rule.onNodeWithContentDescription("Finish selecting").performClick()
+        assertTrue(!sel.active)
+    }
+
+    @Test fun selectionActionOnlyWhenSomethingIsTicked() {
+        var did = 0
+        var sel by mutableStateOf(Selection().start("a").clearAll())
+        rule.setContent { SelectionBar(sel, listOf("a"), listOf("x" to "Do it"), { sel = it }) { did++ } }
+        rule.onNodeWithText("Do it").performClick(); assertEquals(0, did)
+        sel = sel.toggle("a"); rule.waitForIdle()
+        rule.onNodeWithText("Do it").performClick(); assertEquals(1, did)
+    }
+
+    @Test fun breadcrumbJumpsBackButNotOnTheLastOne() {
+        val taps = ArrayList<Int>()
+        rule.setContent { CrumbBar(listOf("Home", "Songs", "Versions"), { taps += it }) }
+        rule.onNodeWithText("Songs").performClick(); rule.onNodeWithText("Home").performClick(); rule.onNodeWithText("Versions").performClick()
+        assertEquals(listOf(1, 0), taps)
+    }
+
+    @Test fun historyChipsPickAndRemove() {
+        var picked = ""; var removed = ""
+        val recent = listOf(SearchEntry("queen", 2, 1, "yt"), SearchEntry("hanoch", 1, 1, "yt"))
+        rule.setContent { HistoryBlock(recent, emptyList(), { picked = it }, { removed = it }, {}) }
+        rule.onNodeWithText("queen").performClick(); assertEquals("queen", picked)
+        rule.onNodeWithContentDescription("Remove this search", useUnmergedTree = true).performClick(); assertEquals("queen", removed)
+    }
+
+    @Test fun nameDialogNeedsAName() {
+        var got = ""; var closed = 0
+        rule.setContent { NameDialog("New", "Name", "", "Create", { got = it }, { closed++ }) }
+        rule.onNodeWithText("Create").performClick(); assertEquals("", got); assertEquals(0, closed)
+        rule.onNodeWithText("Name").performTextInput("Road trip")
+        rule.onNodeWithText("Create").performClick(); assertEquals("Road trip", got); assertEquals(1, closed)
+    }
+}

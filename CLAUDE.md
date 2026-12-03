@@ -2,6 +2,7 @@
 
 Start with `docs/CONTEXT.md` (product, status, file map, rules), then `docs/PLAN.md` (phases) and `docs/REQUESTS.md` (ledger). Follow `.claude/skills/release-checklist/SKILL.md` for every change (standing rules, five reviews, tests, docs, store step, ship).
 The reusable method is `.claude/skills/app-development/SKILL.md` (copied from the owner's apps). **This app is fully native Kotlin + Compose**: use `references/native-kotlin.md`, `design-assets.md`, `testing-quality.md`, `lessons-learned.md`; ignore the PWA / WebView-shell parts (there is no `web/` app, no service worker).
+**Standing agreements (see release-checklist section 0b):** work autonomously through the roadmap; run all reviews (incl. security, performance, quality, regression) and all test levels (core unit, `UiBehaviorTest`, Paparazzi) on every batch; keep every `docs/*.md` current, especially `LESSONS.md` and `DESIGN_LANGUAGE.md`; spend tokens carefully.
 Keep `docs/CONTEXT.md`, `ARCHITECTURE.md`, `TESTING.md`, `CHANGELOG.md`, `USER_GUIDE.md`, `REQUESTS.md` and the in-code file map current in the same change that alters them.
 
 ## App specifics

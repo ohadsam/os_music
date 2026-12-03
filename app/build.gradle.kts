@@ -13,6 +13,7 @@ val ver = JsonSlurper().parse(rootProject.file("version.json")) as Map<*, *>
 
 android {
     namespace = "com.ohadsam.osmusic"
+    testOptions { unitTests { isIncludeAndroidResources = true } }
     compileSdk = 35
     defaultConfig {
         applicationId = "com.ohadsam.osmusic" // never changes: in-place updates depend on it
@@ -63,4 +64,8 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation(kotlin("test"))
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

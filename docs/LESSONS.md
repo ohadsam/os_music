@@ -1,0 +1,21 @@
+# Lessons and decisions (the project's memory)
+
+Read before starting a batch; add a line whenever something surprised us. Newest last.
+
+## Process
+- Kotlin cannot be compiled in the sandbox: write small, push, read the CI log; `:core` tests do run locally (`./gradlew :core:test --no-daemon --max-workers=1 -q`, check XML results because `-q` only prints failures).
+- `node scripts/static-checks.mjs` and `npm test` catch: unescaped `'`/`"` in strings (escape `\'`, avoid `"` in Hebrew text), missing he/en keys, docs file map (every `.kt`/script/test filename must appear literally in `CONTEXT.md`, no `{a,b}` braces), CHANGELOG entry per version.
+- Duplicate imports and a variable declared inside a `Column` but used in a dialog outside it were the compile errors so far: declare shared values at the top of the composable.
+- Use default parameters when extending a screen's signature so existing screenshot tests keep compiling.
+- A `when` used as the last expression of a lambda needs an `else`.
+
+## Product decisions (why)
+- Native Compose, not a WebView/JS shell: lock-screen controls, widgets, offline and background playback need native; a web UI would double the code. Character comes from `DESIGN_LANGUAGE.md`.
+- Playlists live inside the library file (`P` lines): one atomic save, deleting a song removes it from lists. Songs from search are saved to the library before they join a list.
+- Temporary lists (Surprise, from searches) expire after 7 days unless kept: nothing piles up, nothing is lost silently.
+- Bulk actions act only on ticked songs that are still visible (a filter must never widen what a button does).
+- Search history is local only, removable one by one, all at once, and from Settings.
+- Notification volume: system notifications cannot hold a slider; use volume up/down buttons unless the owner wants an overlay (extra permission).
+
+## Things only a phone can prove
+Background playback, widget taps from the background, real streams, beat tracking on real audio, update-over-install, long-press feel, TalkBack.
