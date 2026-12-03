@@ -28,6 +28,8 @@ import com.ohadsam.osmusic.ui.RadioScreen
 import com.ohadsam.osmusic.ui.NowPlayingScreen
 import com.ohadsam.osmusic.ui.PlayerActions
 import com.ohadsam.osmusic.ui.YouTubeScreen
+import com.ohadsam.osmusic.ui.LibraryScreen
+import com.ohadsam.osmusic.core.library.Library
 import com.ohadsam.osmusic.core.youtube.Track
 import com.ohadsam.osmusic.ui.OsMusicTheme
 import com.ohadsam.osmusic.ui.SettingsScreen
@@ -101,13 +103,21 @@ class ScreenshotsTest {
         Track("bbbbbbbbbbb", "Ani Ve'ata", "Arik Einstein", 232),
     )
     @Test fun youtube() = shoot("youtube") {
-        YouTubeScreen("naomi shemer", {}, tracks, false, null, PlayerUi("yt:dQw4w9WgXcQ", "", "", PlayState.PLAYING), {}, {}, {}, {}, {}, {})
+        YouTubeScreen("naomi shemer", {}, tracks, false, null, PlayerUi("yt:dQw4w9WgXcQ", "", "", PlayState.PLAYING), setOf("aaaaaaaaaaa"), {}, {}, {}, {}, {}, {}, {})
     }
-    @Test fun youtubeEmpty() = shoot("youtube-empty") { YouTubeScreen("", {}, emptyList(), false, null, PlayerUi(), {}, {}, {}, {}, {}, {}) }
+    @Test fun youtubeEmpty() = shoot("youtube-empty") { YouTubeScreen("", {}, emptyList(), false, null, PlayerUi(), emptySet(), {}, {}, {}, {}, {}, {}, {}) }
     @Test fun nowPlayingSong() = shoot("now-song") {
-        NowPlayingScreen(PlayerUi("yt:dQw4w9WgXcQ", tracks[0].title, "", PlayState.PLAYING, artist = tracks[0].artist, speed = 1.25f, shuffle = true, repeat = 1, hasNext = true, hasPrevious = true), 83_000, 214_000, 0.7f, PlayerActions(), {})
+        NowPlayingScreen(PlayerUi("yt:dQw4w9WgXcQ", tracks[0].title, "", PlayState.PLAYING, artist = tracks[0].artist, speed = 1.25f, shuffle = true, repeat = 1, hasNext = true, hasPrevious = true), 83_000, 214_000, 0.7f, saved = false, actions = PlayerActions(), onBack = {})
     }
     @Test fun nowPlayingRadio() = shoot("now-radio") {
-        NowPlayingScreen(PlayerUi("radio:galgalatz", stations[0].name(store.lang), "", PlayState.PLAYING), 0, 0, 0.7f, PlayerActions(), {})
+        NowPlayingScreen(PlayerUi("radio:galgalatz", stations[0].name(store.lang), "", PlayState.PLAYING), 0, 0, 0.7f, saved = false, actions = PlayerActions(), onBack = {})
     }
+
+    private fun sampleLibrary() = Library().addFolder("f1", if (store.lang == "he") "לילדים" else "Kids").addFolder("f2", if (store.lang == "he") "חגים" else "Holidays")
+        .add(tracks[0], 1_767_000_000_000L).add(tracks[1], 1_767_000_100_000L).add(tracks[2], 1_767_000_200_000L)
+        .toggleFavorite("dQw4w9WgXcQ").move("aaaaaaaaaaa", "f2").recordPlay("dQw4w9WgXcQ", 1_767_000_300_000L)
+    @Test fun library() = shoot("library") {
+        LibraryScreen(sampleLibrary(), "recent", {}, "", {}, 1_767_100_000_000L, "dQw4w9WgXcQ", { _, _ -> }, {}, {}, {}, {})
+    }
+    @Test fun libraryEmpty() = shoot("library-empty") { LibraryScreen(Library(), "recent", {}, "", {}, 0L, null, { _, _ -> }, {}, {}, {}, {}) }
 }

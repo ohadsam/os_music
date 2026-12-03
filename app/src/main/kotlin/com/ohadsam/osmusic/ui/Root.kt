@@ -26,7 +26,9 @@ import com.ohadsam.osmusic.core.queue.PlaybackRules
 import com.ohadsam.osmusic.core.share.ShareText
 import com.ohadsam.osmusic.core.youtube.Track
 import com.ohadsam.osmusic.core.youtube.YouTubeLink
+import com.ohadsam.osmusic.library.LibraryStore
 import com.ohadsam.osmusic.log.AppLog
+import com.ohadsam.osmusic.player.PlayState
 import com.ohadsam.osmusic.youtube.YouTube
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -35,7 +37,7 @@ import kotlinx.coroutines.withContext
 import com.ohadsam.osmusic.player.PlayerController
 import com.ohadsam.osmusic.update.Updater
 
-private enum class Sub { Radio, Logs, YouTube, Now }
+private enum class Sub { Radio, Logs, YouTube, Now, Library }
 
 private fun copyText(ctx: Context, text: String) {
     (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("OS Music", text))
@@ -48,7 +50,7 @@ private enum class Tab(val label: Int, val glyph: String) {
 
 /** Bottom navigation (+ radio and logs sub-screens, the mini player, keep-screen-on) + the daily automatic update check + the one-time What's New after an update. */
 @Composable
-fun AppRoot(prefs: Prefs, player: PlayerController, stations: List<RadioStation>, permissions: List<PermRow>, onThemeChange: (String) -> Unit, onLanguageChange: (String) -> Unit) {
+fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stations: List<RadioStation>, permissions: List<PermRow>, onThemeChange: (String) -> Unit, onLanguageChange: (String) -> Unit) {
     val ctx = LocalContext.current
     val updater = remember { Updater(ctx) }
     var tab by rememberSaveable { mutableStateOf(Tab.Home) }
@@ -57,6 +59,10 @@ fun AppRoot(prefs: Prefs, player: PlayerController, stations: List<RadioStation>
     var logQuery by remember { mutableStateOf("") }
     var logTick by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
+    var libView by rememberSaveable { mutableStateOf("recent") }
+    var libQuery by rememberSaveable { mutableStateOf("") }
+    var songDialog by rememberSaveable { mutableStateOf<String?>(null) }
+    var foldersDialog by rememberSaveable { mutableStateOf(false) }
     var ytQuery by rememberSaveable { mutableStateOf("") }
     var ytResults by remember { mutableStateOf<List<Track>>(emptyList()) }
     var ytLoading by remember { mutableStateOf(false) }
@@ -104,6 +110,17 @@ fun AppRoot(prefs: Prefs, player: PlayerController, stations: List<RadioStation>
     }
     var pos by remember { mutableStateOf(0L to 0L) }
     LaunchedEffect(sub, ui.mediaId) { while (sub == Sub.Now) { pos = player.positionMs() to player.durationMs(); delay(500) } }
+    // A play counts once per song start (not on every pause/resume).
+    var counted by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(ui.videoId, ui.state) {
+        val id = ui.videoId
+        if (id != null && ui.state == PlayState.PLAYING && id != counted) { counted = id; library.update { it.recordPlay(id, System.currentTimeMillis()) } }
+        if (id == null) counted = null
+    }
+    val saveCurrent = {
+        val id = ui.videoId
+        if (id != null) library.update { if (it.contains(id)) it.remove(id) else it.add(Track(id, ui.title, ui.artist, pos.second / 1000), System.currentTimeMillis()) }
+    }
     val openYt = { ui.videoId?.let { openOnYouTube(ctx, it) }; Unit }
     val shareSong = { ui.videoId?.let { shareChooser(ctx, ShareText.song(1, ui.title, YouTubeLink.watchUrl(it))) }; Unit }
 
@@ -122,12 +139,16 @@ fun AppRoot(prefs: Prefs, player: PlayerController, stations: List<RadioStation>
     ) { pad ->
         Box(Modifier.padding(pad).statusBarsPadding()) {
             when {
-                sub == Sub.YouTube -> YouTubeScreen(ytQuery, { ytQuery = it }, ytResults, ytLoading, ytMessage, ui, onSearch = search,
+                sub == Sub.YouTube -> YouTubeScreen(ytQuery, { ytQuery = it }, ytResults, ytLoading, ytMessage, ui, savedIds = library.lib.songs.map { it.videoId }.toSet(), onSearch = search,
                     onPlay = { i -> player.playTracks(ytResults, i); sub = Sub.Now }, onAdd = player::addToQueue,
+                    onSave = { t -> library.update { if (it.contains(t.id)) it.remove(t.id) else it.add(t, System.currentTimeMillis()) } },
                     onOpenYt = { openOnYouTube(ctx, it.id) }, onShare = { shareChooser(ctx, ShareText.song(1, it.title, YouTubeLink.watchUrl(it.id))) }, onBack = { sub = null })
-                sub == Sub.Now -> NowPlayingScreen(ui, pos.first, pos.second, player.volume,
+                sub == Sub.Library -> LibraryScreen(library.lib, libView, { libView = it }, libQuery, { libQuery = it }, System.currentTimeMillis(), ui.videoId,
+                    onPlay = { list, i -> player.playTracks(list.map { it.toTrack() }, i); sub = Sub.Now },
+                    onFavorite = { s -> library.update { it.toggleFavorite(s.videoId) } }, onMenu = { songDialog = it.videoId }, onFolders = { foldersDialog = true }, onBack = { sub = null })
+                sub == Sub.Now -> NowPlayingScreen(ui, pos.first, pos.second, player.volume, saved = ui.videoId?.let { library.lib.contains(it) } == true,
                     PlayerActions(player::toggle, player::next, player::previous, { player.seekBy(-PlaybackRules.BACK_MS) }, { player.seekBy(PlaybackRules.FORWARD_MS) },
-                        player::seekTo, player::cycleSpeed, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); sub = null }), onBack = { sub = null })
+                        player::seekTo, player::cycleSpeed, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); sub = null }, saveCurrent), onBack = { sub = null })
                 sub == Sub.Radio -> RadioScreen(stations, prefs.lang, ui, onPlay = player::playStation, onBack = { sub = null })
                 sub == Sub.Logs -> {
                     val entries = remember(logLevel, logQuery, logTick) { AppLog.snapshot(logLevel, logQuery) }
@@ -142,7 +163,7 @@ fun AppRoot(prefs: Prefs, player: PlayerController, stations: List<RadioStation>
                     onResume = {
                         if (resumeStation != null) player.playStation(resumeStation)
                         else if (resume != null) player.playTracks(listOf(Track(resume.id, prefs.resumeTitle, prefs.resumeArtist, 0)), 0, resume.positionMs)
-                    }, onRadio = { sub = Sub.Radio }, onYouTube = { sub = Sub.YouTube })
+                    }, onRadio = { sub = Sub.Radio }, onYouTube = { sub = Sub.YouTube }, onLibrary = { sub = Sub.Library })
                 Tab.Settings -> SettingsScreen(prefs, updater, pending, permissions, onLanguageChange, onThemeChange, onOpenLogs = { sub = Sub.Logs })
                 Tab.Guide -> GuideScreen()
                 Tab.About -> AboutScreen()
@@ -150,6 +171,18 @@ fun AppRoot(prefs: Prefs, player: PlayerController, stations: List<RadioStation>
             }
         }
     }
+    songDialog?.let { vid ->
+        val song = library.lib.song(vid)
+        if (song == null) songDialog = null else SongDialog(song, library.lib.folders,
+            onRename = { n -> library.update { it.rename(vid, n) } }, onRestore = { library.update { it.restoreName(vid) } },
+            onMove = { f -> library.update { it.move(vid, f) } }, onOpenYt = { openOnYouTube(ctx, vid) },
+            onShare = { shareChooser(ctx, ShareText.song(1, song.title, YouTubeLink.watchUrl(vid))) },
+            onRemove = { library.update { it.remove(vid) }; songDialog = null }, onClose = { songDialog = null })
+    }
+    if (foldersDialog) FoldersDialog(library.lib,
+        onAdd = { n -> library.update { it.addFolder(library.newFolderId(), n) } }, onRename = { id, n -> library.update { it.renameFolder(id, n) } },
+        onDelete = { id -> if (libView == "f:$id") libView = "recent"; library.update { it.deleteFolder(id) } },
+        onDefault = { id -> library.update { it.setDefaultFolder(id) } }, onLearn = { on -> library.update { it.setLearn(on) } }, onClose = { foldersDialog = false })
     if (showWhatsNew) {
         AlertDialog(
             onDismissRequest = { showWhatsNew = false; prefs.lastSeenVersion = BuildConfig.VERSION_NAME },

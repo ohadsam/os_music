@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import com.ohadsam.osmusic.core.perm.PermMath
 import com.ohadsam.osmusic.core.perm.PermState
+import com.ohadsam.osmusic.library.LibraryStore
 import com.ohadsam.osmusic.player.PlayerController
 import com.ohadsam.osmusic.radio.RadioStations
 import com.ohadsam.osmusic.ui.AppRoot
@@ -39,12 +40,13 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
         val stations = RadioStations.load(this)
+        val library = LibraryStore(this)
         val controller = PlayerController(this, prefs, stations).also { player = it }
         setContent {
             var theme by remember { mutableStateOf(prefs.theme) }
             OsMusicTheme(theme) {
                 AppRoot(
-                    prefs = prefs, player = controller, stations = stations,
+                    prefs = prefs, library = library, player = controller, stations = stations,
                     permissions = permissionRows(resumeTick.intValue),
                     onThemeChange = { theme = it; prefs.theme = it },
                     onLanguageChange = { prefs.lang = it; recreate() },

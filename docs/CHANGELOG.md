@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+- P3a: My library. Save songs (from search or the player), smart views (Recent, Favorites, Most played, All, No folder, Not played for a while) and your own folders; the heart marks favorites; plays as a queue.
+- Automatic filing: a new song goes to the folder you last used for its artist, else to the default folder (both can be switched off/changed in Folders).
+- Rename a song: the app suggests clean names ("Official Video", "[HD]", emoji removed, "Artist - Song" swapped), free editing, and "original name" always brings the original back. Search in Hebrew or English ignores niqqud and quotes.
+- Plays are counted (once per start) for Most played. The library is one small file in private storage.
+- Guide: library and folders.
+
 ## 0.3.1
 - Hebrew: the player's seek bar and buttons keep their direction (time runs left to right, next/previous arrows point the way they act); log lines stay left to right.
 

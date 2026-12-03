@@ -24,12 +24,12 @@ import com.ohadsam.osmusic.player.PlayerUi
 class PlayerActions(
     val toggle: () -> Unit = {}, val next: () -> Unit = {}, val previous: () -> Unit = {}, val back10: () -> Unit = {}, val forward30: () -> Unit = {},
     val seekTo: (Long) -> Unit = {}, val speed: () -> Unit = {}, val shuffle: () -> Unit = {}, val repeat: () -> Unit = {}, val volume: (Float) -> Unit = {},
-    val openYt: () -> Unit = {}, val share: () -> Unit = {}, val stop: () -> Unit = {},
+    val openYt: () -> Unit = {}, val share: () -> Unit = {}, val stop: () -> Unit = {}, val save: () -> Unit = {},
 )
 
 /** The full player. Songs get seek/skip/speed/shuffle/repeat; radio shows the essentials only. */
 @Composable
-fun NowPlayingScreen(player: PlayerUi, positionMs: Long, durationMs: Long, volume: Float, actions: PlayerActions, onBack: () -> Unit) {
+fun NowPlayingScreen(player: PlayerUi, positionMs: Long, durationMs: Long, volume: Float, saved: Boolean, actions: PlayerActions, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack, Modifier.heightIn(min = 48.dp)) { Text("‹ " + stringResource(R.string.back)) }
@@ -67,6 +67,7 @@ fun NowPlayingScreen(player: PlayerUi, positionMs: Long, durationMs: Long, volum
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.volume_label)); Slider(volume, actions.volume, Modifier.weight(1f).semantics { contentDescription = "volume" })
         }
+        if (player.isSong) OutlinedBtn(stringResource(if (saved) R.string.lib_saved else R.string.lib_save), actions.save, Modifier.fillMaxWidth())
         if (player.isSong) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedBtn(stringResource(R.string.yt_open), actions.openYt, Modifier.weight(1f)); OutlinedBtn(stringResource(R.string.logs_share), actions.share, Modifier.weight(1f))
         }

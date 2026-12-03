@@ -25,7 +25,7 @@ import com.ohadsam.osmusic.player.PlayerUi
 @Composable
 fun YouTubeScreen(
     query: String, onQuery: (String) -> Unit, results: List<Track>, loading: Boolean, message: Int?, player: PlayerUi,
-    onSearch: () -> Unit, onPlay: (Int) -> Unit, onAdd: (Track) -> Unit, onOpenYt: (Track) -> Unit, onShare: (Track) -> Unit, onBack: () -> Unit,
+    savedIds: Set<String>, onSearch: () -> Unit, onPlay: (Int) -> Unit, onAdd: (Track) -> Unit, onSave: (Track) -> Unit, onOpenYt: (Track) -> Unit, onShare: (Track) -> Unit, onBack: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -56,7 +56,8 @@ fun YouTubeScreen(
                         Text(listOf(t.artist, TrackText.duration(t.durationSec)).filter { it.isNotEmpty() }.joinToString("  ·  "), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Row(Modifier.fillMaxWidth()) {
                             TextButton(onClick = { onAdd(t) }, Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(2.dp)) { Text(stringResource(R.string.yt_add), color = MaterialTheme.colorScheme.onSurface) }
-                            TextButton(onClick = { onOpenYt(t) }, Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(2.dp)) { Text(stringResource(R.string.yt_open), color = MaterialTheme.colorScheme.onSurface) }
+                            TextButton(onClick = { onSave(t) }, Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(2.dp)) { Text(stringResource(if (t.id in savedIds) R.string.yt_saved else R.string.yt_save), color = MaterialTheme.colorScheme.onSurface) }
+                            TextButton(onClick = { onOpenYt(t) }, Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(2.dp)) { Text(stringResource(R.string.yt_open_short), color = MaterialTheme.colorScheme.onSurface) }
                             TextButton(onClick = { onShare(t) }, Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(2.dp)) { Text(stringResource(R.string.logs_share), color = MaterialTheme.colorScheme.onSurface) }
                         }
                     }
