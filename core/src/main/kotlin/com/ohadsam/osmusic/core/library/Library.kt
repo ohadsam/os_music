@@ -8,11 +8,12 @@ data class SongEntry(
     val addedAt: Long, val customTitle: String? = null, val lastPlayedAt: Long = 0, val playCount: Int = 0,
     val favorite: Boolean = false, val folderId: String? = null,
     val manualTags: Set<String> = emptySet(), val autoTags: Set<String> = emptySet(), val blockedTags: Set<String> = emptySet(),
+    val device: Boolean = false, val fileUri: String? = null,
 ) {
     /** What the song is tagged with now: the person's tags plus automatic ones they did not remove. */
     val tags: Set<String> get() = manualTags + (autoTags - blockedTags)
     val title: String get() = customTitle?.takeIf { it.isNotBlank() } ?: originalTitle
-    fun toTrack() = Track(videoId, title, artist, durationSec)
+    fun toTrack() = Track(videoId, title, artist, durationSec, fileUri, device)
 }
 
 data class Folder(val id: String, val name: String)
@@ -44,7 +45,7 @@ data class Library(val songs: List<SongEntry> = emptyList(), val folders: List<F
         if (contains(t.id)) return this
         val artist = NameSuggester.cleanArtist(t.artist)
         val folder = (rules.byArtist[Norm.text(artist)] ?: rules.defaultFolderId)?.takeIf { f -> folders.any { it.id == f } }
-        val e = SongEntry("yt:${t.id}", t.id, t.title, artist, t.durationSec, now, folderId = folder)
+        val e = SongEntry((if (t.device) "file:" else "yt:") + t.id, t.id, t.title, artist, t.durationSec, now, folderId = folder, device = t.device, fileUri = t.fileUri)
         return copy(songs = songs + e.copy(autoTags = autoTagsOf(e)))
     }
 

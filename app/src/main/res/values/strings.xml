@@ -43,7 +43,7 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• Automatic tags: the app tags songs by their name (birthday, holidays, kids, style...), in Hebrew and English.\n• Filter and search by tag; add, rename, hide, merge and delete your own tags.</string>
+    <string name="whatsnew_body">• Songs from the phone: add your own audio files to the library; they play, get tagged and filed like the rest.</string>
     <string name="whatsnew_ok">Got it</string>
     <string name="guide_title">How to use OS Music</string>
     <string name="guide_1_title">Getting started</string>
@@ -176,4 +176,9 @@
     <string name="tags_reset">Bring back the built-in tags</string>
     <string name="guide_10_title">Tags</string>
     <string name="guide_10_body">The app tags your songs by their name: birthday, wedding, holidays, kids, style and more, in Hebrew and English. Search finds a tag in both languages (\"birthday\" or \"יום הולדת\"). Tap tag chips in the library to filter (all of them, or any). Open a song\'s three dots to add or remove tags (⚙ marks automatic ones; a tag you remove does not come back). Tags button: add your own, rename, hide, merge or delete.</string>
+    <string name="lib_add_files">Add songs from this phone</string>
+    <string name="import_done">Added %1$d songs from the phone</string>
+    <string name="import_none">No new songs were added</string>
+    <string name="guide_11_title">Songs from the phone</string>
+    <string name="guide_11_body">In My library press Add songs from this phone and pick audio files (several at once). They get names from their tags or file names, are tagged and filed like any other song, and play with the screen off. A 📱 marks them. Nothing is copied: the app only remembers where each file is. If you move or delete a file it stops playing; remove it from the library.</string>
 </resources>

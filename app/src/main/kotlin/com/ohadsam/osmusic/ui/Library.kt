@@ -41,7 +41,7 @@ data class LibraryFilter(val viewKey: String = "recent", val query: String = "",
 
 class LibraryActions(
     val onFilter: (LibraryFilter) -> Unit = {}, val onPlay: (List<SongEntry>, Int) -> Unit = { _, _ -> }, val onFavorite: (SongEntry) -> Unit = {},
-    val onMenu: (SongEntry) -> Unit = {}, val onFolders: () -> Unit = {}, val onTags: () -> Unit = {}, val onBack: () -> Unit = {},
+    val onMenu: (SongEntry) -> Unit = {}, val onFolders: () -> Unit = {}, val onTags: () -> Unit = {}, val onImport: () -> Unit = {}, val onBack: () -> Unit = {},
 )
 
 /** My library: search, smart views, folders and tags as chips, songs with a favourite heart and a menu. Plain state in, lambdas out. */
@@ -58,6 +58,7 @@ fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideo
             TextButton(onClick = actions.onFolders, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.folders_manage)) }
         }
         OutlinedTextField(filter.query, { actions.onFilter(filter.copy(query = it)) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.lib_search)) })
+        OutlinedBtn(stringResource(R.string.lib_add_files), actions.onImport, Modifier.fillMaxWidth())
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(SMART) { (v, label) -> FilterChip(selected = filter.viewKey == viewKey(v), onClick = { actions.onFilter(filter.copy(viewKey = viewKey(v))) }, label = { Text(stringResource(label)) }) }
             items(lib.folders) { f -> FilterChip(selected = filter.viewKey == "f:" + f.id, onClick = { actions.onFilter(filter.copy(viewKey = "f:" + f.id)) }, label = { Text("📁 " + f.name) }) }
@@ -79,7 +80,7 @@ fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideo
                     Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f).clickable(role = Role.Button) { actions.onPlay(songs, songs.indexOf(s)) }.padding(vertical = 10.dp)) {
                             Text(s.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(listOf(s.artist, TrackText.duration(s.durationSec)).filter { it.isNotEmpty() }.joinToString("  ·  "), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(listOf(if (s.device) "📱" else "", s.artist, TrackText.duration(s.durationSec)).filter { it.isNotEmpty() }.joinToString("  ·  "), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             val folder = lib.folders.firstOrNull { it.id == s.folderId }?.let { "📁 " + it.name }
                             val tagText = s.tags.mapNotNull { lib.tagDef(it)?.name(lang) }.joinToString(", ").takeIf { it.isNotEmpty() }?.let { "🏷 $it" }
                             listOfNotNull(folder, tagText).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -135,7 +136,7 @@ fun SongDialog(
                 Text(stringResource(R.string.song_folder), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
                 FolderPick(stringResource(R.string.folder_none), song.folderId == null) { onMove(null) }
                 folders.forEach { f -> FolderPick("📁 " + f.name, song.folderId == f.id) { onMove(f.id) } }
-                OutlinedBtn(stringResource(R.string.yt_open), onOpenYt, Modifier.fillMaxWidth())
+                if (!song.device) OutlinedBtn(stringResource(R.string.yt_open), onOpenYt, Modifier.fillMaxWidth())
                 OutlinedBtn(stringResource(R.string.logs_share), onShare, Modifier.fillMaxWidth())
                 if (!confirmRemove) OutlinedBtn(stringResource(R.string.song_remove), { confirmRemove = true }, Modifier.fillMaxWidth())
                 else BigButton(stringResource(R.string.song_remove_confirm), onRemove, Modifier.fillMaxWidth())

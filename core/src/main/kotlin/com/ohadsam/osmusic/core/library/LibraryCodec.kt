@@ -6,13 +6,13 @@ object LibraryCodec {
     private fun unesc(s: String) = s.replace("%0D", "\r").replace("%0A", "\n").replace("%7C", "|").replace("%25", "%")
 
     fun encode(l: Library): String = buildString {
-        append("OSMLIB|2\n")
+        append("OSMLIB|3\n")
         l.tagDefs.forEach { append("T|${esc(it.id)}|${esc(it.he)}|${esc(it.en)}|${if (it.hidden) 1 else 0}|${if (it.builtin) 1 else 0}\n") }
         l.folders.forEach { append("F|${esc(it.id)}|${esc(it.name)}\n") }
         append("D|${esc(l.rules.defaultFolderId.orEmpty())}|${if (l.rules.learn) 1 else 0}\n")
         l.rules.byArtist.forEach { (a, f) -> append("R|${esc(a)}|${esc(f)}\n") }
         l.songs.forEach { s ->
-            append("S|${esc(s.videoId)}|${esc(s.originalTitle)}|${esc(s.artist)}|${esc(s.customTitle.orEmpty())}|${s.durationSec}|${s.addedAt}|${s.lastPlayedAt}|${s.playCount}|${if (s.favorite) 1 else 0}|${esc(s.folderId.orEmpty())}|${s.manualTags.joinToString(",") { esc(it) }}|${s.autoTags.joinToString(",") { esc(it) }}|${s.blockedTags.joinToString(",") { esc(it) }}\n")
+            append("S|${esc(s.videoId)}|${esc(s.originalTitle)}|${esc(s.artist)}|${esc(s.customTitle.orEmpty())}|${s.durationSec}|${s.addedAt}|${s.lastPlayedAt}|${s.playCount}|${if (s.favorite) 1 else 0}|${esc(s.folderId.orEmpty())}|${s.manualTags.joinToString(",") { esc(it) }}|${s.autoTags.joinToString(",") { esc(it) }}|${s.blockedTags.joinToString(",") { esc(it) }}|${if (s.device) 1 else 0}|${esc(s.fileUri.orEmpty())}\n")
         }
     }
 
@@ -29,11 +29,12 @@ object LibraryCodec {
                     "D" -> if (p.size == 3) rules = rules.copy(defaultFolderId = unesc(p[1]).ifEmpty { null }, learn = p[2] != "0")
                     "R" -> if (p.size == 3) byArtist[unesc(p[1])] = unesc(p[2])
                     "T" -> if (p.size == 6) tagDefs = tagDefs + TagDef(unesc(p[1]), unesc(p[2]), unesc(p[3]), p[4] == "1", p[5] == "1")
-                    "S" -> if ((p.size == 11 || p.size == 14) && YouTubeIdOk(unesc(p[1]))) songs += SongEntry(
-                        id = "yt:" + unesc(p[1]), videoId = unesc(p[1]), originalTitle = unesc(p[2]), artist = unesc(p[3]), customTitle = unesc(p[4]).ifEmpty { null },
+                    "S" -> if ((p.size == 11 || p.size == 14 || p.size == 16) && YouTubeIdOk(unesc(p[1]))) songs += SongEntry(
+                        id = (if (p.size == 16 && p[14] == "1") "file:" else "yt:") + unesc(p[1]), videoId = unesc(p[1]), originalTitle = unesc(p[2]), artist = unesc(p[3]), customTitle = unesc(p[4]).ifEmpty { null },
                         durationSec = p[5].toLong(), addedAt = p[6].toLong(), lastPlayedAt = p[7].toLong(), playCount = p[8].toInt().coerceAtLeast(0),
                         favorite = p[9] == "1", folderId = unesc(p[10]).ifEmpty { null },
-                        manualTags = if (p.size == 14) set(p[11]) else emptySet(), autoTags = if (p.size == 14) set(p[12]) else emptySet(), blockedTags = if (p.size == 14) set(p[13]) else emptySet(),
+                        manualTags = if (p.size >= 14) set(p[11]) else emptySet(), autoTags = if (p.size >= 14) set(p[12]) else emptySet(), blockedTags = if (p.size >= 14) set(p[13]) else emptySet(),
+                        device = p.size == 16 && p[14] == "1", fileUri = if (p.size == 16) unesc(p[15]).ifEmpty { null } else null,
                     )
                 }
             } catch (_: NumberFormatException) { /* skip a damaged line */ }

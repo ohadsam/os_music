@@ -11,3 +11,4 @@
 9. **Songs from YouTube** - Home -> Songs from YouTube: type a song or paste a link, tap a result. Player: seek, back 10 / forward 30 s, next/previous, shuffle, repeat, speed, volume, Open on YouTube, share.
 10. **My library and folders** - Save a song (search or player); Home -> My library: Recent, Favorites, Most played, folders. Heart = favorite; the three dots rename (suggestions, original name), move, share, remove. Moving a song teaches the artist's folder.
 11. **Tags** - Songs are tagged automatically by name (birthday, holidays, kids, style...), searchable in Hebrew and English; filter with the tag chips; edit a song's tags in its menu; Tags button manages your own.
+12. **Songs from the phone** - My library -> Add songs from this phone: pick audio files; they are tagged/filed like the rest; 📱 marks them; nothing is copied.

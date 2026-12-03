@@ -15,6 +15,7 @@ object ShareText {
     fun song(format: Int, title: String, link: String, tags: List<String> = emptyList()): String {
         val t = clean(title)
         return when {
+            link.isBlank() -> t            // phone files have no link: share the name only
             format <= 0 || t.isEmpty() -> link
             format == 1 || tags.isEmpty() -> "$t - $link"
             else -> "$t (${tags.joinToString(", ") { clean(it) }}) - $link"

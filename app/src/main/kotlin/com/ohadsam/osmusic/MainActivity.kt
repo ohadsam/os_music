@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -19,7 +20,9 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import com.ohadsam.osmusic.core.perm.PermMath
 import com.ohadsam.osmusic.core.perm.PermState
+import com.ohadsam.osmusic.library.DeviceImport
 import com.ohadsam.osmusic.library.LibraryStore
+import com.ohadsam.osmusic.log.AppLog
 import com.ohadsam.osmusic.player.PlayerController
 import com.ohadsam.osmusic.radio.RadioStations
 import com.ohadsam.osmusic.ui.AppRoot
@@ -32,6 +35,21 @@ class MainActivity : ComponentActivity() {
     private var player: PlayerController? = null
     private val resumeTick = mutableIntStateOf(0)
 
+    private lateinit var library: LibraryStore
+    private val filePicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isEmpty()) return@registerForActivityResult
+        Thread {
+            val tracks = DeviceImport.read(this, uris)
+            runOnUiThread {
+                val before = library.lib.songs.size
+                library.update { l -> tracks.fold(l) { acc, t -> acc.add(t, System.currentTimeMillis()) } }
+                val added = library.lib.songs.size - before
+                Toast.makeText(this, if (added > 0) getString(R.string.import_done, added) else getString(R.string.import_none), Toast.LENGTH_LONG).show()
+                AppLog.i("library", "import: picked ${uris.size}, readable ${tracks.size}, new $added")
+            }
+        }.start()
+    }
+
     private val notifLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { resumeTick.intValue++ }
 
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(LocaleHelper.wrap(newBase))
@@ -40,13 +58,13 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
         val stations = RadioStations.load(this)
-        val library = LibraryStore(this)
+        library = LibraryStore(this)
         val controller = PlayerController(this, prefs, stations).also { player = it }
         setContent {
             var theme by remember { mutableStateOf(prefs.theme) }
             OsMusicTheme(theme) {
                 AppRoot(
-                    prefs = prefs, library = library, player = controller, stations = stations,
+                    prefs = prefs, library = library, player = controller, stations = stations, onPickFiles = { filePicker.launch(arrayOf("audio/*")) },
                     permissions = permissionRows(resumeTick.intValue),
                     onThemeChange = { theme = it; prefs.theme = it },
                     onLanguageChange = { prefs.lang = it; recreate() },

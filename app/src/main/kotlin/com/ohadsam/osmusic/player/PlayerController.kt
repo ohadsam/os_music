@@ -95,10 +95,11 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
     }
 
     fun addToQueue(t: Track) = withController { c ->
-        if (c.mediaItemCount == 0 || ui.mediaId?.startsWith("yt:") != true) playTracks(listOf(t), 0) else c.addMediaItem(toItem(t))
+        if (c.mediaItemCount == 0 || !ui.isSong) playTracks(listOf(t), 0) else c.addMediaItem(toItem(t))
     }
 
-    private fun toItem(t: Track) = MediaItem.Builder().setMediaId(t.mediaId).setUri(YouTubeLink.watchUrl(t.id))
+    /** A local copy (phone file or saved download) plays from the file; a YouTube song points at its page and is resolved when loaded. */
+    private fun toItem(t: Track) = MediaItem.Builder().setMediaId(t.mediaId).setUri(t.fileUri ?: YouTubeLink.watchUrl(t.id))
         .setMediaMetadata(MediaMetadata.Builder().setTitle(t.title).setArtist(t.artist).setIsPlayable(true).build()).build()
 
     // ---- transport
@@ -131,9 +132,9 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
 
     private fun saveResume() {
         val c = controller ?: return
-        val id = ui.videoId ?: return
+        val id = ui.songId ?: return
         if (c.mediaItemCount == 0) return
-        prefs.resume = ResumeSnapshot("youtube", id, c.currentPosition.coerceAtLeast(0), c.playbackParameters.speed, System.currentTimeMillis()).encode()
+        prefs.resume = ResumeSnapshot(if (ui.isDevice) "library" else "youtube", id, c.currentPosition.coerceAtLeast(0), c.playbackParameters.speed, System.currentTimeMillis()).encode()
         prefs.resumeTitle = ui.title; prefs.resumeArtist = ui.artist
     }
 

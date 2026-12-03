@@ -67,9 +67,9 @@ fun NowPlayingScreen(player: PlayerUi, positionMs: Long, durationMs: Long, volum
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.volume_label)); Slider(volume, actions.volume, Modifier.weight(1f).semantics { contentDescription = "volume" })
         }
-        if (player.isSong) OutlinedBtn(stringResource(if (saved) R.string.lib_saved else R.string.lib_save), actions.save, Modifier.fillMaxWidth())
+        if (player.isYouTube) OutlinedBtn(stringResource(if (saved) R.string.lib_saved else R.string.lib_save), actions.save, Modifier.fillMaxWidth())
         if (player.isSong) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedBtn(stringResource(R.string.yt_open), actions.openYt, Modifier.weight(1f)); OutlinedBtn(stringResource(R.string.logs_share), actions.share, Modifier.weight(1f))
+            if (player.isYouTube) OutlinedBtn(stringResource(R.string.yt_open), actions.openYt, Modifier.weight(1f)); OutlinedBtn(stringResource(R.string.logs_share), actions.share, Modifier.weight(1f))
         }
         OutlinedBtn(stringResource(R.string.player_stop), actions.stop, Modifier.fillMaxWidth())
     }

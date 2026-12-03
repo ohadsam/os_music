@@ -116,7 +116,7 @@ class ScreenshotsTest {
     }
 
     private fun sampleLibrary() = Library().addFolder("f1", if (store.lang == "he") "לילדים" else "Kids").addFolder("f2", if (store.lang == "he") "חגים" else "Holidays")
-        .add(tracks[0], 1_767_000_000_000L).add(tracks[1], 1_767_000_100_000L).add(tracks[2], 1_767_000_200_000L)
+        .add(tracks[0], 1_767_000_000_000L).add(tracks[1], 1_767_000_100_000L).add(tracks[2], 1_767_000_200_000L).add(Track("fa1b2c3d4e5", if (store.lang == "he") "שיר ליום הולדת (מהטלפון)" else "Birthday song (from the phone)", "", 95, "content://x/1", device = true), 1_767_000_300_000L)
         .addSongTag("aaaaaaaaaaa", "independence").addSongTag("dQw4w9WgXcQ", "kids").toggleFavorite("dQw4w9WgXcQ").move("aaaaaaaaaaa", "f2").recordPlay("dQw4w9WgXcQ", 1_767_000_300_000L)
     @Test fun library() = shoot("library") {
         LibraryScreen(sampleLibrary(), LibraryFilter(), 1_767_100_000_000L, "dQw4w9WgXcQ", store.lang, LibraryActions())

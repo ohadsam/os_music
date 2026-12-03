@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0
+- P3c-1: songs from the phone. "Add songs from this phone" in My library opens the system picker (several files at once, no storage permission needed); names come from the file's tags or its name, then the song is tagged, filed, favourited and searched like any other and plays with the screen off. A 📱 marks them; nothing is copied.
+- Library file format v3 (device songs); older libraries load as before. Sharing a phone song shares its name only.
+- New weekly "YouTube canary" workflow (real search + stream read) to learn early when YouTube changes.
+
 ## 0.5.0
 - P3b: automatic tagging on the device (no AI, no network): ~35 built-in bilingual tags (events, holidays, audience, mood, style, language, type) found from the song's name and artist, Hebrew with the usual prefixes (ל/ב/ה...). Tags the person adds win; a tag removed from a song does not come back.
 - Search finds a tag in both languages; tag chips filter the library (all of them / any of them); each song shows its folder and tags.

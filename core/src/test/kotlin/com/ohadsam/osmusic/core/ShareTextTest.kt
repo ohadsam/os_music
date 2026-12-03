@@ -20,4 +20,5 @@ class ShareTextTest {
     @Test fun controlCharsAreStripped() {
         assertEquals("ab - u", ShareText.song(1, "a\u0007b", "u"))
     }
+    @Test fun songWithoutLinkSharesNameOnly() { assertEquals("Name", ShareText.song(1, " Name ", "")) }
 }

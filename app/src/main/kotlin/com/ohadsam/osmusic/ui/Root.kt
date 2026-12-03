@@ -50,7 +50,7 @@ private enum class Tab(val label: Int, val glyph: String) {
 
 /** Bottom navigation (+ radio and logs sub-screens, the mini player, keep-screen-on) + the daily automatic update check + the one-time What's New after an update. */
 @Composable
-fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stations: List<RadioStation>, permissions: List<PermRow>, onThemeChange: (String) -> Unit, onLanguageChange: (String) -> Unit) {
+fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stations: List<RadioStation>, onPickFiles: () -> Unit, permissions: List<PermRow>, onThemeChange: (String) -> Unit, onLanguageChange: (String) -> Unit) {
     val ctx = LocalContext.current
     val updater = remember { Updater(ctx) }
     var tab by rememberSaveable { mutableStateOf(Tab.Home) }
@@ -103,11 +103,12 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     val view = LocalView.current
     val ui = player.ui
     SideEffect { view.keepScreenOn = prefs.keepScreenOn && ui.isPlaying }
-    val resume = remember(prefs.resume, ui.active) { ResumeSnapshot.decode(prefs.resume)?.takeIf { it.shouldOffer(System.currentTimeMillis()) && (it.source == "radio" || it.source == "youtube") } }
+    val resume = remember(prefs.resume, ui.active) { ResumeSnapshot.decode(prefs.resume)?.takeIf { it.shouldOffer(System.currentTimeMillis()) && it.source in setOf("radio", "youtube", "library") } }
     val resumeStation = resume?.takeIf { it.source == "radio" }?.let { r -> stations.firstOrNull { it.id == r.id } }
     val resumeLabel = when {
         ui.active -> null
         resumeStation != null -> resumeStation.name(prefs.lang)
+        resume != null && resume.source != "radio" && library.lib.song(resume.id) != null -> library.lib.song(resume.id)!!.title
         resume?.source == "youtube" && prefs.resumeTitle.isNotEmpty() -> prefs.resumeTitle
         else -> null
     }
@@ -115,17 +116,17 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     LaunchedEffect(sub, ui.mediaId) { while (sub == Sub.Now) { pos = player.positionMs() to player.durationMs(); delay(500) } }
     // A play counts once per song start (not on every pause/resume).
     var counted by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(ui.videoId, ui.state) {
-        val id = ui.videoId
+    LaunchedEffect(ui.songId, ui.state) {
+        val id = ui.songId
         if (id != null && ui.state == PlayState.PLAYING && id != counted) { counted = id; library.update { it.recordPlay(id, System.currentTimeMillis()) } }
         if (id == null) counted = null
     }
     val saveCurrent = {
-        val id = ui.videoId
+        val id = ui.videoId // only YouTube songs can be saved; phone files are already in the library
         if (id != null) library.update { if (it.contains(id)) it.remove(id) else it.add(Track(id, ui.title, ui.artist, pos.second / 1000), System.currentTimeMillis()) }
     }
     val openYt = { ui.videoId?.let { openOnYouTube(ctx, it) }; Unit }
-    val shareSong = { ui.videoId?.let { shareChooser(ctx, ShareText.song(1, ui.title, YouTubeLink.watchUrl(it))) }; Unit }
+    val shareSong = { shareChooser(ctx, ShareText.song(1, ui.title, ui.videoId?.let { YouTubeLink.watchUrl(it) } ?: "")) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -146,13 +147,13 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     onPlay = { i -> player.playTracks(ytResults, i); sub = Sub.Now }, onAdd = player::addToQueue,
                     onSave = { t -> library.update { if (it.contains(t.id)) it.remove(t.id) else it.add(t, System.currentTimeMillis()) } },
                     onOpenYt = { openOnYouTube(ctx, it.id) }, onShare = { shareChooser(ctx, ShareText.song(1, it.title, YouTubeLink.watchUrl(it.id))) }, onBack = { sub = null })
-                sub == Sub.Library -> LibraryScreen(library.lib, LibraryFilter(libView, libQuery, libTags.split(',').filter { it.isNotEmpty() }.toSet(), libMatchAll), System.currentTimeMillis(), ui.videoId, prefs.lang,
+                sub == Sub.Library -> LibraryScreen(library.lib, LibraryFilter(libView, libQuery, libTags.split(',').filter { it.isNotEmpty() }.toSet(), libMatchAll), System.currentTimeMillis(), ui.songId, prefs.lang,
                     LibraryActions(
                         onFilter = { f -> libView = f.viewKey; libQuery = f.query; libTags = f.tags.joinToString(","); libMatchAll = f.matchAll },
                         onPlay = { list, i -> player.playTracks(list.map { it.toTrack() }, i); sub = Sub.Now },
                         onFavorite = { s -> library.update { it.toggleFavorite(s.videoId) } }, onMenu = { songDialog = it.videoId },
-                        onFolders = { foldersDialog = true }, onTags = { tagsDialog = true }, onBack = { sub = null }))
-                sub == Sub.Now -> NowPlayingScreen(ui, pos.first, pos.second, player.volume, saved = ui.videoId?.let { library.lib.contains(it) } == true,
+                        onFolders = { foldersDialog = true }, onTags = { tagsDialog = true }, onImport = onPickFiles, onBack = { sub = null }))
+                sub == Sub.Now -> NowPlayingScreen(ui, pos.first, pos.second, player.volume, saved = ui.songId?.let { library.lib.contains(it) } == true,
                     PlayerActions(player::toggle, player::next, player::previous, { player.seekBy(-PlaybackRules.BACK_MS) }, { player.seekBy(PlaybackRules.FORWARD_MS) },
                         player::seekTo, player::cycleSpeed, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); sub = null }, saveCurrent), onBack = { sub = null })
                 sub == Sub.Radio -> RadioScreen(stations, prefs.lang, ui, onPlay = player::playStation, onBack = { sub = null })
@@ -168,7 +169,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     resumeLabel = resumeLabel,
                     onResume = {
                         if (resumeStation != null) player.playStation(resumeStation)
-                        else if (resume != null) player.playTracks(listOf(Track(resume.id, prefs.resumeTitle, prefs.resumeArtist, 0)), 0, resume.positionMs)
+                        else if (resume != null) player.playTracks(listOf(library.lib.song(resume.id)?.toTrack() ?: Track(resume.id, prefs.resumeTitle, prefs.resumeArtist, 0)), 0, resume.positionMs)
                     }, onRadio = { sub = Sub.Radio }, onYouTube = { sub = Sub.YouTube }, onLibrary = { sub = Sub.Library })
                 Tab.Settings -> SettingsScreen(prefs, updater, pending, permissions, onLanguageChange, onThemeChange, onOpenLogs = { sub = Sub.Logs })
                 Tab.Guide -> GuideScreen()
@@ -182,7 +183,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         if (song == null) songDialog = null else SongDialog(song, library.lib.folders, library.lib.tagDefs, prefs.lang, onTagToggle = { t, on -> library.update { if (on) it.addSongTag(vid, t) else it.removeSongTag(vid, t) } },
             onRename = { n -> library.update { it.rename(vid, n) } }, onRestore = { library.update { it.restoreName(vid) } },
             onMove = { f -> library.update { it.move(vid, f) } }, onOpenYt = { openOnYouTube(ctx, vid) },
-            onShare = { shareChooser(ctx, ShareText.song(1, song.title, YouTubeLink.watchUrl(vid))) },
+            onShare = { shareChooser(ctx, ShareText.song(1, song.title, if (song.device) "" else YouTubeLink.watchUrl(vid))) },
             onRemove = { library.update { it.remove(vid) }; songDialog = null }, onClose = { songDialog = null })
     }
     if (tagsDialog) TagsDialog(library.lib, prefs.lang,

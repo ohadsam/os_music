@@ -18,6 +18,11 @@ data class PlayerUi(
 ) {
     val active: Boolean get() = mediaId != null
     val isPlaying: Boolean get() = state == PlayState.PLAYING || state == PlayState.BUFFERING
-    val isSong: Boolean get() = mediaId?.startsWith("yt:") == true
-    val videoId: String? get() = mediaId?.takeIf { it.startsWith("yt:") }?.substring(3)
+    val isYouTube: Boolean get() = mediaId?.startsWith("yt:") == true
+    val isDevice: Boolean get() = mediaId?.startsWith("file:") == true
+    val isSong: Boolean get() = isYouTube || isDevice
+    /** Library key of the playing song (YouTube id or phone-file id). */
+    val songId: String? get() = if (isSong) mediaId?.substringAfter(':') else null
+    /** YouTube id only (for "open on YouTube" and share links). */
+    val videoId: String? get() = if (isYouTube) mediaId?.substring(3) else null
 }

@@ -33,9 +33,10 @@ object YouTubeLink {
     fun looksLikeLink(text: String) = text.trim().let { it.startsWith("http://") || it.startsWith("https://") || videoId(it) != null }
 }
 
-/** A song as the app handles it: the YouTube id plus what search returned. Titles are cleaned for display only. */
-data class Track(val id: String, val title: String, val artist: String, val durationSec: Long) {
-    val mediaId: String get() = "yt:$id"
+/** A song as the app handles it: the YouTube id (or a phone-file id) plus what search/metadata returned; [fileUri] = what to play locally, if any. Titles are cleaned for display only. */
+data class Track(val id: String, val title: String, val artist: String, val durationSec: Long, val fileUri: String? = null, val device: Boolean = false) {
+    /** "yt:ID" for YouTube songs (also when a saved local copy is played), "file:ID" for songs from the phone. */
+    val mediaId: String get() = if (device) "file:$id" else "yt:$id"
 }
 
 object TrackText {
