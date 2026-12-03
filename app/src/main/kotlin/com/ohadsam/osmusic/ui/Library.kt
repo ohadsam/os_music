@@ -25,6 +25,7 @@ import com.ohadsam.osmusic.core.library.NameSuggester
 import com.ohadsam.osmusic.core.library.SongEntry
 import com.ohadsam.osmusic.core.library.TagDef
 import com.ohadsam.osmusic.core.library.View
+import com.ohadsam.osmusic.core.playlist.Selection
 import com.ohadsam.osmusic.core.youtube.TrackText
 
 /** View <-> short key (survives rotation / process death). */
@@ -41,7 +42,7 @@ data class LibraryFilter(val viewKey: String = "recent", val query: String = "",
 
 class LibraryActions(
     val onFilter: (LibraryFilter) -> Unit = {}, val onPlay: (List<SongEntry>, Int) -> Unit = { _, _ -> }, val onFavorite: (SongEntry) -> Unit = {},
-    val onMenu: (SongEntry) -> Unit = {}, val onFolders: () -> Unit = {}, val onTags: () -> Unit = {}, val onImport: () -> Unit = {}, val onBack: () -> Unit = {},
+    val onMenu: (SongEntry) -> Unit = {}, val sel: Selection = Selection(), val onSel: (Selection) -> Unit = {}, val onBulk: (String) -> Unit = {}, val onFolders: () -> Unit = {}, val onTags: () -> Unit = {}, val onImport: () -> Unit = {}, val onBack: () -> Unit = {},
 )
 
 /** My library: search, smart views, folders and tags as chips, songs with a favourite heart and a menu. Plain state in, lambdas out. */
@@ -51,7 +52,9 @@ fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideo
     val songs = remember(lib, filter, nowMs) { lib.list(view, filter.query, nowMs, tagFilter = filter.tags, matchAll = filter.matchAll) }
     val used = remember(lib) { lib.usedTags() }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        val sel = actions.sel.keepVisible(songs.map { it.videoId })
+        if (sel.active) SelectionBar(sel, songs.map { it.videoId }, listOf(Bulk.PLAYLIST to stringResource(R.string.bulk_playlist), Bulk.TAG to stringResource(R.string.bulk_tag), Bulk.FOLDER to stringResource(R.string.bulk_folder), Bulk.QUEUE to stringResource(R.string.bulk_queue), Bulk.DELETE to stringResource(R.string.bulk_delete)), actions.onSel, actions.onBulk)
+        else Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = actions.onBack, Modifier.heightIn(min = 48.dp)) { Text("‹ " + stringResource(R.string.back)) }
             Text(stringResource(R.string.src_library), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
             TextButton(onClick = actions.onTags, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.tags_manage)) }
@@ -76,9 +79,11 @@ fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideo
         } else LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(songs, key = { it.videoId }) { s ->
                 val mine = s.videoId == playingVideoId
-                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)) {
-                    Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f).clickable(role = Role.Button) { actions.onPlay(songs, songs.indexOf(s)) }.padding(vertical = 10.dp)) {
+                val on = s.videoId in sel.ids
+                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (on) MaterialTheme.colorScheme.secondaryContainer else if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)) {
+                    Row(Modifier.padding(start = if (sel.active) 6.dp else 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (sel.active) Checkbox(on, { actions.onSel(sel.toggle(s.videoId)) })
+                        Column(Modifier.weight(1f).tapOrSelect(sel, s.videoId, actions.onSel) { actions.onPlay(songs, songs.indexOf(s)) }.padding(vertical = 10.dp)) {
                             Text(s.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Text(listOf(if (s.device) "📱" else "", s.artist, TrackText.duration(s.durationSec)).filter { it.isNotEmpty() }.joinToString("  ·  "), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             val folder = lib.folders.firstOrNull { it.id == s.folderId }?.let { "📁 " + it.name }
@@ -105,7 +110,7 @@ fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideo
 @Composable
 fun SongDialog(
     song: SongEntry, folders: List<Folder>, tagDefs: List<TagDef>, lang: String, onTagToggle: (String, Boolean) -> Unit, onRename: (String) -> Unit, onRestore: () -> Unit, onMove: (String?) -> Unit,
-    onOpenYt: () -> Unit, onShare: () -> Unit, onRemove: () -> Unit, onClose: () -> Unit, onPlayback: (Float, Float) -> Unit = { _, _ -> },
+    onOpenYt: () -> Unit, onShare: () -> Unit, onRemove: () -> Unit, onClose: () -> Unit, onPlayback: (Float, Float) -> Unit = { _, _ -> }, onPlaylist: () -> Unit = {},
 ) {
     var name by remember(song.videoId) { mutableStateOf(song.title) }
     var confirmRemove by remember(song.videoId) { mutableStateOf(false) }
@@ -124,6 +129,7 @@ fun SongDialog(
                     BigButton(stringResource(R.string.song_save_name), { onRename(name) }, Modifier.weight(1f))
                     if (song.customTitle != null) OutlinedBtn(stringResource(R.string.song_restore), { onRestore(); name = song.originalTitle }, Modifier.weight(1f))
                 }
+                OutlinedBtn(stringResource(R.string.lib_menu_playlist), onPlaylist, Modifier.fillMaxWidth())
                 Text(stringResource(R.string.song_tags), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
                 Text(stringResource(R.string.song_tags_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -10,6 +10,8 @@
 | Dance logic | `DanceTest` (FFT band of a tone, tempo of a steady kick, silence, loop choice, frame clock); the audio tap and sprites need a device/CI | sandbox + CI; feel on the owner's device |
 | Widgets | `WidgetSnapshotTest` (codec, cleaning, pose); Glance widgets have no screenshot test (Paparazzi cannot render them) | tap -> playback only on the owner's device |
 | Search rules | `SearchRulesTest` (narrow, sort, formats, per-song settings in the file, old file still loads) | sandbox + CI |
+| Playlists, surprise, selection | `PlaylistTest` (rules, codec round trip, shuffle stability, expiry, mix properties) | sandbox + CI |
+| Duplicates, versions, history, global search, trail | `FindersTest` | sandbox + CI |
 | YouTube canary | `youtube-canary.yml` runs `YouTubeLiveTest` (real search + stream read) weekly/on demand; a data-center address may be refused, so red = a hint | CI |
 | YouTube | `youtube-probe.yml` checks the library release is on JitPack; live search/resolve only on a phone (the sandbox cannot reach YouTube) | CI + the owner's device |
 | Player glue | not unit-testable in CI (needs a device): `PlaybackService`, `PlayerController` | the owner's device |

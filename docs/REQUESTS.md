@@ -55,3 +55,12 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 49 | A notification/banner visible over other apps: stop, close completely, volume, next song (with the next title under it), same for radio | P4b2 | todo |
 | 50 | After the above: go back to the remaining planned phases (P5b library widget, P6 scheduling, P7), verify everything is finished, then propose more features | all | todo |
 | 51 | YouTube playback confirmed working on the owner's phone (0.8.x) | - | done (owner report) |
+| 52 | Breadcrumbs for going back (searches and so on) | P4b | done in 0.10.0 (a trail bar under the top of every inner screen) |
+| 53 | One global search over the whole app: songs, playlists, folders, tags, actions, past searches | P4b | done in 0.10.0 (magnifier on Home) |
+| 54 | Better look, maybe through a wrapped JavaScript UI as in StepUp | P4c | decision: stay native (Compose). A web view would lose the lock-screen, widget and offline behaviour and double the code; the look gets a Compose design pass in the redesign phase. Owner can overrule |
+| 55 | On a searched song, a menu item "other versions" that shows the versions with picture and details to choose from | P4b | done in 0.10.0 (labels live/acoustic/remix/cover/lyrics...) |
+| 56 | Before searching or playing, check if we already hold it (file or link), offer to use it, with a "search YouTube anyway" button | P4b | done in 0.10.0 (link/stored copy: files arrive with P3c-2) |
+| 57 | Select several songs on every relevant screen (select all / clear all) and add them to a playlist, tag them, etc. | P4b | done in 0.10.0 for search results, library and playlists |
+| 58 | Playlists: create, save, edit, add, remove, duplicate, play in order or shuffled, from tags, "surprise me", temporary lists, save part of a list as a new list, more creative extras | P4b | done in 0.10.0 (also: sort, reverse, reorder, merge in core, share as text, expire temporary lists after 7 days, list from my recent searches) |
+| 59 | Keep search history and repeat searches fast; make a quick playlist from my searches automatically | P4b | done in 0.10.0 |
+| 60 | Clear searches and similar | P4b | done in 0.10.0 (Clear on the history, remove one, and a button in Settings) |

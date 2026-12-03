@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.0
+- Playlists: make, rename, duplicate, delete; add and remove songs; play in order or shuffled; sort, reverse, reorder; save the ticked songs as a new playlist (part of a list); share a list as text. Lists can also be made from tags (all or any), from "Surprise me" (a new mix with musical sense: same style next to each other, not the same artist twice in a row, avoids the last surprise) and from your recent searches. Surprise and search lists are temporary (kept 7 days) until you press Keep. Playlists are stored in the library file (format v5; older apps still load the rest).
+- Select several: press and hold a song in search results, the library or a playlist; select all, clear all; then add to a playlist, tag, move to a folder, add to the queue, or remove from the library (asks first).
+- Search: it first looks in your library and offers what you already have with a "Search YouTube anyway" button; playing a result you hold under another upload asks whether to use yours. Recent and often-searched phrases as chips (remove one, clear all, and also in Settings). "Other versions" in the result menu searches the same song and marks live, acoustic, remix, cover, lyrics, instrumental, official.
+- Global search (magnifier on Home) over songs, playlists, folders, tags, actions (Settings, Guide...) and past searches.
+- A breadcrumb trail under the top of inner screens (Home > Songs from YouTube > Other versions) to jump back.
+
 ## 0.9.0
 - Search results show a small picture, the length, the upload date, the views and "saved" if already in the library. New: sort (best match, newest, oldest, shortest, longest, most viewed) and a box that narrows the results on the phone (all words must match title or artist). The queue follows the narrowed, sorted list.
 - One three-dots menu on every result: play now, add to queue, save to the library (or to a chosen folder), tags/speed/volume/rename, share the link, open on YouTube. The library song menu got the same speed and volume controls.

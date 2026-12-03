@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
 
 /** Settings: language, appearance, playback, permissions, updates (check + install + automatic daily check), share the app. */
 @Composable
-fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater.Check.Available?, permissions: List<PermRow>, onLanguage: (String) -> Unit, onTheme: (String) -> Unit, onOpenLogs: () -> Unit) {
+fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater.Check.Available?, permissions: List<PermRow>, onLanguage: (String) -> Unit, onTheme: (String) -> Unit, onOpenLogs: () -> Unit, onClearHistory: () -> Unit = {}) {
     val ctx = LocalContext.current
     var theme by remember { mutableStateOf(prefs.theme) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -59,6 +59,7 @@ fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater
         UpdateSection(prefs, updater, pending)
         SectionCard(stringResource(R.string.settings_help)) {
             OutlinedBtn(stringResource(R.string.logs_open), onOpenLogs, Modifier.fillMaxWidth())
+            OutlinedBtn(stringResource(R.string.hist_clear_all), onClearHistory, Modifier.fillMaxWidth())
         }
         SectionCard(stringResource(R.string.share_title)) {
             val text = ShareText.appInvite(prefs.lang)

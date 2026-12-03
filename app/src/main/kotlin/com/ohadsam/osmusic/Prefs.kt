@@ -65,6 +65,11 @@ class Prefs(context: Context) : SettingsStore {
         get() = sp.getString("resume_artist", "") ?: ""
         set(v) { sp.edit().putString("resume_artist", v.take(60)).apply() }
 
+    /** What was searched (rules in :core SearchHistory), one encoded text. */
+    var searchHistory: String
+        get() = sp.getString("search_history", "") ?: ""
+        set(v) { sp.edit().putString("search_history", v).apply() }
+
     /** True once the system notification dialog was shown (needed to tell "not asked yet" from "blocked"). */
     var askedNotifications: Boolean
         get() = sp.getBoolean("asked_notifications", false)

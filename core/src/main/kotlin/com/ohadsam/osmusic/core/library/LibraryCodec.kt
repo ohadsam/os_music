@@ -1,16 +1,19 @@
 package com.ohadsam.osmusic.core.library
 
+import com.ohadsam.osmusic.core.playlist.Playlist
+
 /** One tolerant text file for the library (no JSON library in :core): a version line, then one line per record. Unknown/broken lines are skipped, never fatal. */
 object LibraryCodec {
     private fun esc(s: String) = s.replace("%", "%25").replace("|", "%7C").replace("\n", "%0A").replace("\r", "%0D")
     private fun unesc(s: String) = s.replace("%0D", "\r").replace("%0A", "\n").replace("%7C", "|").replace("%25", "%")
 
     fun encode(l: Library): String = buildString {
-        append("OSMLIB|4\n")
+        append("OSMLIB|5\n")
         l.tagDefs.forEach { append("T|${esc(it.id)}|${esc(it.he)}|${esc(it.en)}|${if (it.hidden) 1 else 0}|${if (it.builtin) 1 else 0}\n") }
         l.folders.forEach { append("F|${esc(it.id)}|${esc(it.name)}\n") }
         append("D|${esc(l.rules.defaultFolderId.orEmpty())}|${if (l.rules.learn) 1 else 0}\n")
         l.rules.byArtist.forEach { (a, f) -> append("R|${esc(a)}|${esc(f)}\n") }
+        l.playlists.forEach { append("P|${esc(it.id)}|${esc(it.name)}|${it.createdAt}|${if (it.temp) 1 else 0}|${esc(it.origin)}|${it.videoIds.joinToString(",") { v -> esc(v) }}\n") }
         l.songs.forEach { s ->
             if (s.hasExtras()) append("X|${esc(s.videoId)}|${s.speed}|${s.volume}|${esc(s.thumb)}|${s.uploadedMs}|${esc(s.file.orEmpty())}|${s.fileBytes}|${s.savedAt}|${if (s.archived) 1 else 0}\n")
             append("S|${esc(s.videoId)}|${esc(s.originalTitle)}|${esc(s.artist)}|${esc(s.customTitle.orEmpty())}|${s.durationSec}|${s.addedAt}|${s.lastPlayedAt}|${s.playCount}|${if (s.favorite) 1 else 0}|${esc(s.folderId.orEmpty())}|${s.manualTags.joinToString(",") { esc(it) }}|${s.autoTags.joinToString(",") { esc(it) }}|${s.blockedTags.joinToString(",") { esc(it) }}|${if (s.device) 1 else 0}|${esc(s.fileUri.orEmpty())}\n")
@@ -24,7 +27,7 @@ object LibraryCodec {
         val lines = text.lines()
         if (lines.firstOrNull()?.startsWith("OSMLIB|") != true) return Library()
         val extras = HashMap<String, List<String>>()
-        var folders = emptyList<Folder>(); var rules = FilingRules(); var tagDefs = emptyList<TagDef>(); val songs = ArrayList<SongEntry>(); val byArtist = LinkedHashMap<String, String>()
+        var folders = emptyList<Folder>(); var rules = FilingRules(); var tagDefs = emptyList<TagDef>(); val songs = ArrayList<SongEntry>(); val lists = ArrayList<Playlist>(); val byArtist = LinkedHashMap<String, String>()
         for (line in lines.drop(1)) {
             val p = line.split('|')
             try {
@@ -32,6 +35,7 @@ object LibraryCodec {
                     "F" -> if (p.size == 3) folders = folders + Folder(unesc(p[1]), unesc(p[2]))
                     "D" -> if (p.size == 3) rules = rules.copy(defaultFolderId = unesc(p[1]).ifEmpty { null }, learn = p[2] != "0")
                     "R" -> if (p.size == 3) byArtist[unesc(p[1])] = unesc(p[2])
+                    "P" -> if (p.size == 7) lists += Playlist(unesc(p[1]), unesc(p[2]), p[6].split(',').filter { it.isNotEmpty() }.map(::unesc), p[3].toLong(), p[4] == "1", unesc(p[5]))
                     "X" -> if (p.size == 10) extras[unesc(p[1])] = p
                     "T" -> if (p.size == 6) tagDefs = tagDefs + TagDef(unesc(p[1]), unesc(p[2]), unesc(p[3]), p[4] == "1", p[5] == "1")
                     "S" -> if ((p.size == 11 || p.size == 14 || p.size == 16) && YouTubeIdOk(unesc(p[1]))) songs += SongEntry(
@@ -51,7 +55,7 @@ object LibraryCodec {
         val oldFormat = lines.first() == "OSMLIB|1" // saved before tags existed: start from the built-in tags and tag every song once
         val defs = if (oldFormat) Taxonomy.defaults else tagDefs
         val tagIds = defs.map { it.id }.toSet()
-        val lib = Library(songs.distinctBy { it.videoId }.map { if (it.folderId != null && it.folderId !in ids) it.copy(folderId = null) else it }, folders, rules.copy(byArtist = byArtist.filterValues { it in ids }, defaultFolderId = rules.defaultFolderId?.takeIf { it in ids }), defs)
+        val lib = Library(songs.distinctBy { it.videoId }.map { if (it.folderId != null && it.folderId !in ids) it.copy(folderId = null) else it }, folders, rules.copy(byArtist = byArtist.filterValues { it in ids }, defaultFolderId = rules.defaultFolderId?.takeIf { it in ids }), defs, lists.filter { l -> l.id.isNotEmpty() && l.name.isNotEmpty() }.distinctBy { it.id }.map { l -> l.copy(videoIds = l.videoIds.filter { v -> songs.any { it.videoId == v } }.distinct()) })
             .let { l -> l.copy(songs = l.songs.map { it.copy(manualTags = it.manualTags.filter { t -> t in tagIds }.toSet(), autoTags = it.autoTags.filter { t -> t in tagIds }.toSet(), blockedTags = it.blockedTags.filter { t -> t in tagIds }.toSet()) }) }
         return if (oldFormat) lib.autoTagAll() else lib
     }

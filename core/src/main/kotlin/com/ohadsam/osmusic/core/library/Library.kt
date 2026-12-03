@@ -1,5 +1,6 @@
 package com.ohadsam.osmusic.core.library
 
+import com.ohadsam.osmusic.core.playlist.Playlist
 import com.ohadsam.osmusic.core.youtube.Track
 
 /** A song the person keeps. [customTitle] (if any) is what is shown; [originalTitle] never changes so "restore the original" always works. */
@@ -37,7 +38,11 @@ sealed interface View {
 }
 
 /** The whole library as an immutable value: every change returns a new one (easy to test, easy to save). */
-data class Library(val songs: List<SongEntry> = emptyList(), val folders: List<Folder> = emptyList(), val rules: FilingRules = FilingRules(), val tagDefs: List<TagDef> = Taxonomy.defaults) {
+data class Library(val songs: List<SongEntry> = emptyList(), val folders: List<Folder> = emptyList(), val rules: FilingRules = FilingRules(), val tagDefs: List<TagDef> = Taxonomy.defaults, val playlists: List<Playlist> = emptyList()) {
+    fun playlist(id: String) = playlists.firstOrNull { it.id == id }
+    /** The songs of a playlist, in its order (songs that are gone are skipped). */
+    fun playlistSongs(id: String): List<SongEntry> = playlist(id)?.videoIds?.mapNotNull { song(it) }.orEmpty()
+
     /** Both languages of every tag of the song, so searching "יום הולדת" or "birthday" finds the same songs. */
     fun tagNames(s: SongEntry): List<String> = s.tags.mapNotNull { id -> tagDef(id) }.flatMap { listOf(it.he, it.en) }
 
@@ -60,7 +65,7 @@ data class Library(val songs: List<SongEntry> = emptyList(), val folders: List<F
 
     fun tagDef(id: String) = tagDefs.firstOrNull { it.id == id }
 
-    fun remove(videoId: String) = copy(songs = songs.filter { it.videoId != videoId })
+    fun remove(videoId: String) = copy(songs = songs.filter { it.videoId != videoId }, playlists = playlists.map { p -> if (videoId in p.videoIds) p.copy(videoIds = p.videoIds - videoId) else p })
     private fun edit(videoId: String, f: (SongEntry) -> SongEntry) = copy(songs = songs.map { if (it.videoId == videoId) f(it) else it })
 
     /** Blank or equal-to-original clears the custom name. */

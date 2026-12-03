@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -21,6 +22,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ohadsam.osmusic.R
+import com.ohadsam.osmusic.core.library.SongEntry
+import com.ohadsam.osmusic.core.playlist.Selection
+import com.ohadsam.osmusic.core.search.SearchEntry
+import com.ohadsam.osmusic.core.search.Versions
 import com.ohadsam.osmusic.core.youtube.SearchRules
 import com.ohadsam.osmusic.core.youtube.SearchSort
 import com.ohadsam.osmusic.core.youtube.Track
@@ -32,25 +37,40 @@ private fun SearchSort.label(): Int = when (this) {
     SearchSort.SHORTEST -> R.string.sort_shortest; SearchSort.LONGEST -> R.string.sort_longest; SearchSort.MOST_VIEWED -> R.string.sort_views
 }
 
+private fun verLabel(k: String) = when (k) {
+    "live" -> R.string.ver_live; "acoustic" -> R.string.ver_acoustic; "remix" -> R.string.ver_remix; "cover" -> R.string.ver_cover
+    "lyrics" -> R.string.ver_lyrics; "instrumental" -> R.string.ver_instrumental; else -> R.string.ver_official
+}
+
 /** Songs from YouTube: search or paste a link, then sort and narrow the results on the phone. Each result has a picture, length, upload date and one menu for every action. Plain state in, lambdas out. */
 @Composable
 fun YouTubeScreen(
     query: String, onQuery: (String) -> Unit, results: List<Track>, loading: Boolean, message: Int?, player: PlayerUi,
     savedIds: Set<String>, sort: SearchSort, onSort: (SearchSort) -> Unit, narrow: String, onNarrow: (String) -> Unit,
     onSearch: () -> Unit, onPlay: (List<Track>, Int) -> Unit, onMenu: (Track) -> Unit, onBack: () -> Unit,
+    sel: Selection = Selection(), onSel: (Selection) -> Unit = {}, onBulk: (String) -> Unit = {},
+    recent: List<SearchEntry> = emptyList(), often: List<SearchEntry> = emptyList(), suggest: List<SearchEntry> = emptyList(),
+    onPickHistory: (String) -> Unit = {}, onRemoveHistory: (String) -> Unit = {}, onClearHistory: () -> Unit = {},
+    local: List<SongEntry>? = null, onPlayLocal: (SongEntry) -> Unit = {}, onSearchAnyway: () -> Unit = {}, versionsOf: Track? = null,
 ) {
     val shown = remember(results, narrow, sort) { SearchRules.apply(results, narrow, sort) }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        if (sel.active) SelectionBar(sel.keepVisible(shown.map { it.id }), shown.map { it.id }, listOf(Bulk.PLAYLIST to stringResource(R.string.bulk_playlist), Bulk.TAG to stringResource(R.string.bulk_tag), Bulk.FOLDER to stringResource(R.string.bulk_folder), Bulk.QUEUE to stringResource(R.string.bulk_queue)), onSel, onBulk)
+        else Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack, Modifier.heightIn(min = 48.dp)) { Text("‹ " + stringResource(R.string.back)) }
             Text(stringResource(R.string.src_youtube), style = MaterialTheme.typography.headlineSmall)
         }
+        if (versionsOf != null) Text(stringResource(R.string.ver_banner, versionsOf.title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.secondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         OutlinedTextField(
             query, onQuery, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.yt_search_hint)) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { onSearch() }),
         )
         BigButton(stringResource(R.string.yt_search), onSearch, Modifier.fillMaxWidth(), enabled = !loading && query.isNotBlank())
+        if (suggest.isNotEmpty() && !loading) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(suggest.size) { i -> AssistChip(onClick = { onPickHistory(suggest[i].query) }, label = { Text(suggest[i].query) }) } }
+        if (local != null) LocalMatches(local, onPlayLocal, onSearchAnyway)
+        else if (results.isEmpty() && !loading && message == null && sel.count == 0) HistoryBlock(recent, often, onPickHistory, onRemoveHistory, onClearHistory)
         when {
+            local != null -> {}
             loading -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp); Text(stringResource(R.string.yt_searching))
             }
@@ -70,17 +90,19 @@ fun YouTubeScreen(
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             itemsIndexed(shown, key = { _, t -> t.id }) { i, t ->
                 val mine = player.mediaId == t.mediaId
+                val on = t.id in sel.ids
                 Card(
                     Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface),
+                    colors = CardDefaults.cardColors(containerColor = if (on) MaterialTheme.colorScheme.secondaryContainer else if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface),
                 ) {
                     Row(Modifier.fillMaxWidth().padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Row(Modifier.weight(1f).clickable(role = Role.Button) { onPlay(shown, i) }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        if (sel.active) Checkbox(on, { onSel(sel.toggle(t.id)) })
+                        Row(Modifier.weight(1f).tapOrSelect(sel, t.id, onSel) { onPlay(shown, i) }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Thumb(t.thumb, Modifier.width(96.dp).height(54.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(t.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 if (t.artist.isNotEmpty()) Text(t.artist, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                val meta = listOf(TrackText.duration(t.durationSec), SearchRules.date(t.uploadedMs), SearchRules.views(t.views).takeIf { it.isNotEmpty() }?.let { stringResource(R.string.yt_views, it) }.orEmpty(), if (t.id in savedIds) stringResource(R.string.yt_saved) else "").filter { it.isNotEmpty() }
+                                val meta = listOf(Versions.label(t.title).takeIf { it.isNotEmpty() }?.let { stringResource(verLabel(it)) }.orEmpty(), TrackText.duration(t.durationSec), SearchRules.date(t.uploadedMs), SearchRules.views(t.views).takeIf { it.isNotEmpty() }?.let { stringResource(R.string.yt_views, it) }.orEmpty(), if (t.id in savedIds) stringResource(R.string.yt_saved) else "").filter { it.isNotEmpty() }
                                 if (meta.isNotEmpty()) Text(meta.joinToString("  ·  "), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }

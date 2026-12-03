@@ -7,17 +7,21 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ohadsam.osmusic.R
 
 /** Home: "continue where I was" (when there is something), then the three sources. Radio opens since P1; the others are still "coming soon". */
 @Composable
-fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String? = null, onResume: () -> Unit = {}, onRadio: () -> Unit = {}, onYouTube: () -> Unit = {}, onLibrary: () -> Unit = {}) {
+fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String? = null, onResume: () -> Unit = {}, onRadio: () -> Unit = {}, onYouTube: () -> Unit = {}, onLibrary: () -> Unit = {}, onPlaylists: () -> Unit = {}, onSearch: () -> Unit = {}) {
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Image(painterResource(R.drawable.logo_symbol), contentDescription = null, modifier = Modifier.size(72.dp))
-            Text(stringResource(R.string.home_title), style = MaterialTheme.typography.headlineMedium)
+            Text(stringResource(R.string.home_title), Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium)
+            val cd = stringResource(R.string.home_search_cd)
+            IconButton(onClick = onSearch, Modifier.size(52.dp).semantics { contentDescription = cd }) { Text("🔍", style = MaterialTheme.typography.headlineSmall) }
         }
         Text(stringResource(R.string.home_sub), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (updateBanner != null) {
@@ -42,6 +46,7 @@ fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String?
         SourceCard(stringResource(R.string.src_radio), soon = false, onClick = onRadio)
         SourceCard(stringResource(R.string.src_youtube), soon = false, onClick = onYouTube)
         SourceCard(stringResource(R.string.src_library), soon = false, onClick = onLibrary)
+        SourceCard(stringResource(R.string.playlists_title), soon = false, onClick = onPlaylists)
     }
 }
 

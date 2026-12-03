@@ -23,6 +23,19 @@ import com.ohadsam.osmusic.core.log.Level
 import com.ohadsam.osmusic.core.player.ResumeSnapshot
 import com.ohadsam.osmusic.core.radio.RadioStation
 import com.ohadsam.osmusic.core.update.UpdateMath
+import com.ohadsam.osmusic.core.library.SongEntry
+import com.ohadsam.osmusic.core.library.View
+import com.ohadsam.osmusic.core.nav.Crumb
+import com.ohadsam.osmusic.core.nav.Trail
+import com.ohadsam.osmusic.core.playlist.Playlists
+import com.ohadsam.osmusic.core.playlist.Selection
+import com.ohadsam.osmusic.core.playlist.Surprise
+import com.ohadsam.osmusic.core.search.Duplicates
+import com.ohadsam.osmusic.core.search.GlobalAction
+import com.ohadsam.osmusic.core.search.GlobalSearch
+import com.ohadsam.osmusic.core.search.QuickList
+import com.ohadsam.osmusic.core.search.SearchHistory
+import com.ohadsam.osmusic.core.search.Versions
 import com.ohadsam.osmusic.core.queue.PlaybackRules
 import com.ohadsam.osmusic.core.share.ShareText
 import com.ohadsam.osmusic.core.youtube.SearchSort
@@ -39,7 +52,19 @@ import kotlinx.coroutines.withContext
 import com.ohadsam.osmusic.player.PlayerController
 import com.ohadsam.osmusic.update.Updater
 
-private enum class Sub { Radio, Logs, YouTube, Now, Library }
+private enum class Sub { Radio, Logs, YouTube, Now, Library, Playlists, Playlist, Search }
+
+/** A song from search that we already have in another form: ask which one to play. */
+private class DupAsk(val list: List<Track>, val index: Int, val have: SongEntry)
+
+/** What the global search can open: id, name, and words in both languages. */
+private val GACTIONS = listOf(
+    Triple("radio", R.string.ga_radio, R.string.ga_radio_kw), Triple("youtube", R.string.ga_youtube, R.string.ga_youtube_kw), Triple("library", R.string.ga_library, R.string.ga_library_kw),
+    Triple("playlists", R.string.ga_playlists, R.string.ga_playlists_kw), Triple("settings", R.string.ga_settings, R.string.ga_settings_kw), Triple("guide", R.string.ga_guide, R.string.ga_guide_kw),
+    Triple("about", R.string.ga_about, R.string.ga_about_kw), Triple("logs", R.string.ga_logs, R.string.ga_logs_kw), Triple("surprise", R.string.ga_surprise, R.string.ga_surprise_kw),
+    Triple("newlist", R.string.ga_newlist, R.string.ga_newlist_kw), Triple("tags", R.string.ga_tags, R.string.ga_tags_kw), Triple("folders", R.string.ga_folders, R.string.ga_folders_kw),
+    Triple("clearhistory", R.string.ga_clearhistory, R.string.ga_clearhistory_kw),
+)
 
 private fun copyText(ctx: Context, text: String) {
     (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("OS Music", text))
@@ -61,6 +86,21 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     var logQuery by remember { mutableStateOf("") }
     var logTick by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
+    var trail by remember { mutableStateOf(Trail()) }
+    var playlistId by rememberSaveable { mutableStateOf<String?>(null) }
+    var history by remember { mutableStateOf(SearchHistory.decode(prefs.searchHistory)) }
+    val setHistory = { h: SearchHistory -> history = h; prefs.searchHistory = h.encode() }
+    var ytSel by remember { mutableStateOf(Selection()) }
+    var libSel by remember { mutableStateOf(Selection()) }
+    var plSel by remember { mutableStateOf(Selection()) }
+    var versionsOf by remember { mutableStateOf<Track?>(null) }
+    var ytLocal by remember { mutableStateOf<List<SongEntry>?>(null) }
+    var dupAsk by remember { mutableStateOf<DupAsk?>(null) }
+    var bulk by remember { mutableStateOf<Pair<String, List<String>>?>(null) }   // kind to video ids (already in the library)
+    var newListDialog by remember { mutableStateOf(false) }
+    var tagListDialog by remember { mutableStateOf(false) }
+    var clearHistoryAsk by remember { mutableStateOf(false) }
+    var gQuery by rememberSaveable { mutableStateOf("") }
     var libView by rememberSaveable { mutableStateOf("recent") }
     var libQuery by rememberSaveable { mutableStateOf("") }
     var libTags by rememberSaveable { mutableStateOf("") }          // tag ids joined by ","
@@ -75,25 +115,47 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     var ytResults by remember { mutableStateOf<List<Track>>(emptyList()) }
     var ytLoading by remember { mutableStateOf(false) }
     var ytMessage by remember { mutableStateOf<Int?>(null) }
-    val search = {
+    fun runSearch(force: Boolean, vOf: Track? = null) {
         val q = ytQuery.trim()
-        if (q.isNotEmpty() && !ytLoading) {
-            ytLoading = true; ytMessage = null
-            scope.launch {
-                val r = withContext(Dispatchers.IO) {
-                    runCatching {
-                        val id = if (YouTubeLink.looksLikeLink(q)) YouTubeLink.videoId(q) else null
-                        if (YouTubeLink.looksLikeLink(q) && id == null) emptyList() else if (id != null) listOf(YouTube.trackInfo(id)) else YouTube.search(q)
-                    }.onFailure { AppLog.e("youtube", "search failed: ${it.javaClass.simpleName}: ${it.message}") }
-                }
-                ytLoading = false
-                ytResults = r.getOrDefault(emptyList()); ytNarrow = ""
-                ytMessage = if (r.isFailure) R.string.yt_failed else if (ytResults.isEmpty()) R.string.yt_none else null
+        if (q.isEmpty() || ytLoading) return
+        versionsOf = vOf
+        // Before asking YouTube: do we already have it? (a typed search, not a pasted link)
+        if (!force && !YouTubeLink.looksLikeLink(q)) {
+            val have = Duplicates.findForQuery(library.lib, q)
+            if (have.isNotEmpty()) { ytLocal = have; ytResults = emptyList(); ytMessage = null; return }
+        }
+        ytLocal = null
+        setHistory(history.record(q, System.currentTimeMillis(), "yt"))
+        ytLoading = true; ytMessage = null; ytSel = Selection()
+        scope.launch {
+            val r = withContext(Dispatchers.IO) {
+                runCatching {
+                    val id = if (YouTubeLink.looksLikeLink(q)) YouTubeLink.videoId(q) else null
+                    if (YouTubeLink.looksLikeLink(q) && id == null) emptyList() else if (id != null) listOf(YouTube.trackInfo(id)) else YouTube.search(q)
+                }.onFailure { AppLog.e("youtube", "search failed: ${it.javaClass.simpleName}: ${it.message}") }
             }
+            ytLoading = false
+            ytResults = r.getOrDefault(emptyList()).let { l -> if (vOf != null) Versions.others(l, vOf) else l }; ytNarrow = ""
+            ytMessage = if (r.isFailure) R.string.yt_failed else if (ytResults.isEmpty()) R.string.yt_none else null
         }
     }
+    val search = { runSearch(false) }
     var pending by remember { mutableStateOf<Updater.Check.Available?>(null) }
     var showWhatsNew by remember { mutableStateOf(prefs.lastSeenVersion.isNotEmpty() && prefs.lastSeenVersion != BuildConfig.VERSION_NAME) }
+
+    fun label(x: Sub, arg: String): String = when (x) {
+        Sub.Radio -> ctx.getString(R.string.src_radio)
+        Sub.YouTube -> ctx.getString(if (arg.startsWith("v:")) R.string.crumb_versions else R.string.src_youtube)
+        Sub.Now -> ctx.getString(R.string.crumb_now); Sub.Library -> ctx.getString(R.string.src_library)
+        Sub.Playlists -> ctx.getString(R.string.playlists_title); Sub.Playlist -> library.lib.playlist(arg)?.name ?: ctx.getString(R.string.playlists_title)
+        Sub.Search -> ctx.getString(R.string.crumb_search); Sub.Logs -> ctx.getString(R.string.crumb_logs)
+    }
+    fun applyTrail() { val c = trail.current; sub = c?.let { Sub.valueOf(it.screen) }; if (c != null && c.screen == Sub.Playlist.name) playlistId = c.arg }
+    fun open(x: Sub, arg: String = "") { trail = trail.push(Crumb(x.name, label(x, arg), arg)); sub = x; if (x == Sub.Playlist) playlistId = arg }
+    fun back() { trail = trail.back(); applyTrail() }
+    fun goTo(i: Int) { if (i <= 0) { trail = Trail(); sub = null } else { trail = trail.backTo(i - 1); applyTrail() } }
+    val say = { r: Int -> Toast.makeText(ctx, r, Toast.LENGTH_SHORT).show() }
+    LaunchedEffect(Unit) { library.update { Playlists.pruneTemp(it, System.currentTimeMillis()) } }
 
     LaunchedEffect(Unit) {
         if (prefs.lastSeenVersion.isEmpty()) prefs.lastSeenVersion = BuildConfig.VERSION_NAME // fresh install: nothing "new" to show
@@ -103,7 +165,8 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
             if (r is Updater.Check.Available) pending = r
         }
     }
-    BackHandler(enabled = sub != null || tab != Tab.Home) { if (sub != null) sub = null else tab = Tab.Home }
+    BackHandler(enabled = sub != null || tab != Tab.Home) { if (sub != null) back() else tab = Tab.Home }
+    BackHandler(enabled = ytSel.active || libSel.active || plSel.active) { ytSel = ytSel.exit(); libSel = libSel.exit(); plSel = plSel.exit() }
     // Optional: keep the screen on only while something plays.
     val view = LocalView.current
     val ui = player.ui
@@ -136,41 +199,123 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     val openYt = { ui.videoId?.let { openOnYouTube(ctx, it) }; Unit }
     val shareSong = { shareChooser(ctx, ShareText.song(1, ui.title, ui.videoId?.let { YouTubeLink.watchUrl(it) } ?: "")) }
 
+    val now = { System.currentTimeMillis() }
+    fun playList(id: String, shuffle: Boolean, start: String?) {
+        val l = library.lib; val p = l.playlist(id) ?: return
+        val order = Playlists.playOrder(p.videoIds.filter { l.contains(it) }, shuffle, System.nanoTime(), start)
+        val tracks = order.mapNotNull { l.song(it)?.toTrack() }
+        if (tracks.isEmpty()) return
+        val idx = if (!shuffle && start != null) tracks.indexOfFirst { it.id == start }.coerceAtLeast(0) else 0
+        player.playTracks(tracks, idx); open(Sub.Now)
+    }
+    fun madeList(id: String, name: String) { Toast.makeText(ctx, ctx.getString(R.string.pl_made, name), Toast.LENGTH_SHORT).show(); open(Sub.Playlist, id) }
+    fun surprise() {
+        val l = library.lib
+        val avoid = l.playlists.filter { it.origin == "surprise" }.maxByOrNull { it.createdAt }?.videoIds?.toSet().orEmpty()
+        val mix = Surprise.build(l, now(), 15, avoid)
+        if (mix.isEmpty()) { say(R.string.pl_none_surprise); return }
+        val id = library.newFolderId()
+        library.update { Playlists.create(it, id, ctx.getString(R.string.pl_surprise_name), mix.map { m -> m.videoId }, now(), temp = true, origin = "surprise") }
+        madeList(id, ctx.getString(R.string.pl_surprise_name))
+    }
+    fun fromSearches() {
+        val songs = QuickList.fromSearches(library.lib, history)
+        if (songs.isEmpty()) { say(R.string.pl_none_searches); return }
+        val id = library.newFolderId()
+        library.update { Playlists.create(it, id, ctx.getString(R.string.pl_searches_name), songs.map { m -> m.videoId }, now(), temp = true, origin = "searches") }
+        madeList(id, ctx.getString(R.string.pl_searches_name))
+    }
+    fun playFromSearch(list: List<Track>, i: Int) {
+        val t = list[i]
+        val have = if (library.lib.contains(t.id)) null else Duplicates.find(library.lib, t).firstOrNull()
+        if (have != null) dupAsk = DupAsk(list, i, have) else { player.playTracks(list, i); open(Sub.Now) }
+    }
+    fun bulkYt(kind: String) {
+        val tracks = ytResults.filter { it.id in ytSel.ids }
+        if (kind == Bulk.QUEUE) { tracks.forEach { player.addToQueue(it) }; ytSel = ytSel.exit(); say(R.string.bulk_queued) }
+        else { library.update { l -> tracks.fold(l) { a, t -> a.add(t, now()) } }; bulk = kind to tracks.map { it.id } }
+    }
+    fun bulkLib(kind: String) {
+        val ids = libSel.ids.toList()
+        if (kind == Bulk.QUEUE) { ids.mapNotNull { library.lib.song(it)?.toTrack() }.forEach { player.addToQueue(it) }; libSel = libSel.exit(); say(R.string.bulk_queued) }
+        else bulk = kind to ids
+    }
+    val gActions = remember(prefs.lang) { GACTIONS.map { (id, n, kw) -> GlobalAction(id, ctx.getString(n), ctx.getString(n), ctx.getString(kw)) } }
+    fun onHit(h: com.ohadsam.osmusic.core.search.Hit) {
+        when (h.kind) {
+            "song" -> library.lib.song(h.id)?.let { player.playTracks(listOf(it.toTrack()), 0); open(Sub.Now) }
+            "playlist" -> open(Sub.Playlist, h.id)
+            "folder" -> { libView = "f:" + h.id; libQuery = ""; libTags = ""; open(Sub.Library) }
+            "tag" -> { libView = "all"; libQuery = ""; libTags = h.id; open(Sub.Library) }
+            "history" -> { ytQuery = h.title; open(Sub.YouTube); runSearch(false) }
+            else -> when (h.id) {
+                "radio" -> open(Sub.Radio); "youtube" -> open(Sub.YouTube); "library" -> open(Sub.Library); "playlists" -> open(Sub.Playlists); "logs" -> open(Sub.Logs)
+                "settings" -> { tab = Tab.Settings; sub = null; trail = Trail() }; "guide" -> { tab = Tab.Guide; sub = null; trail = Trail() }; "about" -> { tab = Tab.About; sub = null; trail = Trail() }
+                "surprise" -> surprise(); "newlist" -> { open(Sub.Playlists); newListDialog = true }
+                "tags" -> { open(Sub.Library); tagsDialog = true }; "folders" -> { open(Sub.Library); foldersDialog = true }
+                "clearhistory" -> clearHistoryAsk = true
+                else -> {}
+            }
+        }
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
           Column {
-            if (ui.active) MiniPlayer(ui, onToggle = player::toggle, onStop = player::stop, onOpen = { sub = Sub.Now })
+            if (ui.active) MiniPlayer(ui, onToggle = player::toggle, onStop = player::stop, onOpen = { open(Sub.Now) })
             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                 Tab.entries.forEach { t ->
-                    NavigationBarItem(selected = tab == t, onClick = { tab = t; sub = null }, icon = { Text(t.glyph) }, label = { Text(stringResource(t.label)) })
+                    NavigationBarItem(selected = tab == t, onClick = { tab = t; sub = null; trail = Trail() }, icon = { Text(t.glyph) }, label = { Text(stringResource(t.label)) })
                 }
             }
           }
         },
     ) { pad ->
-        Box(Modifier.padding(pad).statusBarsPadding()) {
+        Column(Modifier.padding(pad).statusBarsPadding()) {
+          if (sub != null) CrumbBar(listOf(stringResource(R.string.crumb_home)) + trail.crumbs.map { c -> if (c.screen == Sub.Playlist.name) library.lib.playlist(c.arg)?.name ?: c.label else c.label }.ifEmpty { listOf(label(sub!!, "")) }, ::goTo)
+          Box(Modifier.weight(1f)) {
             when {
-                sub == Sub.YouTube -> YouTubeScreen(ytQuery, { ytQuery = it }, ytResults, ytLoading, ytMessage, ui, savedIds = library.lib.songs.map { it.videoId }.toSet(),
+                sub == Sub.YouTube -> YouTubeScreen(ytQuery, { ytQuery = it; ytLocal = null }, ytResults, ytLoading, ytMessage, ui, savedIds = library.lib.songs.map { it.videoId }.toSet(),
                     sort = SearchSort.valueOf(ytSort), onSort = { ytSort = it.name }, narrow = ytNarrow, onNarrow = { ytNarrow = it }, onSearch = search,
-                    onPlay = { list, i -> player.playTracks(list, i); sub = Sub.Now }, onMenu = { trackMenu = it }, onBack = { sub = null })
+                    onPlay = { list, i -> playFromSearch(list, i) }, onMenu = { trackMenu = it }, onBack = { back() },
+                    sel = ytSel, onSel = { ytSel = it }, onBulk = ::bulkYt,
+                    recent = history.recent("yt"), often = history.frequent("yt"), suggest = history.suggest(ytQuery, "yt"),
+                    onPickHistory = { q -> ytQuery = q; ytLocal = null; runSearch(false) }, onRemoveHistory = { q -> setHistory(history.remove(q, "yt")) }, onClearHistory = { clearHistoryAsk = true },
+                    local = ytLocal, onPlayLocal = { song -> player.playTracks(listOf(song.toTrack()), 0); open(Sub.Now) }, onSearchAnyway = { runSearch(true) }, versionsOf = versionsOf)
                 sub == Sub.Library -> LibraryScreen(library.lib, LibraryFilter(libView, libQuery, libTags.split(',').filter { it.isNotEmpty() }.toSet(), libMatchAll), System.currentTimeMillis(), ui.songId, prefs.lang,
                     LibraryActions(
                         onFilter = { f -> libView = f.viewKey; libQuery = f.query; libTags = f.tags.joinToString(","); libMatchAll = f.matchAll },
-                        onPlay = { list, i -> player.playTracks(list.map { it.toTrack() }, i); sub = Sub.Now },
-                        onFavorite = { s -> library.update { it.toggleFavorite(s.videoId) } }, onMenu = { songDialog = it.videoId },
-                        onFolders = { foldersDialog = true }, onTags = { tagsDialog = true }, onImport = onPickFiles, onBack = { sub = null }))
+                        onPlay = { list, i -> player.playTracks(list.map { it.toTrack() }, i); open(Sub.Now) },
+                        onFavorite = { s -> library.update { it.toggleFavorite(s.videoId) } }, onMenu = { songDialog = it.videoId }, sel = libSel, onSel = { libSel = it }, onBulk = ::bulkLib,
+                        onFolders = { foldersDialog = true }, onTags = { tagsDialog = true }, onImport = onPickFiles, onBack = { back() }))
                 sub == Sub.Now -> NowPlayingScreen(ui, pos.first, pos.second, player.volume, saved = ui.songId?.let { library.lib.contains(it) } == true,
                     PlayerActions(player::toggle, player::next, player::previous, { player.seekBy(-PlaybackRules.BACK_MS) }, { player.seekBy(PlaybackRules.FORWARD_MS) },
-                        player::seekTo, { player.cycleSpeed(); persistPlayback() }, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); sub = null }, saveCurrent, volumeDone = { persistPlayback() }), onBack = { sub = null },
+                        player::seekTo, { player.cycleSpeed(); persistPlayback() }, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); back() }, saveCurrent, volumeDone = { persistPlayback() }), onBack = { back() },
                     stage = { PlayerStage(if (prefs.dancer == "auto") Dancers.forSong(ui.mediaId) else prefs.dancer, prefs.visualizer, ui.state == PlayState.PLAYING) })
-                sub == Sub.Radio -> RadioScreen(stations, prefs.lang, ui, onPlay = player::playStation, onBack = { sub = null })
+                sub == Sub.Playlists -> PlaylistsScreen(library.lib, PlaylistsActions(onOpen = { open(Sub.Playlist, it) }, onNew = { newListDialog = true }, onSurprise = ::surprise,
+                    onFromTags = { tagListDialog = true }, onFromSearches = ::fromSearches, onBack = { back() }))
+                sub == Sub.Playlist -> {
+                    val p = playlistId?.let { library.lib.playlist(it) }
+                    if (p == null) LaunchedEffect(Unit) { back() } else PlaylistScreen(library.lib, p, ui.songId, plSel, { plSel = it }, PlaylistActions(
+                        onPlay = { shuffle, start -> playList(p.id, shuffle, start) }, onRename = { n -> library.update { Playlists.rename(it, p.id, n) } },
+                        onDuplicate = { val nid = library.newFolderId(); library.update { Playlists.duplicate(it, p.id, nid, now()) }; say(R.string.pl_duplicated) },
+                        onDelete = { library.update { Playlists.delete(it, p.id) }; back() }, onKeep = { library.update { Playlists.keep(it, p.id) } },
+                        onSort = { by -> library.update { Playlists.sorted(it, p.id, by) } }, onReverse = { library.update { Playlists.reversed(it, p.id) } },
+                        onRemove = { ids -> library.update { Playlists.remove(it, p.id, ids) } }, onMove = { f, t -> library.update { Playlists.move(it, p.id, f, t) } },
+                        onExtract = { ids, n -> val nid = library.newFolderId(); library.update { Playlists.extractChosen(it, p.id, nid, n, ids, now()) }; madeList(nid, n) },
+                        onAddToOther = { ids -> bulk = Bulk.PLAYLIST to ids.toList() }, onTag = { ids -> bulk = Bulk.TAG to ids.toList() },
+                        onShare = { shareChooser(ctx, p.name + "\n" + library.lib.playlistSongs(p.id).joinToString("\n") { "• " + it.title + if (it.device) "" else " " + YouTubeLink.watchUrl(it.videoId) }) }, onBack = { back() }))
+                }
+                sub == Sub.Search -> GlobalSearchScreen(gQuery, { gQuery = it }, remember(gQuery, library.lib, history, prefs.lang) { GlobalSearch.run(library.lib, history, gActions, gQuery, prefs.lang) },
+                    history.recent("yt", 6), onHit = ::onHit, onBack = { back() })
+                sub == Sub.Radio -> RadioScreen(stations, prefs.lang, ui, onPlay = player::playStation, onBack = { back() })
                 sub == Sub.Logs -> {
                     val entries = remember(logLevel, logQuery, logTick) { AppLog.snapshot(logLevel, logQuery) }
                     LogsScreen(entries, logLevel, logQuery, { logLevel = it }, { logQuery = it },
                         onCopy = { copyText(ctx, AppLog.exportText()) },
                         onShare = { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, AppLog.exportText()), null)) },
-                        onClear = { AppLog.clear(); logTick++ }, onBack = { sub = null })
+                        onClear = { AppLog.clear(); logTick++ }, onBack = { back() })
                 }
                 else -> when (tab) {
                 Tab.Home -> HomeScreen(pending?.let { ctx.getString(R.string.update_banner, it.version) }, onUpdate = { tab = Tab.Settings },
@@ -178,20 +323,23 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     onResume = {
                         if (resumeStation != null) player.playStation(resumeStation)
                         else if (resume != null) player.playTracks(listOf(library.lib.song(resume.id)?.toTrack() ?: Track(resume.id, prefs.resumeTitle, prefs.resumeArtist, 0)), 0, resume.positionMs)
-                    }, onRadio = { sub = Sub.Radio }, onYouTube = { sub = Sub.YouTube }, onLibrary = { sub = Sub.Library })
-                Tab.Settings -> SettingsScreen(prefs, updater, pending, permissions, onLanguageChange, onThemeChange, onOpenLogs = { sub = Sub.Logs })
+                    }, onRadio = { open(Sub.Radio) }, onYouTube = { open(Sub.YouTube) }, onLibrary = { open(Sub.Library) }, onPlaylists = { open(Sub.Playlists) }, onSearch = { gQuery = ""; open(Sub.Search) })
+                Tab.Settings -> SettingsScreen(prefs, updater, pending, permissions, onLanguageChange, onThemeChange, onOpenLogs = { open(Sub.Logs) }, onClearHistory = { clearHistoryAsk = true })
                 Tab.Guide -> GuideScreen()
                 Tab.About -> AboutScreen()
                 }
             }
+          }
         }
     }
     trackMenu?.let { t ->
         TrackMenuDialog(t, inLibrary = library.lib.contains(t.id), folders = library.lib.folders,
-            onPlay = { player.playTracks(listOf(t), 0); sub = Sub.Now }, onQueue = { player.addToQueue(t) },
+            onPlay = { player.playTracks(listOf(t), 0); open(Sub.Now) }, onQueue = { player.addToQueue(t) },
             onSave = { f -> library.update { l -> l.add(t, System.currentTimeMillis()).let { if (f != null) it.move(t.id, f) else it } } },
             onMore = { library.update { it.add(t, System.currentTimeMillis()) }; songDialog = t.id },
-            onShare = { shareChooser(ctx, ShareText.song(1, t.title, YouTubeLink.watchUrl(t.id))) }, onOpenYt = { openOnYouTube(ctx, t.id) }, onClose = { trackMenu = null })
+            onShare = { shareChooser(ctx, ShareText.song(1, t.title, YouTubeLink.watchUrl(t.id))) }, onOpenYt = { openOnYouTube(ctx, t.id) }, onClose = { trackMenu = null },
+            onPlaylist = { library.update { it.add(t, now()) }; bulk = Bulk.PLAYLIST to listOf(t.id) },
+            onVersions = { ytQuery = Versions.query(t); ytLocal = null; open(Sub.YouTube, "v:" + t.id); runSearch(true, t) }, onSelect = { ytSel = Selection().start(t.id) })
     }
     songDialog?.let { vid ->
         val song = library.lib.song(vid)
@@ -200,7 +348,8 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
             onMove = { f -> library.update { it.move(vid, f) } }, onOpenYt = { openOnYouTube(ctx, vid) },
             onShare = { shareChooser(ctx, ShareText.song(1, song.title, if (song.device) "" else YouTubeLink.watchUrl(vid))) },
             onRemove = { library.update { it.remove(vid) }; songDialog = null }, onClose = { songDialog = null },
-            onPlayback = { s, v -> library.update { it.setPlayback(vid, s, v) }; if (ui.songId == vid) { player.setSpeedVolume(s, v) } })
+            onPlayback = { s, v -> library.update { it.setPlayback(vid, s, v) }; if (ui.songId == vid) { player.setSpeedVolume(s, v) } },
+            onPlaylist = { bulk = Bulk.PLAYLIST to listOf(vid); songDialog = null })
     }
     if (tagsDialog) TagsDialog(library.lib, prefs.lang,
         onAdd = { he, en -> library.update { it.addTag(library.newFolderId(), he, en) } }, onEdit = { id, he, en -> library.update { it.editTag(id, he, en) } },
@@ -211,6 +360,30 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         onAdd = { n -> library.update { it.addFolder(library.newFolderId(), n) } }, onRename = { id, n -> library.update { it.renameFolder(id, n) } },
         onDelete = { id -> if (libView == "f:$id") libView = "recent"; library.update { it.deleteFolder(id) } },
         onDefault = { id -> library.update { it.setDefaultFolder(id) } }, onLearn = { on -> library.update { it.setLearn(on) } }, onClose = { foldersDialog = false })
+    dupAsk?.let { d ->
+        AlertDialog(onDismissRequest = { dupAsk = null }, title = { Text(stringResource(R.string.dup_title)) },
+            text = { Text(stringResource(R.string.dup_body, d.have.title) + "\n" + stringResource(if (d.have.device || d.have.file != null) R.string.dup_file else R.string.dup_link)) },
+            confirmButton = { TextButton(onClick = { player.playTracks(listOf(d.have.toTrack()), 0); dupAsk = null; open(Sub.Now) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.dup_use)) } },
+            dismissButton = { TextButton(onClick = { player.playTracks(d.list, d.index); dupAsk = null; open(Sub.Now) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.dup_anyway)) } })
+    }
+    bulk?.let { (kind, ids) ->
+        val done = { Toast.makeText(ctx, ctx.getString(R.string.bulk_done, ids.size), Toast.LENGTH_SHORT).show(); bulk = null; ytSel = ytSel.exit(); libSel = libSel.exit(); plSel = plSel.exit() }
+        val close = { bulk = null }
+        when (kind) {
+            Bulk.PLAYLIST -> PickPlaylistDialog(library.lib.playlists, ctx.getString(R.string.bulk_saved_note),
+                onPick = { id -> library.update { Playlists.add(it, id, ids) }; done() },
+                onNew = { n -> val nid = library.newFolderId(); library.update { Playlists.create(it, nid, n, ids, now()) }; done() }, onClose = close)
+            Bulk.TAG -> ChooseDialog(stringResource(R.string.pick_tag_title), library.lib.tagDefs.filter { !it.hidden }.map { it.id to it.name(prefs.lang) }, { t -> library.update { it.addTagToSongs(ids.toSet(), t) }; done() }, close)
+            Bulk.FOLDER -> ChooseDialog(stringResource(R.string.pick_folder_title), listOf("" to ctx.getString(R.string.folder_none)) + library.lib.folders.map { it.id to "📁 " + it.name },
+                { f -> library.update { l -> ids.fold(l) { a, v -> a.move(v, f.ifEmpty { null }) } }; done() }, close)
+            Bulk.DELETE -> ConfirmDialog(stringResource(R.string.bulk_delete_confirm, ids.size), stringResource(R.string.bulk_delete), { library.update { l -> ids.fold(l) { a, v -> a.remove(v) } }; done() }, close)
+            else -> {}
+        }
+    }
+    if (newListDialog) NameDialog(stringResource(R.string.pl_new), stringResource(R.string.pl_new_name_hint), "", stringResource(R.string.pl_create), { n -> val id = library.newFolderId(); library.update { Playlists.create(it, id, n, emptyList(), now()) }; madeList(id, n) }) { newListDialog = false }
+    if (tagListDialog) TagPlaylistDialog(library.lib.tagDefs, prefs.lang, { tags, all -> library.lib.list(View.All, "", now(), tagFilter = tags, matchAll = all).size },
+        { n, tags, all -> val id = library.newFolderId(); library.update { l -> Playlists.create(l, id, n, l.list(View.All, "", now(), tagFilter = tags, matchAll = all).map { it.videoId }, now(), origin = "tags") }; madeList(id, n) }) { tagListDialog = false }
+    if (clearHistoryAsk) ConfirmDialog(stringResource(R.string.hist_clear_confirm), stringResource(R.string.hist_clear), { setHistory(history.clear()); say(R.string.hist_cleared) }) { clearHistoryAsk = false }
     if (showWhatsNew) {
         AlertDialog(
             onDismissRequest = { showWhatsNew = false; prefs.lastSeenVersion = BuildConfig.VERSION_NAME },
