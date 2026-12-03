@@ -46,6 +46,16 @@ import com.ohadsam.osmusic.ui.OsMusicTheme
 import com.ohadsam.osmusic.ui.SettingsScreen
 import com.ohadsam.osmusic.update.UpdateSource
 import com.ohadsam.osmusic.update.Updater
+import com.ohadsam.osmusic.core.playlist.Playlists
+import com.ohadsam.osmusic.core.playlist.Selection
+import com.ohadsam.osmusic.core.search.GlobalAction
+import com.ohadsam.osmusic.core.search.GlobalSearch
+import com.ohadsam.osmusic.core.search.SearchHistory
+import com.ohadsam.osmusic.ui.GlobalSearchScreen
+import com.ohadsam.osmusic.ui.PlaylistActions
+import com.ohadsam.osmusic.ui.PlaylistScreen
+import com.ohadsam.osmusic.ui.PlaylistsActions
+import com.ohadsam.osmusic.ui.PlaylistsScreen
 import org.junit.Rule
 import org.junit.Test
 
@@ -153,5 +163,29 @@ class ScreenshotsTest {
     @Test fun libraryEmpty() = shoot("library-empty") { LibraryScreen(Library(), LibraryFilter(), 0L, null, store.lang, LibraryActions()) }
     @Test fun libraryByTag() = shoot("library-tags") {
         LibraryScreen(sampleLibrary(), LibraryFilter(tags = setOf("independence", "hebrew"), matchAll = false), 1_767_100_000_000L, null, store.lang, LibraryActions())
+    }
+    private fun listLib() = sampleLibrary().let { l -> Playlists.create(Playlists.create(l, "p1", if (store.lang == "he") "נסיעה ארוכה" else "Road trip", l.songs.map { it.videoId }, 1_767_000_400_000L), "p2", if (store.lang == "he") "מיקס הפתעה" else "Surprise mix", l.songs.take(2).map { it.videoId }, 1_767_000_500_000L, temp = true, origin = "surprise") }
+    @Test fun playlists() = shoot("playlists") { PlaylistsScreen(listLib(), PlaylistsActions()) }
+    @Test fun playlistsEmpty() = shoot("playlists-empty") { PlaylistsScreen(Library(), PlaylistsActions()) }
+    @Test fun playlistDetail() = shoot("playlist") { val l = listLib(); PlaylistScreen(l, l.playlist("p1")!!, "dQw4w9WgXcQ", Selection(), {}, PlaylistActions()) }
+    @Test fun playlistSelecting() = shoot("playlist-select") { val l = listLib(); PlaylistScreen(l, l.playlist("p1")!!, null, Selection(setOf("dQw4w9WgXcQ", "aaaaaaaaaaa"), true), {}, PlaylistActions()) }
+    @Test fun playlistTemp() = shoot("playlist-temp") { val l = listLib(); PlaylistScreen(l, l.playlist("p2")!!, null, Selection(), {}, PlaylistActions()) }
+    @Test fun globalSearch() = shoot("global-search") {
+        val l = listLib(); val h = SearchHistory().record("שלום חנוך", 1, "yt")
+        val acts = listOf(GlobalAction("settings", if (store.lang == "he") "הגדרות" else "Settings", if (store.lang == "he") "הגדרות" else "Settings", "settings הגדרות"))
+        val q = if (store.lang == "he") "ה" else "s"
+        GlobalSearchScreen(q, {}, GlobalSearch.run(l, h, acts, q, store.lang), h.recent("yt"), {}, {})
+    }
+    @Test fun globalSearchEmpty() = shoot("global-search-empty") { GlobalSearchScreen("", {}, emptyList(), SearchHistory().record("שלום חנוך", 1, "yt").record("queen", 2, "yt").recent("yt"), {}, {}) }
+    @Test fun youtubeHistory() = shoot("youtube-history") {
+        val h = SearchHistory().record("שלום חנוך", 1, "yt").record("queen", 2, "yt").record("queen", 3, "yt")
+        YouTubeScreen("", {}, emptyList(), false, null, PlayerUi(), emptySet(), SearchSort.NEWEST, {}, "", {}, {}, { _, _ -> }, {}, {}, recent = h.recent("yt"), often = h.frequent("yt"))
+    }
+    @Test fun youtubeLocal() = shoot("youtube-local") {
+        YouTubeScreen(if (store.lang == "he") "יום הולדת" else "birthday", {}, emptyList(), false, null, PlayerUi(), emptySet(), SearchSort.NEWEST, {}, "", {}, {}, { _, _ -> }, {}, {}, local = sampleLibrary().songs.takeLast(2))
+    }
+    @Test fun libraryFilter() = shoot("library-select") {
+        val l = sampleLibrary()
+        LibraryScreen(l, LibraryFilter(), 1_767_100_000_000L, null, store.lang, LibraryActions(sel = Selection(setOf(l.songs[0].videoId, l.songs[1].videoId), true)))
     }
 }
