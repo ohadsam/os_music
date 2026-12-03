@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.11.1
+- The dancer in the player widget now dances while music plays: a new frame every 1.5 s and a new dance (bounce, sway, groove) every 6 s, only while the screen is on (nothing runs with the screen off or when nothing plays). It is a calm slow dance, not smooth animation: a widget cannot animate.
+
 ## 0.11.0
 - Notification (and lock screen): play/pause, next, volume down, volume up and **Close** (stops and removes the player completely), for songs and radio alike; songs also show a small "Next: ..." line under the title. The volume buttons change the phone's music volume and show the system volume panel (a notification cannot hold a slider).
 - The remove button of a search-history chip is now its own 44 dp button (found by the new UI behaviour tests; the old one was too small to tap).

@@ -25,6 +25,8 @@ class WidgetSnapshotTest {
     }
     @Test fun poseRestsWhilePausedAndStaysInRange() {
         assertEquals(Anim.IDLE to 0, WidgetSnapshot.pose(false, 123456789))
-        for (t in 0L..400_000L step 7_000) { val (a, f) = WidgetSnapshot.pose(true, t); assertEquals(Anim.BOUNCE, a); assertTrue(f in 0..3) }
+        val seen = HashSet<Anim>(); val frames = HashSet<Int>()
+        for (t in 0L..60_000L step 500) { val (a, f) = WidgetSnapshot.pose(true, t); seen += a; frames += f; assertTrue(f in 0..7) }
+        assertEquals(setOf(Anim.BOUNCE, Anim.SWAY, Anim.GROOVE), seen); assertEquals(8, frames.size)
     }
 }

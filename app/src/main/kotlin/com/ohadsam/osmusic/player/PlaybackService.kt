@@ -29,7 +29,11 @@ import androidx.media3.session.MediaSessionService
 import com.ohadsam.osmusic.Prefs
 import com.ohadsam.osmusic.R
 import com.ohadsam.osmusic.core.widget.WidgetSnapshot
+import com.ohadsam.osmusic.widget.updatePlayerWidget
 import com.ohadsam.osmusic.widget.updateWidgets
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import android.os.PowerManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -56,6 +60,16 @@ class PlaybackService : MediaSessionService() {
         val line = WidgetSnapshot(item?.mediaId.orEmpty(), title, sub, playing).encode()
         val prefs = Prefs(this)
         if (prefs.widgetSnap != line) { prefs.widgetSnap = line; scope.launch { runCatching { updateWidgets(applicationContext) }.onFailure { AppLog.w("widget", "redraw failed: ${it.message}") } } }
+    }
+
+    private var dancing: Job? = null
+
+    /** While music plays and the screen is on, the widget dancer steps to its next frame every [WidgetSnapshot.FRAME_MS]; nothing runs otherwise. */
+    private fun syncDancing(p: Player) {
+        if (p.isPlaying && dancing == null) dancing = scope.launch {
+            val pm = getSystemService(PowerManager::class.java)
+            while (true) { delay(WidgetSnapshot.FRAME_MS); if (pm?.isInteractive == true) runCatching { updatePlayerWidget(applicationContext) } }
+        } else if (!p.isPlaying) { dancing?.cancel(); dancing = null }
     }
 
     override fun onCreate() {
@@ -88,7 +102,7 @@ class PlaybackService : MediaSessionService() {
             override fun onPlayerError(error: PlaybackException) = AppLog.e("player", "error ${error.errorCodeName}: ${error.message}")
             override fun onIsPlayingChanged(isPlaying: Boolean) = AppLog.d("player", if (isPlaying) "playing" else "not playing")
             override fun onPlaybackStateChanged(state: Int) = AppLog.d("player", "state $state")
-            override fun onEvents(player: Player, events: Player.Events) = pushWidget(player)
+            override fun onEvents(player: Player, events: Player.Events) { pushWidget(player); syncDancing(player) }
         })
         setMediaNotificationProvider(AppNotificationProvider(this))
         session = MediaSession.Builder(this, player).setCustomLayout(NotifCommands.layout(this)).setCallback(object : MediaSession.Callback {

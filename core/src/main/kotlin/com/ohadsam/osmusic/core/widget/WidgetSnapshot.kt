@@ -20,8 +20,12 @@ data class WidgetSnapshot(val mediaId: String = "", val title: String = "", val 
             return WidgetSnapshot(mediaId = p[3], title = p[4], subtitle = p.drop(5).joinToString(" "), playing = p[2] == "1")
         }
 
-        /** A widget cannot animate smoothly, so it shows one pose: at rest while paused, a lively frame (changes about every 20 s of wall clock, i.e. whenever the widget redraws) while playing. */
+        /** How often the dancer in the player widget changes frame while music plays (a widget cannot animate smoothly, so this is a slow, calm dance). */
+        const val FRAME_MS = 1_500L
+        private val CYCLE = listOf(Anim.BOUNCE, Anim.SWAY, Anim.GROOVE)
+
+        /** At rest while paused; while playing it cycles bounce, sway, groove (a new dance every 6 s) and steps through the 8 frames of the sheet every [FRAME_MS]. */
         fun pose(playing: Boolean, nowMs: Long): Pair<Anim, Int> =
-            if (!playing) Anim.IDLE to 0 else Anim.BOUNCE to ((nowMs / 20_000) % 4).toInt()
+            if (!playing) Anim.IDLE to 0 else CYCLE[((nowMs / 6_000) % CYCLE.size).toInt()] to ((nowMs / FRAME_MS) % 8).toInt()
     }
 }

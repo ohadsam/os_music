@@ -61,6 +61,9 @@ private val Cyan = Color(0xFF22D3EE); private val Ink = Color(0xFFF4F1FF); priva
 /** Redraws both widgets (called by the playback service when the player changes). */
 suspend fun updateWidgets(ctx: Context) { RadioWidget().updateAll(ctx); PlayerWidget().updateAll(ctx) }
 
+/** Only the player widget (its dancer steps to the next frame); the radio widget has nothing that moves. */
+suspend fun updatePlayerWidget(ctx: Context) = PlayerWidget().updateAll(ctx)
+
 // ---- actions (run when a widget is tapped; they talk to the playback service through a short-lived MediaController)
 private val STATION = ActionParameters.Key<String>("station")
 private val CMD = ActionParameters.Key<String>("cmd")
@@ -146,10 +149,15 @@ class PlayerWidget : GlanceAppWidget() {
     }
 }
 
+/** The last decoded sprite sheets (a dance is redrawn every 1.5 s, so decoding the sheet each time would waste battery). */
+private val sheets = android.util.LruCache<String, Bitmap>(3)
+
 private fun poseBitmap(ctx: Context, dancer: String, snap: WidgetSnapshot): Bitmap? = runCatching {
     val (anim, frame) = WidgetSnapshot.pose(snap.playing, System.currentTimeMillis())
-    val sheet = ctx.assets.open(Dancers.sprite(dancer, anim)).use { BitmapFactory.decodeStream(it) }
-    Bitmap.createBitmap(sheet, (frame % 4) * 256, (frame / 4) * 256, 256, 256).also { if (it !== sheet) sheet.recycle() }
+    val path = Dancers.sprite(dancer, anim)
+    val sheet = sheets.get(path) ?: ctx.assets.open(path).use { BitmapFactory.decodeStream(it) }.also { sheets.put(path, it) }
+    val cell = Bitmap.createBitmap(sheet, (frame % 4) * 256, (frame / 4) * 256, 256, 256)
+    Bitmap.createScaledBitmap(cell, 160, 160, true).also { if (it !== cell) cell.recycle() }
 }.onFailure { AppLog.w("widget", "pose not loaded: ${it.message}") }.getOrNull()
 
 @Composable
