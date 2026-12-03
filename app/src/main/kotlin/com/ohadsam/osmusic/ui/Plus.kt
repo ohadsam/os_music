@@ -193,6 +193,7 @@ private fun PlaylistSort.label() = when (this) {
 fun PlaylistScreen(lib: Library, p: Playlist, playingId: String?, sel: Selection, onSel: (Selection) -> Unit, a: PlaylistActions) {
     val songs = lib.playlistSongs(p.id)
     val visible = songs.map { it.videoId }
+    val chosen = sel.keepVisible(visible).ids
     var menu by remember { mutableStateOf(false) }
     var sortMenu by remember { mutableStateOf(false) }
     var reorder by remember { mutableStateOf(false) }
@@ -201,7 +202,6 @@ fun PlaylistScreen(lib: Library, p: Playlist, playingId: String?, sel: Selection
     var extract by remember { mutableStateOf(false) }
     val sec = songs.sumOf { it.durationSec }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        val chosen = sel.keepVisible(visible).ids
         if (sel.active) SelectionBar(sel.keepVisible(visible), visible, listOf("remove" to stringResource(R.string.pl_remove), "extract" to stringResource(R.string.pl_extract), "other" to stringResource(R.string.bulk_playlist), "tag" to stringResource(R.string.bulk_tag)), onSel) { k ->
             when (k) { "remove" -> { a.onRemove(chosen); onSel(sel.exit()) }; "extract" -> extract = true; "other" -> a.onAddToOther(chosen); "tag" -> a.onTag(chosen) }
         } else Row(verticalAlignment = Alignment.CenterVertically) {
