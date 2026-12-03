@@ -85,6 +85,8 @@ jobs:
     name: Screenshots (Paparazzi, he/en, dark/light)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -98,6 +100,14 @@ jobs:
           path: app/src/test/snapshots/images/
           retention-days: 30
           if-no-files-found: error
+      # Also keep the latest images on a branch so they can be read without downloading the artifact (the branch holds nothing else).
+      - name: Publish images to branch ci-screenshots (main only)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          D=$(mktemp -d); cp app/src/test/snapshots/images/*.png "$D"/
+          cd "$D" && git init -q -b ci-screenshots && git add . \
+            && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "screenshots of ${GITHUB_SHA}" \
+            && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ci-screenshots
 
   release:
     name: Publish latest APK
