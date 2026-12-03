@@ -29,13 +29,10 @@ import com.ohadsam.osmusic.ui.NowPlayingScreen
 import com.ohadsam.osmusic.ui.DancerSprite
 import com.ohadsam.osmusic.ui.EqualizerBars
 import com.ohadsam.osmusic.core.dance.Anim
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.ohadsam.osmusic.ui.PlayerActions
 import com.ohadsam.osmusic.ui.YouTubeScreen
