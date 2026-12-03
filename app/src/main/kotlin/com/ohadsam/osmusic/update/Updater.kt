@@ -17,7 +17,7 @@ import java.net.URL
 import java.security.MessageDigest
 
 /** In-app update: find the latest GitHub release, download os-music.apk, verify (sha256, package, versionCode, same signature), install as an UPDATE. Decisions live in [UpdateMath]. */
-class Updater(context: Context) {
+class Updater(context: Context) : UpdateSource {
     private val ctx = context.applicationContext
 
     sealed interface Check {
@@ -26,7 +26,7 @@ class Updater(context: Context) {
         data class Failed(val message: String) : Check
     }
 
-    suspend fun check(): Check = withContext(Dispatchers.IO) {
+    override suspend fun check(): Check = withContext(Dispatchers.IO) {
         try {
             val json = JSONObject(httpText(UpdateMath.LATEST_API))
             val version = UpdateMath.versionFromTitle(json.optString("name")) ?: return@withContext Check.Failed("no version in release")
@@ -47,7 +47,7 @@ class Updater(context: Context) {
     }
 
     /** Returns null when the installer was started, or a short error text. [onProgress] gets 0..100, [onVerifying] is called before the checks. */
-    suspend fun downloadAndInstall(a: Check.Available, onProgress: (Int) -> Unit, onVerifying: () -> Unit): String? = withContext(Dispatchers.IO) {
+    override suspend fun downloadAndInstall(a: Check.Available, onProgress: (Int) -> Unit, onVerifying: () -> Unit): String? = withContext(Dispatchers.IO) {
         try {
             val expected = UpdateMath.parseSha(httpText(a.shaUrl)) ?: return@withContext "bad checksum file"
             val file = File(ctx.cacheDir, UpdateMath.APK_NAME)
@@ -122,5 +122,5 @@ class Updater(context: Context) {
         }
     }
 
-    fun canInstall(): Boolean = ctx.packageManager.canRequestPackageInstalls()
+    override fun canInstall(): Boolean = ctx.packageManager.canRequestPackageInstalls()
 }

@@ -81,9 +81,27 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
+  screenshots:
+    name: Screenshots (Paparazzi, he/en, dark/light)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Render every screen
+        run: ./gradlew recordPaparazziDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: app/src/test/snapshots/images/
+          retention-days: 30
+          if-no-files-found: error
+
   release:
     name: Publish latest APK
-    needs: [checks, android]
+    needs: [checks, android, screenshots]
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 10

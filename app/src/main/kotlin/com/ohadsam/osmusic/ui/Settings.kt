@@ -17,15 +17,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.ohadsam.osmusic.Prefs
+import com.ohadsam.osmusic.SettingsStore
 import com.ohadsam.osmusic.R
 import com.ohadsam.osmusic.core.share.ShareText
+import com.ohadsam.osmusic.update.UpdateSource
 import com.ohadsam.osmusic.update.Updater
 import kotlinx.coroutines.launch
 
 /** Settings: language, appearance, updates (check + install + automatic daily check), share the app. */
 @Composable
-fun SettingsScreen(prefs: Prefs, updater: Updater, pending: Updater.Check.Available?, onLanguage: (String) -> Unit, onTheme: (String) -> Unit) {
+fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater.Check.Available?, onLanguage: (String) -> Unit, onTheme: (String) -> Unit) {
     val ctx = LocalContext.current
     var theme by remember { mutableStateOf(prefs.theme) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -48,7 +49,7 @@ fun SettingsScreen(prefs: Prefs, updater: Updater, pending: Updater.Check.Availa
 }
 
 @Composable
-private fun UpdateSection(prefs: Prefs, updater: Updater, pending: Updater.Check.Available?) {
+private fun UpdateSection(prefs: SettingsStore, updater: UpdateSource, pending: Updater.Check.Available?) {
     val scope = rememberCoroutineScope()
     var available by remember { mutableStateOf(pending) }
     var status by remember { mutableStateOf("") }

@@ -18,10 +18,11 @@ No Android SDK in the sandbox. Pure logic: `./gradlew :core:test --no-daemon --m
 ## File map
 - `version.json` single version source; `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradlew`; `keystore/os-music-release.jks` committed signing key (see RELEASING).
 - `core/` (pure Kotlin): `core/src/main/kotlin/com/ohadsam/osmusic/core/update/UpdateMath.kt` update rules; `.../core/share/ShareText.kt` share texts; tests `UpdateMathTest.kt`, `ShareTextTest.kt`.
-- `app/`: `OsMusicApp.kt` application; `MainActivity.kt` single activity + language; `LocaleHelper.kt` locale + layout direction; `Prefs.kt` device preferences; `update/Updater.kt` check/download/verify/install; `update/InstallReceiver.kt` installer status; `ui/Theme.kt` tokens; `ui/Common.kt` shared widgets; `ui/Root.kt` navigation + daily check + What's New; `ui/Home.kt`, `ui/Settings.kt`, `ui/Guide.kt`, `ui/About.kt` screens; `res/values*/strings.xml` he/en; `AndroidManifest.xml`.
+- `app/`: `OsMusicApp.kt` application; `MainActivity.kt` single activity + language; `LocaleHelper.kt` locale + layout direction; `Prefs.kt` device preferences; `update/Updater.kt` check/download/verify/install; `update/UpdateSource.kt` updater interface (fakeable); `update/InstallReceiver.kt` installer status; `ui/Theme.kt` tokens; `ui/Common.kt` shared widgets; `ui/Root.kt` navigation + daily check + What's New; `ui/Home.kt`, `ui/Settings.kt`, `ui/Guide.kt`, `ui/About.kt` screens; `res/values*/strings.xml` he/en; `AndroidManifest.xml`.
 - `design/os-music-kit-v1/` untouched ChatGPT brand kit (MANIFEST.json, VALIDATION.md); `scripts/make-icons.mjs` renders launcher/splash/logo PNGs from it into `app/src/main/res/drawable-nodpi/`; `tests/art.test.js` art budget + existence.
 - `scripts/bump-version.mjs` version bump; `scripts/static-checks.mjs` repo guards; `tests/docs.test.js`, `tests/version.test.js`.
-- `.github/workflows/ci.yml` checks + Android + release.
+- `app/src/test/kotlin/com/ohadsam/osmusic/ScreenshotsTest.kt` Paparazzi screenshots of every screen (he/en x dark/light) -> CI artifact `screenshots`.
+- `.github/workflows/ci.yml` checks + Android + screenshots + release.
 
 ## Working rules (short)
 Release checklist for every change; docs current in the same change; new strings in `values/` and `values-he/`; new permission = manifest comment + permissions screen row + both languages + test; never rotate the signing key; `applicationId` never changes.
