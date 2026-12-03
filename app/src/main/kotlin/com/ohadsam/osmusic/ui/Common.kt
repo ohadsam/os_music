@@ -3,7 +3,14 @@ package com.ohadsam.osmusic.ui
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
+import com.ohadsam.osmusic.R
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
@@ -49,3 +56,25 @@ fun shareChooser(ctx: android.content.Context, text: String) =
 /** "Open on YouTube": a plain link the person taps (the YouTube app if installed, else the browser). */
 fun openOnYouTube(ctx: android.content.Context, id: String) =
     try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(com.ohadsam.osmusic.core.youtube.YouTubeLink.watchUrl(id)))) } catch (_: Exception) {}
+
+/** The illustrated empty/error scenes (ChatGPT art, dark and light versions). */
+enum class Scene { Library, Search, Offline, YouTube, Radio, Schedule }
+
+private fun Scene.res(dark: Boolean): Int = when (this) {
+    Scene.Library -> if (dark) R.drawable.scene_library_dark else R.drawable.scene_library_light
+    Scene.Search -> if (dark) R.drawable.scene_search_dark else R.drawable.scene_search_light
+    Scene.Offline -> if (dark) R.drawable.scene_offline_dark else R.drawable.scene_offline_light
+    Scene.YouTube -> if (dark) R.drawable.scene_youtube_dark else R.drawable.scene_youtube_light
+    Scene.Radio -> if (dark) R.drawable.scene_radio_dark else R.drawable.scene_radio_light
+    Scene.Schedule -> if (dark) R.drawable.scene_schedule_dark else R.drawable.scene_schedule_light
+}
+
+/** A friendly picture with a short kind sentence under it. The picture is decoration; the sentence says what is going on. */
+@Composable
+fun EmptyState(scene: Scene, text: String, modifier: Modifier = Modifier) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    Column(modifier.fillMaxWidth(), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Image(painterResource(scene.res(dark)), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().widthIn(max = 420.dp).clip(RoundedCornerShape(20.dp)))
+        Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+    }
+}

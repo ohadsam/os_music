@@ -9,6 +9,9 @@ interface SettingsStore {
     var autoUpdateCheck: Boolean
     var lastUpdateCheck: Long
     var keepScreenOn: Boolean
+    /** "auto" (a dancer per song) | beanie | noodle | pip | boxy | "off" */
+    var dancer: String
+    var visualizer: Boolean
 }
 
 /** Per-device preferences (language, theme, update bookkeeping). The only thing stored in P0; never leaves the phone. */
@@ -35,6 +38,14 @@ class Prefs(context: Context) : SettingsStore {
     override var keepScreenOn: Boolean
         get() = sp.getBoolean("keep_screen_on", false)
         set(v) { sp.edit().putBoolean("keep_screen_on", v).apply() }
+
+    override var dancer: String
+        get() = sp.getString("dancer", "auto").let { if (it == "off" || it in com.ohadsam.osmusic.core.dance.Dancers.ids) it!! else "auto" }
+        set(v) { sp.edit().putString("dancer", v).apply() }
+
+    override var visualizer: Boolean
+        get() = sp.getBoolean("visualizer", true)
+        set(v) { sp.edit().putBoolean("visualizer", v).apply() }
 
     /** "Remember where I was": one encoded line (rules in :core ResumeSnapshot). */
     var resume: String

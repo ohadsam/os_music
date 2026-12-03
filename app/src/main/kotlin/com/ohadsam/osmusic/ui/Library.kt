@@ -72,7 +72,7 @@ fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideo
             }
         }
         if (songs.isEmpty()) {
-            Text(stringResource(if (lib.songs.isEmpty()) R.string.lib_empty else R.string.lib_none), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            EmptyState(if (lib.songs.isEmpty()) Scene.Library else Scene.Search, stringResource(if (lib.songs.isEmpty()) R.string.lib_empty else R.string.lib_none))
         } else LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(songs, key = { it.videoId }) { s ->
                 val mine = s.videoId == playingVideoId

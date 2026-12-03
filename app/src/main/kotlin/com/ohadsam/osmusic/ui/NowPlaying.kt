@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ohadsam.osmusic.R
 import com.ohadsam.osmusic.core.youtube.TrackText
+import com.ohadsam.osmusic.player.PlayState
 import com.ohadsam.osmusic.player.PlayerUi
 
 /** Callbacks of the full player, grouped so the screen (and its screenshot test) stays easy to call. */
@@ -29,15 +30,18 @@ class PlayerActions(
 
 /** The full player. Songs get seek/skip/speed/shuffle/repeat; radio shows the essentials only. */
 @Composable
-fun NowPlayingScreen(player: PlayerUi, positionMs: Long, durationMs: Long, volume: Float, saved: Boolean, actions: PlayerActions, onBack: () -> Unit) {
+fun NowPlayingScreen(
+    player: PlayerUi, positionMs: Long, durationMs: Long, volume: Float, saved: Boolean, actions: PlayerActions, onBack: () -> Unit,
+    stage: @Composable () -> Unit = { Image(painterResource(R.drawable.logo_symbol), contentDescription = null, modifier = Modifier.size(140.dp)) },
+) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack, Modifier.heightIn(min = 48.dp)) { Text("‹ " + stringResource(R.string.back)) }
         }
-        Image(painterResource(R.drawable.logo_symbol), contentDescription = null, modifier = Modifier.size(140.dp))
+        if (player.state == PlayState.ERROR && player.error == "YT_BLOCKED") EmptyState(Scene.YouTube, stringResource(R.string.player_yt_blocked)) else stage()
         Text(player.title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, maxLines = 3)
         val sub = if (player.isSong) player.artist else stateText(player)
-        if (sub.isNotEmpty()) Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        if (sub.isNotEmpty() && !(player.state == PlayState.ERROR && player.error == "YT_BLOCKED")) Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         if (player.isSong) {
             var drag by remember { mutableStateOf<Float?>(null) }
@@ -53,13 +57,13 @@ fun NowPlayingScreen(player: PlayerUi, positionMs: Long, durationMs: Long, volum
             if (player.isSong) {
                 Glyph("⇄", stringResource(R.string.cd_shuffle), actions.shuffle, on = player.shuffle)
                 Glyph("⏮", stringResource(R.string.cd_previous), actions.previous, enabled = player.hasPrevious)
-                Glyph("↺10", stringResource(R.string.cd_back10), actions.back10)
+                IconGlyph(R.drawable.ic_rewind10, "10", stringResource(R.string.cd_back10), actions.back10)
             }
             BigGlyph(if (player.isPlaying) "❚❚" else "▶", stringResource(if (player.isPlaying) R.string.cd_pause else R.string.cd_play), actions.toggle)
             if (player.isSong) {
-                Glyph("30↻", stringResource(R.string.cd_forward30), actions.forward30)
+                IconGlyph(R.drawable.ic_forward30, "30", stringResource(R.string.cd_forward30), actions.forward30)
                 Glyph("⏭", stringResource(R.string.cd_next), actions.next, enabled = player.hasNext)
-                Glyph(when (player.repeat) { 2 -> "🔂"; else -> "🔁" }, stringResource(R.string.cd_repeat), actions.repeat, on = player.repeat != 0)
+                IconGlyph(if (player.repeat == 2) R.drawable.ic_repeat_one else R.drawable.ic_repeat, null, stringResource(R.string.cd_repeat), actions.repeat, on = player.repeat != 0)
             }
         }
         }
@@ -79,6 +83,18 @@ fun NowPlayingScreen(player: PlayerUi, positionMs: Long, durationMs: Long, volum
 private fun Glyph(text: String, description: String, onClick: () -> Unit, on: Boolean = false, enabled: Boolean = true) {
     TextButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(52.dp).semantics { contentDescription = description }, contentPadding = PaddingValues(0.dp)) {
         Text(text, style = MaterialTheme.typography.titleMedium, color = if (on) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+/** A vector icon button (>= 52 dp) with an optional small number under the icon; mirrored buttons never need mirroring because the player row is forced left-to-right. */
+@Composable
+private fun IconGlyph(icon: Int, label: String?, description: String, onClick: () -> Unit, on: Boolean = false) {
+    val tint = if (on) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface
+    TextButton(onClick = onClick, modifier = Modifier.size(52.dp).semantics { contentDescription = description }, contentPadding = PaddingValues(0.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(painterResource(icon), contentDescription = null, tint = tint, modifier = Modifier.size(26.dp))
+            if (label != null) Text(label, style = MaterialTheme.typography.labelSmall, color = tint)
+        }
     }
 }
 

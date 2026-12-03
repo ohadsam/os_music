@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+- P4a: a dancer and an equalizer on the player screen. The audio chain has a small "beat tap" (only analyses while the player screen is visible and a song plays) that feeds a 12-band spectrum and a beat/tempo detector (all pure logic in `:core`). The dancer (Beanie, Noodle, Pip, Boxy; one per song by default, or the chosen one) picks a loop to fit the tempo (sway, bounce, groove, hype; idle when paused) and steps on the beat, at most 8 frames a second. Settings: Dancer and equalizer. Still frame when the phone has animations off.
+- The 32 ChatGPT dance sheets are keyed and aligned into 256 px sprite sheets (`scripts/make-dancers.py`, about 3.3 MB). Back 10 / forward 30 / repeat / repeat-one now use the vector icons from the kit.
+- Illustrated empty/error pictures: empty library (Pip), nothing found (Noodle), no connection (Boxy), YouTube refused (Beanie), no stations (Beanie). The schedule picture waits for P6.
+- Guide section 12. Not done in P4a: the new theme/animations polish, widgets (P5), scheduling (P6).
+
 ## 0.6.1
 - When YouTube refuses to give a song's audio ("confirm you are not a bot"), the player now says so in plain words and points to Open on YouTube. The canary tells a refused address (skipped) from a broken search (red).
 

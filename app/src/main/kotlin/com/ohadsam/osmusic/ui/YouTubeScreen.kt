@@ -41,7 +41,7 @@ fun YouTubeScreen(
             loading -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp); Text(stringResource(R.string.yt_searching))
             }
-            message != null -> Text(stringResource(message), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            message != null -> EmptyState(if (message == R.string.yt_failed) Scene.Offline else Scene.Search, stringResource(message))
             results.isEmpty() -> Text(stringResource(R.string.yt_intro), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {

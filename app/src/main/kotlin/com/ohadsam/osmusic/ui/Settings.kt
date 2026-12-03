@@ -44,6 +44,17 @@ fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater
             }
             Text(stringResource(R.string.keep_screen_on_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        SectionCard(stringResource(R.string.settings_dancer)) {
+            var dancer by remember { mutableStateOf(prefs.dancer) }
+            var vis by remember { mutableStateOf(prefs.visualizer) }
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.visualizer_on), Modifier.weight(1f))
+                Switch(checked = vis, onCheckedChange = { vis = it; prefs.visualizer = it })
+            }
+            ChoiceRow(listOf("auto" to stringResource(R.string.dancer_auto), "off" to stringResource(R.string.dancer_off)), dancer) { dancer = it; prefs.dancer = it }
+            ChoiceRow(listOf("beanie" to "Beanie", "noodle" to "Noodle", "pip" to "Pip", "boxy" to "Boxy"), dancer) { dancer = it; prefs.dancer = it }
+            Text(stringResource(R.string.dancer_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         PermissionsSection(permissions)
         UpdateSection(prefs, updater, pending)
         SectionCard(stringResource(R.string.settings_help)) {

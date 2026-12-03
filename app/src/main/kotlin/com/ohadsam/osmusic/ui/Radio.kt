@@ -27,7 +27,7 @@ fun RadioScreen(stations: List<RadioStation>, lang: String, player: PlayerUi, on
         }
         Text(stringResource(R.string.radio_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (stations.isEmpty()) {
-            Text(stringResource(R.string.radio_none), style = MaterialTheme.typography.bodyLarge)
+            EmptyState(Scene.Radio, stringResource(R.string.radio_none))
         } else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(stations, key = { it.id }) { st ->
                 val mine = player.mediaId == "radio:${st.id}"

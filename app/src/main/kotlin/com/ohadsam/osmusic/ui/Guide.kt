@@ -17,7 +17,7 @@ fun GuideScreen() {
     val sections = listOf(
         R.string.guide_1_title to R.string.guide_1_body, R.string.guide_2_title to R.string.guide_2_body,
         R.string.guide_3_title to R.string.guide_3_body, R.string.guide_4_title to R.string.guide_4_body,
-        R.string.guide_5_title to R.string.guide_5_body, R.string.guide_6_title to R.string.guide_6_body, R.string.guide_7_title to R.string.guide_7_body, R.string.guide_8_title to R.string.guide_8_body, R.string.guide_9_title to R.string.guide_9_body, R.string.guide_10_title to R.string.guide_10_body, R.string.guide_11_title to R.string.guide_11_body,
+        R.string.guide_5_title to R.string.guide_5_body, R.string.guide_6_title to R.string.guide_6_body, R.string.guide_7_title to R.string.guide_7_body, R.string.guide_8_title to R.string.guide_8_body, R.string.guide_9_title to R.string.guide_9_body, R.string.guide_10_title to R.string.guide_10_body, R.string.guide_11_title to R.string.guide_11_body, R.string.guide_12_title to R.string.guide_12_body,
     )
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(R.string.guide_title), style = MaterialTheme.typography.headlineSmall)

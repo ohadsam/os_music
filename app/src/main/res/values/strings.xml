@@ -43,7 +43,8 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• Songs from the phone: add your own audio files to the library; they play, get tagged and filed like the rest.</string>
+    <string name="whatsnew_body">• A dancer and an equalizer on the player screen that move to the beat of the music (pick the dancer in Settings, or switch them off).
+• New buttons for back 10 / forward 30 / repeat, and friendly pictures when a list is empty or something goes wrong.</string>
     <string name="whatsnew_ok">Got it</string>
     <string name="guide_title">How to use OS Music</string>
     <string name="guide_1_title">Getting started</string>
@@ -182,4 +183,11 @@
     <string name="guide_11_title">Songs from the phone</string>
     <string name="guide_11_body">In My library press Add songs from this phone and pick audio files (several at once). They get names from their tags or file names, are tagged and filed like any other song, and play with the screen off. A 📱 marks them. Nothing is copied: the app only remembers where each file is. If you move or delete a file it stops playing; remove it from the library.</string>
     <string name="player_yt_blocked">YouTube is not letting the app play this song right now. Try again later, or tap Open on YouTube.</string>
+    <string name="settings_dancer">Dancer and equalizer</string>
+    <string name="visualizer_on">Show the equalizer and dancer while playing</string>
+    <string name="dancer_auto">Surprise me</string>
+    <string name="dancer_off">Off</string>
+    <string name="dancer_hint">The dancer follows the music\'s beat on the player screen. It only moves while a song plays and the screen is on, and never flashes.</string>
+    <string name="guide_12_title">Dancer and equalizer</string>
+    <string name="guide_12_body">On the player screen a little dancer and an equalizer move to the beat. The dancer picks a calmer or livelier dance to match the tempo, and a new song usually brings a new dancer (Beanie, Noodle, Pip or Boxy). In Settings, Dancer and equalizer: choose one dancer, surprise me, or off, and switch the equalizer off. They only move while a song plays and the screen is on, never flash, and stand still if the phone is set to no animations.</string>
 </resources>

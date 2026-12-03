@@ -12,3 +12,4 @@
 10. **My library and folders** - Save a song (search or player); Home -> My library: Recent, Favorites, Most played, folders. Heart = favorite; the three dots rename (suggestions, original name), move, share, remove. Moving a song teaches the artist's folder.
 11. **Tags** - Songs are tagged automatically by name (birthday, holidays, kids, style...), searchable in Hebrew and English; filter with the tag chips; edit a song's tags in its menu; Tags button manages your own.
 12. **Songs from the phone** - My library -> Add songs from this phone: pick audio files; they are tagged/filed like the rest; 📱 marks them; nothing is copied.
+13. **Dancer and equalizer** - the player screen shows a dancer and an equalizer that follow the beat; Settings -> Dancer and equalizer: pick a dancer, surprise me, or off; the equalizer has its own switch. They move only while a song plays and the screen is on.

@@ -26,6 +26,17 @@ import com.ohadsam.osmusic.ui.MiniPlayer
 import com.ohadsam.osmusic.ui.PermRow
 import com.ohadsam.osmusic.ui.RadioScreen
 import com.ohadsam.osmusic.ui.NowPlayingScreen
+import com.ohadsam.osmusic.ui.DancerSprite
+import com.ohadsam.osmusic.ui.EqualizerBars
+import com.ohadsam.osmusic.core.dance.Anim
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.ohadsam.osmusic.ui.PlayerActions
 import com.ohadsam.osmusic.ui.YouTubeScreen
 import com.ohadsam.osmusic.ui.LibraryScreen
@@ -48,7 +59,7 @@ class ScreenshotsTest {
     @get:Rule val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5, theme = "android:Theme.Material.Light.NoActionBar")
 
     private val store = object : SettingsStore {
-        override var lang = "he"; override var theme = "dark"; override var autoUpdateCheck = true; override var lastUpdateCheck = 0L; override var keepScreenOn = false
+        override var lang = "he"; override var theme = "dark"; override var autoUpdateCheck = true; override var lastUpdateCheck = 0L; override var keepScreenOn = false; override var dancer = "auto"; override var visualizer = true
     }
     private val updater = object : UpdateSource {
         override suspend fun check() = Updater.Check.UpToDate
@@ -109,7 +120,27 @@ class ScreenshotsTest {
     }
     @Test fun youtubeEmpty() = shoot("youtube-empty") { YouTubeScreen("", {}, emptyList(), false, null, PlayerUi(), emptySet(), {}, {}, {}, {}, {}, {}, {}) }
     @Test fun nowPlayingSong() = shoot("now-song") {
-        NowPlayingScreen(PlayerUi("yt:dQw4w9WgXcQ", tracks[0].title, "", PlayState.PLAYING, artist = tracks[0].artist, speed = 1.25f, shuffle = true, repeat = 1, hasNext = true, hasPrevious = true), 83_000, 214_000, 0.7f, saved = false, actions = PlayerActions(), onBack = {})
+        NowPlayingScreen(PlayerUi("yt:dQw4w9WgXcQ", tracks[0].title, "", PlayState.PLAYING, artist = tracks[0].artist, speed = 1.25f, shuffle = true, repeat = 1, hasNext = true, hasPrevious = true), 83_000, 214_000, 0.7f, saved = false, actions = PlayerActions(), onBack = {}, stage = { stillStage("noodle") })
+    }
+    @Test fun nowPlayingRepeatOne() = shoot("now-repeat-one") {
+        NowPlayingScreen(PlayerUi("yt:aaaaaaaaaaa", tracks[1].title, "", PlayState.PAUSED, artist = tracks[1].artist, repeat = 2, hasNext = true), 20_000, 187_000, 0.7f, saved = true, actions = PlayerActions(), onBack = {}, stage = { stillStage("pip", Anim.IDLE, 0) })
+    }
+    @Test fun nowPlayingBlocked() = shoot("now-blocked") {
+        NowPlayingScreen(PlayerUi("yt:dQw4w9WgXcQ", tracks[0].title, "", PlayState.ERROR, error = "YT_BLOCKED", artist = tracks[0].artist), 0, 0, 0.7f, saved = false, actions = PlayerActions(), onBack = {})
+    }
+    @Test fun youtubeNone() = shoot("youtube-none") { YouTubeScreen("qqqq", {}, emptyList(), false, R.string.yt_none, PlayerUi(), emptySet(), {}, {}, {}, {}, {}, {}, {}) }
+    @Test fun youtubeOffline() = shoot("youtube-offline") { YouTubeScreen("naomi", {}, emptyList(), false, R.string.yt_failed, PlayerUi(), emptySet(), {}, {}, {}, {}, {}, {}, {}) }
+    /** All four dancers in their groove loop (frames 1-4): the proof that every sprite sheet loads and stands on the same line. */
+    @Test fun dancers() = shoot("dancers") {
+        Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            for (d in com.ohadsam.osmusic.core.dance.Dancers.ids) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) { for (f in 0..3) DancerSprite(d, Anim.GROOVE, f, 80.dp) }
+        }
+    }
+    private val bars = floatArrayOf(0.35f, 0.6f, 0.85f, 0.7f, 0.5f, 0.65f, 0.4f, 0.55f, 0.3f, 0.45f, 0.25f, 0.15f)
+    @androidx.compose.runtime.Composable private fun stillStage(dancer: String, anim: Anim = Anim.GROOVE, frame: Int = 2) {
+        Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            DancerSprite(dancer, anim, frame, 200.dp); EqualizerBars(bars, Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 32.dp))
+        }
     }
     @Test fun nowPlayingRadio() = shoot("now-radio") {
         NowPlayingScreen(PlayerUi("radio:galgalatz", stations[0].name(store.lang), "", PlayState.PLAYING), 0, 0, 0.7f, saved = false, actions = PlayerActions(), onBack = {})

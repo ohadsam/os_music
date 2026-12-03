@@ -11,14 +11,14 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 5 | Smart auto-filing of songs for replay (link + local) | P3 | todo |
 | 6 | Auto-save songs replayed often; auto-clean unplayed for long -> back to URL-only; smart memory management | P3 | todo |
 | 7 | Folder management (how/what to save, folders) | P3 | todo |
-| 8 | Very beautiful design, animations, special logos (ChatGPT prompts) | P4 | todo (prompts written) |
-| 9 | Automatic equalizer by the beat, as one display option | P4 | todo |
+| 8 | Very beautiful design, animations, special logos (ChatGPT prompts) | P4 | part done: dancers, icons, empty-state pictures in 0.7.0; theme/animation polish later |
+| 9 | Automatic equalizer by the beat, as one display option | P4 | done in 0.7.0 (phone to confirm with real streams) |
 | 10 | Volume, playback speed, fast-forward/rewind, faster seek, skip forward, shuffle | P1/P2 | todo |
 | 11 | Choose source: radio / YouTube (default one of them) | P1 | todo |
 | 12 | Load songs from the device, not only YouTube | P3 | todo |
 | 13 | Logging mechanism to find problems | P1 | todo |
 | 14 | "Remember where I was" | P1 | todo |
-| 15 | Funny cartoon dancer characters dancing to the beat, in app and (as feasible) widgets | P4/P5 | todo (widget = slow pose swap, see PLAN 3.6) |
+| 15 | Funny cartoon dancer characters dancing to the beat, in app and (as feasible) widgets | P4/P5 | in app done in 0.7.0; widget P5 (slow pose swap, see PLAN 3.6) |
 | 16 | Widget: radio with station picker | P5 | todo |
 | 17 | Widget: saved songs with folder choice + start/play/ff/rew/random | P5 | todo |
 | 18 | Name "OS Music" + nice, special logo | P0/P4 | todo (prompt written) |
