@@ -1,0 +1,78 @@
+package com.ohadsam.osmusic.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import com.ohadsam.osmusic.R
+import com.ohadsam.osmusic.core.radio.RadioStation
+import com.ohadsam.osmusic.player.PlayState
+import com.ohadsam.osmusic.player.PlayerUi
+
+/** The radio picker: one big row per station; the playing one shows its state. Plain state in, lambdas out (screenshot-friendly). */
+@Composable
+fun RadioScreen(stations: List<RadioStation>, lang: String, player: PlayerUi, onPlay: (RadioStation) -> Unit, onBack: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = onBack, Modifier.heightIn(min = 48.dp)) { Text("‹ " + stringResource(R.string.back)) }
+            Text(stringResource(R.string.src_radio), style = MaterialTheme.typography.headlineSmall)
+        }
+        Text(stringResource(R.string.radio_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (stations.isEmpty()) {
+            Text(stringResource(R.string.radio_none), style = MaterialTheme.typography.bodyLarge)
+        } else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(stations, key = { it.id }) { st ->
+                val mine = player.mediaId == "radio:${st.id}"
+                Card(
+                    Modifier.fillMaxWidth().clickable(role = Role.Button) { onPlay(st) },
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface),
+                ) {
+                    Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp).heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(st.name(lang), style = MaterialTheme.typography.titleLarge)
+                            if (mine) Text(stateText(player), color = MaterialTheme.colorScheme.secondary)
+                        }
+                        Text(if (mine && player.isPlaying) "♪" else "▶", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.secondary)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun stateText(p: PlayerUi): String = when (p.state) {
+    PlayState.BUFFERING -> stringResource(R.string.player_connecting)
+    PlayState.PLAYING -> p.nowPlaying.ifEmpty { stringResource(R.string.player_playing) }
+    PlayState.PAUSED -> stringResource(R.string.player_paused)
+    PlayState.ERROR -> stringResource(R.string.player_error)
+    PlayState.IDLE -> ""
+}
+
+/** Always-visible strip above the navigation bar while something is loaded: what plays, play/pause, stop. */
+@Composable
+fun MiniPlayer(player: PlayerUi, onToggle: () -> Unit, onStop: () -> Unit) {
+    Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+        Row(Modifier.padding(start = 16.dp, end = 4.dp).heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(player.title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                Text(stateText(player), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            }
+            TextButton(onClick = onToggle, Modifier.size(56.dp), contentPadding = PaddingValues(0.dp)) {
+                Text(if (player.isPlaying) "❚❚" else "▶", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+            }
+            TextButton(onClick = onStop, Modifier.size(56.dp), contentPadding = PaddingValues(0.dp)) {
+                Text("■", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+            }
+        }
+    }
+}

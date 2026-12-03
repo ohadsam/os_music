@@ -1,13 +1,64 @@
 {
-  "note": "Candidates only. Nothing here ships until scripts/probe-radio.mjs confirms it answers with audio. Add more URLs freely.",
-  "stations": [
-    { "id": "galgalatz", "he": "גלגלצ", "en": "Galgalatz", "search": ["galgalatz", "glglz", "גלגלצ"],
-      "candidates": ["https://glzwizzlv.bynetcdn.com/glglz_mp3", "https://glzwizzlv.bynetcdn.com/glglz_aac"] },
-    { "id": "reshet-gimel", "he": "רשת ג'", "en": "Reshet Gimmel", "search": ["reshet gimel", "kan gimel", "כאן גימל", "רשת ג"],
-      "candidates": ["https://kanlive.media.kan.org.il/live/kan-gimel.m3u8", "https://25483.live.streamtheworld.com/KAN_GIMEL_SC"] },
-    { "id": "galei-zahal", "he": "גלי צה\"ל", "en": "Galei Tzahal", "search": ["galei zahal", "glz", "גלי צהל", "galatz"],
-      "candidates": ["https://glzwizzlv.bynetcdn.com/glz_mp3", "https://glzwizzlv.bynetcdn.com/glz_aac"] },
-    { "id": "99fm", "he": "99FM", "en": "99FM", "search": ["99fm", "99 fm eco", "eco 99"],
-      "candidates": ["https://eco-live.mediacast.co.il/99fm_aac", "https://eco-live.mediacast.co.il/99esc_aac"] }
-  ]
+ "note": "Candidates only. Nothing here ships until scripts/probe-radio.mjs confirms it answers with audio. Add more URLs freely.",
+ "stations": [
+  {
+   "id": "galgalatz",
+   "he": "גלגלצ",
+   "en": "Galgalatz",
+   "search": [
+    "galgalatz",
+    "glglz",
+    "גלגלצ"
+   ],
+   "candidates": [
+    "https://glzwizzlv.bynetcdn.com/glglz_mp3",
+    "https://glzwizzlv.bynetcdn.com/glglz_aac"
+   ]
+  },
+  {
+   "id": "reshet-gimel",
+   "he": "רשת ג'",
+   "en": "Reshet Gimmel",
+   "search": [
+    "reshet gimel",
+    "kan gimel",
+    "כאן גימל",
+    "רשת ג"
+   ],
+   "candidates": [
+    "https://27873.live.streamtheworld.com/KAN_GIMMEL.mp3",
+    "https://kanlive.media.kan.org.il/live/kan-gimel.m3u8",
+    "https://25483.live.streamtheworld.com/KAN_GIMEL_SC"
+   ]
+  },
+  {
+   "id": "galei-zahal",
+   "he": "גלי צה\"ל",
+   "en": "Galei Tzahal",
+   "search": [
+    "galei zahal",
+    "glz",
+    "גלי צהל",
+    "galatz"
+   ],
+   "candidates": [
+    "https://glzwizzlv.bynetcdn.com/glz_mp3",
+    "https://glzwizzlv.bynetcdn.com/glz_aac"
+   ]
+  },
+  {
+   "id": "99fm",
+   "he": "99FM",
+   "en": "99FM",
+   "search": [
+    "99fm",
+    "99 fm eco",
+    "eco 99"
+   ],
+   "candidates": [
+    "https://eco-live.mediacast.co.il/99fm_aac",
+    "https://eco-live.mediacast.co.il/99esc_aac"
+   ]
+  }
+ ]
 }

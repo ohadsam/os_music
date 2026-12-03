@@ -8,3 +8,4 @@ dist/
 design/_incoming/
 app/src/test/snapshots/
 app/build/
+.kotlin/

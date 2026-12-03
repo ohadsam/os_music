@@ -8,6 +8,7 @@ interface SettingsStore {
     var theme: String
     var autoUpdateCheck: Boolean
     var lastUpdateCheck: Long
+    var keepScreenOn: Boolean
 }
 
 /** Per-device preferences (language, theme, update bookkeeping). The only thing stored in P0; never leaves the phone. */
@@ -30,6 +31,20 @@ class Prefs(context: Context) : SettingsStore {
     override var lastUpdateCheck: Long
         get() = sp.getLong("last_update_check", 0L)
         set(v) { sp.edit().putLong("last_update_check", v).apply() }
+
+    override var keepScreenOn: Boolean
+        get() = sp.getBoolean("keep_screen_on", false)
+        set(v) { sp.edit().putBoolean("keep_screen_on", v).apply() }
+
+    /** "Remember where I was": one encoded line (rules in :core ResumeSnapshot). */
+    var resume: String
+        get() = sp.getString("resume", "") ?: ""
+        set(v) { sp.edit().putString("resume", v).apply() }
+
+    /** True once the system notification dialog was shown (needed to tell "not asked yet" from "blocked"). */
+    var askedNotifications: Boolean
+        get() = sp.getBoolean("asked_notifications", false)
+        set(v) { sp.edit().putBoolean("asked_notifications", v).apply() }
 
     /** Version whose What's New the person has seen; empty on a fresh install (then nothing is shown). */
     var lastSeenVersion: String

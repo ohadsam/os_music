@@ -18,9 +18,9 @@ for (const k of Object.keys(he)) if (!(k in en)) fail(`strings: "${k}" only in v
 const BANNED = [[/\bRuntime\.getRuntime\(\)\.exec\b/, 'Runtime.exec'], [/\bsetJavaScriptEnabled\(true\)/, 'JavaScript in WebView outside the reviewed video panel'], [/TrustAllCerts|ALLOW_ALL_HOSTNAME_VERIFIER|X509TrustManager/, 'custom TLS trust'], [/Log\.[vdiwe]\(.*(password|token|secret)/i, 'secret in log']];
 for (const f of walk('app/src').filter((f) => f.endsWith('.kt'))) { const s = readFileSync(f, 'utf8'); for (const [re, n] of BANNED) if (re.test(s)) fail(`${f}: uses ${n}`); }
 
-// 4. Manifest: only the launcher activity is exported; no cleartext.
+// 4. Manifest: only the launcher activity and the media session service are exported; no cleartext.
 const man = readFileSync('app/src/main/AndroidManifest.xml', 'utf8');
-if ((man.match(/android:exported="true"/g) || []).length !== 1) fail('AndroidManifest: exactly one exported component (MainActivity) expected - review security before adding more');
+if ((man.match(/android:exported="true"/g) || []).length !== 2) fail('AndroidManifest: exactly two exported components (MainActivity, PlaybackService) expected - review security before adding more');
 if (/usesCleartextTraffic="true"/.test(man)) fail('AndroidManifest: cleartext traffic is not allowed');
 
 // 5. Version is one source: version.json == package.json, CHANGELOG has the entry.

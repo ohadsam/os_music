@@ -24,9 +24,9 @@ import com.ohadsam.osmusic.update.UpdateSource
 import com.ohadsam.osmusic.update.Updater
 import kotlinx.coroutines.launch
 
-/** Settings: language, appearance, updates (check + install + automatic daily check), share the app. */
+/** Settings: language, appearance, playback, permissions, updates (check + install + automatic daily check), share the app. */
 @Composable
-fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater.Check.Available?, onLanguage: (String) -> Unit, onTheme: (String) -> Unit) {
+fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater.Check.Available?, permissions: List<PermRow>, onLanguage: (String) -> Unit, onTheme: (String) -> Unit, onOpenLogs: () -> Unit) {
     val ctx = LocalContext.current
     var theme by remember { mutableStateOf(prefs.theme) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -36,7 +36,19 @@ fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater
         SectionCard(stringResource(R.string.settings_theme)) {
             ChoiceRow(listOf("dark" to stringResource(R.string.theme_dark), "light" to stringResource(R.string.theme_light), "system" to stringResource(R.string.theme_system)), theme) { theme = it; onTheme(it) }
         }
+        SectionCard(stringResource(R.string.settings_playback)) {
+            var keepOn by remember { mutableStateOf(prefs.keepScreenOn) }
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.keep_screen_on), Modifier.weight(1f))
+                Switch(checked = keepOn, onCheckedChange = { keepOn = it; prefs.keepScreenOn = it })
+            }
+            Text(stringResource(R.string.keep_screen_on_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        PermissionsSection(permissions)
         UpdateSection(prefs, updater, pending)
+        SectionCard(stringResource(R.string.settings_help)) {
+            OutlinedBtn(stringResource(R.string.logs_open), onOpenLogs, Modifier.fillMaxWidth())
+        }
         SectionCard(stringResource(R.string.share_title)) {
             val text = ShareText.appInvite(prefs.lang)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -1,5 +1,7 @@
 package com.ohadsam.osmusic
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -12,7 +14,17 @@ import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.ohadsam.osmusic.ui.AboutScreen
 import com.ohadsam.osmusic.ui.GuideScreen
+import com.ohadsam.osmusic.core.log.Level
+import com.ohadsam.osmusic.core.log.LogEntry
+import com.ohadsam.osmusic.core.perm.PermState
+import com.ohadsam.osmusic.core.radio.RadioStation
+import com.ohadsam.osmusic.player.PlayState
+import com.ohadsam.osmusic.player.PlayerUi
 import com.ohadsam.osmusic.ui.HomeScreen
+import com.ohadsam.osmusic.ui.LogsScreen
+import com.ohadsam.osmusic.ui.MiniPlayer
+import com.ohadsam.osmusic.ui.PermRow
+import com.ohadsam.osmusic.ui.RadioScreen
 import com.ohadsam.osmusic.ui.OsMusicTheme
 import com.ohadsam.osmusic.ui.SettingsScreen
 import com.ohadsam.osmusic.update.UpdateSource
@@ -28,7 +40,7 @@ class ScreenshotsTest {
     @get:Rule val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5, theme = "android:Theme.Material.Light.NoActionBar")
 
     private val store = object : SettingsStore {
-        override var lang = "he"; override var theme = "dark"; override var autoUpdateCheck = true; override var lastUpdateCheck = 0L
+        override var lang = "he"; override var theme = "dark"; override var autoUpdateCheck = true; override var lastUpdateCheck = 0L; override var keepScreenOn = false
     }
     private val updater = object : UpdateSource {
         override suspend fun check() = Updater.Check.UpToDate
@@ -52,5 +64,31 @@ class ScreenshotsTest {
     @Test fun homeWithUpdate() = shoot("home-update") { HomeScreen(updateBanner = "0.2.0", onUpdate = {}) }
     @Test fun guide() = shoot("guide") { GuideScreen() }
     @Test fun about() = shoot("about") { AboutScreen() }
-    @Test fun settings() = shoot("settings") { SettingsScreen(store, updater, null, {}, {}) }
+    @Test fun homeResume() = shoot("home-resume") { HomeScreen(updateBanner = null, onUpdate = {}, resumeLabel = if (store.lang == "he") "גלגלצ" else "Galgalatz") }
+    @Test fun settings() = shoot("settings") { SettingsScreen(store, updater, null, perms, {}, {}, {}) }
+
+    private val perms = listOf(
+        PermRow(R.string.perm_notifications, R.string.perm_notifications_why, PermState.GRANTED) {},
+        PermRow(R.string.perm_battery, R.string.perm_battery_why, PermState.ASK) {},
+        PermRow(R.string.perm_install, R.string.perm_install_why, PermState.BLOCKED) {},
+    )
+    private val stations = listOf(
+        RadioStation("galgalatz", "גלגלצ", "Galgalatz", listOf("https://example.com/a")),
+        RadioStation("reshet-gimmel", "רשת ג'", "Reshet Gimmel", listOf("https://example.com/b")),
+        RadioStation("galei-tzahal", "גלי צה\"ל", "Galei Tzahal", listOf("https://example.com/c")),
+        RadioStation("99fm", "99FM", "99FM", listOf("https://example.com/d")),
+    )
+
+    @Test fun radio() = shoot("radio") {
+        Column { RadioScreen(stations, store.lang, PlayerUi("radio:galgalatz", stations[0].name(store.lang), "", PlayState.PLAYING), {}, {}) }
+    }
+    @Test fun miniPlayer() = shoot("mini-player") {
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) { MiniPlayer(PlayerUi("radio:galgalatz", stations[0].name(store.lang), "", PlayState.PLAYING), {}, {}) }
+    }
+    @Test fun logs() = shoot("logs") {
+        val t = 1_767_000_000_000L
+        val entries = listOf(LogEntry(t + 5000, Level.ERROR, "radio", "galgalatz: ERROR_CODE_IO_NETWORK_CONNECTION_FAILED"),
+            LogEntry(t + 3000, Level.INFO, "radio", "play galgalatz (url #0)"), LogEntry(t, Level.INFO, "app", "start 0.2.0"))
+        LogsScreen(entries, Level.DEBUG, "", {}, {}, {}, {}, {}, {})
+    }
 }

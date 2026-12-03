@@ -1,1 +1,40 @@
-{"stations":[]}
+{
+ "stations": [
+  {
+   "id": "galgalatz",
+   "he": "גלגלצ",
+   "en": "Galgalatz",
+   "urls": [
+    "https://glzwizzlv.bynetcdn.com/glglz_mp3",
+    "https://glzicylv01.bynetcdn.com/glglz_mp3",
+    "https://glzwizzlv.bynetcdn.com/glglz_aac"
+   ]
+  },
+  {
+   "id": "reshet-gimel",
+   "he": "רשת ג'",
+   "en": "Reshet Gimmel",
+   "urls": [
+    "https://27873.live.streamtheworld.com/KAN_GIMMEL.mp3"
+   ]
+  },
+  {
+   "id": "galei-zahal",
+   "he": "גלי צה\"ל",
+   "en": "Galei Tzahal",
+   "urls": [
+    "https://glzwizzlv.bynetcdn.com/glz_mp3",
+    "https://api.bynetcdn.com/Redirector/glz/glglz/ICE-LIVE"
+   ]
+  },
+  {
+   "id": "99fm",
+   "he": "99FM",
+   "en": "99FM",
+   "urls": [
+    "https://eco-live.mediacast.co.il/99fm_aac",
+    "https://eco01.livecdn.biz/ecolive/99fm_aac/icecast.audio?hash=1559501510715.m4a"
+   ]
+  }
+ ]
+}

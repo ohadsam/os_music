@@ -5,3 +5,6 @@
 3. **Updating the app** - Settings -> Updates -> Check for updates -> Download and install; confirm when Android asks. Your data stays. The first time Android asks to allow installing updates from this app. The app also checks once a day (switch in Settings).
 4. **Sharing the app** - Settings -> Share the app: WhatsApp, other apps, or copy the link (it opens the app's page in the OS APPs & Downs store).
 5. **About** - version, rights notice, report a problem.
+6. **Radio** - Home -> Radio -> tap a station. The player stays at the bottom (pause, stop) and keeps playing with the screen off. Next time Home offers to continue.
+7. **Permissions** - Settings -> Permissions: notification (lock-screen controls), do not pause in the background, install updates. Each row says why and has a fix button.
+8. **If something goes wrong** - Settings -> Help -> Open the log -> Share, and send it to the owner.

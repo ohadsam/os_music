@@ -1,6 +1,7 @@
 package com.ohadsam.osmusic.ui
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -10,9 +11,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ohadsam.osmusic.R
 
-/** Home: the three sources. Placeholders in P0 (marked "coming soon"); they open in P1-P3. */
+/** Home: "continue where I was" (when there is something), then the three sources. Radio opens since P1; the others are still "coming soon". */
 @Composable
-fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit) {
+fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String? = null, onResume: () -> Unit = {}, onRadio: () -> Unit = {}) {
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Image(painterResource(R.drawable.logo_symbol), contentDescription = null, modifier = Modifier.size(72.dp))
@@ -27,16 +28,30 @@ fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit) {
                 }
             }
         }
-        listOf(R.string.src_radio, R.string.src_youtube, R.string.src_library).forEach { SourceCard(stringResource(it)) }
+        if (resumeLabel != null) {
+            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                Row(Modifier.padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.resume_title), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(resumeLabel, style = MaterialTheme.typography.titleLarge)
+                    }
+                    BigButton(stringResource(R.string.resume_go), onResume)
+                }
+            }
+        }
+        SourceCard(stringResource(R.string.src_radio), soon = false, onClick = onRadio)
+        SourceCard(stringResource(R.string.src_youtube))
+        SourceCard(stringResource(R.string.src_library))
     }
 }
 
 @Composable
-private fun SourceCard(name: String) {
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+private fun SourceCard(name: String, soon: Boolean = true, onClick: () -> Unit = {}) {
+    val m = if (soon) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+    Card(m, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Row(Modifier.padding(20.dp).heightIn(min = 56.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Text(name, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
-            Text(stringResource(R.string.soon), color = MaterialTheme.colorScheme.secondary)
+            Text(if (soon) stringResource(R.string.soon) else "▶", color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.titleLarge)
         }
     }
 }
