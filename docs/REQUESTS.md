@@ -43,3 +43,7 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 37 | Create/edit/delete tags; edit song names in the app | P3 | todo |
 | 38 | Share song links (WhatsApp, e-mail, user's choice) | P2 | todo |
 | 39 | In-app update, store entry, share-the-app, smart update checks, like the other apps | P0 | todo |
+| 40 | Share a song through WhatsApp and e-mail, both as a link and as the audio file (mp3) | P3c-2 | link done (0.3.0+); file = todo |
+| 41 | On any song: "Save as mp3" stores it on the phone with all tagging, library and sharing abilities | P3c-2 | todo (deviation to confirm: the original audio stream is saved as .m4a; real MP3 needs an encoder library) |
+| 42 | A view of how much storage the saved songs use | P3c-2 | todo |
+| 43 | Smart suggestion to clean saved songs not used for a long time, with a choice per song: delete the file but keep the link (and tags), move to an archive that stays searchable, or remove everything (file, link, tags) | P3c-2 | todo |
