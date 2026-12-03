@@ -28,3 +28,16 @@ jobs:
           done
           head -c 1500 pom.xml
           echo; echo "--- module artifacts"; curl -s "https://jitpack.io/api/builds/com.github.TeamNewPipe.NewPipeExtractor/$tag" | head -c 600
+      - name: Candidate coordinates
+        run: |
+          tag=v0.27.1
+          echo "--- full root pom"; cat pom.xml | sed -n 1,200p | grep -E "artifactId|groupId|version|scope|<module|packaging" | head -60
+          for path in \
+            "com/github/TeamNewPipe/NewPipeExtractor/$tag/NewPipeExtractor-$tag.module" \
+            "com/github/TeamNewPipe/NewPipeExtractor/extractor/$tag/extractor-$tag.pom" \
+            "com/github/TeamNewPipe/NewPipeExtractor/$tag/NewPipeExtractor-$tag.jar" \
+            "com/github/TeamNewPipe/NewPipeExtractor-extractor/$tag/NewPipeExtractor-extractor-$tag.pom" \
+            "com/github/TeamNewPipe/NewPipeExtractor/extractor/$tag/extractor-$tag.module" ; do
+            code=$(curl -s -o out.tmp -w '%{http_code}' "https://jitpack.io/$path"); echo "$code $path"
+            if [ "$code" = 200 ]; then head -c 1200 out.tmp; echo; fi
+          done
