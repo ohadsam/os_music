@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.2
+- Boxy hype: the new candidate sheet (both arms fully overhead in the two jump frames). The four "Updated QC" zips were the same eight sheets already used in 0.8.1.
+
 ## 0.8.1
 - Boxy: the improved ChatGPT replacement sheets (sway now clearly leans both ways; cleaner groove, idle, singing, celebrate, poses). Known and left as is: Boxy hype arms not fully overhead, a slightly lighter head in the bow pose, speckled purple in some sheets.
 

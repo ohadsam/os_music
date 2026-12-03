@@ -5,7 +5,7 @@ Keep current; the docs test fails when a source file is missing from the file ma
 ## What it is
 The owner's private native Android music app: Israeli radio (Galgalatz, Reshet Gimmel, Galei Tzahal, 99FM + custom URL) and YouTube songs as audio (search/link, no API key), a smart library (auto-filing, folders, device files, automatic local saving of often-played songs and cleanup of long-unplayed ones), beat-reactive equalizer and cartoon dancers, home-screen widgets (radio picker; library player), scheduled plays with fade in/out and reminders, logs, "remember where I was". Private APK only. Plan: `docs/PLAN.md`. Ledger: `docs/REQUESTS.md`. Design: `docs/DESIGN_LANGUAGE.md`. ChatGPT prompts: `docs/prompts/`, status `docs/PENDING_CHATGPT_PROMPTS.md`.
 
-## Status (0.8.1, P5a widgets; Boxy sheets replaced)
+## Status (0.8.2, P5a widgets; Boxy sheets replaced)
 Done in P5a: `core/.../widget/WidgetSnapshot.kt` (+`WidgetSnapshotTest.kt`), `app/.../widget/Widgets.kt` (Radio + Mini player Glance widgets, tap actions, receivers), `PlaybackService` writes the snapshot, manifest receivers + `res/xml/*_widget_info.xml`. Phone must prove: tap starts radio from the background (foreground-service start rules), redraw timing. Next: P5b library widget (folder choice, shuffle/random), or P3c-2 after the YouTube phone result.
 
 ## Earlier status (0.7.0, P4a dancer + equalizer)

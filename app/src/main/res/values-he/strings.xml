@@ -43,8 +43,7 @@
     <string name="about_problems">נתקלת בבעיה? ספר לנו כאן:</string>
     <string name="about_report">דווח על בעיה</string>
     <string name="whatsnew_title">מה חדש בגרסה %1$s</string>
-    <string name="whatsnew_body">• Boxy הרובוט רוקד טוב יותר (נדנוד ברור יותר).
-</string>
+    <string name="whatsnew_body">• Boxy קופץ עם שתי הידיים למעלה.</string>
     <string name="whatsnew_ok">הבנתי</string>
     <string name="guide_title">איך משתמשים ב-OS Music</string>
     <string name="guide_1_title">מתחילים</string>
