@@ -5,9 +5,9 @@ Keep current; the docs test fails when a source file is missing from the file ma
 ## What it is
 The owner's private native Android music app: Israeli radio (Galgalatz, Reshet Gimmel, Galei Tzahal, 99FM + custom URL) and YouTube songs as audio (search/link, no API key), a smart library (auto-filing, folders, device files, automatic local saving of often-played songs and cleanup of long-unplayed ones), beat-reactive equalizer and cartoon dancers, home-screen widgets (radio picker; library player), scheduled plays with fade in/out and reminders, logs, "remember where I was". Private APK only. Plan: `docs/PLAN.md`. Ledger: `docs/REQUESTS.md`. Design: `docs/DESIGN_LANGUAGE.md`. ChatGPT prompts: `docs/prompts/`, status `docs/PENDING_CHATGPT_PROMPTS.md`.
 
-## Status (0.1.0, P0 skeleton)
-Done in P0: Gradle project (`:core` pure Kotlin + `:app` Compose), Hebrew default + English, dark/light, home placeholders, in-app guide, About (rights/AI notice), Settings (language, appearance, updates, share the app), What's New, in-app update, CI + signed APK + release, static checks and docs tests, placeholder launcher icon.
-Not done: Paparazzi screenshot tests, store entry (added after the first release exists), the logo and art (ChatGPT prompts waiting), everything from P1 on (see `docs/PLAN.md` §6).
+## Status (0.1.1, P0 skeleton + real logo)
+Done in P0: Gradle project (`:core` pure Kotlin + `:app` Compose), Hebrew default + English, dark/light, home placeholders, in-app guide, About (rights/AI notice), Settings (language, appearance, updates, share the app), What's New, in-app update, CI + signed APK + release, static checks and docs tests, real launcher icon/splash/logo from the ChatGPT kit.
+Not done: Paparazzi screenshot tests, integration of the rest of the kit (badges, UI icons, tag icons, scenes, empty states, dancers: delivered, stored untouched in `design/os-music-kit-v1/`, wired in by the phase that uses them; a better dancer/empty-state round is advisable, see PENDING_CHATGPT_PROMPTS), everything from P1 on (see `docs/PLAN.md` §6).
 
 ## How to run and verify
 No Android SDK in the sandbox. Pure logic: `./gradlew :core:test --no-daemon --max-workers=1` (works in the sandbox; Maven Central may answer 429 once - retry). Everything else through CI (`ci.yml`: unit tests, lint, Paparazzi screenshots, signed release APK + sha256). Real device needed for: background playback, widgets, exact alarms, battery-optimisation behaviour, real YouTube/radio streams.
@@ -19,6 +19,7 @@ No Android SDK in the sandbox. Pure logic: `./gradlew :core:test --no-daemon --m
 - `version.json` single version source; `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradlew`; `keystore/os-music-release.jks` committed signing key (see RELEASING).
 - `core/` (pure Kotlin): `core/src/main/kotlin/com/ohadsam/osmusic/core/update/UpdateMath.kt` update rules; `.../core/share/ShareText.kt` share texts; tests `UpdateMathTest.kt`, `ShareTextTest.kt`.
 - `app/`: `OsMusicApp.kt` application; `MainActivity.kt` single activity + language; `LocaleHelper.kt` locale + layout direction; `Prefs.kt` device preferences; `update/Updater.kt` check/download/verify/install; `update/InstallReceiver.kt` installer status; `ui/Theme.kt` tokens; `ui/Common.kt` shared widgets; `ui/Root.kt` navigation + daily check + What's New; `ui/Home.kt`, `ui/Settings.kt`, `ui/Guide.kt`, `ui/About.kt` screens; `res/values*/strings.xml` he/en; `AndroidManifest.xml`.
+- `design/os-music-kit-v1/` untouched ChatGPT brand kit (MANIFEST.json, VALIDATION.md); `scripts/make-icons.mjs` renders launcher/splash/logo PNGs from it into `app/src/main/res/drawable-nodpi/`; `tests/art.test.js` art budget + existence.
 - `scripts/bump-version.mjs` version bump; `scripts/static-checks.mjs` repo guards; `tests/docs.test.js`, `tests/version.test.js`.
 - `.github/workflows/ci.yml` checks + Android + release.
 

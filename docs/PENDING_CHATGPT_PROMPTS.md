@@ -9,3 +9,8 @@
 Process (`app-development/references/design-assets.md`): owner pastes a prompt, returns the zip -> validate in an empty dir (untrusted, `python -I`) -> originals into `design/` -> generated app assets by a script -> tests (existence + size budget) -> DESIGN_LANGUAGE + CONTEXT + CHANGELOG. Anything off-model gets a correction prompt, not an "almost fine" integration.
 
 **Use `prompts/OS_MUSIC_MASTER_PROMPT.md`** (one paste, ten stages incl. tag icons and share card); the three files above stay as detailed references.
+
+## Status after the first delivery (2026-12-03, `design/os-music-kit-v1/`)
+Delivered and validated (171 SVGs allowed-elements only, all < 40 KB; PNG sizes right; dancer rows 4096x512 x24): logo, adaptive icon, wordmark, 8 badges, 44 UI icons, 33 tag icons (dark/light), scenes + disc, 6 empty states, 12 folder covers, widget backgrounds, 4 dancers.
+Integrated now: launcher icon, splash, Home symbol. The rest is wired in by the phase that needs it.
+Weak spots to ask ChatGPT to improve (correction round, only when the screens that use them are built): (1) the wordmark's letter spacing ("Music" spaced out, "O" looks like a zero) and it uses strokes, not outlines; (2) dancers are simple rigs - the 8 frames differ little, little "funny" character, sleeping = standing with closed eyes, thumbs-up unclear; (3) empty states are only a small icon on a disc, not illustrations; (4) rewind-10/forward-30 icons lack the 10/30 (the app adds labels); repeat vs repeat-one nearly identical; (5) flat colours only - none of the glow/gradient in the design language.

@@ -1,9 +1,11 @@
 package com.ohadsam.osmusic.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ohadsam.osmusic.R
@@ -12,7 +14,10 @@ import com.ohadsam.osmusic.R
 @Composable
 fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text(stringResource(R.string.home_title), style = MaterialTheme.typography.headlineMedium)
+        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Image(painterResource(R.drawable.logo_symbol), contentDescription = null, modifier = Modifier.size(72.dp))
+            Text(stringResource(R.string.home_title), style = MaterialTheme.typography.headlineMedium)
+        }
         Text(stringResource(R.string.home_sub), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (updateBanner != null) {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiary), modifier = Modifier.fillMaxWidth()) {

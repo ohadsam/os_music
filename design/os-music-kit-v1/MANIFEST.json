@@ -1,0 +1,1902 @@
+[
+  {
+    "file": "01-concepts/logo-concepts-sheet.png",
+    "bytes": 97587,
+    "size": [
+      1024,
+      705
+    ]
+  },
+  {
+    "file": "01-concepts/logo-concepts-sheet.svg",
+    "bytes": 4111,
+    "size": [
+      "900",
+      "620"
+    ]
+  },
+  {
+    "file": "02-symbol/icon-background.svg",
+    "bytes": 395,
+    "size": [
+      "432",
+      "432"
+    ]
+  },
+  {
+    "file": "02-symbol/icon-foreground.svg",
+    "bytes": 926,
+    "size": [
+      "432",
+      "432"
+    ]
+  },
+  {
+    "file": "02-symbol/icon-monochrome.svg",
+    "bytes": 843,
+    "size": [
+      "432",
+      "432"
+    ]
+  },
+  {
+    "file": "02-symbol/share-card.png",
+    "bytes": 61866,
+    "size": [
+      1024,
+      538
+    ]
+  },
+  {
+    "file": "02-symbol/share-card.svg",
+    "bytes": 1978,
+    "size": [
+      "1200",
+      "630"
+    ]
+  },
+  {
+    "file": "02-symbol/splash-mark.png",
+    "bytes": 73930,
+    "size": [
+      1024,
+      1024
+    ]
+  },
+  {
+    "file": "02-symbol/splash-mark.svg",
+    "bytes": 890,
+    "size": [
+      "256",
+      "256"
+    ]
+  },
+  {
+    "file": "02-symbol/store-icon-512.png",
+    "bytes": 87164,
+    "size": [
+      1024,
+      1024
+    ]
+  },
+  {
+    "file": "02-symbol/store-icon-512.svg",
+    "bytes": 986,
+    "size": [
+      "512",
+      "512"
+    ]
+  },
+  {
+    "file": "02-symbol/symbol-full.png",
+    "bytes": 87525,
+    "size": [
+      1024,
+      1024
+    ]
+  },
+  {
+    "file": "02-symbol/symbol-full.svg",
+    "bytes": 957,
+    "size": [
+      "256",
+      "256"
+    ]
+  },
+  {
+    "file": "02-symbol/symbol-light.png",
+    "bytes": 80903,
+    "size": [
+      1024,
+      1024
+    ]
+  },
+  {
+    "file": "02-symbol/symbol-light.svg",
+    "bytes": 957,
+    "size": [
+      "256",
+      "256"
+    ]
+  },
+  {
+    "file": "02-symbol/symbol-one-colour.png",
+    "bytes": 62345,
+    "size": [
+      1024,
+      1024
+    ]
+  },
+  {
+    "file": "02-symbol/symbol-one-colour.svg",
+    "bytes": 807,
+    "size": [
+      "256",
+      "256"
+    ]
+  },
+  {
+    "file": "03-wordmark/logo-horizontal-dark.png",
+    "bytes": 42036,
+    "size": [
+      1024,
+      307
+    ]
+  },
+  {
+    "file": "03-wordmark/logo-horizontal-dark.svg",
+    "bytes": 2289,
+    "size": [
+      "700",
+      "210"
+    ]
+  },
+  {
+    "file": "03-wordmark/logo-horizontal-light.png",
+    "bytes": 40925,
+    "size": [
+      1024,
+      307
+    ]
+  },
+  {
+    "file": "03-wordmark/logo-horizontal-light.svg",
+    "bytes": 2289,
+    "size": [
+      "700",
+      "210"
+    ]
+  },
+  {
+    "file": "03-wordmark/logo-stacked-dark.png",
+    "bytes": 66422,
+    "size": [
+      1024,
+      796
+    ]
+  },
+  {
+    "file": "03-wordmark/logo-stacked-dark.svg",
+    "bytes": 2279,
+    "size": [
+      "540",
+      "420"
+    ]
+  },
+  {
+    "file": "03-wordmark/logo-stacked-light.png",
+    "bytes": 63437,
+    "size": [
+      1024,
+      796
+    ]
+  },
+  {
+    "file": "03-wordmark/logo-stacked-light.svg",
+    "bytes": 2279,
+    "size": [
+      "540",
+      "420"
+    ]
+  },
+  {
+    "file": "04-motion/motion-brief.md",
+    "bytes": 354
+  },
+  {
+    "file": "05-badges/badge-headphones.svg",
+    "bytes": 397,
+    "size": [
+      "256",
+      "256"
+    ]
+  },
+  {
+    "file": "05-badges/badge-microphone.svg",
+    "bytes": 422,
+    "size": [
+      "256",
+      "256"
+    ]
+  },
+  {
+    "file": "05-badges/badge-overlap.svg",
+    "bytes": 408,
+    "size": [
+      "256",
+      "256"
+    ]
+  },
+  {
+    "file": "05-badges/badge-star.svg",
+    "bytes": 379,
+    "size": [
+      "256",
+      "256"
+    ]
+  },
+  {
+    "file": "05-badges/badge-sun-burst.svg",
+    "bytes": 406,
+    "size": [
+      "256",
+      "256"
+    ]
+  },
+  {
+    "file": "05-badges/badge-tower.svg",
+    "bytes": 397,
+    "size": [
+      "256",
+      "256"
+    ]
+  },
+  {
+    "file": "05-badges/badge-waves.svg",
+    "bytes": 378,
+    "size": [
+      "256",
+      "256"
+    ]
+  },
+  {
+    "file": "05-badges/badge-wheel.svg",
+    "bytes": 386,
+    "size": [
+      "256",
+      "256"
+    ]
+  },
+  {
+    "file": "06-ui/ui-alarm-clock.svg",
+    "bytes": 276,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-bell.svg",
+    "bytes": 245,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-broom-clean.svg",
+    "bytes": 238,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-dancer.svg",
+    "bytes": 288,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-device-files.svg",
+    "bytes": 235,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-download.svg",
+    "bytes": 246,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-downloaded-check.svg",
+    "bytes": 226,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-edit-pencil.svg",
+    "bytes": 240,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-equalizer.svg",
+    "bytes": 247,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-fade.svg",
+    "bytes": 249,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-fast-forward.svg",
+    "bytes": 240,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-folder-smart.svg",
+    "bytes": 247,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-folder.svg",
+    "bytes": 226,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-forward-30.svg",
+    "bytes": 236,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-heart-filled.svg",
+    "bytes": 247,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-heart.svg",
+    "bytes": 239,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-info.svg",
+    "bytes": 259,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-link-only.svg",
+    "bytes": 269,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-log-list.svg",
+    "bytes": 253,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-mail.svg",
+    "bytes": 234,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-merge.svg",
+    "bytes": 253,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-mute.svg",
+    "bytes": 253,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-next.svg",
+    "bytes": 228,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-open-external.svg",
+    "bytes": 245,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-pause.svg",
+    "bytes": 217,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-play.svg",
+    "bytes": 218,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-previous.svg",
+    "bytes": 228,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-radio.svg",
+    "bytes": 258,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-repeat-one.svg",
+    "bytes": 265,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-repeat.svg",
+    "bytes": 254,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-rewind-10.svg",
+    "bytes": 237,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-search.svg",
+    "bytes": 252,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-settings.svg",
+    "bytes": 326,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-share.svg",
+    "bytes": 353,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-shuffle.svg",
+    "bytes": 290,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-sleep-timer.svg",
+    "bytes": 234,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-speed.svg",
+    "bytes": 234,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-tag-add.svg",
+    "bytes": 249,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-tag.svg",
+    "bytes": 237,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-trash.svg",
+    "bytes": 265,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-video.svg",
+    "bytes": 240,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-volume.svg",
+    "bytes": 246,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-whatsapp-neutral.svg",
+    "bytes": 240,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "06-ui/ui-youtube-song.svg",
+    "bytes": 238,
+    "size": [
+      "24",
+      "24"
+    ]
+  },
+  {
+    "file": "07-tags/tag-adults-dark.svg",
+    "bytes": 433,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-adults-light.svg",
+    "bytes": 433,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-bar-bat-mitzvah-dark.svg",
+    "bytes": 418,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-bar-bat-mitzvah-light.svg",
+    "bytes": 418,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-birthday-dark.svg",
+    "bytes": 430,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-birthday-light.svg",
+    "bytes": 430,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-brit-dark.svg",
+    "bytes": 419,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-brit-light.svg",
+    "bytes": 419,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-calm-dark.svg",
+    "bytes": 422,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-calm-light.svg",
+    "bytes": 422,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-classical-dark.svg",
+    "bytes": 452,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-classical-light.svg",
+    "bytes": 452,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-dance-dark.svg",
+    "bytes": 472,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-dance-light.svg",
+    "bytes": 472,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-english-language-dark.svg",
+    "bytes": 427,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-english-language-light.svg",
+    "bytes": 427,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-family-dark.svg",
+    "bytes": 554,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-family-light.svg",
+    "bytes": 554,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-hanukkah-dark.svg",
+    "bytes": 513,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-hanukkah-light.svg",
+    "bytes": 513,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-happy-dark.svg",
+    "bytes": 461,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-happy-light.svg",
+    "bytes": 461,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-hasidic-dark.svg",
+    "bytes": 416,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-hasidic-light.svg",
+    "bytes": 416,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-hebrew-language-dark.svg",
+    "bytes": 441,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-hebrew-language-light.svg",
+    "bytes": 441,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-hip-hop-dark.svg",
+    "bytes": 431,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-hip-hop-light.svg",
+    "bytes": 431,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-independence-day-dark.svg",
+    "bytes": 470,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-independence-day-light.svg",
+    "bytes": 470,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-israeli-dark.svg",
+    "bytes": 487,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-israeli-light.svg",
+    "bytes": 487,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-kids-dark.svg",
+    "bytes": 435,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-kids-light.svg",
+    "bytes": 435,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-lag-baomer-dark.svg",
+    "bytes": 431,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-lag-baomer-light.svg",
+    "bytes": 431,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-live-show-dark.svg",
+    "bytes": 502,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-live-show-light.svg",
+    "bytes": 502,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-lullaby-dark.svg",
+    "bytes": 418,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-lullaby-light.svg",
+    "bytes": 418,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-memorial-day-dark.svg",
+    "bytes": 428,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-memorial-day-light.svg",
+    "bytes": 428,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-mizrahi-dark.svg",
+    "bytes": 440,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-mizrahi-light.svg",
+    "bytes": 440,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-party-dark.svg",
+    "bytes": 427,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-party-light.svg",
+    "bytes": 427,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-pesach-dark.svg",
+    "bytes": 463,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-pesach-light.svg",
+    "bytes": 463,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-pop-dark.svg",
+    "bytes": 434,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-pop-light.svg",
+    "bytes": 434,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-purim-dark.svg",
+    "bytes": 441,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-purim-light.svg",
+    "bytes": 441,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-rock-dark.svg",
+    "bytes": 418,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-rock-light.svg",
+    "bytes": 418,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-rosh-hashana-dark.svg",
+    "bytes": 438,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-rosh-hashana-light.svg",
+    "bytes": 438,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-sad-dark.svg",
+    "bytes": 415,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-sad-light.svg",
+    "bytes": 415,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-shavuot-dark.svg",
+    "bytes": 443,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-shavuot-light.svg",
+    "bytes": 443,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-sukkot-dark.svg",
+    "bytes": 433,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-sukkot-light.svg",
+    "bytes": 433,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-tu-bishvat-dark.svg",
+    "bytes": 445,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-tu-bishvat-light.svg",
+    "bytes": 445,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-wedding-dark.svg",
+    "bytes": 463,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "07-tags/tag-wedding-light.svg",
+    "bytes": 463,
+    "size": [
+      "48",
+      "48"
+    ]
+  },
+  {
+    "file": "08-scenes/background-equalizer-bg-landscape.svg",
+    "bytes": 4617,
+    "size": [
+      "1920",
+      "1080"
+    ]
+  },
+  {
+    "file": "08-scenes/background-equalizer-bg-portrait.svg",
+    "bytes": 4617,
+    "size": [
+      "1080",
+      "1920"
+    ]
+  },
+  {
+    "file": "08-scenes/background-home-light-landscape.svg",
+    "bytes": 2924,
+    "size": [
+      "1920",
+      "1080"
+    ]
+  },
+  {
+    "file": "08-scenes/background-home-light-portrait.svg",
+    "bytes": 2924,
+    "size": [
+      "1080",
+      "1920"
+    ]
+  },
+  {
+    "file": "08-scenes/background-home-night-landscape.svg",
+    "bytes": 2924,
+    "size": [
+      "1920",
+      "1080"
+    ]
+  },
+  {
+    "file": "08-scenes/background-home-night-portrait.svg",
+    "bytes": 2924,
+    "size": [
+      "1080",
+      "1920"
+    ]
+  },
+  {
+    "file": "08-scenes/background-now-playing-bg-landscape.svg",
+    "bytes": 2924,
+    "size": [
+      "1920",
+      "1080"
+    ]
+  },
+  {
+    "file": "08-scenes/background-now-playing-bg-portrait.svg",
+    "bytes": 2924,
+    "size": [
+      "1080",
+      "1920"
+    ]
+  },
+  {
+    "file": "08-scenes/disc-tonearm.svg",
+    "bytes": 374,
+    "size": [
+      "720",
+      "720"
+    ]
+  },
+  {
+    "file": "08-scenes/disc-vinyl.svg",
+    "bytes": 1311,
+    "size": [
+      "720",
+      "720"
+    ]
+  },
+  {
+    "file": "08-scenes/reference-equalizer.png",
+    "bytes": 34243,
+    "size": [
+      1024,
+      614
+    ]
+  },
+  {
+    "file": "08-scenes/reference-equalizer.svg",
+    "bytes": 9001,
+    "size": [
+      "1000",
+      "600"
+    ]
+  },
+  {
+    "file": "09-states/empty-empty-library-dark.svg",
+    "bytes": 422,
+    "size": [
+      "720",
+      "540"
+    ]
+  },
+  {
+    "file": "09-states/empty-empty-library-light.svg",
+    "bytes": 422,
+    "size": [
+      "720",
+      "540"
+    ]
+  },
+  {
+    "file": "09-states/empty-no-radio-dark.svg",
+    "bytes": 454,
+    "size": [
+      "720",
+      "540"
+    ]
+  },
+  {
+    "file": "09-states/empty-no-radio-light.svg",
+    "bytes": 454,
+    "size": [
+      "720",
+      "540"
+    ]
+  },
+  {
+    "file": "09-states/empty-no-search-dark.svg",
+    "bytes": 448,
+    "size": [
+      "720",
+      "540"
+    ]
+  },
+  {
+    "file": "09-states/empty-no-search-light.svg",
+    "bytes": 448,
+    "size": [
+      "720",
+      "540"
+    ]
+  },
+  {
+    "file": "09-states/empty-nothing-scheduled-dark.svg",
+    "bytes": 472,
+    "size": [
+      "720",
+      "540"
+    ]
+  },
+  {
+    "file": "09-states/empty-nothing-scheduled-light.svg",
+    "bytes": 472,
+    "size": [
+      "720",
+      "540"
+    ]
+  },
+  {
+    "file": "09-states/empty-offline-dark.svg",
+    "bytes": 465,
+    "size": [
+      "720",
+      "540"
+    ]
+  },
+  {
+    "file": "09-states/empty-offline-light.svg",
+    "bytes": 465,
+    "size": [
+      "720",
+      "540"
+    ]
+  },
+  {
+    "file": "09-states/empty-youtube-error-dark.svg",
+    "bytes": 443,
+    "size": [
+      "720",
+      "540"
+    ]
+  },
+  {
+    "file": "09-states/empty-youtube-error-light.svg",
+    "bytes": 443,
+    "size": [
+      "720",
+      "540"
+    ]
+  },
+  {
+    "file": "09-states/folder-bar-bat-mitzvah.svg",
+    "bytes": 495,
+    "size": [
+      "256",
+      "256"
+    ]
+  },
+  {
+    "file": "09-states/folder-birthday.svg",
+    "bytes": 507,
+    "size": [
+      "256",
+      "256"
+    ]
+  },
+  {
+    "file": "09-states/folder-brit.svg",
+    "bytes": 496,
+    "size": [
+      "256",
+      "256"
+    ]
+  },
+  {
+    "file": "09-states/folder-hanukkah.svg",
+    "bytes": 590,
+    "size": [
+      "256",
+      "256"
+    ]
+  },
+  {
+    "file": "09-states/folder-independence-day.svg",
+    "bytes": 547,
+    "size": [
+      "256",
+      "256"
+    ]
+  },
+  {
+    "file": "09-states/folder-party.svg",
+    "bytes": 504,
+    "size": [
+      "256",
+      "256"
+    ]
+  },
+  {
+    "file": "09-states/folder-pesach.svg",
+    "bytes": 540,
+    "size": [
+      "256",
+      "256"
+    ]
+  },
+  {
+    "file": "09-states/folder-purim.svg",
+    "bytes": 518,
+    "size": [
+      "256",
+      "256"
+    ]
+  },
+  {
+    "file": "09-states/folder-rosh-hashana.svg",
+    "bytes": 515,
+    "size": [
+      "256",
+      "256"
+    ]
+  },
+  {
+    "file": "09-states/folder-shavuot.svg",
+    "bytes": 520,
+    "size": [
+      "256",
+      "256"
+    ]
+  },
+  {
+    "file": "09-states/folder-sukkot.svg",
+    "bytes": 510,
+    "size": [
+      "256",
+      "256"
+    ]
+  },
+  {
+    "file": "09-states/folder-wedding.svg",
+    "bytes": 540,
+    "size": [
+      "256",
+      "256"
+    ]
+  },
+  {
+    "file": "09-states/widget-2x1-dark.svg",
+    "bytes": 620,
+    "size": [
+      "400",
+      "200"
+    ]
+  },
+  {
+    "file": "09-states/widget-2x1-light.svg",
+    "bytes": 620,
+    "size": [
+      "400",
+      "200"
+    ]
+  },
+  {
+    "file": "09-states/widget-4x2-dark.svg",
+    "bytes": 620,
+    "size": [
+      "800",
+      "400"
+    ]
+  },
+  {
+    "file": "09-states/widget-4x2-light.svg",
+    "bytes": 620,
+    "size": [
+      "800",
+      "400"
+    ]
+  },
+  {
+    "file": "10-dancers/char-beanie-arms-up.png",
+    "bytes": 9939,
+    "size": [
+      256,
+      256
+    ]
+  },
+  {
+    "file": "10-dancers/char-beanie-bounce.png",
+    "bytes": 115988,
+    "size": [
+      4096,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-beanie-celebrate.png",
+    "bytes": 110395,
+    "size": [
+      4096,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-beanie-groove.png",
+    "bytes": 85817,
+    "size": [
+      4096,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-beanie-hype.png",
+    "bytes": 116561,
+    "size": [
+      4096,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-beanie-idle.png",
+    "bytes": 89966,
+    "size": [
+      4096,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-beanie-left-step.png",
+    "bytes": 9492,
+    "size": [
+      256,
+      256
+    ]
+  },
+  {
+    "file": "10-dancers/char-beanie-right-step.png",
+    "bytes": 9725,
+    "size": [
+      256,
+      256
+    ]
+  },
+  {
+    "file": "10-dancers/char-beanie-sleeping.png",
+    "bytes": 18939,
+    "size": [
+      512,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-beanie-stand.png",
+    "bytes": 9356,
+    "size": [
+      256,
+      256
+    ]
+  },
+  {
+    "file": "10-dancers/char-beanie-sway.png",
+    "bytes": 77974,
+    "size": [
+      4096,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-beanie-thumbs-up.png",
+    "bytes": 20764,
+    "size": [
+      512,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-beanie-wave.png",
+    "bytes": 20808,
+    "size": [
+      512,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-boxy-arms-up.png",
+    "bytes": 6976,
+    "size": [
+      256,
+      256
+    ]
+  },
+  {
+    "file": "10-dancers/char-boxy-bounce.png",
+    "bytes": 80684,
+    "size": [
+      4096,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-boxy-celebrate.png",
+    "bytes": 75817,
+    "size": [
+      4096,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-boxy-groove.png",
+    "bytes": 64166,
+    "size": [
+      4096,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-boxy-hype.png",
+    "bytes": 81535,
+    "size": [
+      4096,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-boxy-idle.png",
+    "bytes": 60989,
+    "size": [
+      4096,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-boxy-left-step.png",
+    "bytes": 6494,
+    "size": [
+      256,
+      256
+    ]
+  },
+  {
+    "file": "10-dancers/char-boxy-right-step.png",
+    "bytes": 6713,
+    "size": [
+      256,
+      256
+    ]
+  },
+  {
+    "file": "10-dancers/char-boxy-sleeping.png",
+    "bytes": 12238,
+    "size": [
+      512,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-boxy-stand.png",
+    "bytes": 6351,
+    "size": [
+      256,
+      256
+    ]
+  },
+  {
+    "file": "10-dancers/char-boxy-sway.png",
+    "bytes": 51013,
+    "size": [
+      4096,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-boxy-thumbs-up.png",
+    "bytes": 14278,
+    "size": [
+      512,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-boxy-wave.png",
+    "bytes": 14496,
+    "size": [
+      512,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-model-sheet.png",
+    "bytes": 133385,
+    "size": [
+      2048,
+      1024
+    ]
+  },
+  {
+    "file": "10-dancers/char-noodle-arms-up.png",
+    "bytes": 8594,
+    "size": [
+      256,
+      256
+    ]
+  },
+  {
+    "file": "10-dancers/char-noodle-bounce.png",
+    "bytes": 101666,
+    "size": [
+      4096,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-noodle-celebrate.png",
+    "bytes": 95555,
+    "size": [
+      4096,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-noodle-groove.png",
+    "bytes": 78017,
+    "size": [
+      4096,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-noodle-hype.png",
+    "bytes": 101795,
+    "size": [
+      4096,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-noodle-idle.png",
+    "bytes": 76671,
+    "size": [
+      4096,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-noodle-left-step.png",
+    "bytes": 8038,
+    "size": [
+      256,
+      256
+    ]
+  },
+  {
+    "file": "10-dancers/char-noodle-right-step.png",
+    "bytes": 8322,
+    "size": [
+      256,
+      256
+    ]
+  },
+  {
+    "file": "10-dancers/char-noodle-sleeping.png",
+    "bytes": 16135,
+    "size": [
+      512,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-noodle-stand.png",
+    "bytes": 7946,
+    "size": [
+      256,
+      256
+    ]
+  },
+  {
+    "file": "10-dancers/char-noodle-sway.png",
+    "bytes": 60477,
+    "size": [
+      4096,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-noodle-thumbs-up.png",
+    "bytes": 17850,
+    "size": [
+      512,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-noodle-wave.png",
+    "bytes": 17934,
+    "size": [
+      512,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-pip-arms-up.png",
+    "bytes": 9598,
+    "size": [
+      256,
+      256
+    ]
+  },
+  {
+    "file": "10-dancers/char-pip-bounce.png",
+    "bytes": 111327,
+    "size": [
+      4096,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-pip-celebrate.png",
+    "bytes": 105911,
+    "size": [
+      4096,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-pip-groove.png",
+    "bytes": 82919,
+    "size": [
+      4096,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-pip-hype.png",
+    "bytes": 112887,
+    "size": [
+      4096,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-pip-idle.png",
+    "bytes": 84103,
+    "size": [
+      4096,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-pip-left-step.png",
+    "bytes": 9019,
+    "size": [
+      256,
+      256
+    ]
+  },
+  {
+    "file": "10-dancers/char-pip-right-step.png",
+    "bytes": 9291,
+    "size": [
+      256,
+      256
+    ]
+  },
+  {
+    "file": "10-dancers/char-pip-sleeping.png",
+    "bytes": 18286,
+    "size": [
+      512,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-pip-stand.png",
+    "bytes": 8899,
+    "size": [
+      256,
+      256
+    ]
+  },
+  {
+    "file": "10-dancers/char-pip-sway.png",
+    "bytes": 69501,
+    "size": [
+      4096,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-pip-thumbs-up.png",
+    "bytes": 19833,
+    "size": [
+      512,
+      512
+    ]
+  },
+  {
+    "file": "10-dancers/char-pip-wave.png",
+    "bytes": 19900,
+    "size": [
+      512,
+      512
+    ]
+  },
+  {
+    "file": "MANIFEST.json",
+    "bytes": 27474
+  },
+  {
+    "file": "VALIDATION.md",
+    "bytes": 1024
+  }
+]
