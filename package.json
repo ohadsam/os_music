@@ -1,0 +1,12 @@
+{
+  "name": "os-music",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Dev tooling only (static checks, docs/version tests, bump). The app itself is Kotlin; see docs/CONTEXT.md.",
+  "scripts": {
+    "check": "node scripts/static-checks.mjs",
+    "test": "node --test tests/*.test.js",
+    "bump": "node scripts/bump-version.mjs"
+  }
+}

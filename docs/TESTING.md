@@ -1,0 +1,12 @@
+# Testing
+
+| Layer | Tool | Where it runs |
+|---|---|---|
+| Pure logic (`:core`) | `./gradlew :core:test` (kotlin.test, JUnit 5) | sandbox + CI |
+| Repo guards | `npm run check` (core purity, he/en string + placeholder parity, banned APIs, manifest exported count/cleartext, version sync) | sandbox + CI |
+| Docs/version | `npm test` (file map in CONTEXT.md, guide sections parity, CHANGELOG entry, signing key present) | sandbox + CI |
+| Android build | `testDebugUnitTest`, `lintDebug`, `assembleRelease` | CI only (no Android SDK in the sandbox) |
+| Screens (planned, P0b/P1) | Paparazzi screenshot tests he/en, light/dark, 320 dp, large font | CI; images feed the guide + store |
+| Only a phone can prove | background playback, widgets, exact alarms, real streams, installer/update-over-install | the owner's device |
+
+New logic => unit test in `:core`; new screen => screenshot test; fixed bug => regression test. After a "dead code" cleanup grep every deleted Kotlin name first (CI is the only compiler).

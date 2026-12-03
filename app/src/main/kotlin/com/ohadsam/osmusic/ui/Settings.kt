@@ -1,0 +1,119 @@
+package com.ohadsam.osmusic.ui
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import android.widget.Toast
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.ohadsam.osmusic.Prefs
+import com.ohadsam.osmusic.R
+import com.ohadsam.osmusic.core.share.ShareText
+import com.ohadsam.osmusic.update.Updater
+import kotlinx.coroutines.launch
+
+/** Settings: language, appearance, updates (check + install + automatic daily check), share the app. */
+@Composable
+fun SettingsScreen(prefs: Prefs, updater: Updater, pending: Updater.Check.Available?, onLanguage: (String) -> Unit, onTheme: (String) -> Unit) {
+    val ctx = LocalContext.current
+    var theme by remember { mutableStateOf(prefs.theme) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        SectionCard(stringResource(R.string.settings_language)) {
+            ChoiceRow(listOf("he" to stringResource(R.string.lang_he), "en" to stringResource(R.string.lang_en)), prefs.lang, onLanguage)
+        }
+        SectionCard(stringResource(R.string.settings_theme)) {
+            ChoiceRow(listOf("dark" to stringResource(R.string.theme_dark), "light" to stringResource(R.string.theme_light), "system" to stringResource(R.string.theme_system)), theme) { theme = it; onTheme(it) }
+        }
+        UpdateSection(prefs, updater, pending)
+        SectionCard(stringResource(R.string.share_title)) {
+            val text = ShareText.appInvite(prefs.lang)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                BigButton(stringResource(R.string.share_whatsapp), { shareWhatsApp(ctx, text) }, Modifier.weight(1f))
+                BigButton(stringResource(R.string.share_other), { ctx.startActivity(Intent.createChooser(sendIntent(text), null)) }, Modifier.weight(1f))
+            }
+            OutlinedButton(onClick = { copy(ctx, ShareText.STORE_URL) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.share_copy)) }
+        }
+    }
+}
+
+@Composable
+private fun UpdateSection(prefs: Prefs, updater: Updater, pending: Updater.Check.Available?) {
+    val scope = rememberCoroutineScope()
+    var available by remember { mutableStateOf(pending) }
+    var status by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var auto by remember { mutableStateOf(prefs.autoUpdateCheck) }
+    var canInstall by remember { mutableStateOf(updater.canInstall()) }
+    val ctx = LocalContext.current
+    val checking = stringResource(R.string.update_checking)
+    val verifying = stringResource(R.string.update_verifying)
+    val installing = stringResource(R.string.update_installing)
+    val downloadingFmt = stringResource(R.string.update_downloading, 0)
+    val latestFmt = { v: String -> ctx.getString(R.string.update_latest, v) }
+    val failedFmt = { m: String -> ctx.getString(R.string.update_failed, m) }
+
+    SectionCard(stringResource(R.string.settings_updates)) {
+        if (status.isNotEmpty()) Text(status)
+        val a = available
+        if (a != null) {
+            Text(stringResource(R.string.update_available, a.version), color = MaterialTheme.colorScheme.tertiary)
+            if (!canInstall) {
+                Text(stringResource(R.string.update_allow_hint), style = MaterialTheme.typography.bodyMedium)
+                BigButton(stringResource(R.string.update_allow), {
+                    ctx.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}")))
+                }, Modifier.fillMaxWidth())
+                OutlinedButton(onClick = { canInstall = updater.canInstall() }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("✓") }
+            } else {
+                BigButton(stringResource(R.string.update_install), {
+                    busy = true; status = downloadingFmt
+                    scope.launch {
+                        val err = updater.downloadAndInstall(a,
+                            onProgress = { p -> status = ctx.getString(R.string.update_downloading, p) },
+                            onVerifying = { status = verifying })
+                        status = if (err == null) installing else failedFmt(err)
+                        busy = false
+                    }
+                }, Modifier.fillMaxWidth(), enabled = !busy)
+            }
+        }
+        BigButton(stringResource(R.string.update_check), {
+            busy = true; status = checking
+            scope.launch {
+                when (val r = updater.check()) {
+                    is Updater.Check.Available -> { available = r; status = ""; canInstall = updater.canInstall() }
+                    Updater.Check.UpToDate -> { available = null; status = latestFmt(com.ohadsam.osmusic.BuildConfig.VERSION_NAME) }
+                    is Updater.Check.Failed -> status = failedFmt(r.message)
+                }
+                prefs.lastUpdateCheck = System.currentTimeMillis()
+                busy = false
+            }
+        }, Modifier.fillMaxWidth(), enabled = !busy)
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.update_auto), Modifier.weight(1f))
+            Switch(checked = auto, onCheckedChange = { auto = it; prefs.autoUpdateCheck = it })
+        }
+    }
+}
+
+private fun sendIntent(text: String) = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+
+private fun shareWhatsApp(ctx: Context, text: String) {
+    val i = sendIntent(text).setPackage("com.whatsapp")
+    try { ctx.startActivity(i) } catch (_: Exception) { ctx.startActivity(Intent.createChooser(sendIntent(text), null)) } // WhatsApp missing -> the system sheet
+}
+
+private fun copy(ctx: Context, text: String) {
+    (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("OS Music", text))
+    Toast.makeText(ctx, R.string.share_copied, Toast.LENGTH_SHORT).show()
+}

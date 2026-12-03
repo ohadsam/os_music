@@ -1,0 +1,56 @@
+// :app = Compose UI + Android glue. Logic that can be pure lives in :core.
+import groovy.json.JsonSlurper
+
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+// version.json is the single source of truth (bump-version.mjs edits it).
+val ver = JsonSlurper().parse(rootProject.file("version.json")) as Map<*, *>
+
+android {
+    namespace = "com.ohadsam.osmusic"
+    compileSdk = 35
+    defaultConfig {
+        applicationId = "com.ohadsam.osmusic" // never changes: in-place updates depend on it
+        minSdk = 28
+        targetSdk = 35
+        versionCode = (ver["versionCode"] as Number).toInt()
+        versionName = ver["version"] as String
+    }
+    // Signing: the committed shared key (stable in-place updates) unless the four KEYSTORE_* env vars are set. See docs/RELEASING.md.
+    signingConfigs {
+        create("release") {
+            storeFile = file(System.getenv("KEYSTORE_FILE") ?: rootProject.file("keystore/os-music-release.jks").path)
+            storePassword = System.getenv("KEYSTORE_PASSWORD") ?: "osmusic-shared"
+            keyAlias = System.getenv("KEY_ALIAS") ?: "osmusic"
+            keyPassword = System.getenv("KEY_PASSWORD") ?: "osmusic-shared"
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
+        }
+        debug { signingConfig = signingConfigs.getByName("release") }
+    }
+    buildFeatures { compose = true; buildConfig = true }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    kotlinOptions { jvmTarget = "17" }
+    lint { warningsAsErrors = false; abortOnError = true; checkReleaseBuilds = false }
+}
+
+dependencies {
+    implementation(project(":core"))
+    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    debugImplementation("androidx.compose.ui:ui-tooling")
+    testImplementation(kotlin("test"))
+}

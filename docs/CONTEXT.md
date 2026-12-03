@@ -5,20 +5,25 @@ Keep current; the docs test fails when a source file is missing from the file ma
 ## What it is
 The owner's private native Android music app: Israeli radio (Galgalatz, Reshet Gimmel, Galei Tzahal, 99FM + custom URL) and YouTube songs as audio (search/link, no API key), a smart library (auto-filing, folders, device files, automatic local saving of often-played songs and cleanup of long-unplayed ones), beat-reactive equalizer and cartoon dancers, home-screen widgets (radio picker; library player), scheduled plays with fade in/out and reminders, logs, "remember where I was". Private APK only. Plan: `docs/PLAN.md`. Ledger: `docs/REQUESTS.md`. Design: `docs/DESIGN_LANGUAGE.md`. ChatGPT prompts: `docs/prompts/`, status `docs/PENDING_CHATGPT_PROMPTS.md`.
 
-## Status
-Planning (v0.1 plan, phase P0 not started). Waiting for: the repo, the owner's approval of PLAN §8, ChatGPT assets.
+## Status (0.1.0, P0 skeleton)
+Done in P0: Gradle project (`:core` pure Kotlin + `:app` Compose), Hebrew default + English, dark/light, home placeholders, in-app guide, About (rights/AI notice), Settings (language, appearance, updates, share the app), What's New, in-app update, CI + signed APK + release, static checks and docs tests, placeholder launcher icon.
+Not done: Paparazzi screenshot tests, store entry (added after the first release exists), the logo and art (ChatGPT prompts waiting), everything from P1 on (see `docs/PLAN.md` §6).
 
 ## How to run and verify
-No Android SDK in the sandbox. Pure logic: `./gradlew :core:test` (if Gradle/Maven reachable, else CI). Everything else through CI (`ci.yml`: unit tests, lint, Paparazzi screenshots, signed release APK + sha256). Real device needed for: background playback, widgets, exact alarms, battery-optimisation behaviour, real YouTube/radio streams.
+No Android SDK in the sandbox. Pure logic: `./gradlew :core:test --no-daemon --max-workers=1` (works in the sandbox; Maven Central may answer 429 once - retry). Everything else through CI (`ci.yml`: unit tests, lint, Paparazzi screenshots, signed release APK + sha256). Real device needed for: background playback, widgets, exact alarms, battery-optimisation behaviour, real YouTube/radio streams.
 
 ## Architecture in one picture
 `:app` (Compose UI) -> `:player` (MediaSessionService + ExoPlayer + AudioProcessor), `:widgets` (Glance), `:data` (Room/DataStore/downloads), `:youtube` (thin NewPipeExtractor wrapper) -> `:core` (pure Kotlin: scoring, queue, schedule math, beat detection, resume snapshot, auto-filing, log format). `:core` never imports Android.
 
 ## File map
-(filled as files are created; each source file has a one-line header and a line here)
+- `version.json` single version source; `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradlew`; `keystore/os-music-release.jks` committed signing key (see RELEASING).
+- `core/` (pure Kotlin): `core/src/main/kotlin/com/ohadsam/osmusic/core/update/UpdateMath.kt` update rules; `.../core/share/ShareText.kt` share texts; tests `UpdateMathTest.kt`, `ShareTextTest.kt`.
+- `app/`: `OsMusicApp.kt` application; `MainActivity.kt` single activity + language; `LocaleHelper.kt` locale + layout direction; `Prefs.kt` device preferences; `update/Updater.kt` check/download/verify/install; `update/InstallReceiver.kt` installer status; `ui/Theme.kt` tokens; `ui/Common.kt` shared widgets; `ui/Root.kt` navigation + daily check + What's New; `ui/Home.kt`, `ui/Settings.kt`, `ui/Guide.kt`, `ui/About.kt` screens; `res/values*/strings.xml` he/en; `AndroidManifest.xml`.
+- `scripts/bump-version.mjs` version bump; `scripts/static-checks.mjs` repo guards; `tests/docs.test.js`, `tests/version.test.js`.
+- `.github/workflows/ci.yml` checks + Android + release.
 
 ## Working rules (short)
 Release checklist for every change; docs current in the same change; new strings in `values/` and `values-he/`; new permission = manifest comment + permissions screen row + both languages + test; never rotate the signing key; `applicationId` never changes.
 
 ## Next steps
-P0 skeleton (repo, skills, CI, signing, empty `:core` with a test, icon from the logo prompt).
+P0b: Paparazzi screenshots, store entry. Then P1 (player service, radio, logs, resume, permissions screen). Owner: run the ChatGPT logo prompt.

@@ -1,0 +1,36 @@
+package com.ohadsam.osmusic.ui
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
+/** Shared building blocks: a titled card, a >=48dp button row of choices, and a big button. */
+@Composable
+fun SectionCard(title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Card(modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.secondary)
+            content()
+        }
+    }
+}
+
+@Composable
+fun BigButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    Button(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = 52.dp), shape = RoundedCornerShape(16.dp)) { Text(text) }
+}
+
+/** A row of mutually exclusive choices; the selected one is filled. */
+@Composable
+fun ChoiceRow(options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        options.forEach { (key, label) ->
+            val m = Modifier.weight(1f).heightIn(min = 48.dp)
+            if (key == selected) Button(onClick = { onSelect(key) }, modifier = m, contentPadding = PaddingValues(4.dp)) { Text(label) }
+            else OutlinedButton(onClick = { onSelect(key) }, modifier = m, contentPadding = PaddingValues(4.dp)) { Text(label) }
+        }
+    }
+}

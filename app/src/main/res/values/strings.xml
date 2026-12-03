@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">OS Music</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_guide">Guide</string>
+    <string name="nav_about">About</string>
+    <string name="home_title">What shall we play?</string>
+    <string name="home_sub">Pick a source. More arrives with every update.</string>
+    <string name="src_radio">Radio</string>
+    <string name="src_youtube">Songs from YouTube</string>
+    <string name="src_library">My library</string>
+    <string name="soon">Coming soon</string>
+    <string name="settings_language">Language</string>
+    <string name="lang_he">עברית</string>
+    <string name="lang_en">English</string>
+    <string name="settings_theme">Appearance</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_system">Like the phone</string>
+    <string name="settings_updates">Updates</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_latest">You have the latest version (%1$s)</string>
+    <string name="update_available">Version %1$s is ready</string>
+    <string name="update_install">Download and install</string>
+    <string name="update_downloading">Downloading… %1$d%%</string>
+    <string name="update_verifying">Checking the file…</string>
+    <string name="update_installing">Installing… confirm if Android asks</string>
+    <string name="update_allow">Allow installing updates</string>
+    <string name="update_allow_hint">Android asks once. Come back here after allowing.</string>
+    <string name="update_failed">Could not update: %1$s</string>
+    <string name="update_auto">Check automatically once a day</string>
+    <string name="update_banner">A new version is available: %1$s</string>
+    <string name="update_banner_go">Update</string>
+    <string name="share_title">Share the app</string>
+    <string name="share_whatsapp">WhatsApp</string>
+    <string name="share_other">Other apps…</string>
+    <string name="share_copy">Copy link</string>
+    <string name="share_copied">Link copied</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_rights">All rights reserved. All images in the app were made with AI tools. For personal use only; content from YouTube belongs to its owners.</string>
+    <string name="about_problems">Found a problem? Tell us here:</string>
+    <string name="about_report">Report a problem</string>
+    <string name="whatsnew_title">What\'s new in %1$s</string>
+    <string name="whatsnew_body">• The first version: Hebrew and English, a guide, updates from inside the app and sharing the app.</string>
+    <string name="whatsnew_ok">Got it</string>
+    <string name="guide_title">How to use OS Music</string>
+    <string name="guide_1_title">Getting started</string>
+    <string name="guide_1_body">The home screen shows where you can listen: radio, songs from YouTube and your library. Today they are placeholders; each one opens in an upcoming update.</string>
+    <string name="guide_2_title">Language and look</string>
+    <string name="guide_2_body">Open Settings. Pick Hebrew or English, and dark, light or like the phone. The change applies at once.</string>
+    <string name="guide_3_title">Updating the app</string>
+    <string name="guide_3_body">Settings, Updates, Check for updates. If a new version exists, press Download and install and confirm when Android asks. Your data stays. The first time, Android asks to allow installing updates from this app.</string>
+    <string name="guide_4_title">Sharing the app</string>
+    <string name="guide_4_body">Settings, Share the app. Send the link by WhatsApp, other apps, or copy it.</string>
+</resources>

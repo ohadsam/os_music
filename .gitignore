@@ -1,0 +1,8 @@
+build/
+.gradle/
+local.properties
+node_modules/
+*.iml
+.idea/
+dist/
+design/_incoming/
