@@ -43,9 +43,8 @@
     <string name="about_problems">נתקלת בבעיה? ספר לנו כאן:</string>
     <string name="about_report">דווח על בעיה</string>
     <string name="whatsnew_title">מה חדש בגרסה %1$s</string>
-    <string name="whatsnew_body">• שני ווידג\'טים למסך הבית: ווידג\'ט רדיו עם התחנות ככפתורים, ונגן קטן עם ניגון, השהיה, דילוג ורקדן קטן.
-• רקדן ואקולייזר במסך הנגן שזזים לפי הקצב של המוזיקה (בוחרים רקדן בהגדרות, או מכבים).
-• כפתורים חדשים לחזרה 10 / קדימה 30 / חזרה על שיר, ותמונות ידידותיות כשרשימה ריקה או משהו לא עובד.</string>
+    <string name="whatsnew_body">• Boxy הרובוט רוקד טוב יותר (נדנוד ברור יותר).
+</string>
     <string name="whatsnew_ok">הבנתי</string>
     <string name="guide_title">איך משתמשים ב-OS Music</string>
     <string name="guide_1_title">מתחילים</string>

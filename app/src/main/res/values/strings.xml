@@ -43,9 +43,8 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• Two home-screen widgets: a radio widget with your stations as buttons, and a mini player with play, pause, skip and a little dancer.
-• A dancer and an equalizer on the player screen that move to the beat of the music (pick the dancer in Settings, or switch them off).
-• New buttons for back 10 / forward 30 / repeat, and friendly pictures when a list is empty or something goes wrong.</string>
+    <string name="whatsnew_body">• Boxy the robot dances better (a clearer sway).
+</string>
     <string name="whatsnew_ok">Got it</string>
     <string name="guide_title">How to use OS Music</string>
     <string name="guide_1_title">Getting started</string>

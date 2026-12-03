@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.1
+- Boxy: the improved ChatGPT replacement sheets (sway now clearly leans both ways; cleaner groove, idle, singing, celebrate, poses). Known and left as is: Boxy hype arms not fully overhead, a slightly lighter head in the bow pose, speckled purple in some sheets.
+
 ## 0.8.0
 - P5a: two home-screen widgets (Jetpack Glance). **Radio**: the stations as big buttons, the playing one highlighted, tap to listen. **Mini player**: title, previous / back / play-pause / forward / next and a small dancer pose (still image: it changes when the song or state changes, it never animates; off with the dancer setting). The playback service writes one small line (`WidgetSnapshot`, text cleaned and clamped) and redraws the widgets only when it changed; taps connect a short-lived MediaController. The widget receivers are exported only for APPWIDGET_UPDATE; the static check now allows exactly those.
 - Not yet: library widget with folder choice, shuffle and random play (P5b); radio backup addresses from the widget (the app still tries them). Only a phone can prove the widget taps start playback from the background.
