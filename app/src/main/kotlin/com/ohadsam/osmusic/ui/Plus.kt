@@ -201,8 +201,9 @@ fun PlaylistScreen(lib: Library, p: Playlist, playingId: String?, sel: Selection
     var extract by remember { mutableStateOf(false) }
     val sec = songs.sumOf { it.durationSec }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val chosen = sel.keepVisible(visible).ids
         if (sel.active) SelectionBar(sel.keepVisible(visible), visible, listOf("remove" to stringResource(R.string.pl_remove), "extract" to stringResource(R.string.pl_extract), "other" to stringResource(R.string.bulk_playlist), "tag" to stringResource(R.string.bulk_tag)), onSel) { k ->
-            when (k) { "remove" -> { a.onRemove(sel.ids); onSel(sel.exit()) }; "extract" -> extract = true; "other" -> a.onAddToOther(sel.ids); "tag" -> a.onTag(sel.ids) }
+            when (k) { "remove" -> { a.onRemove(chosen); onSel(sel.exit()) }; "extract" -> extract = true; "other" -> a.onAddToOther(chosen); "tag" -> a.onTag(chosen) }
         } else Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = a.onBack, Modifier.heightIn(min = 48.dp)) { Text("‹ " + stringResource(R.string.back)) }
             Text(p.name, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -254,7 +255,7 @@ fun PlaylistScreen(lib: Library, p: Playlist, playingId: String?, sel: Selection
         }
     }
     if (rename) NameDialog(stringResource(R.string.pl_rename), stringResource(R.string.pl_new_name_hint), p.name, stringResource(R.string.song_save_name), a.onRename) { rename = false }
-    if (extract) NameDialog(stringResource(R.string.pl_extract), stringResource(R.string.pl_extract_name), p.name, stringResource(R.string.pl_create), { n -> a.onExtract(sel.ids, n); onSel(sel.exit()) }) { extract = false }
+    if (extract) NameDialog(stringResource(R.string.pl_extract), stringResource(R.string.pl_extract_name), p.name, stringResource(R.string.pl_create), { n -> a.onExtract(chosen, n); onSel(sel.exit()) }) { extract = false }
     if (confirmDelete) ConfirmDialog(stringResource(R.string.pl_delete_confirm, p.name), stringResource(R.string.pl_delete), a.onDelete) { confirmDelete = false }
 }
 

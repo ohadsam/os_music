@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.1
+- Fix: bulk actions (add to playlist, tag, move, queue, remove) now act only on the songs you can see ticked; a song ticked and then hidden by a filter or the narrow box is no longer included.
+- Faster loading of big libraries with many playlists.
+
 ## 0.10.0
 - Playlists: make, rename, duplicate, delete; add and remove songs; play in order or shuffled; sort, reverse, reorder; save the ticked songs as a new playlist (part of a list); share a list as text. Lists can also be made from tags (all or any), from "Surprise me" (a new mix with musical sense: same style next to each other, not the same artist twice in a row, avoids the last surprise) and from your recent searches. Surprise and search lists are temporary (kept 7 days) until you press Keep. Playlists are stored in the library file (format v5; older apps still load the rest).
 - Select several: press and hold a song in search results, the library or a playlist; select all, clear all; then add to a playlist, tag, move to a folder, add to the queue, or remove from the library (asks first).

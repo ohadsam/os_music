@@ -51,11 +51,12 @@ object LibraryCodec {
         for (i in songs.indices) extras[songs[i].videoId]?.let { x -> try {
             songs[i] = songs[i].copy(speed = x[2].toFloat().coerceIn(0.5f, 2f), volume = x[3].toFloat().coerceIn(0f, 1f), thumb = unesc(x[4]), uploadedMs = x[5].toLong(), file = unesc(x[6]).ifEmpty { null }, fileBytes = x[7].toLong().coerceAtLeast(0), savedAt = x[8].toLong(), archived = x[9] == "1")
         } catch (_: NumberFormatException) { /* keep defaults */ } }
+        val have = songs.map { it.videoId }.toSet()
         val ids = folders.map { it.id }.toSet()
         val oldFormat = lines.first() == "OSMLIB|1" // saved before tags existed: start from the built-in tags and tag every song once
         val defs = if (oldFormat) Taxonomy.defaults else tagDefs
         val tagIds = defs.map { it.id }.toSet()
-        val lib = Library(songs.distinctBy { it.videoId }.map { if (it.folderId != null && it.folderId !in ids) it.copy(folderId = null) else it }, folders, rules.copy(byArtist = byArtist.filterValues { it in ids }, defaultFolderId = rules.defaultFolderId?.takeIf { it in ids }), defs, lists.filter { l -> l.id.isNotEmpty() && l.name.isNotEmpty() }.distinctBy { it.id }.map { l -> l.copy(videoIds = l.videoIds.filter { v -> songs.any { it.videoId == v } }.distinct()) })
+        val lib = Library(songs.distinctBy { it.videoId }.map { if (it.folderId != null && it.folderId !in ids) it.copy(folderId = null) else it }, folders, rules.copy(byArtist = byArtist.filterValues { it in ids }, defaultFolderId = rules.defaultFolderId?.takeIf { it in ids }), defs, lists.filter { l -> l.id.isNotEmpty() && l.name.isNotEmpty() }.distinctBy { it.id }.map { l -> l.copy(videoIds = l.videoIds.filter { v -> v in have }.distinct()) })
             .let { l -> l.copy(songs = l.songs.map { it.copy(manualTags = it.manualTags.filter { t -> t in tagIds }.toSet(), autoTags = it.autoTags.filter { t -> t in tagIds }.toSet(), blockedTags = it.blockedTags.filter { t -> t in tagIds }.toSet()) }) }
         return if (oldFormat) lib.autoTagAll() else lib
     }

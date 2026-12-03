@@ -48,14 +48,14 @@ fun YouTubeScreen(
     query: String, onQuery: (String) -> Unit, results: List<Track>, loading: Boolean, message: Int?, player: PlayerUi,
     savedIds: Set<String>, sort: SearchSort, onSort: (SearchSort) -> Unit, narrow: String, onNarrow: (String) -> Unit,
     onSearch: () -> Unit, onPlay: (List<Track>, Int) -> Unit, onMenu: (Track) -> Unit, onBack: () -> Unit,
-    sel: Selection = Selection(), onSel: (Selection) -> Unit = {}, onBulk: (String) -> Unit = {},
+    sel: Selection = Selection(), onSel: (Selection) -> Unit = {}, onBulk: (String, Set<String>) -> Unit = { _, _ -> },
     recent: List<SearchEntry> = emptyList(), often: List<SearchEntry> = emptyList(), suggest: List<SearchEntry> = emptyList(),
     onPickHistory: (String) -> Unit = {}, onRemoveHistory: (String) -> Unit = {}, onClearHistory: () -> Unit = {},
     local: List<SongEntry>? = null, onPlayLocal: (SongEntry) -> Unit = {}, onSearchAnyway: () -> Unit = {}, versionsOf: Track? = null,
 ) {
     val shown = remember(results, narrow, sort) { SearchRules.apply(results, narrow, sort) }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (sel.active) SelectionBar(sel.keepVisible(shown.map { it.id }), shown.map { it.id }, listOf(Bulk.PLAYLIST to stringResource(R.string.bulk_playlist), Bulk.TAG to stringResource(R.string.bulk_tag), Bulk.FOLDER to stringResource(R.string.bulk_folder), Bulk.QUEUE to stringResource(R.string.bulk_queue)), onSel, onBulk)
+        if (sel.active) SelectionBar(sel.keepVisible(shown.map { it.id }), shown.map { it.id }, listOf(Bulk.PLAYLIST to stringResource(R.string.bulk_playlist), Bulk.TAG to stringResource(R.string.bulk_tag), Bulk.FOLDER to stringResource(R.string.bulk_folder), Bulk.QUEUE to stringResource(R.string.bulk_queue)), onSel) { k -> onBulk(k, sel.keepVisible(shown.map { it.id }).ids) }
         else Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack, Modifier.heightIn(min = 48.dp)) { Text("‹ " + stringResource(R.string.back)) }
             Text(stringResource(R.string.src_youtube), style = MaterialTheme.typography.headlineSmall)

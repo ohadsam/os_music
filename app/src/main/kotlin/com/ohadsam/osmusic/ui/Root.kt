@@ -230,13 +230,13 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         val have = if (library.lib.contains(t.id)) null else Duplicates.find(library.lib, t).firstOrNull()
         if (have != null) dupAsk = DupAsk(list, i, have) else { player.playTracks(list, i); open(Sub.Now) }
     }
-    fun bulkYt(kind: String) {
-        val tracks = ytResults.filter { it.id in ytSel.ids }
+    fun bulkYt(kind: String, ids: Set<String>) {
+        val tracks = ytResults.filter { it.id in ids }
         if (kind == Bulk.QUEUE) { tracks.forEach { player.addToQueue(it) }; ytSel = ytSel.exit(); say(R.string.bulk_queued) }
         else { library.update { l -> tracks.fold(l) { a, t -> a.add(t, now()) } }; bulk = kind to tracks.map { it.id } }
     }
-    fun bulkLib(kind: String) {
-        val ids = libSel.ids.toList()
+    fun bulkLib(kind: String, chosen: Set<String>) {
+        val ids = chosen.toList()
         if (kind == Bulk.QUEUE) { ids.mapNotNull { library.lib.song(it)?.toTrack() }.forEach { player.addToQueue(it) }; libSel = libSel.exit(); say(R.string.bulk_queued) }
         else bulk = kind to ids
     }

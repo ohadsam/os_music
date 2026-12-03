@@ -42,7 +42,7 @@ data class LibraryFilter(val viewKey: String = "recent", val query: String = "",
 
 class LibraryActions(
     val onFilter: (LibraryFilter) -> Unit = {}, val onPlay: (List<SongEntry>, Int) -> Unit = { _, _ -> }, val onFavorite: (SongEntry) -> Unit = {},
-    val onMenu: (SongEntry) -> Unit = {}, val sel: Selection = Selection(), val onSel: (Selection) -> Unit = {}, val onBulk: (String) -> Unit = {}, val onFolders: () -> Unit = {}, val onTags: () -> Unit = {}, val onImport: () -> Unit = {}, val onBack: () -> Unit = {},
+    val onMenu: (SongEntry) -> Unit = {}, val sel: Selection = Selection(), val onSel: (Selection) -> Unit = {}, val onBulk: (String, Set<String>) -> Unit = { _, _ -> }, val onFolders: () -> Unit = {}, val onTags: () -> Unit = {}, val onImport: () -> Unit = {}, val onBack: () -> Unit = {},
 )
 
 /** My library: search, smart views, folders and tags as chips, songs with a favourite heart and a menu. Plain state in, lambdas out. */
@@ -53,7 +53,7 @@ fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideo
     val used = remember(lib) { lib.usedTags() }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val sel = actions.sel.keepVisible(songs.map { it.videoId })
-        if (sel.active) SelectionBar(sel, songs.map { it.videoId }, listOf(Bulk.PLAYLIST to stringResource(R.string.bulk_playlist), Bulk.TAG to stringResource(R.string.bulk_tag), Bulk.FOLDER to stringResource(R.string.bulk_folder), Bulk.QUEUE to stringResource(R.string.bulk_queue), Bulk.DELETE to stringResource(R.string.bulk_delete)), actions.onSel, actions.onBulk)
+        if (sel.active) SelectionBar(sel, songs.map { it.videoId }, listOf(Bulk.PLAYLIST to stringResource(R.string.bulk_playlist), Bulk.TAG to stringResource(R.string.bulk_tag), Bulk.FOLDER to stringResource(R.string.bulk_folder), Bulk.QUEUE to stringResource(R.string.bulk_queue), Bulk.DELETE to stringResource(R.string.bulk_delete)), actions.onSel) { k -> actions.onBulk(k, sel.ids) }
         else Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = actions.onBack, Modifier.heightIn(min = 48.dp)) { Text("‹ " + stringResource(R.string.back)) }
             Text(stringResource(R.string.src_library), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
