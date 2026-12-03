@@ -1,0 +1,45 @@
+# OS Music - requirements ledger
+
+Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting owner) · `deviation` (needs owner OK). Nothing is dropped silently; each phase = PLAN.md §6.
+
+| # | Request (owner, 2026-12-03 and later) | Phase | Status |
+|---|---|---|---|
+| 1 | New native Android app "OS Music" with widgets, private APK, not for the store of Google | P0 | todo |
+| 2 | Radio channels: Galgalatz, Reshet Gimmel, Galei Tzahal, 99FM | P1 | todo |
+| 3 | YouTube songs without an API key; show songs, not videos; search | P2 | todo |
+| 4 | Save links + save locally; efficient MP3-like download | P3 | deviation (original audio stream m4a/opus, no re-encode; MP3 export optional later) |
+| 5 | Smart auto-filing of songs for replay (link + local) | P3 | todo |
+| 6 | Auto-save songs replayed often; auto-clean unplayed for long -> back to URL-only; smart memory management | P3 | todo |
+| 7 | Folder management (how/what to save, folders) | P3 | todo |
+| 8 | Very beautiful design, animations, special logos (ChatGPT prompts) | P4 | todo (prompts written) |
+| 9 | Automatic equalizer by the beat, as one display option | P4 | todo |
+| 10 | Volume, playback speed, fast-forward/rewind, faster seek, skip forward, shuffle | P1/P2 | todo |
+| 11 | Choose source: radio / YouTube (default one of them) | P1 | todo |
+| 12 | Load songs from the device, not only YouTube | P3 | todo |
+| 13 | Logging mechanism to find problems | P1 | todo |
+| 14 | "Remember where I was" | P1 | todo |
+| 15 | Funny cartoon dancer characters dancing to the beat, in app and (as feasible) widgets | P4/P5 | todo (widget = slow pose swap, see PLAN 3.6) |
+| 16 | Widget: radio with station picker | P5 | todo |
+| 17 | Widget: saved songs with folder choice + start/play/ff/rew/random | P5 | todo |
+| 18 | Name "OS Music" + nice, special logo | P0/P4 | todo (prompt written) |
+| 19 | Simplicity, usability, looks above all | all | rule |
+| 20 | Notifications / reminders; scheduled song (e.g. birthday morning) from a playlist; fade in/out | P6 | todo |
+| 21 | Copyright handled smartly (private use) | P0 | todo (PLAN §5) |
+| 22 | Token-efficient, modular, planned in parts | all | rule |
+| 23 | Play with screen off; optional keep-screen-on | P1 | todo |
+| 24 | Button to open the song on YouTube | P2 | todo |
+| 25 | Embedded video view, off by default, expandable | P7 | todo |
+| 26 | Release checklist adapted like other repos (incl. store step) | P0 | done (draft: `release-checklist.SKILL.md`) |
+| 27 | Sleep timer | P6 | proposed |
+| 28 | Backup/restore library to JSON | P7 | proposed |
+| 29 | Driving mode (huge buttons) | P7 | proposed |
+| 30 | Share song / receive YouTube share | P2 | proposed |
+| 31 | "What takes space" cleanup screen | P3 | proposed |
+| 32 | Quick Settings tile | P7 | proposed |
+| 33 | Automatic tagging of YouTube songs (events, birthdays, holidays, kids, adults...) usable in search | P3 | todo (rule-based on device, PLAN 3.10) |
+| 34 | Smart automatic name suggestions, Hebrew and English | P3 | todo |
+| 35 | App in Hebrew (default) and English | all | rule |
+| 36 | User guide (in app + docs) | P0+ | todo |
+| 37 | Create/edit/delete tags; edit song names in the app | P3 | todo |
+| 38 | Share song links (WhatsApp, e-mail, user's choice) | P2 | todo |
+| 39 | In-app update, store entry, share-the-app, smart update checks, like the other apps | P0 | todo |
