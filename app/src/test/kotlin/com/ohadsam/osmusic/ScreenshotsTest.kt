@@ -29,6 +29,8 @@ import com.ohadsam.osmusic.ui.NowPlayingScreen
 import com.ohadsam.osmusic.ui.PlayerActions
 import com.ohadsam.osmusic.ui.YouTubeScreen
 import com.ohadsam.osmusic.ui.LibraryScreen
+import com.ohadsam.osmusic.ui.LibraryFilter
+import com.ohadsam.osmusic.ui.LibraryActions
 import com.ohadsam.osmusic.core.library.Library
 import com.ohadsam.osmusic.core.youtube.Track
 import com.ohadsam.osmusic.ui.OsMusicTheme
@@ -115,9 +117,12 @@ class ScreenshotsTest {
 
     private fun sampleLibrary() = Library().addFolder("f1", if (store.lang == "he") "לילדים" else "Kids").addFolder("f2", if (store.lang == "he") "חגים" else "Holidays")
         .add(tracks[0], 1_767_000_000_000L).add(tracks[1], 1_767_000_100_000L).add(tracks[2], 1_767_000_200_000L)
-        .toggleFavorite("dQw4w9WgXcQ").move("aaaaaaaaaaa", "f2").recordPlay("dQw4w9WgXcQ", 1_767_000_300_000L)
+        .addSongTag("aaaaaaaaaaa", "independence").addSongTag("dQw4w9WgXcQ", "kids").toggleFavorite("dQw4w9WgXcQ").move("aaaaaaaaaaa", "f2").recordPlay("dQw4w9WgXcQ", 1_767_000_300_000L)
     @Test fun library() = shoot("library") {
-        LibraryScreen(sampleLibrary(), "recent", {}, "", {}, 1_767_100_000_000L, "dQw4w9WgXcQ", { _, _ -> }, {}, {}, {}, {})
+        LibraryScreen(sampleLibrary(), LibraryFilter(), 1_767_100_000_000L, "dQw4w9WgXcQ", store.lang, LibraryActions())
     }
-    @Test fun libraryEmpty() = shoot("library-empty") { LibraryScreen(Library(), "recent", {}, "", {}, 0L, null, { _, _ -> }, {}, {}, {}, {}) }
+    @Test fun libraryEmpty() = shoot("library-empty") { LibraryScreen(Library(), LibraryFilter(), 0L, null, store.lang, LibraryActions()) }
+    @Test fun libraryByTag() = shoot("library-tags") {
+        LibraryScreen(sampleLibrary(), LibraryFilter(tags = setOf("independence", "hebrew"), matchAll = false), 1_767_100_000_000L, null, store.lang, LibraryActions())
+    }
 }

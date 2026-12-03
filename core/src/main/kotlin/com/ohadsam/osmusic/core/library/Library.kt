@@ -7,7 +7,10 @@ data class SongEntry(
     val id: String, val videoId: String, val originalTitle: String, val artist: String, val durationSec: Long,
     val addedAt: Long, val customTitle: String? = null, val lastPlayedAt: Long = 0, val playCount: Int = 0,
     val favorite: Boolean = false, val folderId: String? = null,
+    val manualTags: Set<String> = emptySet(), val autoTags: Set<String> = emptySet(), val blockedTags: Set<String> = emptySet(),
 ) {
+    /** What the song is tagged with now: the person's tags plus automatic ones they did not remove. */
+    val tags: Set<String> get() = manualTags + (autoTags - blockedTags)
     val title: String get() = customTitle?.takeIf { it.isNotBlank() } ?: originalTitle
     fun toTrack() = Track(videoId, title, artist, durationSec)
 }
@@ -29,7 +32,10 @@ sealed interface View {
 }
 
 /** The whole library as an immutable value: every change returns a new one (easy to test, easy to save). */
-data class Library(val songs: List<SongEntry> = emptyList(), val folders: List<Folder> = emptyList(), val rules: FilingRules = FilingRules()) {
+data class Library(val songs: List<SongEntry> = emptyList(), val folders: List<Folder> = emptyList(), val rules: FilingRules = FilingRules(), val tagDefs: List<TagDef> = Taxonomy.defaults) {
+    /** Both languages of every tag of the song, so searching "יום הולדת" or "birthday" finds the same songs. */
+    fun tagNames(s: SongEntry): List<String> = s.tags.mapNotNull { id -> tagDef(id) }.flatMap { listOf(it.he, it.en) }
+
     fun song(videoId: String) = songs.firstOrNull { it.videoId == videoId }
     fun contains(videoId: String) = song(videoId) != null
 
@@ -38,8 +44,16 @@ data class Library(val songs: List<SongEntry> = emptyList(), val folders: List<F
         if (contains(t.id)) return this
         val artist = NameSuggester.cleanArtist(t.artist)
         val folder = (rules.byArtist[Norm.text(artist)] ?: rules.defaultFolderId)?.takeIf { f -> folders.any { it.id == f } }
-        return copy(songs = songs + SongEntry("yt:${t.id}", t.id, t.title, artist, t.durationSec, now, folderId = folder))
+        val e = SongEntry("yt:${t.id}", t.id, t.title, artist, t.durationSec, now, folderId = folder)
+        return copy(songs = songs + e.copy(autoTags = autoTagsOf(e)))
     }
+
+    private fun autoTagsOf(e: SongEntry) = AutoTagger.suggest(e.title, e.artist, tagDefs).map { it.tagId }.toSet()
+
+    /** Re-runs the automatic tagger on every song (after tags change, or on a library saved before tagging existed). Manual choices are never touched. */
+    fun autoTagAll() = copy(songs = songs.map { it.copy(autoTags = autoTagsOf(it)) })
+
+    fun tagDef(id: String) = tagDefs.firstOrNull { it.id == id }
 
     fun remove(videoId: String) = copy(songs = songs.filter { it.videoId != videoId })
     private fun edit(videoId: String, f: (SongEntry) -> SongEntry) = copy(songs = songs.map { if (it.videoId == videoId) f(it) else it })
@@ -47,6 +61,39 @@ data class Library(val songs: List<SongEntry> = emptyList(), val folders: List<F
     /** Blank or equal-to-original clears the custom name. */
     fun rename(videoId: String, name: String) = edit(videoId) { it.copy(customTitle = name.trim().take(120).takeIf { n -> n.isNotEmpty() && n != it.originalTitle }) }
     fun restoreName(videoId: String) = edit(videoId) { it.copy(customTitle = null) }
+
+    // ---- tags on a song: what the person does always wins over the automatic tagger
+    fun addSongTag(videoId: String, tagId: String): Library = if (tagDef(tagId) == null) this else edit(videoId) { it.copy(manualTags = it.manualTags + tagId, blockedTags = it.blockedTags - tagId) }
+    fun removeSongTag(videoId: String, tagId: String): Library = edit(videoId) { it.copy(manualTags = it.manualTags - tagId, blockedTags = if (tagId in it.autoTags) it.blockedTags + tagId else it.blockedTags) }
+    fun addTagToSongs(videoIds: Set<String>, tagId: String): Library = videoIds.fold(this) { l, v -> l.addSongTag(v, tagId) }
+
+    // ---- tag management
+    fun addTag(id: String, he: String, en: String): Library {
+        val h = he.trim().take(30); val e = en.trim().take(30)
+        if ((h.isEmpty() && e.isEmpty()) || tagDefs.any { it.id == id }) return this
+        val clash = tagDefs.any { Norm.text(it.he) == Norm.text(h.ifEmpty { e }) || Norm.text(it.en) == Norm.text(e.ifEmpty { h }) }
+        return if (clash) this else copy(tagDefs = tagDefs + TagDef(id, h.ifEmpty { e }, e.ifEmpty { h })).autoTagAll()
+    }
+    fun editTag(id: String, he: String, en: String): Library {
+        val h = he.trim().take(30); val e = en.trim().take(30)
+        if (h.isEmpty() || e.isEmpty()) return this
+        return copy(tagDefs = tagDefs.map { if (it.id == id) it.copy(he = h, en = e) else it }).autoTagAll()
+    }
+    fun hideTag(id: String, hidden: Boolean) = copy(tagDefs = tagDefs.map { if (it.id == id) it.copy(hidden = hidden) else it })
+    /** Deleting removes the tag from every song; a built-in tag can be brought back with [resetTags]. */
+    fun deleteTag(id: String) = copy(tagDefs = tagDefs.filter { it.id != id }, songs = songs.map { it.copy(manualTags = it.manualTags - id, autoTags = it.autoTags - id, blockedTags = it.blockedTags - id) })
+    /** [from] disappears and its songs get [into] (kept as the person's own choice). */
+    fun mergeTags(from: String, into: String): Library {
+        if (from == into || tagDef(from) == null || tagDef(into) == null) return this
+        return copy(songs = songs.map { s -> if (from in s.tags) s.copy(manualTags = s.manualTags + into, blockedTags = s.blockedTags - into) else s }).deleteTag(from)
+    }
+    /** Brings back deleted built-in tags and their names; custom tags and every song's own choices stay. */
+    fun resetTags(): Library {
+        val back = Taxonomy.defaults.map { d -> tagDefs.firstOrNull { it.id == d.id }?.let { d.copy(hidden = false) } ?: d }
+        return copy(tagDefs = back + tagDefs.filter { !it.builtin }).autoTagAll()
+    }
+    /** Tags that at least one song has, in the person's order (for the filter chips). */
+    fun usedTags(): List<TagDef> { val used = songs.flatMap { it.tags }.toSet(); return tagDefs.filter { it.id in used && !it.hidden } }
     fun toggleFavorite(videoId: String) = edit(videoId) { it.copy(favorite = !it.favorite) }
     fun recordPlay(videoId: String, now: Long) = edit(videoId) { it.copy(playCount = it.playCount + 1, lastPlayedAt = now) }
 
@@ -76,7 +123,7 @@ data class Library(val songs: List<SongEntry> = emptyList(), val folders: List<F
     fun setLearn(on: Boolean) = copy(rules = rules.copy(learn = on))
 
     /** Songs of a view, filtered by an optional search text (display name, original name, artist; he/en, no niqqud). */
-    fun list(view: View, query: String = "", now: Long = 0, oldDays: Int = 60): List<SongEntry> {
+    fun list(view: View, query: String = "", now: Long = 0, oldDays: Int = 60, tagFilter: Set<String> = emptySet(), matchAll: Boolean = true): List<SongEntry> {
         val base = when (view) {
             View.All -> songs.sortedBy { Norm.text(it.title) }
             View.Recent -> songs.sortedByDescending { it.addedAt }
@@ -86,6 +133,7 @@ data class Library(val songs: List<SongEntry> = emptyList(), val folders: List<F
             View.Unfiled -> songs.filter { it.folderId == null }.sortedBy { Norm.text(it.title) }
             is View.OfFolder -> songs.filter { it.folderId == view.id }.sortedBy { Norm.text(it.title) }
         }
-        return if (query.isBlank()) base else base.filter { Norm.matches(listOf(it.title, it.originalTitle, it.artist), query) }
+        val byTag = if (tagFilter.isEmpty()) base else base.filter { s -> if (matchAll) tagFilter.all { it in s.tags } else tagFilter.any { it in s.tags } }
+        return if (query.isBlank()) byTag else byTag.filter { Norm.matches(listOf(it.title, it.originalTitle, it.artist) + tagNames(it), query) }
     }
 }

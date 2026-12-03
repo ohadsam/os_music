@@ -43,7 +43,7 @@
     <string name="about_problems">נתקלת בבעיה? ספר לנו כאן:</string>
     <string name="about_report">דווח על בעיה</string>
     <string name="whatsnew_title">מה חדש בגרסה %1$s</string>
-    <string name="whatsnew_body">• הספרייה שלי: שמירת שירים, תיקיות (גם אוטומטית לפי אמן), מועדפים והכי מושמעים.\n• שינוי שם לשירים עם הצעות לשמות נקיים (ואפשר לחזור למקורי), וחיפוש בעברית או באנגלית.</string>
+    <string name="whatsnew_body">• תיוגים אוטומטיים: האפליקציה מתייגת שירים לפי השם (יום הולדת, חגים, ילדים, סגנון...), בעברית ובאנגלית.\n• סינון וחיפוש לפי תיוג; הוספה, שינוי שם, הסתרה, מיזוג ומחיקה של תיוגים משלכם.</string>
     <string name="whatsnew_ok">הבנתי</string>
     <string name="guide_title">איך משתמשים ב-OS Music</string>
     <string name="guide_1_title">מתחילים</string>
@@ -159,4 +159,21 @@
     <string name="yt_open_short">יוטיוב</string>
     <string name="guide_9_title">הספרייה והתיקיות שלי</string>
     <string name="guide_9_body">לוחצים על שמור ליד שיר (בחיפוש או בנגן) כדי לשמור אותו. בבית, הספרייה שלי מציגה אותם: אחרונים, מועדפים, הכי מושמעים והתיקיות שלכם. הלב מסמן מועדף. שלוש הנקודות: שינוי שם (האפליקציה מציעה שמות נקיים, ואפשר לחזור לשם המקורי), העברה לתיקייה, שיתוף או הסרה. כשמעבירים שיר לתיקייה, שירים הבאים של אותו אמן ייכנסו אליה לבד. ניהול תיקיות: כפתור תיקיות.</string>
+    <string name="tags_manage">תיוגים</string>
+    <string name="tags_all">כולם</string>
+    <string name="tags_any">אחד מהם</string>
+    <string name="song_tags">תיוגים</string>
+    <string name="song_tags_hint">⚙ = נוסף אוטומטית. לחצו כדי להסיר או להוסיף; הבחירה שלכם תמיד גוברת.</string>
+    <string name="tags_title">התיוגים שלי</string>
+    <string name="tags_hint">האפליקציה מתייגת שירים לפי השם (יום הולדת, חגים, ילדים, סגנון...). אפשר להוסיף תיוגים משלכם, לשנות שם, להסתיר, למזג או למחוק.</string>
+    <string name="tag_new_he">שם התיוג בעברית</string>
+    <string name="tag_new_en">שם התיוג באנגלית</string>
+    <string name="tag_hidden">מוסתר</string>
+    <string name="tag_hide">הסתר או הצג</string>
+    <string name="tag_merge">מזג לתיוג אחר</string>
+    <string name="tag_merge_into">מזג אל: %1$s</string>
+    <string name="tag_delete_hint">התיוג יוסר מכל השירים.</string>
+    <string name="tags_reset">החזר את התיוגים המובנים</string>
+    <string name="guide_10_title">תיוגים</string>
+    <string name="guide_10_body">האפליקציה מתייגת את השירים לפי השם: יום הולדת, חתונה, חגים, ילדים, סגנון ועוד, בעברית ובאנגלית. החיפוש מוצא תיוג בשתי השפות ("יום הולדת" או "birthday"). לוחצים על תיוגים בספרייה כדי לסנן (כולם, או אחד מהם). בשלוש הנקודות של שיר מוסיפים או מסירים תיוגים (⚙ מסמן אוטומטי; תיוג שהסרתם לא חוזר). כפתור תיוגים: להוסיף תיוג משלכם, לשנות שם, להסתיר, למזג או למחוק.</string>
 </resources>

@@ -23,6 +23,7 @@ import com.ohadsam.osmusic.core.library.Folder
 import com.ohadsam.osmusic.core.library.Library
 import com.ohadsam.osmusic.core.library.NameSuggester
 import com.ohadsam.osmusic.core.library.SongEntry
+import com.ohadsam.osmusic.core.library.TagDef
 import com.ohadsam.osmusic.core.library.View
 import com.ohadsam.osmusic.core.youtube.TrackText
 
@@ -35,24 +36,39 @@ fun viewOf(key: String): View = when {
 
 private val SMART = listOf(View.Recent to R.string.view_recent, View.Favorites to R.string.view_fav, View.MostPlayed to R.string.view_most, View.All to R.string.view_all, View.Unfiled to R.string.view_unfiled, View.Old to R.string.view_old)
 
-/** My library: search, smart views and folders as chips, songs with a favourite heart and a menu. Plain state in, lambdas out. */
+/** What the library list is filtered by (kept in Root so it survives rotation). */
+data class LibraryFilter(val viewKey: String = "recent", val query: String = "", val tags: Set<String> = emptySet(), val matchAll: Boolean = true)
+
+class LibraryActions(
+    val onFilter: (LibraryFilter) -> Unit = {}, val onPlay: (List<SongEntry>, Int) -> Unit = { _, _ -> }, val onFavorite: (SongEntry) -> Unit = {},
+    val onMenu: (SongEntry) -> Unit = {}, val onFolders: () -> Unit = {}, val onTags: () -> Unit = {}, val onBack: () -> Unit = {},
+)
+
+/** My library: search, smart views, folders and tags as chips, songs with a favourite heart and a menu. Plain state in, lambdas out. */
 @Composable
-fun LibraryScreen(
-    lib: Library, viewKey: String, onView: (String) -> Unit, query: String, onQuery: (String) -> Unit, nowMs: Long, playingVideoId: String?,
-    onPlay: (List<SongEntry>, Int) -> Unit, onFavorite: (SongEntry) -> Unit, onMenu: (SongEntry) -> Unit, onFolders: () -> Unit, onBack: () -> Unit,
-) {
-    val view = viewOf(viewKey)
-    val songs = remember(lib, viewKey, query, nowMs) { lib.list(view, query, nowMs) }
+fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideoId: String?, lang: String, actions: LibraryActions) {
+    val view = viewOf(filter.viewKey)
+    val songs = remember(lib, filter, nowMs) { lib.list(view, filter.query, nowMs, tagFilter = filter.tags, matchAll = filter.matchAll) }
+    val used = remember(lib) { lib.usedTags() }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack, Modifier.heightIn(min = 48.dp)) { Text("‹ " + stringResource(R.string.back)) }
+            TextButton(onClick = actions.onBack, Modifier.heightIn(min = 48.dp)) { Text("‹ " + stringResource(R.string.back)) }
             Text(stringResource(R.string.src_library), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
-            TextButton(onClick = onFolders, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.folders_manage)) }
+            TextButton(onClick = actions.onTags, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.tags_manage)) }
+            TextButton(onClick = actions.onFolders, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.folders_manage)) }
         }
-        OutlinedTextField(query, onQuery, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.lib_search)) })
+        OutlinedTextField(filter.query, { actions.onFilter(filter.copy(query = it)) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.lib_search)) })
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(SMART) { (v, label) -> FilterChip(selected = viewKey == viewKey(v), onClick = { onView(viewKey(v)) }, label = { Text(stringResource(label)) }) }
-            items(lib.folders) { f -> FilterChip(selected = viewKey == "f:" + f.id, onClick = { onView("f:" + f.id) }, label = { Text("📁 " + f.name) }) }
+            items(SMART) { (v, label) -> FilterChip(selected = filter.viewKey == viewKey(v), onClick = { actions.onFilter(filter.copy(viewKey = viewKey(v))) }, label = { Text(stringResource(label)) }) }
+            items(lib.folders) { f -> FilterChip(selected = filter.viewKey == "f:" + f.id, onClick = { actions.onFilter(filter.copy(viewKey = "f:" + f.id)) }, label = { Text("📁 " + f.name) }) }
+        }
+        if (used.isNotEmpty()) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            items(used, key = { it.id }) { t ->
+                FilterChip(selected = t.id in filter.tags, onClick = { actions.onFilter(filter.copy(tags = if (t.id in filter.tags) filter.tags - t.id else filter.tags + t.id)) }, label = { Text("🏷 " + t.name(lang)) })
+            }
+            if (filter.tags.size > 1) item {
+                OutlinedBtn(stringResource(if (filter.matchAll) R.string.tags_all else R.string.tags_any), { actions.onFilter(filter.copy(matchAll = !filter.matchAll)) })
+            }
         }
         if (songs.isEmpty()) {
             Text(stringResource(if (lib.songs.isEmpty()) R.string.lib_empty else R.string.lib_none), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -61,17 +77,19 @@ fun LibraryScreen(
                 val mine = s.videoId == playingVideoId
                 Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)) {
                     Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f).clickable(role = Role.Button) { onPlay(songs, songs.indexOf(s)) }.padding(vertical = 10.dp)) {
+                        Column(Modifier.weight(1f).clickable(role = Role.Button) { actions.onPlay(songs, songs.indexOf(s)) }.padding(vertical = 10.dp)) {
                             Text(s.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(listOf(s.artist, TrackText.duration(s.durationSec), lib.folders.firstOrNull { it.id == s.folderId }?.let { "📁 " + it.name }.orEmpty()).filter { it.isNotEmpty() }.joinToString("  ·  "),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(listOf(s.artist, TrackText.duration(s.durationSec)).filter { it.isNotEmpty() }.joinToString("  ·  "), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            val folder = lib.folders.firstOrNull { it.id == s.folderId }?.let { "📁 " + it.name }
+                            val tagText = s.tags.mapNotNull { lib.tagDef(it)?.name(lang) }.joinToString(", ").takeIf { it.isNotEmpty() }?.let { "🏷 $it" }
+                            listOfNotNull(folder, tagText).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         }
                         val fav = stringResource(R.string.cd_favorite)
-                        TextButton(onClick = { onFavorite(s) }, Modifier.size(48.dp).semantics { contentDescription = fav }, contentPadding = PaddingValues(0.dp)) {
+                        TextButton(onClick = { actions.onFavorite(s) }, Modifier.size(48.dp).semantics { contentDescription = fav }, contentPadding = PaddingValues(0.dp)) {
                             Text(if (s.favorite) "♥" else "♡", style = MaterialTheme.typography.titleLarge, color = if (s.favorite) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface)
                         }
                         val more = stringResource(R.string.cd_more)
-                        TextButton(onClick = { onMenu(s) }, Modifier.size(48.dp).semantics { contentDescription = more }, contentPadding = PaddingValues(0.dp)) {
+                        TextButton(onClick = { actions.onMenu(s) }, Modifier.size(48.dp).semantics { contentDescription = more }, contentPadding = PaddingValues(0.dp)) {
                             Text("⋯", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                         }
                     }
@@ -81,10 +99,11 @@ fun LibraryScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 /** One song: rename (with suggestions and "restore original"), move to a folder, open on YouTube, share, remove. */
 @Composable
 fun SongDialog(
-    song: SongEntry, folders: List<Folder>, onRename: (String) -> Unit, onRestore: () -> Unit, onMove: (String?) -> Unit,
+    song: SongEntry, folders: List<Folder>, tagDefs: List<TagDef>, lang: String, onTagToggle: (String, Boolean) -> Unit, onRename: (String) -> Unit, onRestore: () -> Unit, onMove: (String?) -> Unit,
     onOpenYt: () -> Unit, onShare: () -> Unit, onRemove: () -> Unit, onClose: () -> Unit,
 ) {
     var name by remember(song.videoId) { mutableStateOf(song.title) }
@@ -103,6 +122,15 @@ fun SongDialog(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     BigButton(stringResource(R.string.song_save_name), { onRename(name) }, Modifier.weight(1f))
                     if (song.customTitle != null) OutlinedBtn(stringResource(R.string.song_restore), { onRestore(); name = song.originalTitle }, Modifier.weight(1f))
+                }
+                Text(stringResource(R.string.song_tags), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+                Text(stringResource(R.string.song_tags_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    tagDefs.filter { !it.hidden || it.id in song.tags }.forEach { t ->
+                        val on = t.id in song.tags
+                        FilterChip(selected = on, onClick = { onTagToggle(t.id, !on) },
+                            label = { Text(t.name(lang) + if (on && t.id in song.autoTags && t.id !in song.manualTags) " ⚙" else "") })
+                    }
                 }
                 Text(stringResource(R.string.song_folder), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
                 FolderPick(stringResource(R.string.folder_none), song.folderId == null) { onMove(null) }
@@ -162,6 +190,53 @@ fun FoldersDialog(lib: Library, onAdd: (String) -> Unit, onRename: (String, Stri
                 Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.folders_learn), Modifier.weight(1f)); Switch(checked = lib.rules.learn, onCheckedChange = onLearn)
                 }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.close)) } },
+    )
+}
+
+/** Manage tags: add, rename (he + en), hide, merge into another, delete (with confirmation), bring back the built-in ones. */
+@Composable
+fun TagsDialog(lib: Library, lang: String, onAdd: (String, String) -> Unit, onEdit: (String, String, String) -> Unit, onHide: (String, Boolean) -> Unit, onMerge: (String, String) -> Unit, onDelete: (String) -> Unit, onReset: () -> Unit, onClose: () -> Unit) {
+    var newHe by remember { mutableStateOf("") }; var newEn by remember { mutableStateOf("") }
+    var editing by remember { mutableStateOf<String?>(null) }; var eHe by remember { mutableStateOf("") }; var eEn by remember { mutableStateOf("") }
+    var confirmDelete by remember { mutableStateOf<String?>(null) }
+    var mergeFrom by remember { mutableStateOf<String?>(null) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(stringResource(R.string.tags_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.tags_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedTextField(newHe, { newHe = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.tag_new_he)) })
+                OutlinedTextField(newEn, { newEn = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.tag_new_en)) })
+                BigButton(stringResource(R.string.folder_add), { onAdd(newHe, newEn); newHe = ""; newEn = "" }, Modifier.fillMaxWidth(), enabled = newHe.isNotBlank() || newEn.isNotBlank())
+                lib.tagDefs.forEach { t ->
+                    if (editing == t.id) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        OutlinedTextField(eHe, { eHe = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.tag_new_he)) })
+                        OutlinedTextField(eEn, { eEn = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.tag_new_en)) })
+                        BigButton(stringResource(R.string.song_save_name), { onEdit(t.id, eHe, eEn); editing = null }, Modifier.fillMaxWidth())
+                    } else Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(t.name(lang) + if (t.hidden) "  (" + stringResource(R.string.tag_hidden) + ")" else "", Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            color = if (t.hidden) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+                        val dh = stringResource(R.string.tag_hide); val de = stringResource(R.string.folder_rename); val dm = stringResource(R.string.tag_merge); val dd = stringResource(R.string.folder_delete)
+                        TextButton(onClick = { onHide(t.id, !t.hidden) }, Modifier.size(44.dp).semantics { contentDescription = dh }, contentPadding = PaddingValues(0.dp)) { Text(if (t.hidden) "🚫" else "👁", color = MaterialTheme.colorScheme.onSurface) }
+                        TextButton(onClick = { editing = t.id; eHe = t.he; eEn = t.en }, Modifier.size(44.dp).semantics { contentDescription = de }, contentPadding = PaddingValues(0.dp)) { Text("✎", color = MaterialTheme.colorScheme.onSurface) }
+                        Box {
+                            TextButton(onClick = { mergeFrom = t.id }, Modifier.size(44.dp).semantics { contentDescription = dm }, contentPadding = PaddingValues(0.dp)) { Text("⇢", color = MaterialTheme.colorScheme.onSurface) }
+                            DropdownMenu(expanded = mergeFrom == t.id, onDismissRequest = { mergeFrom = null }) {
+                                lib.tagDefs.filter { it.id != t.id }.forEach { o -> DropdownMenuItem(text = { Text(stringResource(R.string.tag_merge_into, o.name(lang))) }, onClick = { onMerge(t.id, o.id); mergeFrom = null }) }
+                            }
+                        }
+                        TextButton(onClick = { confirmDelete = t.id }, Modifier.size(44.dp).semantics { contentDescription = dd }, contentPadding = PaddingValues(0.dp)) { Text("🗑", color = MaterialTheme.colorScheme.onSurface) }
+                    }
+                    if (confirmDelete == t.id) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.tag_delete_hint), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        BigButton(stringResource(R.string.folder_delete), { onDelete(t.id); confirmDelete = null })
+                    }
+                }
+                OutlinedBtn(stringResource(R.string.tags_reset), onReset, Modifier.fillMaxWidth())
             }
         },
         confirmButton = { TextButton(onClick = onClose, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.close)) } },

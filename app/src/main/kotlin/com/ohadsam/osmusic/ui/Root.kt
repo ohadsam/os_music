@@ -61,6 +61,9 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     val scope = rememberCoroutineScope()
     var libView by rememberSaveable { mutableStateOf("recent") }
     var libQuery by rememberSaveable { mutableStateOf("") }
+    var libTags by rememberSaveable { mutableStateOf("") }          // tag ids joined by ","
+    var libMatchAll by rememberSaveable { mutableStateOf(true) }
+    var tagsDialog by rememberSaveable { mutableStateOf(false) }
     var songDialog by rememberSaveable { mutableStateOf<String?>(null) }
     var foldersDialog by rememberSaveable { mutableStateOf(false) }
     var ytQuery by rememberSaveable { mutableStateOf("") }
@@ -143,9 +146,12 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     onPlay = { i -> player.playTracks(ytResults, i); sub = Sub.Now }, onAdd = player::addToQueue,
                     onSave = { t -> library.update { if (it.contains(t.id)) it.remove(t.id) else it.add(t, System.currentTimeMillis()) } },
                     onOpenYt = { openOnYouTube(ctx, it.id) }, onShare = { shareChooser(ctx, ShareText.song(1, it.title, YouTubeLink.watchUrl(it.id))) }, onBack = { sub = null })
-                sub == Sub.Library -> LibraryScreen(library.lib, libView, { libView = it }, libQuery, { libQuery = it }, System.currentTimeMillis(), ui.videoId,
-                    onPlay = { list, i -> player.playTracks(list.map { it.toTrack() }, i); sub = Sub.Now },
-                    onFavorite = { s -> library.update { it.toggleFavorite(s.videoId) } }, onMenu = { songDialog = it.videoId }, onFolders = { foldersDialog = true }, onBack = { sub = null })
+                sub == Sub.Library -> LibraryScreen(library.lib, LibraryFilter(libView, libQuery, libTags.split(',').filter { it.isNotEmpty() }.toSet(), libMatchAll), System.currentTimeMillis(), ui.videoId, prefs.lang,
+                    LibraryActions(
+                        onFilter = { f -> libView = f.viewKey; libQuery = f.query; libTags = f.tags.joinToString(","); libMatchAll = f.matchAll },
+                        onPlay = { list, i -> player.playTracks(list.map { it.toTrack() }, i); sub = Sub.Now },
+                        onFavorite = { s -> library.update { it.toggleFavorite(s.videoId) } }, onMenu = { songDialog = it.videoId },
+                        onFolders = { foldersDialog = true }, onTags = { tagsDialog = true }, onBack = { sub = null }))
                 sub == Sub.Now -> NowPlayingScreen(ui, pos.first, pos.second, player.volume, saved = ui.videoId?.let { library.lib.contains(it) } == true,
                     PlayerActions(player::toggle, player::next, player::previous, { player.seekBy(-PlaybackRules.BACK_MS) }, { player.seekBy(PlaybackRules.FORWARD_MS) },
                         player::seekTo, player::cycleSpeed, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); sub = null }, saveCurrent), onBack = { sub = null })
@@ -173,12 +179,17 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     }
     songDialog?.let { vid ->
         val song = library.lib.song(vid)
-        if (song == null) songDialog = null else SongDialog(song, library.lib.folders,
+        if (song == null) songDialog = null else SongDialog(song, library.lib.folders, library.lib.tagDefs, prefs.lang, onTagToggle = { t, on -> library.update { if (on) it.addSongTag(vid, t) else it.removeSongTag(vid, t) } },
             onRename = { n -> library.update { it.rename(vid, n) } }, onRestore = { library.update { it.restoreName(vid) } },
             onMove = { f -> library.update { it.move(vid, f) } }, onOpenYt = { openOnYouTube(ctx, vid) },
             onShare = { shareChooser(ctx, ShareText.song(1, song.title, YouTubeLink.watchUrl(vid))) },
             onRemove = { library.update { it.remove(vid) }; songDialog = null }, onClose = { songDialog = null })
     }
+    if (tagsDialog) TagsDialog(library.lib, prefs.lang,
+        onAdd = { he, en -> library.update { it.addTag(library.newFolderId(), he, en) } }, onEdit = { id, he, en -> library.update { it.editTag(id, he, en) } },
+        onHide = { id, h -> library.update { it.hideTag(id, h) } }, onMerge = { f, i -> library.update { it.mergeTags(f, i) }; libTags = libTags.split(',').filter { it != f }.joinToString(",") },
+        onDelete = { id -> library.update { it.deleteTag(id) }; libTags = libTags.split(',').filter { it != id }.joinToString(",") },
+        onReset = { library.update { it.resetTags() } }, onClose = { tagsDialog = false })
     if (foldersDialog) FoldersDialog(library.lib,
         onAdd = { n -> library.update { it.addFolder(library.newFolderId(), n) } }, onRename = { id, n -> library.update { it.renameFolder(id, n) } },
         onDelete = { id -> if (libView == "f:$id") libView = "recent"; library.update { it.deleteFolder(id) } },

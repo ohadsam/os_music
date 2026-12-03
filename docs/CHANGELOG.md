@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+- P3b: automatic tagging on the device (no AI, no network): ~35 built-in bilingual tags (events, holidays, audience, mood, style, language, type) found from the song's name and artist, Hebrew with the usual prefixes (ל/ב/ה...). Tags the person adds win; a tag removed from a song does not come back.
+- Search finds a tag in both languages; tag chips filter the library (all of them / any of them); each song shows its folder and tags.
+- Song menu: add/remove tags (⚙ marks automatic ones). Tags screen: add your own (matched by their own names), rename (he + en), hide, merge, delete, bring back the built-ins.
+- Libraries saved by 0.4.x are tagged once on first start.
+- Fix: the folder line of a song is no longer cut off.
+
 ## 0.4.0
 - P3a: My library. Save songs (from search or the player), smart views (Recent, Favorites, Most played, All, No folder, Not played for a while) and your own folders; the heart marks favorites; plays as a queue.
 - Automatic filing: a new song goes to the folder you last used for its artist, else to the default folder (both can be switched off/changed in Folders).

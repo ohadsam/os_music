@@ -43,7 +43,7 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• My library: save songs, folders (also by artist automatically), favorites, most played.\n• Rename songs with clean suggested names (and go back to the original), search in Hebrew or English.</string>
+    <string name="whatsnew_body">• Automatic tags: the app tags songs by their name (birthday, holidays, kids, style...), in Hebrew and English.\n• Filter and search by tag; add, rename, hide, merge and delete your own tags.</string>
     <string name="whatsnew_ok">Got it</string>
     <string name="guide_title">How to use OS Music</string>
     <string name="guide_1_title">Getting started</string>
@@ -159,4 +159,21 @@
     <string name="yt_open_short">YouTube</string>
     <string name="guide_9_title">My library and folders</string>
     <string name="guide_9_body">Tap Save on a song (in search or in the player) to keep it. Home, My library shows them: Recent, Favorites, Most played, and your own folders. Tap the heart for a favorite. Tap the three dots to rename (the app suggests clean names, and you can go back to the original), move to a folder, share, or remove. When you move a song to a folder, the next songs of the same artist go there by themselves. Folders: the Folders button.</string>
+    <string name="tags_manage">Tags</string>
+    <string name="tags_all">All of them</string>
+    <string name="tags_any">Any of them</string>
+    <string name="song_tags">Tags</string>
+    <string name="song_tags_hint">⚙ = added automatically. Tap to remove or add; your choice always wins.</string>
+    <string name="tags_title">My tags</string>
+    <string name="tags_hint">The app tags songs by their name (birthday, holidays, kids, style...). You can add your own tags, rename, hide, merge or delete them.</string>
+    <string name="tag_new_he">Tag name in Hebrew</string>
+    <string name="tag_new_en">Tag name in English</string>
+    <string name="tag_hidden">hidden</string>
+    <string name="tag_hide">Hide or show</string>
+    <string name="tag_merge">Merge into another tag</string>
+    <string name="tag_merge_into">Merge into: %1$s</string>
+    <string name="tag_delete_hint">The tag is removed from all songs.</string>
+    <string name="tags_reset">Bring back the built-in tags</string>
+    <string name="guide_10_title">Tags</string>
+    <string name="guide_10_body">The app tags your songs by their name: birthday, wedding, holidays, kids, style and more, in Hebrew and English. Search finds a tag in both languages ("birthday" or "יום הולדת"). Tap tag chips in the library to filter (all of them, or any). Open a song's three dots to add or remove tags (⚙ marks automatic ones; a tag you remove does not come back). Tags button: add your own, rename, hide, merge or delete.</string>
 </resources>
