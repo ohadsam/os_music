@@ -56,7 +56,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-guava:1.9.0")
     implementation("androidx.media3:media3-exoplayer:1.5.0")
     implementation("androidx.media3:media3-session:1.5.0")
-    implementation("com.github.TeamNewPipe.NewPipeExtractor:extractor:v0.27.1") // YouTube search + audio streams, no API key (GPL-3.0, personal use)
+    implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.27.1") // YouTube search + audio streams, no API key (GPL-3.0, personal use)
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.4")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation(kotlin("test"))
