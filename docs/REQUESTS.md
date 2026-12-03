@@ -19,8 +19,8 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 13 | Logging mechanism to find problems | P1 | todo |
 | 14 | "Remember where I was" | P1 | todo |
 | 15 | Funny cartoon dancer characters dancing to the beat, in app and (as feasible) widgets | P4/P5 | in app done in 0.7.0; widget P5 (slow pose swap, see PLAN 3.6) |
-| 16 | Widget: radio with station picker | P5 | todo |
-| 17 | Widget: saved songs with folder choice + start/play/ff/rew/random | P5 | todo |
+| 16 | Widget: radio with station picker | P5 | done in 0.8.0 (phone to confirm) |
+| 17 | Widget: saved songs with folder choice + start/play/ff/rew/random | P5 | part done in 0.8.0: mini player (prev/back/play/forward/next); folder choice + random = P5b |
 | 18 | Name "OS Music" + nice, special logo | P0/P4 | todo (prompt written) |
 | 19 | Simplicity, usability, looks above all | all | rule |
 | 20 | Notifications / reminders; scheduled song (e.g. birthday morning) from a playlist; fade in/out | P6 | todo |

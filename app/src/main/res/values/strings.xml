@@ -43,7 +43,8 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• A dancer and an equalizer on the player screen that move to the beat of the music (pick the dancer in Settings, or switch them off).
+    <string name="whatsnew_body">• Two home-screen widgets: a radio widget with your stations as buttons, and a mini player with play, pause, skip and a little dancer.
+• A dancer and an equalizer on the player screen that move to the beat of the music (pick the dancer in Settings, or switch them off).
 • New buttons for back 10 / forward 30 / repeat, and friendly pictures when a list is empty or something goes wrong.</string>
     <string name="whatsnew_ok">Got it</string>
     <string name="guide_title">How to use OS Music</string>
@@ -190,4 +191,13 @@
     <string name="dancer_hint">The dancer follows the music\'s beat on the player screen. It only moves while a song plays and the screen is on, and never flashes.</string>
     <string name="guide_12_title">Dancer and equalizer</string>
     <string name="guide_12_body">On the player screen a little dancer and an equalizer move to the beat. The dancer picks a calmer or livelier dance to match the tempo, and a new song usually brings a new dancer (Beanie, Noodle, Pip or Boxy). In Settings, Dancer and equalizer: choose one dancer, surprise me, or off, and switch the equalizer off. They only move while a song plays and the screen is on, never flash, and stand still if the phone is set to no animations.</string>
+    <string name="widget_radio_label">OS Music - Radio</string>
+    <string name="widget_radio_desc">Your radio stations as big buttons: tap one to listen.</string>
+    <string name="widget_player_label">OS Music - Mini player</string>
+    <string name="widget_player_desc">Play, pause, skip and a little dancer, right on the home screen.</string>
+    <string name="widget_radio_empty">No stations yet. Open the app once.</string>
+    <string name="widget_now">Now:</string>
+    <string name="widget_player_idle">Open the app to choose music</string>
+    <string name="guide_13_title">Home-screen widgets</string>
+    <string name="guide_13_body">Long-press the home screen, choose Widgets, find OS Music. The Radio widget shows your stations as big buttons; tap one to listen (the one playing is highlighted). The Mini player shows what plays, with previous, back, play/pause, forward and next, and a small dancer pose (switch it off in Settings, Dancer and equalizer). Widgets do not move smoothly like the app: they redraw when the song or state changes. If a tap does nothing, open the app once and check the log.</string>
 </resources>

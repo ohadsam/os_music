@@ -47,6 +47,11 @@ class Prefs(context: Context) : SettingsStore {
         get() = sp.getBoolean("visualizer", true)
         set(v) { sp.edit().putBoolean("visualizer", v).apply() }
 
+    /** The widgets view of the player (rules in :core WidgetSnapshot), written by the playback service. */
+    var widgetSnap: String
+        get() = sp.getString("widget_snap", "") ?: ""
+        set(v) { sp.edit().putString("widget_snap", v).apply() }
+
     /** "Remember where I was": one encoded line (rules in :core ResumeSnapshot). */
     var resume: String
         get() = sp.getString("resume", "") ?: ""

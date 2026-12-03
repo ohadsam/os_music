@@ -21,7 +21,15 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import com.ohadsam.osmusic.Prefs
 import com.ohadsam.osmusic.R
+import com.ohadsam.osmusic.core.widget.WidgetSnapshot
+import com.ohadsam.osmusic.widget.updateWidgets
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import com.ohadsam.osmusic.log.AppLog
 import com.ohadsam.osmusic.youtube.YouTube
 import java.io.IOException
@@ -30,6 +38,20 @@ import java.io.IOException
 @OptIn(UnstableApi::class)
 class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
+    /** Tells the home-screen widgets what plays (one small line in preferences, then a redraw only when it changed). */
+    private fun pushWidget(p: Player, forceStopped: Boolean = false) {
+        val item = p.currentMediaItem
+        val radio = item?.mediaId?.startsWith("radio:") == true
+        val live = p.mediaMetadata.title?.toString().orEmpty()
+        val title = if (radio) item?.mediaMetadata?.title?.toString().orEmpty() else live
+        val sub = if (radio) live.takeIf { it != title }.orEmpty() else p.mediaMetadata.artist?.toString().orEmpty()
+        val playing = !forceStopped && (p.isPlaying || (p.playWhenReady && p.playbackState == Player.STATE_BUFFERING))
+        val line = WidgetSnapshot(item?.mediaId.orEmpty(), title, sub, playing).encode()
+        val prefs = Prefs(this)
+        if (prefs.widgetSnap != line) { prefs.widgetSnap = line; scope.launch { runCatching { updateWidgets(applicationContext) }.onFailure { AppLog.w("widget", "redraw failed: ${it.message}") } } }
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -61,6 +83,7 @@ class PlaybackService : MediaSessionService() {
             override fun onPlayerError(error: PlaybackException) = AppLog.e("player", "error ${error.errorCodeName}: ${error.message}")
             override fun onIsPlayingChanged(isPlaying: Boolean) = AppLog.d("player", if (isPlaying) "playing" else "not playing")
             override fun onPlaybackStateChanged(state: Int) = AppLog.d("player", "state $state")
+            override fun onEvents(player: Player, events: Player.Events) = pushWidget(player)
         })
         setMediaNotificationProvider(DefaultMediaNotificationProvider(this).apply { setSmallIcon(R.drawable.ic_notification) })
         session = MediaSession.Builder(this, player).build()
@@ -76,6 +99,8 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        session?.player?.let { pushWidget(it, forceStopped = true) }
+        scope.cancel()
         session?.run { player.release(); release() }
         session = null
         AppLog.i("player", "service destroyed")

@@ -23,7 +23,10 @@ for (const f of walk('app/src').filter((f) => f.endsWith('.kt'))) { const s = re
 
 // 4. Manifest: only the launcher activity and the media session service are exported; no cleartext.
 const man = readFileSync('app/src/main/AndroidManifest.xml', 'utf8');
-if ((man.match(/android:exported="true"/g) || []).length !== 2) fail('AndroidManifest: exactly two exported components (MainActivity, PlaybackService) expected - review security before adding more');
+// Exported: MainActivity, PlaybackService + the home-screen widget receivers (each must be a <receiver> that only listens for APPWIDGET_UPDATE).
+const widgetRecv = (man.match(/<receiver[^>]*android:exported="true"[\s\S]*?<\/receiver>/g) || []);
+for (const r of widgetRecv) if (!/android\.appwidget\.action\.APPWIDGET_UPDATE/.test(r) || (r.match(/<action /g) || []).length !== 1) fail('AndroidManifest: an exported receiver must be a widget receiver with only APPWIDGET_UPDATE');
+if ((man.match(/android:exported="true"/g) || []).length !== 2 + widgetRecv.length) fail('AndroidManifest: only MainActivity, PlaybackService and widget receivers may be exported - review security before adding more');
 if (/usesCleartextTraffic="true"/.test(man)) fail('AndroidManifest: cleartext traffic is not allowed');
 
 // 5. Version is one source: version.json == package.json, CHANGELOG has the entry.

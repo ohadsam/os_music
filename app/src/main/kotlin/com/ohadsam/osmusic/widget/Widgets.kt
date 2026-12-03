@@ -1,0 +1,179 @@
+package com.ohadsam.osmusic.widget
+
+import android.content.ComponentName
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.glance.GlanceId
+import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
+import androidx.glance.action.ActionParameters
+import androidx.glance.action.actionParametersOf
+import androidx.glance.action.clickable
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import androidx.glance.appwidget.action.ActionCallback
+import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.provideContent
+import androidx.glance.appwidget.updateAll
+import androidx.glance.background
+import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
+import androidx.glance.layout.Column
+import androidx.glance.layout.Row
+import androidx.glance.layout.Spacer
+import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.height
+import androidx.glance.layout.padding
+import androidx.glance.layout.size
+import androidx.glance.layout.width
+import androidx.glance.text.FontWeight
+import androidx.glance.text.Text
+import androidx.glance.text.TextAlign
+import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import com.ohadsam.osmusic.Prefs
+import com.ohadsam.osmusic.R
+import com.ohadsam.osmusic.LocaleHelper
+import com.ohadsam.osmusic.core.dance.Dancers
+import com.ohadsam.osmusic.core.player.ResumeSnapshot
+import com.ohadsam.osmusic.core.radio.RadioStation
+import com.ohadsam.osmusic.core.widget.WidgetSnapshot
+import com.ohadsam.osmusic.log.AppLog
+import com.ohadsam.osmusic.player.PlaybackService
+import com.ohadsam.osmusic.radio.RadioStations
+import kotlinx.coroutines.guava.await
+
+private val Night = Color(0xFF0B0A1F); private val Surface = Color(0xFF17153A); private val Violet = Color(0xFF7C3AED)
+private val Cyan = Color(0xFF22D3EE); private val Ink = Color(0xFFF4F1FF); private val Muted = Color(0xFFD9D4F5)
+
+/** Redraws both widgets (called by the playback service when the player changes). */
+suspend fun updateWidgets(ctx: Context) { RadioWidget().updateAll(ctx); PlayerWidget().updateAll(ctx) }
+
+// ---- actions (run when a widget is tapped; they talk to the playback service through a short-lived MediaController)
+private val STATION = ActionParameters.Key<String>("station")
+private val CMD = ActionParameters.Key<String>("cmd")
+
+private suspend fun <T> withController(ctx: Context, block: suspend (MediaController) -> T): T? = try {
+    val c = MediaController.Builder(ctx, SessionToken(ctx, ComponentName(ctx, PlaybackService::class.java))).buildAsync().await()
+    try { block(c) } finally { c.release() }
+} catch (e: Exception) { AppLog.e("widget", "cannot reach the player: ${e.javaClass.simpleName}: ${e.message}"); null }
+
+class PlayStationAction : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val id = parameters[STATION] ?: return
+        val prefs = Prefs(context)
+        val st = RadioStations.load(context).firstOrNull { it.id == id } ?: return
+        AppLog.i("widget", "play station $id")
+        withController(context) { c ->
+            val item = MediaItem.Builder().setMediaId("radio:${st.id}").setUri(st.urls.first())
+                .setMediaMetadata(MediaMetadata.Builder().setTitle(st.name(prefs.lang)).setArtist(LocaleHelper.wrap(context).getString(R.string.radio_artist)).setIsPlayable(true).build()).build()
+            c.setMediaItem(item); c.prepare(); c.play()
+        }
+        prefs.resume = ResumeSnapshot("radio", st.id, savedAtMs = System.currentTimeMillis()).encode()
+    }
+}
+
+class TransportAction : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val cmd = parameters[CMD] ?: return
+        withController(context) { c ->
+            when (cmd) {
+                "toggle" -> if (c.isPlaying || c.playWhenReady) c.pause() else if (c.mediaItemCount > 0) { c.prepare(); c.play() }
+                "next" -> c.seekToNextMediaItem()
+                "prev" -> c.seekToPreviousMediaItem()
+                "back" -> c.seekBack()
+                "forward" -> c.seekForward()
+            }
+        }
+    }
+}
+
+// ---- radio widget: the stations as big buttons + what plays now
+class RadioWidget : GlanceAppWidget() {
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val prefs = Prefs(context); val lang = prefs.lang
+        val stations = RadioStations.load(context)
+        val snap = WidgetSnapshot.decode(prefs.widgetSnap)
+        val text = LocaleHelper.wrap(context)
+        provideContent { RadioContent(stations, lang, snap, text.getString(R.string.widget_radio_empty), text.getString(R.string.widget_now)) }
+    }
+}
+
+@Composable
+private fun RadioContent(stations: List<RadioStation>, lang: String, snap: WidgetSnapshot, emptyText: String, nowLabel: String) {
+    Column(GlanceModifier.fillMaxSize().background(Night).cornerRadius(20.dp).padding(8.dp)) {
+        if (stations.isEmpty()) Text(emptyText, style = TextStyle(color = ColorProvider(Ink), fontSize = 14.sp))
+        else {
+            if (snap.isRadio && snap.playing) Text("$nowLabel ${snap.title}", GlanceModifier.fillMaxWidth().padding(bottom = 4.dp), style = TextStyle(color = ColorProvider(Cyan), fontSize = 12.sp), maxLines = 1)
+            stations.take(4).chunked(2).forEach { row ->
+                Row(GlanceModifier.fillMaxWidth().defaultWeight()) {
+                    row.forEach { st ->
+                        val mine = snap.stationId == st.id && snap.playing
+                        Box(GlanceModifier.defaultWeight().fillMaxSize().padding(3.dp)) {
+                            Box(GlanceModifier.fillMaxSize().background(if (mine) Violet else Surface).cornerRadius(16.dp)
+                                .clickable(actionRunCallback<PlayStationAction>(actionParametersOf(STATION to st.id))), contentAlignment = Alignment.Center) {
+                                Text(st.name(lang), style = TextStyle(color = ColorProvider(Ink), fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center), maxLines = 1)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ---- player widget: dancer pose + title + transport
+class PlayerWidget : GlanceAppWidget() {
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val prefs = Prefs(context)
+        val snap = WidgetSnapshot.decode(prefs.widgetSnap)
+        val dancer = if (!prefs.visualizer || prefs.dancer == "off") null else if (prefs.dancer == "auto") Dancers.forSong(snap.mediaId.ifEmpty { null }) else prefs.dancer
+        val pose = dancer?.let { poseBitmap(context, it, snap) }
+        val idle = LocaleHelper.wrap(context).getString(R.string.widget_player_idle)
+        provideContent { PlayerContent(snap, pose, idle) }
+    }
+}
+
+private fun poseBitmap(ctx: Context, dancer: String, snap: WidgetSnapshot): Bitmap? = runCatching {
+    val (anim, frame) = WidgetSnapshot.pose(snap.playing, System.currentTimeMillis())
+    val sheet = ctx.assets.open(Dancers.sprite(dancer, anim)).use { BitmapFactory.decodeStream(it) }
+    Bitmap.createBitmap(sheet, (frame % 4) * 256, (frame / 4) * 256, 256, 256).also { if (it !== sheet) sheet.recycle() }
+}.onFailure { AppLog.w("widget", "pose not loaded: ${it.message}") }.getOrNull()
+
+@Composable
+private fun PlayerContent(snap: WidgetSnapshot, pose: Bitmap?, idleText: String) {
+    Row(GlanceModifier.fillMaxSize().background(Night).cornerRadius(20.dp).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (pose != null) { Image(ImageProvider(pose), contentDescription = null, modifier = GlanceModifier.size(64.dp)); Spacer(GlanceModifier.width(6.dp)) }
+        Column(GlanceModifier.defaultWeight()) {
+            Text(if (snap.active) snap.title else idleText, style = TextStyle(color = ColorProvider(Ink), fontSize = 14.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+            if (snap.subtitle.isNotEmpty()) Text(snap.subtitle, style = TextStyle(color = ColorProvider(Muted), fontSize = 12.sp), maxLines = 1)
+            Spacer(GlanceModifier.height(4.dp))
+            Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Btn("⏮", "prev"); Btn("↺", "back"); Btn(if (snap.playing) "❚❚" else "▶", "toggle", big = true); Btn("↻", "forward"); Btn("⏭", "next")
+            }
+        }
+    }
+}
+
+@Composable
+private fun Btn(glyph: String, cmd: String, big: Boolean = false) {
+    Box(GlanceModifier.size(if (big) 44.dp else 36.dp).padding(2.dp).background(if (big) Violet else Surface).cornerRadius(16.dp)
+        .clickable(actionRunCallback<TransportAction>(actionParametersOf(CMD to cmd))), contentAlignment = Alignment.Center) {
+        Text(glyph, style = TextStyle(color = ColorProvider(Ink), fontSize = if (big) 18.sp else 15.sp, textAlign = TextAlign.Center))
+    }
+}
+
+class RadioWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = RadioWidget() }
+class PlayerWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = PlayerWidget() }
