@@ -5,6 +5,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -34,11 +37,11 @@ fun LogsScreen(entries: List<LogEntry>, level: Level, query: String, onLevel: (L
             OutlinedBtn(stringResource(R.string.logs_clear), onClear, Modifier.weight(1f))
         }
         if (entries.isEmpty()) Text(stringResource(R.string.logs_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        else LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        else CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             items(entries.take(300)) { e ->
                 Text(LogFormat.line(e), fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 16.sp,
                     color = if (e.level == Level.ERROR) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
             }
-        }
+        } }
     }
 }

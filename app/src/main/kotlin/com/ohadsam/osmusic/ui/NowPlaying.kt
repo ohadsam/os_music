@@ -8,7 +8,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -36,6 +38,7 @@ fun NowPlayingScreen(player: PlayerUi, positionMs: Long, durationMs: Long, volum
         Text(player.title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, maxLines = 3)
         val sub = if (player.isSong) player.artist else stateText(player)
         if (sub.isNotEmpty()) Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         if (player.isSong) {
             var drag by remember { mutableStateOf<Float?>(null) }
             val dur = durationMs.coerceAtLeast(1)
@@ -58,6 +61,7 @@ fun NowPlayingScreen(player: PlayerUi, positionMs: Long, durationMs: Long, volum
                 Glyph("⏭", stringResource(R.string.cd_next), actions.next, enabled = player.hasNext)
                 Glyph(when (player.repeat) { 2 -> "🔂"; else -> "🔁" }, stringResource(R.string.cd_repeat), actions.repeat, on = player.repeat != 0)
             }
+        }
         }
         if (player.isSong) OutlinedBtn(stringResource(R.string.speed_label, "%.2f".format(player.speed).trimEnd('0').trimEnd('.')), actions.speed, Modifier.fillMaxWidth())
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

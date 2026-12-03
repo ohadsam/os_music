@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.1
+- Hebrew: the player's seek bar and buttons keep their direction (time runs left to right, next/previous arrows point the way they act); log lines stay left to right.
+
 ## 0.3.0
 - P2: songs from YouTube as audio, no API key (NewPipeExtractor): search by words or paste a link, results play as a queue, plays with the screen off.
 - Full player: seek bar, back 10 s, forward 30 s, next/previous (also from the notification), shuffle, repeat (off/all/one), speed, volume, Open on YouTube, share the song link (WhatsApp/other).
