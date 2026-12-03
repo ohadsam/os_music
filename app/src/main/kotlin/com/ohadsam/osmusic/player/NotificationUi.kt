@@ -29,19 +29,19 @@ object NotifCommands {
     }
 }
 
-/** The media notification: no "previous" (room for volume and close, 5 buttons at most) and a small "Next: ..." line under the title for songs. */
+/** The media notification: no "previous" (room for volume and close, 5 buttons at most) and a small "Next: ..." line under the title for songs. Wraps the default provider (its createNotification is final). */
 @UnstableApi
-class AppNotificationProvider(private val ctx: Context) : DefaultMediaNotificationProvider(ctx) {
-    init { setSmallIcon(R.drawable.ic_notification) }
-
-    override fun getMediaButtons(session: MediaSession, playerCommands: Player.Commands, customLayout: ImmutableList<CommandButton>, showPauseButton: Boolean): ImmutableList<CommandButton> {
-        val keep = super.getMediaButtons(session, playerCommands, customLayout, showPauseButton)
-            .filter { it.playerCommand != Player.COMMAND_SEEK_TO_PREVIOUS && it.playerCommand != Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM }
-        return ImmutableList.copyOf(keep.take(5))
-    }
+class AppNotificationProvider(private val ctx: Context) : MediaNotification.Provider {
+    private val inner = object : DefaultMediaNotificationProvider(ctx) {
+        override fun getMediaButtons(session: MediaSession, playerCommands: Player.Commands, customLayout: ImmutableList<CommandButton>, showPauseButton: Boolean): ImmutableList<CommandButton> {
+            val keep = super.getMediaButtons(session, playerCommands, customLayout, showPauseButton)
+                .filter { it.playerCommand != Player.COMMAND_SEEK_TO_PREVIOUS && it.playerCommand != Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM }
+            return ImmutableList.copyOf(keep.take(5))
+        }
+    }.also { it.setSmallIcon(R.drawable.ic_notification) }
 
     override fun createNotification(session: MediaSession, customLayout: ImmutableList<CommandButton>, actionFactory: MediaNotification.ActionFactory, onNotificationChangedCallback: MediaNotification.Provider.Callback): MediaNotification {
-        val n = super.createNotification(session, customLayout, actionFactory, onNotificationChangedCallback)
+        val n = inner.createNotification(session, customLayout, actionFactory, onNotificationChangedCallback)
         val p = session.player
         val i = p.nextMediaItemIndex
         val title = if (i != C.INDEX_UNSET && i < p.mediaItemCount) p.getMediaItemAt(i).mediaMetadata.title?.toString() else null
@@ -49,4 +49,6 @@ class AppNotificationProvider(private val ctx: Context) : DefaultMediaNotificati
         NotifRules.nextTitle(title, radio)?.let { n.notification.extras.putCharSequence(NotificationCompat.EXTRA_SUB_TEXT, LocaleHelper.wrap(ctx).getString(R.string.notif_next, it)) }
         return n
     }
+
+    override fun handleCustomCommand(session: MediaSession, action: String, extras: Bundle): Boolean = inner.handleCustomCommand(session, action, extras)
 }
