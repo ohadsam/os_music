@@ -14,6 +14,9 @@ const en = parse('app/src/main/res/values/strings.xml'); const he = parse('app/s
 for (const k of Object.keys(en)) { if (!(k in he)) fail(`strings: "${k}" missing in values-he`); else if (en[k] !== he[k]) fail(`strings: "${k}" placeholders differ (${en[k]} vs ${he[k]})`); }
 for (const k of Object.keys(he)) if (!(k in en)) fail(`strings: "${k}" only in values-he`);
 
+// 2b. Android string rules: an apostrophe or a double quote inside a string must be escaped (aapt fails or silently drops it).
+for (const f of ['app/src/main/res/values/strings.xml', 'app/src/main/res/values-he/strings.xml']) for (const m of readFileSync(f, 'utf8').matchAll(/<string name="([^"]+)"[^>]*>([\s\S]*?)<\/string>/g)) if (/(^|[^\\])['"]/.test(m[2])) fail(`${f}: "${m[1]}" has an unescaped ' or "`);
+
 // 3. Banned APIs in app code.
 const BANNED = [[/\bRuntime\.getRuntime\(\)\.exec\b/, 'Runtime.exec'], [/\bsetJavaScriptEnabled\(true\)/, 'JavaScript in WebView outside the reviewed video panel'], [/TrustAllCerts|ALLOW_ALL_HOSTNAME_VERIFIER|X509TrustManager/, 'custom TLS trust'], [/Log\.[vdiwe]\(.*(password|token|secret)/i, 'secret in log']];
 for (const f of walk('app/src').filter((f) => f.endsWith('.kt'))) { const s = readFileSync(f, 'utf8'); for (const [re, n] of BANNED) if (re.test(s)) fail(`${f}: uses ${n}`); }
