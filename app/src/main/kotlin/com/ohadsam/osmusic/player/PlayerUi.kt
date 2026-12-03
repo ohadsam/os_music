@@ -9,7 +9,15 @@ data class PlayerUi(
     val nowPlaying: String = "",
     val state: PlayState = PlayState.IDLE,
     val error: String? = null,
+    val artist: String = "",
+    val speed: Float = 1f,
+    val shuffle: Boolean = false,
+    val repeat: Int = 0, // 0 off, 1 all, 2 one
+    val hasNext: Boolean = false,
+    val hasPrevious: Boolean = false,
 ) {
     val active: Boolean get() = mediaId != null
     val isPlaying: Boolean get() = state == PlayState.PLAYING || state == PlayState.BUFFERING
+    val isSong: Boolean get() = mediaId?.startsWith("yt:") == true
+    val videoId: String? get() = mediaId?.takeIf { it.startsWith("yt:") }?.substring(3)
 }

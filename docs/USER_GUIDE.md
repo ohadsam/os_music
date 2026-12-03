@@ -8,3 +8,4 @@
 6. **Radio** - Home -> Radio -> tap a station. The player stays at the bottom (pause, stop) and keeps playing with the screen off. Next time Home offers to continue.
 7. **Permissions** - Settings -> Permissions: notification (lock-screen controls), do not pause in the background, install updates. Each row says why and has a fix button.
 8. **If something goes wrong** - Settings -> Help -> Open the log -> Share, and send it to the owner.
+9. **Songs from YouTube** - Home -> Songs from YouTube: type a song or paste a link, tap a result. Player: seek, back 10 / forward 30 s, next/previous, shuffle, repeat, speed, volume, Open on YouTube, share.

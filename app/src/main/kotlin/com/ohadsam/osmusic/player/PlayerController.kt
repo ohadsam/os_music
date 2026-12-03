@@ -9,6 +9,7 @@ import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
@@ -16,10 +17,13 @@ import com.google.common.util.concurrent.ListenableFuture
 import com.ohadsam.osmusic.Prefs
 import com.ohadsam.osmusic.R
 import com.ohadsam.osmusic.core.player.ResumeSnapshot
+import com.ohadsam.osmusic.core.queue.PlaybackRules
 import com.ohadsam.osmusic.core.radio.RadioStation
+import com.ohadsam.osmusic.core.youtube.Track
+import com.ohadsam.osmusic.core.youtube.YouTubeLink
 import com.ohadsam.osmusic.log.AppLog
 
-/** The UI's handle on the playback service: connects a MediaController, exposes [ui] as Compose state, tries a station's backup URLs on errors, saves "where I was". */
+/** The UI's handle on the playback service: connects a MediaController, exposes [ui] as Compose state, plays radio (with backup URLs) and YouTube songs (ExoPlayer's playlist = the queue), saves "where I was". */
 class PlayerController(private val ctx: Context, private val prefs: Prefs, private val stations: List<RadioStation>) {
     var ui by mutableStateOf(PlayerUi())
         private set
@@ -28,18 +32,18 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
     private var future: ListenableFuture<MediaController>? = null
     private var current: RadioStation? = null
     private var urlIndex = 0
-    private var onReady: (() -> Unit)? = null
+    private var whenReady: (() -> Unit)? = null
 
     private val listener = object : Player.Listener {
-        override fun onEvents(player: Player, events: Player.Events) = sync()
+        override fun onEvents(player: Player, events: Player.Events) { sync(); if (!player.isPlaying) saveResume() }
         override fun onPlayerError(error: PlaybackException) {
             val st = current
-            if (st != null && urlIndex + 1 < st.urls.size) {
+            if (st != null && ui.mediaId == "radio:${st.id}" && urlIndex + 1 < st.urls.size) {
                 urlIndex++
                 AppLog.w("radio", "${st.id}: ${error.errorCodeName}, trying backup #$urlIndex")
-                start()
+                startRadio()
             } else {
-                AppLog.e("radio", "${st?.id}: ${error.errorCodeName}")
+                AppLog.e("player", "${ui.mediaId}: ${error.errorCodeName}")
                 ui = ui.copy(state = PlayState.ERROR, error = error.errorCodeName)
             }
         }
@@ -51,55 +55,86 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
         future = f
         f.addListener({
             try {
-                val c = f.get()
-                controller = c
-                c.addListener(listener)
-                sync()
-                onReady?.invoke(); onReady = null
-            } catch (e: Exception) {
-                AppLog.e("player", "cannot connect to the playback service: ${e.message}")
-            }
+                val c = f.get(); controller = c
+                c.addListener(listener); sync()
+                whenReady?.invoke(); whenReady = null
+            } catch (e: Exception) { AppLog.e("player", "cannot connect to the playback service: ${e.message}") }
         }, ContextCompat.getMainExecutor(ctx))
     }
 
-    fun playStation(st: RadioStation) {
-        current = st; urlIndex = 0
-        start()
-    }
+    private fun withController(block: (MediaController) -> Unit) { val c = controller; if (c != null) block(c) else whenReady = { controller?.let(block) } }
 
-    private fun start() {
+    // ---- radio
+    fun playStation(st: RadioStation) { current = st; urlIndex = 0; startRadio() }
+
+    private fun startRadio() {
         val st = current ?: return
-        val c = controller
-        if (c == null) { onReady = { start() }; return }
-        val item = MediaItem.Builder()
-            .setMediaId("radio:${st.id}")
-            .setUri(st.urls[urlIndex])
-            .setMediaMetadata(MediaMetadata.Builder().setTitle(st.name(prefs.lang)).setArtist(ctx.getString(R.string.radio_artist)).setIsPlayable(true).build())
-            .build()
-        c.setMediaItem(item); c.prepare(); c.play()
-        AppLog.i("radio", "play ${st.id} (url #$urlIndex)")
-        prefs.resume = ResumeSnapshot("radio", st.id, savedAtMs = System.currentTimeMillis()).encode()
-        ui = PlayerUi(mediaId = item.mediaId, title = st.name(prefs.lang), state = PlayState.BUFFERING)
+        withController { c ->
+            val item = MediaItem.Builder().setMediaId("radio:${st.id}").setUri(st.urls[urlIndex])
+                .setMediaMetadata(MediaMetadata.Builder().setTitle(st.name(prefs.lang)).setArtist(ctx.getString(R.string.radio_artist)).setIsPlayable(true).build()).build()
+            c.setMediaItem(item); c.prepare(); c.play()
+            AppLog.i("radio", "play ${st.id} (url #$urlIndex)")
+            prefs.resume = ResumeSnapshot("radio", st.id, savedAtMs = System.currentTimeMillis()).encode()
+            ui = PlayerUi(mediaId = item.mediaId, title = st.name(prefs.lang), state = PlayState.BUFFERING)
+        }
     }
 
+    // ---- songs
+    /** Plays [tracks] as the queue, starting at [start]. */
+    fun playTracks(tracks: List<Track>, start: Int, positionMs: Long = 0) {
+        if (tracks.isEmpty()) return
+        current = null
+        withController { c ->
+            val items = tracks.map(::toItem)
+            c.setMediaItems(items, start.coerceIn(0, items.lastIndex), positionMs); c.prepare(); c.play()
+            val t = tracks[start.coerceIn(0, tracks.lastIndex)]
+            AppLog.i("player", "play song ${t.id} (queue ${tracks.size})")
+            ui = PlayerUi(mediaId = t.mediaId, title = t.title, artist = t.artist, state = PlayState.BUFFERING, speed = c.playbackParameters.speed)
+            saveResume()
+        }
+    }
+
+    fun addToQueue(t: Track) = withController { c ->
+        if (c.mediaItemCount == 0 || ui.mediaId?.startsWith("yt:") != true) playTracks(listOf(t), 0) else c.addMediaItem(toItem(t))
+    }
+
+    private fun toItem(t: Track) = MediaItem.Builder().setMediaId(t.mediaId).setUri(YouTubeLink.watchUrl(t.id))
+        .setMediaMetadata(MediaMetadata.Builder().setTitle(t.title).setArtist(t.artist).setIsPlayable(true).build()).build()
+
+    // ---- transport
     fun toggle() {
         val c = controller ?: return
         when {
             c.isPlaying || c.playWhenReady && c.playbackState == Player.STATE_BUFFERING -> c.pause()
-            c.playbackState == Player.STATE_IDLE || ui.state == PlayState.ERROR -> { urlIndex = 0; if (current == null) current = stationOf(ui.mediaId); start() }
+            ui.state == PlayState.ERROR || c.playbackState == Player.STATE_IDLE -> {
+                if (ui.isSong) { c.prepare(); c.play() } else { urlIndex = 0; if (current == null) current = stations.firstOrNull { "radio:${it.id}" == ui.mediaId }; startRadio() }
+            }
             else -> c.play()
         }
     }
+    fun next() { controller?.seekToNextMediaItem() }
+    fun previous() { controller?.seekToPreviousMediaItem() }
+    fun seekBy(deltaMs: Long) = controller?.let { it.seekTo(PlaybackRules.seekBy(it.currentPosition, deltaMs, it.duration.coerceAtLeast(0))) }
+    fun seekTo(ms: Long) { controller?.seekTo(ms.coerceAtLeast(0)) }
+    fun cycleSpeed() { controller?.let { val s = PlaybackRules.nextSpeed(it.playbackParameters.speed); it.playbackParameters = PlaybackParameters(PlaybackRules.clampSpeed(s)); sync() } }
+    fun toggleShuffle() { controller?.let { it.shuffleModeEnabled = !it.shuffleModeEnabled; sync() } }
+    fun cycleRepeat() { controller?.let { it.repeatMode = when (it.repeatMode) { Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL; Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE; else -> Player.REPEAT_MODE_OFF }; sync() } }
+    var volume: Float
+        get() = controller?.volume ?: 1f
+        set(v) { controller?.volume = v.coerceIn(0f, 1f) }
+    fun positionMs() = controller?.currentPosition ?: 0L
+    fun durationMs() = controller?.duration?.takeIf { it > 0 } ?: 0L
 
-    fun stop() {
-        controller?.run { stop(); clearMediaItems() }
-        ui = PlayerUi()
-    }
+    fun stop() { saveResume(); controller?.run { stop(); clearMediaItems() }; ui = PlayerUi() }
 
-    fun release() {
-        controller?.removeListener(listener)
-        future?.let { MediaController.releaseFuture(it) }
-        controller = null
+    fun release() { saveResume(); controller?.removeListener(listener); future?.let { MediaController.releaseFuture(it) }; controller = null }
+
+    private fun saveResume() {
+        val c = controller ?: return
+        val id = ui.videoId ?: return
+        if (c.mediaItemCount == 0) return
+        prefs.resume = ResumeSnapshot("youtube", id, c.currentPosition.coerceAtLeast(0), c.playbackParameters.speed, System.currentTimeMillis()).encode()
+        prefs.resumeTitle = ui.title; prefs.resumeArtist = ui.artist
     }
 
     private fun stationOf(mediaId: String?): RadioStation? = stations.firstOrNull { "radio:${it.id}" == mediaId }
@@ -110,15 +145,22 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
         val id = c.currentMediaItem?.mediaId
         if (id == null) { if (ui.state != PlayState.ERROR) ui = PlayerUi(); return }
         val st = stationOf(id)
-        if (current == null) current = st
-        val name = st?.name(prefs.lang) ?: c.mediaMetadata.title?.toString().orEmpty()
-        val meta = c.mediaMetadata.title?.toString().orEmpty()
+        if (st != null && current == null) current = st
+        val md = c.mediaMetadata
+        val live = md.title?.toString().orEmpty()
+        val name = st?.name(prefs.lang) ?: live
         val state = when {
             c.playbackState == Player.STATE_BUFFERING && c.playWhenReady -> PlayState.BUFFERING
             c.isPlaying -> PlayState.PLAYING
             c.playbackState == Player.STATE_IDLE && ui.state == PlayState.ERROR -> PlayState.ERROR
             else -> PlayState.PAUSED
         }
-        ui = PlayerUi(mediaId = id, title = name, nowPlaying = if (meta != name) meta else "", state = state, error = if (state == PlayState.ERROR) ui.error else null)
+        ui = PlayerUi(
+            mediaId = id, title = name, nowPlaying = if (st != null && live != name) live else "", state = state,
+            error = if (state == PlayState.ERROR) ui.error else null, artist = if (st == null) md.artist?.toString().orEmpty() else "",
+            speed = c.playbackParameters.speed, shuffle = c.shuffleModeEnabled,
+            repeat = when (c.repeatMode) { Player.REPEAT_MODE_ALL -> 1; Player.REPEAT_MODE_ONE -> 2; else -> 0 },
+            hasNext = c.hasNextMediaItem(), hasPrevious = c.hasPreviousMediaItem(),
+        )
     }
 }

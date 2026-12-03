@@ -41,3 +41,11 @@ fun ChoiceRow(options: List<Pair<String, String>>, selected: String, onSelect: (
         }
     }
 }
+
+/** Opens the system share sheet with plain text. */
+fun shareChooser(ctx: android.content.Context, text: String) =
+    ctx.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text), null))
+
+/** "Open on YouTube": a plain link the person taps (the YouTube app if installed, else the browser). */
+fun openOnYouTube(ctx: android.content.Context, id: String) =
+    try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(com.ohadsam.osmusic.core.youtube.YouTubeLink.watchUrl(id)))) } catch (_: Exception) {}

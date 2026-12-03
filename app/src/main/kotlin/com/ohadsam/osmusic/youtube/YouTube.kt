@@ -1,0 +1,98 @@
+package com.ohadsam.osmusic.youtube
+
+import com.ohadsam.osmusic.core.youtube.Track
+import com.ohadsam.osmusic.core.youtube.TrackText
+import com.ohadsam.osmusic.core.youtube.YouTubeLink
+import com.ohadsam.osmusic.log.AppLog
+import org.schabi.newpipe.extractor.InfoItem
+import org.schabi.newpipe.extractor.NewPipe
+import org.schabi.newpipe.extractor.ServiceList
+import org.schabi.newpipe.extractor.downloader.Downloader
+import org.schabi.newpipe.extractor.downloader.Request
+import org.schabi.newpipe.extractor.downloader.Response
+import org.schabi.newpipe.extractor.exceptions.ReCaptchaException
+import org.schabi.newpipe.extractor.localization.Localization
+import org.schabi.newpipe.extractor.search.SearchInfo
+import org.schabi.newpipe.extractor.stream.DeliveryMethod
+import org.schabi.newpipe.extractor.stream.StreamInfo
+import org.schabi.newpipe.extractor.stream.StreamInfoItem
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.ConcurrentHashMap
+
+/** The only place that talks to YouTube (through NewPipeExtractor, no API key). Blocking calls: run them off the main thread. If YouTube changes and this breaks, only this file and the library version change. */
+object YouTube {
+    private const val UA = "Mozilla/5.0 (Windows NT 10.0; rv:128.0) Gecko/20100101 Firefox/128.0"
+    private const val URL_TTL_MS = 4 * 3_600_000L // stream links expire after hours; refresh before that
+    private class Cached(val url: String, val at: Long)
+    private val urls = ConcurrentHashMap<String, Cached>()
+    @Volatile private var ready = false
+
+    @Synchronized private fun init() {
+        if (ready) return
+        NewPipe.init(Http, Localization("en", "US"))
+        ready = true
+    }
+
+    /** Search songs (music results first, then plain videos if that finds nothing). */
+    fun search(query: String): List<Track> {
+        init()
+        val svc = ServiceList.YouTube
+        for (filter in listOf("music_songs", "videos")) {
+            val items = try {
+                SearchInfo.getInfo(svc, svc.searchQHFactory.fromQuery(query, listOf(filter), "")).relatedItems
+            } catch (e: Exception) { AppLog.w("youtube", "search($filter) failed: ${e.javaClass.simpleName}: ${e.message}"); emptyList<InfoItem>() }
+            val tracks = items.filterIsInstance<StreamInfoItem>().mapNotNull { toTrack(it) }.take(25)
+            if (tracks.isNotEmpty()) { AppLog.i("youtube", "search \"${TrackText.clean(query, 40)}\" ($filter): ${tracks.size}"); return tracks }
+        }
+        AppLog.i("youtube", "search \"${TrackText.clean(query, 40)}\": nothing")
+        return emptyList()
+    }
+
+    private fun toTrack(i: StreamInfoItem): Track? {
+        val id = YouTubeLink.videoId(i.url) ?: return null
+        return Track(id, TrackText.clean(i.name).ifEmpty { id }, TrackText.clean(i.uploaderName.orEmpty(), 60), maxOf(0L, i.duration))
+    }
+
+    /** Title/artist of one video (for a pasted link). */
+    fun trackInfo(id: String): Track {
+        init()
+        val info = StreamInfo.getInfo(ServiceList.YouTube, YouTubeLink.watchUrl(id))
+        remember(id, info)
+        return Track(id, TrackText.clean(info.name).ifEmpty { id }, TrackText.clean(info.uploaderName.orEmpty(), 60), maxOf(0L, info.duration))
+    }
+
+    /** A playable audio URL for the video; cached for a few hours. Throws when YouTube refuses (age/region/removed) or changed. */
+    fun audioUrl(id: String): String {
+        val now = System.currentTimeMillis()
+        urls[id]?.takeIf { now - it.at < URL_TTL_MS }?.let { return it.url }
+        init()
+        val info = StreamInfo.getInfo(ServiceList.YouTube, YouTubeLink.watchUrl(id))
+        return remember(id, info)
+    }
+
+    private fun remember(id: String, info: StreamInfo): String {
+        // Progressive audio only (a single file ExoPlayer can stream); prefer m4a, the best bitrate up to 160 kbit/s to spare data.
+        val ok = info.audioStreams.filter { it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP && it.content.isNotEmpty() }
+        val pick = ok.filter { it.averageBitrate in 1..160 }.maxByOrNull { it.averageBitrate + if (it.format?.suffix == "m4a") 1000 else 0 }
+            ?: ok.maxByOrNull { it.averageBitrate } ?: throw java.io.IOException("no audio stream")
+        urls[id] = Cached(pick.content, System.currentTimeMillis())
+        AppLog.d("youtube", "stream $id: ${pick.format?.suffix} ${pick.averageBitrate}kbps")
+        return pick.content
+    }
+
+    private object Http : Downloader() {
+        override fun execute(request: Request): Response {
+            val c = URL(request.url()).openConnection() as HttpURLConnection
+            c.requestMethod = request.httpMethod(); c.connectTimeout = 20_000; c.readTimeout = 25_000
+            c.setRequestProperty("User-Agent", UA)
+            request.headers().forEach { (k, v) -> c.setRequestProperty(k, v.joinToString(", ")) }
+            request.dataToSend()?.let { c.doOutput = true; c.outputStream.use { o -> o.write(it) } }
+            val code = c.responseCode
+            if (code == 429) throw ReCaptchaException("YouTube asked to slow down", request.url())
+            val body = (if (code >= 400) c.errorStream else c.inputStream)?.bufferedReader()?.use { it.readText() } ?: ""
+            val headers = c.headerFields.filterKeys { it != null }
+            return Response(code, c.responseMessage, headers, body, c.url.toString())
+        }
+    }
+}

@@ -41,6 +41,14 @@ class Prefs(context: Context) : SettingsStore {
         get() = sp.getString("resume", "") ?: ""
         set(v) { sp.edit().putString("resume", v).apply() }
 
+    /** Title and artist of the song in [resume] (a song's id alone cannot be shown on Home). */
+    var resumeTitle: String
+        get() = sp.getString("resume_title", "") ?: ""
+        set(v) { sp.edit().putString("resume_title", v.take(120)).apply() }
+    var resumeArtist: String
+        get() = sp.getString("resume_artist", "") ?: ""
+        set(v) { sp.edit().putString("resume_artist", v.take(60)).apply() }
+
     /** True once the system notification dialog was shown (needed to tell "not asked yet" from "blocked"). */
     var askedNotifications: Boolean
         get() = sp.getBoolean("asked_notifications", false)

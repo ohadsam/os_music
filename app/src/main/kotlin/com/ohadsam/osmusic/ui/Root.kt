@@ -22,11 +22,20 @@ import com.ohadsam.osmusic.core.log.Level
 import com.ohadsam.osmusic.core.player.ResumeSnapshot
 import com.ohadsam.osmusic.core.radio.RadioStation
 import com.ohadsam.osmusic.core.update.UpdateMath
+import com.ohadsam.osmusic.core.queue.PlaybackRules
+import com.ohadsam.osmusic.core.share.ShareText
+import com.ohadsam.osmusic.core.youtube.Track
+import com.ohadsam.osmusic.core.youtube.YouTubeLink
 import com.ohadsam.osmusic.log.AppLog
+import com.ohadsam.osmusic.youtube.YouTube
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.ohadsam.osmusic.player.PlayerController
 import com.ohadsam.osmusic.update.Updater
 
-private enum class Sub { Radio, Logs }
+private enum class Sub { Radio, Logs, YouTube, Now }
 
 private fun copyText(ctx: Context, text: String) {
     (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("OS Music", text))
@@ -47,6 +56,28 @@ fun AppRoot(prefs: Prefs, player: PlayerController, stations: List<RadioStation>
     var logLevel by remember { mutableStateOf(Level.DEBUG) }
     var logQuery by remember { mutableStateOf("") }
     var logTick by remember { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
+    var ytQuery by rememberSaveable { mutableStateOf("") }
+    var ytResults by remember { mutableStateOf<List<Track>>(emptyList()) }
+    var ytLoading by remember { mutableStateOf(false) }
+    var ytMessage by remember { mutableStateOf<Int?>(null) }
+    val search = {
+        val q = ytQuery.trim()
+        if (q.isNotEmpty() && !ytLoading) {
+            ytLoading = true; ytMessage = null
+            scope.launch {
+                val r = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val id = if (YouTubeLink.looksLikeLink(q)) YouTubeLink.videoId(q) else null
+                        if (YouTubeLink.looksLikeLink(q) && id == null) emptyList() else if (id != null) listOf(YouTube.trackInfo(id)) else YouTube.search(q)
+                    }.onFailure { AppLog.e("youtube", "search failed: ${it.javaClass.simpleName}: ${it.message}") }
+                }
+                ytLoading = false
+                ytResults = r.getOrDefault(emptyList())
+                ytMessage = if (r.isFailure) R.string.yt_failed else if (ytResults.isEmpty()) R.string.yt_none else null
+            }
+        }
+    }
     var pending by remember { mutableStateOf<Updater.Check.Available?>(null) }
     var showWhatsNew by remember { mutableStateOf(prefs.lastSeenVersion.isNotEmpty() && prefs.lastSeenVersion != BuildConfig.VERSION_NAME) }
 
@@ -63,14 +94,23 @@ fun AppRoot(prefs: Prefs, player: PlayerController, stations: List<RadioStation>
     val view = LocalView.current
     val ui = player.ui
     SideEffect { view.keepScreenOn = prefs.keepScreenOn && ui.isPlaying }
-    val resume = remember(prefs.resume, ui.active) { ResumeSnapshot.decode(prefs.resume)?.takeIf { it.shouldOffer(System.currentTimeMillis()) && it.source == "radio" } }
-    val resumeStation = resume?.let { r -> stations.firstOrNull { it.id == r.id } }
+    val resume = remember(prefs.resume, ui.active) { ResumeSnapshot.decode(prefs.resume)?.takeIf { it.shouldOffer(System.currentTimeMillis()) && (it.source == "radio" || it.source == "youtube") } }
+    val resumeStation = resume?.takeIf { it.source == "radio" }?.let { r -> stations.firstOrNull { it.id == r.id } }
+    val resumeLabel = when {
+        ui.active -> null
+        resumeStation != null -> resumeStation.name(prefs.lang)
+        resume?.source == "youtube" && prefs.resumeTitle.isNotEmpty() -> prefs.resumeTitle
+        else -> null
+    }
+    val pos by produceState(0L to 0L, sub, ui.mediaId) { while (sub == Sub.Now) { value = player.positionMs() to player.durationMs(); delay(500) } }
+    val openYt = { ui.videoId?.let { openOnYouTube(ctx, it) }; Unit }
+    val shareSong = { ui.videoId?.let { shareChooser(ctx, ShareText.song(1, ui.title, YouTubeLink.watchUrl(it))) }; Unit }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
           Column {
-            if (ui.active) MiniPlayer(ui, onToggle = player::toggle, onStop = player::stop)
+            if (ui.active) MiniPlayer(ui, onToggle = player::toggle, onStop = player::stop, onOpen = { sub = Sub.Now })
             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                 Tab.entries.forEach { t ->
                     NavigationBarItem(selected = tab == t, onClick = { tab = t; sub = null }, icon = { Text(t.glyph) }, label = { Text(stringResource(t.label)) })
@@ -81,6 +121,12 @@ fun AppRoot(prefs: Prefs, player: PlayerController, stations: List<RadioStation>
     ) { pad ->
         Box(Modifier.padding(pad).statusBarsPadding()) {
             when {
+                sub == Sub.YouTube -> YouTubeScreen(ytQuery, { ytQuery = it }, ytResults, ytLoading, ytMessage, ui, onSearch = search,
+                    onPlay = { i -> player.playTracks(ytResults, i); sub = Sub.Now }, onAdd = player::addToQueue,
+                    onOpenYt = { openOnYouTube(ctx, it.id) }, onShare = { shareChooser(ctx, ShareText.song(1, it.title, YouTubeLink.watchUrl(it.id))) }, onBack = { sub = null })
+                sub == Sub.Now -> NowPlayingScreen(ui, pos.first, pos.second, player.volume,
+                    PlayerActions(player::toggle, player::next, player::previous, { player.seekBy(-PlaybackRules.BACK_MS) }, { player.seekBy(PlaybackRules.FORWARD_MS) },
+                        player::seekTo, player::cycleSpeed, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); sub = null }), onBack = { sub = null })
                 sub == Sub.Radio -> RadioScreen(stations, prefs.lang, ui, onPlay = player::playStation, onBack = { sub = null })
                 sub == Sub.Logs -> {
                     val entries = remember(logLevel, logQuery, logTick) { AppLog.snapshot(logLevel, logQuery) }
@@ -91,8 +137,11 @@ fun AppRoot(prefs: Prefs, player: PlayerController, stations: List<RadioStation>
                 }
                 else -> when (tab) {
                 Tab.Home -> HomeScreen(pending?.let { ctx.getString(R.string.update_banner, it.version) }, onUpdate = { tab = Tab.Settings },
-                    resumeLabel = if (resumeStation != null && !ui.active) resumeStation.name(prefs.lang) else null,
-                    onResume = { resumeStation?.let(player::playStation) }, onRadio = { sub = Sub.Radio })
+                    resumeLabel = resumeLabel,
+                    onResume = {
+                        if (resumeStation != null) player.playStation(resumeStation)
+                        else if (resume != null) player.playTracks(listOf(Track(resume.id, prefs.resumeTitle, prefs.resumeArtist, 0)), 0, resume.positionMs)
+                    }, onRadio = { sub = Sub.Radio }, onYouTube = { sub = Sub.YouTube })
                 Tab.Settings -> SettingsScreen(prefs, updater, pending, permissions, onLanguageChange, onThemeChange, onOpenLogs = { sub = Sub.Logs })
                 Tab.Guide -> GuideScreen()
                 Tab.About -> AboutScreen()

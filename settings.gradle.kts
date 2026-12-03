@@ -15,7 +15,9 @@ pluginManagement {
 dependencyResolutionManagement {
     repositories { mavenCentral(); google {
             content { includeGroupByRegex("com\\.android.*"); includeGroupByRegex("com\\.google.*"); includeGroupByRegex("androidx.*") }
-        } }
+        }
+        // NewPipeExtractor (YouTube without an API key) is published only on JitPack.
+        maven("https://jitpack.io") { content { includeGroupByRegex("com\\.github\\..*") } } }
 }
 rootProject.name = "os-music"
 include(":core")

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+- P2: songs from YouTube as audio, no API key (NewPipeExtractor): search by words or paste a link, results play as a queue, plays with the screen off.
+- Full player: seek bar, back 10 s, forward 30 s, next/previous (also from the notification), shuffle, repeat (off/all/one), speed, volume, Open on YouTube, share the song link (WhatsApp/other).
+- Add a result to the queue; "continue where you were" now also remembers a song and its position.
+- Guide: songs from YouTube.
+
 ## 0.2.0
 - P1: radio. Galgalatz, Reshet Gimmel, Galei Tzahal and 99FM (streams verified by a CI probe; backup URLs tried on errors), played by a foreground media service so it keeps going with the screen off, with a notification and lock-screen controls. Mini player on every screen.
 - "Continue where you were" card on Home (radio, up to 30 days).

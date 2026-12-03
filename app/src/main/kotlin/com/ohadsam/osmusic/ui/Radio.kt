@@ -60,10 +60,10 @@ fun stateText(p: PlayerUi): String = when (p.state) {
 
 /** Always-visible strip above the navigation bar while something is loaded: what plays, play/pause, stop. */
 @Composable
-fun MiniPlayer(player: PlayerUi, onToggle: () -> Unit, onStop: () -> Unit) {
+fun MiniPlayer(player: PlayerUi, onToggle: () -> Unit, onStop: () -> Unit, onOpen: () -> Unit = {}) {
     Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
         Row(Modifier.padding(start = 16.dp, end = 4.dp).heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
+            Column(Modifier.weight(1f).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen)) {
                 Text(player.title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
                 Text(stateText(player), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }

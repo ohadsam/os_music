@@ -25,6 +25,10 @@ import com.ohadsam.osmusic.ui.LogsScreen
 import com.ohadsam.osmusic.ui.MiniPlayer
 import com.ohadsam.osmusic.ui.PermRow
 import com.ohadsam.osmusic.ui.RadioScreen
+import com.ohadsam.osmusic.ui.NowPlayingScreen
+import com.ohadsam.osmusic.ui.PlayerActions
+import com.ohadsam.osmusic.ui.YouTubeScreen
+import com.ohadsam.osmusic.core.youtube.Track
 import com.ohadsam.osmusic.ui.OsMusicTheme
 import com.ohadsam.osmusic.ui.SettingsScreen
 import com.ohadsam.osmusic.update.UpdateSource
@@ -90,5 +94,20 @@ class ScreenshotsTest {
         val entries = listOf(LogEntry(t + 5000, Level.ERROR, "radio", "galgalatz: ERROR_CODE_IO_NETWORK_CONNECTION_FAILED"),
             LogEntry(t + 3000, Level.INFO, "radio", "play galgalatz (url #0)"), LogEntry(t, Level.INFO, "app", "start 0.2.0"))
         LogsScreen(entries, Level.DEBUG, "", {}, {}, {}, {}, {}, {})
+    }
+
+    private val tracks = listOf(
+        Track("dQw4w9WgXcQ", "Yerushalayim Shel Zahav", "Naomi Shemer", 214), Track("aaaaaaaaaaa", "Hatikva", "Israel Philharmonic", 187),
+        Track("bbbbbbbbbbb", "Ani Ve'ata", "Arik Einstein", 232),
+    )
+    @Test fun youtube() = shoot("youtube") {
+        YouTubeScreen("naomi shemer", {}, tracks, false, null, PlayerUi("yt:dQw4w9WgXcQ", "", "", PlayState.PLAYING), {}, {}, {}, {}, {}, {})
+    }
+    @Test fun youtubeEmpty() = shoot("youtube-empty") { YouTubeScreen("", {}, emptyList(), false, null, PlayerUi(), {}, {}, {}, {}, {}, {}) }
+    @Test fun nowPlayingSong() = shoot("now-song") {
+        NowPlayingScreen(PlayerUi("yt:dQw4w9WgXcQ", tracks[0].title, "", PlayState.PLAYING, artist = tracks[0].artist, speed = 1.25f, shuffle = true, repeat = 1, hasNext = true, hasPrevious = true), 83_000, 214_000, 0.7f, PlayerActions(), {})
+    }
+    @Test fun nowPlayingRadio() = shoot("now-radio") {
+        NowPlayingScreen(PlayerUi("radio:galgalatz", stations[0].name(store.lang), "", PlayState.PLAYING), 0, 0, 0.7f, PlayerActions(), {})
     }
 }
