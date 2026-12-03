@@ -23,6 +23,13 @@ fun BigButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
     Button(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = 52.dp), shape = RoundedCornerShape(16.dp)) { Text(text) }
 }
 
+/** Outlined button whose label keeps full contrast on both themes (the default violet label is too dim on the dark surface). */
+@Composable
+fun OutlinedBtn(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    OutlinedButton(onClick = onClick, modifier = modifier.heightIn(min = 48.dp), shape = RoundedCornerShape(16.dp),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) { Text(text) }
+}
+
 /** A row of mutually exclusive choices; the selected one is filled. */
 @Composable
 fun ChoiceRow(options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
@@ -30,7 +37,7 @@ fun ChoiceRow(options: List<Pair<String, String>>, selected: String, onSelect: (
         options.forEach { (key, label) ->
             val m = Modifier.weight(1f).heightIn(min = 48.dp)
             if (key == selected) Button(onClick = { onSelect(key) }, modifier = m, contentPadding = PaddingValues(4.dp)) { Text(label) }
-            else OutlinedButton(onClick = { onSelect(key) }, modifier = m, contentPadding = PaddingValues(4.dp)) { Text(label) }
+            else OutlinedButton(onClick = { onSelect(key) }, modifier = m, contentPadding = PaddingValues(4.dp), colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) { Text(label) }
         }
     }
 }

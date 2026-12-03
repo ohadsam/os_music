@@ -26,7 +26,7 @@ fun GuideScreen() {
                 Column(Modifier.padding(horizontal = 16.dp)) {
                     TextButton(onClick = { open = !open }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                         Text(stringResource(t), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                        Text(if (open) "−" else "+", color = MaterialTheme.colorScheme.secondary)
+                        Text(if (open) "−" else "+", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.secondary)
                     }
                     if (open) Text(stringResource(b), Modifier.padding(bottom = 16.dp), style = MaterialTheme.typography.bodyLarge)
                 }

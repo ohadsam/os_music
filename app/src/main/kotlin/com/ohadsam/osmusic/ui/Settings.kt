@@ -43,7 +43,7 @@ fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater
                 BigButton(stringResource(R.string.share_whatsapp), { shareWhatsApp(ctx, text) }, Modifier.weight(1f))
                 BigButton(stringResource(R.string.share_other), { ctx.startActivity(Intent.createChooser(sendIntent(text), null)) }, Modifier.weight(1f))
             }
-            OutlinedButton(onClick = { copy(ctx, ShareText.STORE_URL) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.share_copy)) }
+            OutlinedBtn(stringResource(R.string.share_copy), { copy(ctx, ShareText.STORE_URL) }, Modifier.fillMaxWidth())
         }
     }
 }
@@ -74,7 +74,7 @@ private fun UpdateSection(prefs: SettingsStore, updater: UpdateSource, pending: 
                 BigButton(stringResource(R.string.update_allow), {
                     ctx.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}")))
                 }, Modifier.fillMaxWidth())
-                OutlinedButton(onClick = { canInstall = updater.canInstall() }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("✓") }
+                OutlinedBtn("✓", { canInstall = updater.canInstall() }, Modifier.fillMaxWidth())
             } else {
                 BigButton(stringResource(R.string.update_install), {
                     busy = true; status = downloadingFmt

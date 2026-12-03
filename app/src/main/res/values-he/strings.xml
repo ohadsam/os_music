@@ -35,7 +35,7 @@
     <string name="update_banner_go">עדכן</string>
     <string name="share_title">שיתוף האפליקציה</string>
     <string name="share_whatsapp">וואטסאפ</string>
-    <string name="share_other">אפליקציות אחרות…</string>
+    <string name="share_other">עוד…</string>
     <string name="share_copy">העתק קישור</string>
     <string name="share_copied">הקישור הועתק</string>
     <string name="about_version">גרסה %1$s</string>
@@ -43,7 +43,7 @@
     <string name="about_problems">נתקלת בבעיה? ספר לנו כאן:</string>
     <string name="about_report">דווח על בעיה</string>
     <string name="whatsnew_title">מה חדש בגרסה %1$s</string>
-    <string name="whatsnew_body">• הלוגו החדש של OS Music: אייקון האפליקציה, מסך הפתיחה ומסך הבית.</string>
+    <string name="whatsnew_body">• כפתורים ומדריך ברורים יותר. הלוגו החדש מגרסה 0.1.1 נשאר.</string>
     <string name="whatsnew_ok">הבנתי</string>
     <string name="guide_title">איך משתמשים ב-OS Music</string>
     <string name="guide_1_title">מתחילים</string>

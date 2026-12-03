@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.2
+- Better contrast for outlined buttons on the dark look, "More…" no longer wraps, clearer +/- in the guide (found in the first screenshot review).
+
 ## 0.1.1
 - The real logo: launcher icon (adaptive + themed monochrome), Android 12 splash and the symbol on Home, from the ChatGPT brand kit (stages 1-10 delivered; the rest of the kit waits in `design/os-music-kit-v1/` for the screens that use it).
 
