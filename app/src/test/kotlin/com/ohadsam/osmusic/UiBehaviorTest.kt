@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -64,7 +65,7 @@ class UiBehaviorTest {
         val recent = listOf(SearchEntry("queen", 2, 1, "yt"), SearchEntry("hanoch", 1, 1, "yt"))
         rule.setContent { HistoryBlock(recent, emptyList(), { picked = it }, { removed = it }, {}) }
         rule.onNodeWithText("queen").performClick(); assertEquals("queen", picked)
-        rule.onNodeWithContentDescription("Remove this search", useUnmergedTree = true).performClick(); assertEquals("queen", removed)
+        rule.onAllNodesWithContentDescription("Remove this search", useUnmergedTree = true)[0].performClick(); assertEquals("queen", removed)
     }
 
     @Test fun nameDialogNeedsAName() {
