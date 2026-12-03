@@ -3,30 +3,43 @@ package com.ohadsam.osmusic.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ohadsam.osmusic.R
+import com.ohadsam.osmusic.core.youtube.SearchRules
+import com.ohadsam.osmusic.core.youtube.SearchSort
 import com.ohadsam.osmusic.core.youtube.Track
 import com.ohadsam.osmusic.core.youtube.TrackText
 import com.ohadsam.osmusic.player.PlayerUi
 
-/** Songs from YouTube: one box for a search phrase or a pasted link; results play as a queue. Plain state in, lambdas out. */
+private fun SearchSort.label(): Int = when (this) {
+    SearchSort.RELEVANCE -> R.string.sort_relevance; SearchSort.NEWEST -> R.string.sort_newest; SearchSort.OLDEST -> R.string.sort_oldest
+    SearchSort.SHORTEST -> R.string.sort_shortest; SearchSort.LONGEST -> R.string.sort_longest; SearchSort.MOST_VIEWED -> R.string.sort_views
+}
+
+/** Songs from YouTube: search or paste a link, then sort and narrow the results on the phone. Each result has a picture, length, upload date and one menu for every action. Plain state in, lambdas out. */
 @Composable
 fun YouTubeScreen(
     query: String, onQuery: (String) -> Unit, results: List<Track>, loading: Boolean, message: Int?, player: PlayerUi,
-    savedIds: Set<String>, onSearch: () -> Unit, onPlay: (Int) -> Unit, onAdd: (Track) -> Unit, onSave: (Track) -> Unit, onOpenYt: (Track) -> Unit, onShare: (Track) -> Unit, onBack: () -> Unit,
+    savedIds: Set<String>, sort: SearchSort, onSort: (SearchSort) -> Unit, narrow: String, onNarrow: (String) -> Unit,
+    onSearch: () -> Unit, onPlay: (List<Track>, Int) -> Unit, onMenu: (Track) -> Unit, onBack: () -> Unit,
 ) {
+    val shown = remember(results, narrow, sort) { SearchRules.apply(results, narrow, sort) }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack, Modifier.heightIn(min = 48.dp)) { Text("‹ " + stringResource(R.string.back)) }
@@ -44,21 +57,36 @@ fun YouTubeScreen(
             message != null -> EmptyState(if (message == R.string.yt_failed) Scene.Offline else Scene.Search, stringResource(message))
             results.isEmpty() -> Text(stringResource(R.string.yt_intro), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        if (results.size > 1) {
+            OutlinedTextField(narrow, onNarrow, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.yt_narrow_hint)) })
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                items(SearchSort.entries.size) { i ->
+                    val s = SearchSort.entries[i]
+                    FilterChip(selected = sort == s, onClick = { onSort(s) }, label = { Text(stringResource(s.label())) })
+                }
+            }
+            Text(if (shown.size == results.size) stringResource(R.string.yt_count, results.size) else stringResource(R.string.yt_count_of, shown.size, results.size), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            itemsIndexed(results, key = { _, t -> t.id }) { i, t ->
+            itemsIndexed(shown, key = { _, t -> t.id }) { i, t ->
                 val mine = player.mediaId == t.mediaId
                 Card(
                     Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(containerColor = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface),
                 ) {
-                    Column(Modifier.clickable(role = Role.Button) { onPlay(i) }.padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
-                        Text(t.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Text(listOf(t.artist, TrackText.duration(t.durationSec)).filter { it.isNotEmpty() }.joinToString("  ·  "), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Row(Modifier.fillMaxWidth()) {
-                            TextButton(onClick = { onAdd(t) }, Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(2.dp)) { Text(stringResource(R.string.yt_add), color = MaterialTheme.colorScheme.onSurface) }
-                            TextButton(onClick = { onSave(t) }, Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(2.dp)) { Text(stringResource(if (t.id in savedIds) R.string.yt_saved else R.string.yt_save), color = MaterialTheme.colorScheme.onSurface) }
-                            TextButton(onClick = { onOpenYt(t) }, Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(2.dp)) { Text(stringResource(R.string.yt_open_short), color = MaterialTheme.colorScheme.onSurface) }
-                            TextButton(onClick = { onShare(t) }, Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(2.dp)) { Text(stringResource(R.string.logs_share), color = MaterialTheme.colorScheme.onSurface) }
+                    Row(Modifier.fillMaxWidth().padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.weight(1f).clickable(role = Role.Button) { onPlay(shown, i) }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Thumb(t.thumb, Modifier.width(96.dp).height(54.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(t.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                if (t.artist.isNotEmpty()) Text(t.artist, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                val meta = listOf(TrackText.duration(t.durationSec), SearchRules.date(t.uploadedMs), SearchRules.views(t.views).takeIf { it.isNotEmpty() }?.let { stringResource(R.string.yt_views, it) }.orEmpty(), if (t.id in savedIds) stringResource(R.string.yt_saved) else "").filter { it.isNotEmpty() }
+                                if (meta.isNotEmpty()) Text(meta.joinToString("  ·  "), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                        val more = stringResource(R.string.cd_more_options)
+                        IconButton(onClick = { onMenu(t) }, Modifier.size(52.dp).semantics { contentDescription = more }) {
+                            Text("⋮", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
                         }
                     }
                 }

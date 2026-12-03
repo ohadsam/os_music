@@ -25,7 +25,7 @@ import com.ohadsam.osmusic.player.PlayerUi
 class PlayerActions(
     val toggle: () -> Unit = {}, val next: () -> Unit = {}, val previous: () -> Unit = {}, val back10: () -> Unit = {}, val forward30: () -> Unit = {},
     val seekTo: (Long) -> Unit = {}, val speed: () -> Unit = {}, val shuffle: () -> Unit = {}, val repeat: () -> Unit = {}, val volume: (Float) -> Unit = {},
-    val openYt: () -> Unit = {}, val share: () -> Unit = {}, val stop: () -> Unit = {}, val save: () -> Unit = {},
+    val openYt: () -> Unit = {}, val share: () -> Unit = {}, val stop: () -> Unit = {}, val save: () -> Unit = {}, val volumeDone: () -> Unit = {},
 )
 
 /** The full player. Songs get seek/skip/speed/shuffle/repeat; radio shows the essentials only. */
@@ -69,7 +69,7 @@ fun NowPlayingScreen(
         }
         if (player.isSong) OutlinedBtn(stringResource(R.string.speed_label, "%.2f".format(player.speed).trimEnd('0').trimEnd('.')), actions.speed, Modifier.fillMaxWidth())
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.volume_label)); Slider(volume, actions.volume, Modifier.weight(1f).semantics { contentDescription = "volume" })
+            Text(stringResource(R.string.volume_label)); Slider(volume, actions.volume, Modifier.weight(1f).semantics { contentDescription = "volume" }, onValueChangeFinished = actions.volumeDone)
         }
         if (player.isYouTube) OutlinedBtn(stringResource(if (saved) R.string.lib_saved else R.string.lib_save), actions.save, Modifier.fillMaxWidth())
         if (player.isSong) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

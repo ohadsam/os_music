@@ -1,0 +1,46 @@
+package com.ohadsam.osmusic.core
+
+import com.ohadsam.osmusic.core.library.Library
+import com.ohadsam.osmusic.core.library.LibraryCodec
+import com.ohadsam.osmusic.core.youtube.SearchRules
+import com.ohadsam.osmusic.core.youtube.SearchSort
+import com.ohadsam.osmusic.core.youtube.Track
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class SearchRulesTest {
+    private val a = Track("aaaaaaaaaaa", "Hatikva live", "Philharmonic", 187, uploadedMs = 1_600_000_000_000, views = 500)
+    private val b = Track("bbbbbbbbbbb", "ירושלים של זהב", "נעמי שמר", 214, uploadedMs = 1_700_000_000_000, views = 2_500_000)
+    private val c = Track("ccccccccccc", "Unknown", "x", 0)
+    private val all = listOf(a, b, c)
+
+    @Test fun filterNarrowsByWordsInTitleOrArtist() {
+        assertEquals(listOf(a), SearchRules.filter(all, "hatikva philharm"))
+        assertEquals(listOf(b), SearchRules.filter(all, "שמר זהב"))
+        assertEquals(all, SearchRules.filter(all, "  "))
+        assertEquals(emptyList(), SearchRules.filter(all, "nothing"))
+    }
+    @Test fun sortsPutUnknownLast() {
+        assertEquals(listOf("bbbbbbbbbbb", "aaaaaaaaaaa", "ccccccccccc"), SearchRules.sort(all, SearchSort.NEWEST).map { it.id })
+        assertEquals(listOf("aaaaaaaaaaa", "bbbbbbbbbbb", "ccccccccccc"), SearchRules.sort(all, SearchSort.OLDEST).map { it.id })
+        assertEquals(listOf("aaaaaaaaaaa", "bbbbbbbbbbb", "ccccccccccc"), SearchRules.sort(all, SearchSort.SHORTEST).map { it.id })
+        assertEquals(listOf("bbbbbbbbbbb", "aaaaaaaaaaa", "ccccccccccc"), SearchRules.sort(all, SearchSort.LONGEST).map { it.id })
+        assertEquals(listOf("bbbbbbbbbbb", "aaaaaaaaaaa", "ccccccccccc"), SearchRules.sort(all, SearchSort.MOST_VIEWED).map { it.id })
+        assertEquals(all, SearchRules.sort(all, SearchSort.RELEVANCE))
+    }
+    @Test fun formats() {
+        assertEquals("13.9.2020", SearchRules.date(1_600_000_000_000)); assertEquals("", SearchRules.date(0))
+        assertEquals("2.5M", SearchRules.views(2_500_000)); assertEquals("340K", SearchRules.views(340_999)); assertEquals("950", SearchRules.views(950)); assertEquals("", SearchRules.views(-1))
+    }
+    @Test fun perSongSettingsAndExtrasSurviveTheFile() {
+        val l = Library().add(a.copy(thumb = "https://i.ytimg.com/vi/x/hq.jpg"), 5).setPlayback("aaaaaaaaaaa", 1.25f, 0.6f)
+        val back = LibraryCodec.decode(LibraryCodec.encode(l)).song("aaaaaaaaaaa")!!
+        assertEquals(1.25f, back.speed); assertEquals(0.6f, back.volume); assertEquals("https://i.ytimg.com/vi/x/hq.jpg", back.thumb); assertEquals(1_600_000_000_000, back.uploadedMs)
+        assertEquals(2f, l.setPlayback("aaaaaaaaaaa", 9f, 5f).song("aaaaaaaaaaa")!!.speed); assertEquals(1f, l.setPlayback("aaaaaaaaaaa", 9f, 5f).song("aaaaaaaaaaa")!!.volume)
+    }
+    @Test fun olderFileWithoutExtrasStillLoads() {
+        val old = "OSMLIB|3\nS|aaaaaaaaaaa|T|A||100|1|0|0|0||||||\n"
+        val s = LibraryCodec.decode(old).song("aaaaaaaaaaa")
+        assertEquals(1f, s?.speed)
+    }
+}

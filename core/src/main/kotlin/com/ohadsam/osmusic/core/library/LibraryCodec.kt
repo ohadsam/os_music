@@ -6,20 +6,24 @@ object LibraryCodec {
     private fun unesc(s: String) = s.replace("%0D", "\r").replace("%0A", "\n").replace("%7C", "|").replace("%25", "%")
 
     fun encode(l: Library): String = buildString {
-        append("OSMLIB|3\n")
+        append("OSMLIB|4\n")
         l.tagDefs.forEach { append("T|${esc(it.id)}|${esc(it.he)}|${esc(it.en)}|${if (it.hidden) 1 else 0}|${if (it.builtin) 1 else 0}\n") }
         l.folders.forEach { append("F|${esc(it.id)}|${esc(it.name)}\n") }
         append("D|${esc(l.rules.defaultFolderId.orEmpty())}|${if (l.rules.learn) 1 else 0}\n")
         l.rules.byArtist.forEach { (a, f) -> append("R|${esc(a)}|${esc(f)}\n") }
         l.songs.forEach { s ->
+            if (s.hasExtras()) append("X|${esc(s.videoId)}|${s.speed}|${s.volume}|${esc(s.thumb)}|${s.uploadedMs}|${esc(s.file.orEmpty())}|${s.fileBytes}|${s.savedAt}|${if (s.archived) 1 else 0}\n")
             append("S|${esc(s.videoId)}|${esc(s.originalTitle)}|${esc(s.artist)}|${esc(s.customTitle.orEmpty())}|${s.durationSec}|${s.addedAt}|${s.lastPlayedAt}|${s.playCount}|${if (s.favorite) 1 else 0}|${esc(s.folderId.orEmpty())}|${s.manualTags.joinToString(",") { esc(it) }}|${s.autoTags.joinToString(",") { esc(it) }}|${s.blockedTags.joinToString(",") { esc(it) }}|${if (s.device) 1 else 0}|${esc(s.fileUri.orEmpty())}\n")
         }
     }
+
+    private fun SongEntry.hasExtras() = speed != 1f || volume != 1f || thumb.isNotEmpty() || uploadedMs != 0L || file != null || archived
 
     fun decode(text: String?): Library {
         if (text.isNullOrBlank()) return Library()
         val lines = text.lines()
         if (lines.firstOrNull()?.startsWith("OSMLIB|") != true) return Library()
+        val extras = HashMap<String, List<String>>()
         var folders = emptyList<Folder>(); var rules = FilingRules(); var tagDefs = emptyList<TagDef>(); val songs = ArrayList<SongEntry>(); val byArtist = LinkedHashMap<String, String>()
         for (line in lines.drop(1)) {
             val p = line.split('|')
@@ -28,6 +32,7 @@ object LibraryCodec {
                     "F" -> if (p.size == 3) folders = folders + Folder(unesc(p[1]), unesc(p[2]))
                     "D" -> if (p.size == 3) rules = rules.copy(defaultFolderId = unesc(p[1]).ifEmpty { null }, learn = p[2] != "0")
                     "R" -> if (p.size == 3) byArtist[unesc(p[1])] = unesc(p[2])
+                    "X" -> if (p.size == 10) extras[unesc(p[1])] = p
                     "T" -> if (p.size == 6) tagDefs = tagDefs + TagDef(unesc(p[1]), unesc(p[2]), unesc(p[3]), p[4] == "1", p[5] == "1")
                     "S" -> if ((p.size == 11 || p.size == 14 || p.size == 16) && YouTubeIdOk(unesc(p[1]))) songs += SongEntry(
                         id = (if (p.size == 16 && p[14] == "1") "file:" else "yt:") + unesc(p[1]), videoId = unesc(p[1]), originalTitle = unesc(p[2]), artist = unesc(p[3]), customTitle = unesc(p[4]).ifEmpty { null },
@@ -39,6 +44,9 @@ object LibraryCodec {
                 }
             } catch (_: NumberFormatException) { /* skip a damaged line */ }
         }
+        for (i in songs.indices) extras[songs[i].videoId]?.let { x -> try {
+            songs[i] = songs[i].copy(speed = x[2].toFloat().coerceIn(0.5f, 2f), volume = x[3].toFloat().coerceIn(0f, 1f), thumb = unesc(x[4]), uploadedMs = x[5].toLong(), file = unesc(x[6]).ifEmpty { null }, fileBytes = x[7].toLong().coerceAtLeast(0), savedAt = x[8].toLong(), archived = x[9] == "1")
+        } catch (_: NumberFormatException) { /* keep defaults */ } }
         val ids = folders.map { it.id }.toSet()
         val oldFormat = lines.first() == "OSMLIB|1" // saved before tags existed: start from the built-in tags and tag every song once
         val defs = if (oldFormat) Taxonomy.defaults else tagDefs

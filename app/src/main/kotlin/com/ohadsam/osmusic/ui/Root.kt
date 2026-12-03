@@ -25,6 +25,7 @@ import com.ohadsam.osmusic.core.radio.RadioStation
 import com.ohadsam.osmusic.core.update.UpdateMath
 import com.ohadsam.osmusic.core.queue.PlaybackRules
 import com.ohadsam.osmusic.core.share.ShareText
+import com.ohadsam.osmusic.core.youtube.SearchSort
 import com.ohadsam.osmusic.core.youtube.Track
 import com.ohadsam.osmusic.core.youtube.YouTubeLink
 import com.ohadsam.osmusic.library.LibraryStore
@@ -68,6 +69,9 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     var songDialog by rememberSaveable { mutableStateOf<String?>(null) }
     var foldersDialog by rememberSaveable { mutableStateOf(false) }
     var ytQuery by rememberSaveable { mutableStateOf("") }
+    var ytSort by rememberSaveable { mutableStateOf(SearchSort.RELEVANCE.name) }
+    var ytNarrow by rememberSaveable { mutableStateOf("") }
+    var trackMenu by remember { mutableStateOf<Track?>(null) }
     var ytResults by remember { mutableStateOf<List<Track>>(emptyList()) }
     var ytLoading by remember { mutableStateOf(false) }
     var ytMessage by remember { mutableStateOf<Int?>(null) }
@@ -83,7 +87,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     }.onFailure { AppLog.e("youtube", "search failed: ${it.javaClass.simpleName}: ${it.message}") }
                 }
                 ytLoading = false
-                ytResults = r.getOrDefault(emptyList())
+                ytResults = r.getOrDefault(emptyList()); ytNarrow = ""
                 ytMessage = if (r.isFailure) R.string.yt_failed else if (ytResults.isEmpty()) R.string.yt_none else null
             }
         }
@@ -103,6 +107,9 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     // Optional: keep the screen on only while something plays.
     val view = LocalView.current
     val ui = player.ui
+    // Songs in the library remember their own speed and volume; the player asks here when a song starts.
+    SideEffect { player.playbackFor = { id -> library.lib.song(id)?.let { it.speed to it.volume } } }
+    val persistPlayback = { ui.songId?.let { id -> if (library.lib.contains(id)) library.update { it.setPlayback(id, player.ui.speed, player.volume) } }; Unit }
     SideEffect { view.keepScreenOn = prefs.keepScreenOn && ui.isPlaying }
     val resume = remember(prefs.resume, ui.active) { ResumeSnapshot.decode(prefs.resume)?.takeIf { it.shouldOffer(System.currentTimeMillis()) && it.source in setOf("radio", "youtube", "library") } }
     val resumeStation = resume?.takeIf { it.source == "radio" }?.let { r -> stations.firstOrNull { it.id == r.id } }
@@ -144,10 +151,9 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     ) { pad ->
         Box(Modifier.padding(pad).statusBarsPadding()) {
             when {
-                sub == Sub.YouTube -> YouTubeScreen(ytQuery, { ytQuery = it }, ytResults, ytLoading, ytMessage, ui, savedIds = library.lib.songs.map { it.videoId }.toSet(), onSearch = search,
-                    onPlay = { i -> player.playTracks(ytResults, i); sub = Sub.Now }, onAdd = player::addToQueue,
-                    onSave = { t -> library.update { if (it.contains(t.id)) it.remove(t.id) else it.add(t, System.currentTimeMillis()) } },
-                    onOpenYt = { openOnYouTube(ctx, it.id) }, onShare = { shareChooser(ctx, ShareText.song(1, it.title, YouTubeLink.watchUrl(it.id))) }, onBack = { sub = null })
+                sub == Sub.YouTube -> YouTubeScreen(ytQuery, { ytQuery = it }, ytResults, ytLoading, ytMessage, ui, savedIds = library.lib.songs.map { it.videoId }.toSet(),
+                    sort = SearchSort.valueOf(ytSort), onSort = { ytSort = it.name }, narrow = ytNarrow, onNarrow = { ytNarrow = it }, onSearch = search,
+                    onPlay = { list, i -> player.playTracks(list, i); sub = Sub.Now }, onMenu = { trackMenu = it }, onBack = { sub = null })
                 sub == Sub.Library -> LibraryScreen(library.lib, LibraryFilter(libView, libQuery, libTags.split(',').filter { it.isNotEmpty() }.toSet(), libMatchAll), System.currentTimeMillis(), ui.songId, prefs.lang,
                     LibraryActions(
                         onFilter = { f -> libView = f.viewKey; libQuery = f.query; libTags = f.tags.joinToString(","); libMatchAll = f.matchAll },
@@ -156,7 +162,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         onFolders = { foldersDialog = true }, onTags = { tagsDialog = true }, onImport = onPickFiles, onBack = { sub = null }))
                 sub == Sub.Now -> NowPlayingScreen(ui, pos.first, pos.second, player.volume, saved = ui.songId?.let { library.lib.contains(it) } == true,
                     PlayerActions(player::toggle, player::next, player::previous, { player.seekBy(-PlaybackRules.BACK_MS) }, { player.seekBy(PlaybackRules.FORWARD_MS) },
-                        player::seekTo, player::cycleSpeed, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); sub = null }, saveCurrent), onBack = { sub = null },
+                        player::seekTo, { player.cycleSpeed(); persistPlayback() }, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); sub = null }, saveCurrent, volumeDone = { persistPlayback() }), onBack = { sub = null },
                     stage = { PlayerStage(if (prefs.dancer == "auto") Dancers.forSong(ui.mediaId) else prefs.dancer, prefs.visualizer, ui.state == PlayState.PLAYING) })
                 sub == Sub.Radio -> RadioScreen(stations, prefs.lang, ui, onPlay = player::playStation, onBack = { sub = null })
                 sub == Sub.Logs -> {
@@ -180,13 +186,21 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
             }
         }
     }
+    trackMenu?.let { t ->
+        TrackMenuDialog(t, inLibrary = library.lib.contains(t.id), folders = library.lib.folders,
+            onPlay = { player.playTracks(listOf(t), 0); sub = Sub.Now }, onQueue = { player.addToQueue(t) },
+            onSave = { f -> library.update { l -> l.add(t, System.currentTimeMillis()).let { if (f != null) it.move(t.id, f) else it } } },
+            onMore = { library.update { it.add(t, System.currentTimeMillis()) }; songDialog = t.id },
+            onShare = { shareChooser(ctx, ShareText.song(1, t.title, YouTubeLink.watchUrl(t.id))) }, onOpenYt = { openOnYouTube(ctx, t.id) }, onClose = { trackMenu = null })
+    }
     songDialog?.let { vid ->
         val song = library.lib.song(vid)
         if (song == null) songDialog = null else SongDialog(song, library.lib.folders, library.lib.tagDefs, prefs.lang, onTagToggle = { t, on -> library.update { if (on) it.addSongTag(vid, t) else it.removeSongTag(vid, t) } },
             onRename = { n -> library.update { it.rename(vid, n) } }, onRestore = { library.update { it.restoreName(vid) } },
             onMove = { f -> library.update { it.move(vid, f) } }, onOpenYt = { openOnYouTube(ctx, vid) },
             onShare = { shareChooser(ctx, ShareText.song(1, song.title, if (song.device) "" else YouTubeLink.watchUrl(vid))) },
-            onRemove = { library.update { it.remove(vid) }; songDialog = null }, onClose = { songDialog = null })
+            onRemove = { library.update { it.remove(vid) }; songDialog = null }, onClose = { songDialog = null },
+            onPlayback = { s, v -> library.update { it.setPlayback(vid, s, v) }; if (ui.songId == vid) { player.setSpeedVolume(s, v) } })
     }
     if (tagsDialog) TagsDialog(library.lib, prefs.lang,
         onAdd = { he, en -> library.update { it.addTag(library.newFolderId(), he, en) } }, onEdit = { id, he, en -> library.update { it.editTag(id, he, en) } },

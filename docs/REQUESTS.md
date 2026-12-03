@@ -47,3 +47,11 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 41 | On any song: "Save as mp3" stores it on the phone with all tagging, library and sharing abilities | P3c-2 | todo (deviation to confirm: the original audio stream is saved as .m4a; real MP3 needs an encoder library) |
 | 42 | A view of how much storage the saved songs use | P3c-2 | todo |
 | 43 | Smart suggestion to clean saved songs not used for a long time, with a choice per song: delete the file but keep the link (and tags), move to an archive that stays searchable, or remove everything (file, link, tags) | P3c-2 | todo |
+| 44 | Save format: original audio (.m4a) by default, with an option to download as real MP3 for whoever wants it | P3c-2 | decided by the owner; todo |
+| 45 | Search: small picture, upload date, sorting, and narrowing inside the results | P4b | done in 0.9.0 (date/picture depend on what YouTube returns) |
+| 46 | A menu (three dots) on every item with all actions: volume, speed, download, tags, save, add to folder... | P4b | done in 0.9.0 for search results and the library; "download" arrives with P3c-2 |
+| 47 | Make sure the app is really in Hebrew; much better text boxes, buttons, backgrounds and overall look/UX, accessible and simple | P4c | todo (strings audited: 219 he = en keys, none left in English; owner to send a screenshot if English still shows) |
+| 48 | The dancer animations also in the widgets | P5b | todo (slow pose swap while playing; widgets cannot animate smoothly) |
+| 49 | A notification/banner visible over other apps: stop, close completely, volume, next song (with the next title under it), same for radio | P4b2 | todo |
+| 50 | After the above: go back to the remaining planned phases (P5b library widget, P6 scheduling, P7), verify everything is finished, then propose more features | all | todo |
+| 51 | YouTube playback confirmed working on the owner's phone (0.8.x) | - | done (owner report) |

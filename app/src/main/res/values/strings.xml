@@ -43,7 +43,9 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• Boxy jumps with both arms up.</string>
+    <string name="whatsnew_body">• Search results now have a picture, upload date and views, plus sorting and a box to narrow them.
+• A three-dots menu on every song, and each song remembers its own speed and volume.
+</string>
     <string name="whatsnew_ok">Got it</string>
     <string name="guide_title">How to use OS Music</string>
     <string name="guide_1_title">Getting started</string>
@@ -198,4 +200,28 @@
     <string name="widget_player_idle">Open the app to choose music</string>
     <string name="guide_13_title">Home-screen widgets</string>
     <string name="guide_13_body">Long-press the home screen, choose Widgets, find OS Music. The Radio widget shows your stations as big buttons; tap one to listen (the one playing is highlighted). The Mini player shows what plays, with previous, back, play/pause, forward and next, and a small dancer pose (switch it off in Settings, Dancer and equalizer). Widgets do not move smoothly like the app: they redraw when the song or state changes. If a tap does nothing, open the app once and check the log.</string>
+    <string name="sort_relevance">Best match</string>
+    <string name="sort_newest">Newest</string>
+    <string name="sort_oldest">Oldest</string>
+    <string name="sort_shortest">Shortest</string>
+    <string name="sort_longest">Longest</string>
+    <string name="sort_views">Most viewed</string>
+    <string name="yt_narrow_hint">Narrow these results…</string>
+    <string name="yt_count">%1$d results</string>
+    <string name="yt_count_of">%1$d of %2$d results</string>
+    <string name="yt_views">%1$s views</string>
+    <string name="cd_more_options">More options</string>
+    <string name="menu_play">Play now</string>
+    <string name="menu_queue">Add to queue</string>
+    <string name="menu_save">Save to my library</string>
+    <string name="menu_in_library">✓ Already in my library</string>
+    <string name="menu_save_folder">Save to a folder…</string>
+    <string name="menu_more">Tags, speed, volume, rename…</string>
+    <string name="menu_share">Share link</string>
+    <string name="song_playback">Playback</string>
+    <string name="song_playback_hint">This song always starts with these.</string>
+    <string name="song_speed_set">Speed %1$s</string>
+    <string name="song_volume_set">Volume %1$d%%</string>
+    <string name="guide_14_title">Search and the song menu</string>
+    <string name="guide_14_body">In Songs from YouTube each result shows a picture, length, upload date and views. Sort the results (best match, newest, oldest, shortest, longest, most viewed) and type in the narrowing box to keep only what you want. Tap a result to play; tap the three dots for everything else: queue, save to the library or a folder, tags, speed, volume, rename, share, open on YouTube. Every library song remembers its own speed and volume.</string>
 </resources>

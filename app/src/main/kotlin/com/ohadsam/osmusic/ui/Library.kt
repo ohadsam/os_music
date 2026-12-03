@@ -105,7 +105,7 @@ fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideo
 @Composable
 fun SongDialog(
     song: SongEntry, folders: List<Folder>, tagDefs: List<TagDef>, lang: String, onTagToggle: (String, Boolean) -> Unit, onRename: (String) -> Unit, onRestore: () -> Unit, onMove: (String?) -> Unit,
-    onOpenYt: () -> Unit, onShare: () -> Unit, onRemove: () -> Unit, onClose: () -> Unit,
+    onOpenYt: () -> Unit, onShare: () -> Unit, onRemove: () -> Unit, onClose: () -> Unit, onPlayback: (Float, Float) -> Unit = { _, _ -> },
 ) {
     var name by remember(song.videoId) { mutableStateOf(song.title) }
     var confirmRemove by remember(song.videoId) { mutableStateOf(false) }
@@ -132,6 +132,19 @@ fun SongDialog(
                         FilterChip(selected = on, onClick = { onTagToggle(t.id, !on) },
                             label = { Text(t.name(lang) + if (on && t.id in song.autoTags && t.id !in song.manualTags) " ⚙" else "") })
                     }
+                }
+                Text(stringResource(R.string.song_playback), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+                Text(stringResource(R.string.song_playback_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val speeds = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
+                var speedIdx by remember(song.videoId) { mutableIntStateOf(speeds.indices.minBy { kotlin.math.abs(speeds[it] - song.speed) }) }
+                var vol by remember(song.videoId) { mutableFloatStateOf(song.volume) }
+                Text(stringResource(R.string.song_speed_set, speeds[speedIdx].toString().removeSuffix(".0") + "x"))
+                androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
+                    Slider(speedIdx.toFloat(), { speedIdx = it.toInt() }, valueRange = 0f..5f, steps = 4, onValueChangeFinished = { onPlayback(speeds[speedIdx], vol) })
+                }
+                Text(stringResource(R.string.song_volume_set, (vol * 100).toInt()))
+                androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
+                    Slider(vol, { vol = it }, onValueChangeFinished = { onPlayback(speeds[speedIdx], vol) })
                 }
                 Text(stringResource(R.string.song_folder), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
                 FolderPick(stringResource(R.string.folder_none), song.folderId == null) { onMove(null) }

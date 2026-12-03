@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0
+- Search results show a small picture, the length, the upload date, the views and "saved" if already in the library. New: sort (best match, newest, oldest, shortest, longest, most viewed) and a box that narrows the results on the phone (all words must match title or artist). The queue follows the narrowed, sorted list.
+- One three-dots menu on every result: play now, add to queue, save to the library (or to a chosen folder), tags/speed/volume/rename, share the link, open on YouTube. The library song menu got the same speed and volume controls.
+- Each library song remembers its own speed and volume (applied when the song starts; changing speed or volume in the player is remembered for that song). Library file format v4 (an extra `X` line per song; older files still load, and older apps ignore the new lines).
+- Pictures come from YouTube's image server through the Coil library; they are not stored.
+
 ## 0.8.2
 - Boxy hype: the new candidate sheet (both arms fully overhead in the two jump frames). The four "Updated QC" zips were the same eight sheets already used in 0.8.1.
 

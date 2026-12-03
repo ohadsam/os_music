@@ -5,6 +5,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.background
+import coil.compose.AsyncImage
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
@@ -77,4 +79,12 @@ fun EmptyState(scene: Scene, text: String, modifier: Modifier = Modifier) {
         Image(painterResource(scene.res(dark)), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().widthIn(max = 420.dp).clip(RoundedCornerShape(20.dp)))
         Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
     }
+}
+
+/** A small search-result picture (16:9); a plain tinted box while it loads, when there is none, or offline. */
+@Composable
+fun Thumb(url: String, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(12.dp)
+    val box = modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceVariant)
+    if (url.isEmpty()) androidx.compose.foundation.layout.Box(box) else AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = box)
 }

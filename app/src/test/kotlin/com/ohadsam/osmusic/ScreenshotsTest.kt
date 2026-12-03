@@ -26,6 +26,7 @@ import com.ohadsam.osmusic.ui.MiniPlayer
 import com.ohadsam.osmusic.ui.PermRow
 import com.ohadsam.osmusic.ui.RadioScreen
 import com.ohadsam.osmusic.ui.NowPlayingScreen
+import com.ohadsam.osmusic.core.youtube.SearchSort
 import com.ohadsam.osmusic.ui.DancerSprite
 import com.ohadsam.osmusic.ui.EqualizerBars
 import com.ohadsam.osmusic.core.dance.Anim
@@ -109,13 +110,13 @@ class ScreenshotsTest {
     }
 
     private val tracks = listOf(
-        Track("dQw4w9WgXcQ", "Yerushalayim Shel Zahav", "Naomi Shemer", 214), Track("aaaaaaaaaaa", "Hatikva", "Israel Philharmonic", 187),
+        Track("dQw4w9WgXcQ", "Yerushalayim Shel Zahav", "Naomi Shemer", 214, uploadedMs = 1_600_000_000_000, views = 2_500_000), Track("aaaaaaaaaaa", "Hatikva", "Israel Philharmonic", 187, uploadedMs = 1_700_000_000_000, views = 340_000),
         Track("bbbbbbbbbbb", "Ani Ve'ata", "Arik Einstein", 232),
     )
     @Test fun youtube() = shoot("youtube") {
-        YouTubeScreen("naomi shemer", {}, tracks, false, null, PlayerUi("yt:dQw4w9WgXcQ", "", "", PlayState.PLAYING), setOf("aaaaaaaaaaa"), {}, {}, {}, {}, {}, {}, {})
+        YouTubeScreen("naomi shemer", {}, tracks, false, null, PlayerUi("yt:dQw4w9WgXcQ", "", "", PlayState.PLAYING), setOf("aaaaaaaaaaa"), SearchSort.NEWEST, {}, "", {}, {}, { _, _ -> }, {}, {})
     }
-    @Test fun youtubeEmpty() = shoot("youtube-empty") { YouTubeScreen("", {}, emptyList(), false, null, PlayerUi(), emptySet(), {}, {}, {}, {}, {}, {}, {}) }
+    @Test fun youtubeEmpty() = shoot("youtube-empty") { YouTubeScreen("", {}, emptyList(), false, null, PlayerUi(), emptySet(), SearchSort.NEWEST, {}, "", {}, {}, { _, _ -> }, {}, {}) }
     @Test fun nowPlayingSong() = shoot("now-song") {
         NowPlayingScreen(PlayerUi("yt:dQw4w9WgXcQ", tracks[0].title, "", PlayState.PLAYING, artist = tracks[0].artist, speed = 1.25f, shuffle = true, repeat = 1, hasNext = true, hasPrevious = true), 83_000, 214_000, 0.7f, saved = false, actions = PlayerActions(), onBack = {}, stage = { stillStage("noodle") })
     }
@@ -125,8 +126,8 @@ class ScreenshotsTest {
     @Test fun nowPlayingBlocked() = shoot("now-blocked") {
         NowPlayingScreen(PlayerUi("yt:dQw4w9WgXcQ", tracks[0].title, "", PlayState.ERROR, error = "YT_BLOCKED", artist = tracks[0].artist), 0, 0, 0.7f, saved = false, actions = PlayerActions(), onBack = {})
     }
-    @Test fun youtubeNone() = shoot("youtube-none") { YouTubeScreen("qqqq", {}, emptyList(), false, R.string.yt_none, PlayerUi(), emptySet(), {}, {}, {}, {}, {}, {}, {}) }
-    @Test fun youtubeOffline() = shoot("youtube-offline") { YouTubeScreen("naomi", {}, emptyList(), false, R.string.yt_failed, PlayerUi(), emptySet(), {}, {}, {}, {}, {}, {}, {}) }
+    @Test fun youtubeNone() = shoot("youtube-none") { YouTubeScreen("qqqq", {}, emptyList(), false, R.string.yt_none, PlayerUi(), emptySet(), SearchSort.NEWEST, {}, "", {}, {}, { _, _ -> }, {}, {}) }
+    @Test fun youtubeOffline() = shoot("youtube-offline") { YouTubeScreen("naomi", {}, emptyList(), false, R.string.yt_failed, PlayerUi(), emptySet(), SearchSort.NEWEST, {}, "", {}, {}, { _, _ -> }, {}, {}) }
     /** All four dancers in their groove loop (frames 1-4): the proof that every sprite sheet loads and stands on the same line. */
     @Test fun dancers() = shoot("dancers") {
         Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

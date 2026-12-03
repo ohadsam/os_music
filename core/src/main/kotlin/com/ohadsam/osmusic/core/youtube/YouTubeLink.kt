@@ -34,7 +34,11 @@ object YouTubeLink {
 }
 
 /** A song as the app handles it: the YouTube id (or a phone-file id) plus what search/metadata returned; [fileUri] = what to play locally, if any. Titles are cleaned for display only. */
-data class Track(val id: String, val title: String, val artist: String, val durationSec: Long, val fileUri: String? = null, val device: Boolean = false) {
+data class Track(
+    val id: String, val title: String, val artist: String, val durationSec: Long, val fileUri: String? = null, val device: Boolean = false,
+    /** Search extras (not needed to play): picture address, upload time (epoch ms, 0 = unknown), views (-1 = unknown). */
+    val thumb: String = "", val uploadedMs: Long = 0, val views: Long = -1,
+) {
     /** "yt:ID" for YouTube songs (also when a saved local copy is played), "file:ID" for songs from the phone. */
     val mediaId: String get() = if (device) "file:$id" else "yt:$id"
 }

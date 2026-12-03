@@ -56,6 +56,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-guava:1.9.0")
     implementation("androidx.media3:media3-exoplayer:1.5.0")
     implementation("androidx.media3:media3-session:1.5.0")
+    implementation("io.coil-kt:coil-compose:2.7.0") // search-result pictures
     implementation("androidx.glance:glance-appwidget:1.1.1") // home-screen widgets
     implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.27.1") // YouTube search + audio streams, no API key (GPL-3.0, personal use)
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.4")

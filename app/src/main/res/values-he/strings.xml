@@ -43,7 +43,9 @@
     <string name="about_problems">נתקלת בבעיה? ספר לנו כאן:</string>
     <string name="about_report">דווח על בעיה</string>
     <string name="whatsnew_title">מה חדש בגרסה %1$s</string>
-    <string name="whatsnew_body">• Boxy קופץ עם שתי הידיים למעלה.</string>
+    <string name="whatsnew_body">• לתוצאות החיפוש יש עכשיו תמונה, תאריך העלאה וצפיות, מיון ותיבה לצמצום התוצאות.
+• תפריט שלוש נקודות על כל שיר, וכל שיר זוכר את המהירות והעוצמה שלו.
+</string>
     <string name="whatsnew_ok">הבנתי</string>
     <string name="guide_title">איך משתמשים ב-OS Music</string>
     <string name="guide_1_title">מתחילים</string>
@@ -198,4 +200,28 @@
     <string name="widget_player_idle">פתחו את האפליקציה לבחירת מוזיקה</string>
     <string name="guide_13_title">ווידג\'טים למסך הבית</string>
     <string name="guide_13_body">לוחצים לחיצה ארוכה על מסך הבית, בוחרים ווידג\'טים ומחפשים OS Music. ווידג\'ט הרדיו מציג את התחנות ככפתורים גדולים; לוחצים ומאזינים (התחנה שמנגנת מודגשת). הנגן הקטן מציג מה מתנגן, עם הקודם, אחורה, ניגון/השהיה, קדימה והבא, ופוזה של רקדן (מכבים בהגדרות, רקדן ואקולייזר). הווידג\'טים לא זזים חלק כמו האפליקציה: הם מתעדכנים כשהשיר או המצב משתנים. אם לחיצה לא עושה כלום, פתחו את האפליקציה פעם אחת ובדקו ביומן.</string>
+    <string name="sort_relevance">התאמה</string>
+    <string name="sort_newest">החדש ביותר</string>
+    <string name="sort_oldest">הישן ביותר</string>
+    <string name="sort_shortest">הקצר ביותר</string>
+    <string name="sort_longest">הארוך ביותר</string>
+    <string name="sort_views">הכי נצפה</string>
+    <string name="yt_narrow_hint">צמצום התוצאות…</string>
+    <string name="yt_count">%1$d תוצאות</string>
+    <string name="yt_count_of">%1$d מתוך %2$d תוצאות</string>
+    <string name="yt_views">%1$s צפיות</string>
+    <string name="cd_more_options">אפשרויות נוספות</string>
+    <string name="menu_play">נגן עכשיו</string>
+    <string name="menu_queue">הוסף לתור</string>
+    <string name="menu_save">שמור בספרייה שלי</string>
+    <string name="menu_in_library">✓ כבר בספרייה שלי</string>
+    <string name="menu_save_folder">שמור בתיקייה…</string>
+    <string name="menu_more">תגיות, מהירות, עוצמה, שינוי שם…</string>
+    <string name="menu_share">שתף קישור</string>
+    <string name="song_playback">ניגון</string>
+    <string name="song_playback_hint">השיר הזה יתחיל תמיד עם ההגדרות האלה.</string>
+    <string name="song_speed_set">מהירות %1$s</string>
+    <string name="song_volume_set">עוצמה %1$d%%</string>
+    <string name="guide_14_title">חיפוש ותפריט השיר</string>
+    <string name="guide_14_body">ב"שירים מיוטיוב" כל תוצאה מציגה תמונה, אורך, תאריך העלאה וצפיות. אפשר למיין (התאמה, החדש, הישן, הקצר, הארוך, הכי נצפה) ולהקליד בתיבת הצמצום כדי להשאיר רק מה שרוצים. לוחצים על תוצאה כדי לנגן, ועל שלוש הנקודות לכל השאר: תור, שמירה בספרייה או בתיקייה, תגיות, מהירות, עוצמה, שינוי שם, שיתוף ופתיחה ביוטיוב. כל שיר בספרייה זוכר את המהירות והעוצמה שלו.</string>
 </resources>

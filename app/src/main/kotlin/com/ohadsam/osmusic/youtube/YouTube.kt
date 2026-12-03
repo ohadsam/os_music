@@ -51,7 +51,9 @@ object YouTube {
 
     private fun toTrack(i: StreamInfoItem): Track? {
         val id = YouTubeLink.videoId(i.url) ?: return null
-        return Track(id, TrackText.clean(i.name).ifEmpty { id }, TrackText.clean(i.uploaderName.orEmpty(), 60), maxOf(0L, i.duration))
+        val thumb = i.thumbnails.filter { it.url.startsWith("https://") }.let { l -> l.firstOrNull { it.height in 90..200 } ?: l.firstOrNull() }?.url.orEmpty()
+        val uploaded = runCatching { i.uploadDate?.offsetDateTime()?.toInstant()?.toEpochMilli() }.getOrNull() ?: 0L
+        return Track(id, TrackText.clean(i.name).ifEmpty { id }, TrackText.clean(i.uploaderName.orEmpty(), 60), maxOf(0L, i.duration), thumb = thumb, uploadedMs = uploaded, views = i.viewCount)
     }
 
     /** YouTube refused anonymous access from this address ("confirm you are not a bot" / rate limit): not our bug, usually passes later or on another network. */
@@ -62,7 +64,9 @@ object YouTube {
         init()
         val info = StreamInfo.getInfo(ServiceList.YouTube, YouTubeLink.watchUrl(id))
         remember(id, info)
-        return Track(id, TrackText.clean(info.name).ifEmpty { id }, TrackText.clean(info.uploaderName.orEmpty(), 60), maxOf(0L, info.duration))
+        val thumb = info.thumbnails.filter { it.url.startsWith("https://") }.let { l -> l.firstOrNull { it.height in 90..200 } ?: l.firstOrNull() }?.url.orEmpty()
+        val uploaded = runCatching { info.uploadDate?.offsetDateTime()?.toInstant()?.toEpochMilli() }.getOrNull() ?: 0L
+        return Track(id, TrackText.clean(info.name).ifEmpty { id }, TrackText.clean(info.uploaderName.orEmpty(), 60), maxOf(0L, info.duration), thumb = thumb, uploadedMs = uploaded, views = info.viewCount)
     }
 
     /** A playable audio URL for the video; cached for a few hours. Throws when YouTube refuses (age/region/removed) or changed. */

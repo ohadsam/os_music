@@ -9,11 +9,15 @@ data class SongEntry(
     val favorite: Boolean = false, val folderId: String? = null,
     val manualTags: Set<String> = emptySet(), val autoTags: Set<String> = emptySet(), val blockedTags: Set<String> = emptySet(),
     val device: Boolean = false, val fileUri: String? = null,
+    /** Per-song playback (1 = normal) and what search knew about it. */
+    val speed: Float = 1f, val volume: Float = 1f, val thumb: String = "", val uploadedMs: Long = 0,
+    /** Saved copy on the phone (P3c-2): file name inside the app's songs folder, size, when saved, and whether the song is in the archive. */
+    val file: String? = null, val fileBytes: Long = 0, val savedAt: Long = 0, val archived: Boolean = false,
 ) {
     /** What the song is tagged with now: the person's tags plus automatic ones they did not remove. */
     val tags: Set<String> get() = manualTags + (autoTags - blockedTags)
     val title: String get() = customTitle?.takeIf { it.isNotBlank() } ?: originalTitle
-    fun toTrack() = Track(videoId, title, artist, durationSec, fileUri, device)
+    fun toTrack() = Track(videoId, title, artist, durationSec, fileUri, device, thumb, uploadedMs)
 }
 
 data class Folder(val id: String, val name: String)
@@ -45,7 +49,7 @@ data class Library(val songs: List<SongEntry> = emptyList(), val folders: List<F
         if (contains(t.id)) return this
         val artist = NameSuggester.cleanArtist(t.artist)
         val folder = (rules.byArtist[Norm.text(artist)] ?: rules.defaultFolderId)?.takeIf { f -> folders.any { it.id == f } }
-        val e = SongEntry((if (t.device) "file:" else "yt:") + t.id, t.id, t.title, artist, t.durationSec, now, folderId = folder, device = t.device, fileUri = t.fileUri)
+        val e = SongEntry((if (t.device) "file:" else "yt:") + t.id, t.id, t.title, artist, t.durationSec, now, folderId = folder, device = t.device, fileUri = t.fileUri, thumb = t.thumb, uploadedMs = t.uploadedMs)
         return copy(songs = songs + e.copy(autoTags = autoTagsOf(e)))
     }
 
@@ -96,6 +100,9 @@ data class Library(val songs: List<SongEntry> = emptyList(), val folders: List<F
     /** Tags that at least one song has, in the person's order (for the filter chips). */
     fun usedTags(): List<TagDef> { val used = songs.flatMap { it.tags }.toSet(); return tagDefs.filter { it.id in used && !it.hidden } }
     fun toggleFavorite(videoId: String) = edit(videoId) { it.copy(favorite = !it.favorite) }
+    /** Speed (0.5-2) and volume (0-1) this song always plays at. */
+    fun setPlayback(videoId: String, speed: Float, volume: Float) = edit(videoId) { it.copy(speed = speed.coerceIn(0.5f, 2f), volume = volume.coerceIn(0f, 1f)) }
+
     fun recordPlay(videoId: String, now: Long) = edit(videoId) { it.copy(playCount = it.playCount + 1, lastPlayedAt = now) }
 
     /** Moves a song; with learning on, remembers "this artist -> this folder" for the next new songs. */

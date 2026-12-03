@@ -34,7 +34,14 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
     private var urlIndex = 0
     private var whenReady: (() -> Unit)? = null
 
+    /** Library lookup (set by the UI): the speed and volume a song always plays at, or null (radio, not in the library). */
+    var playbackFor: (String) -> Pair<Float, Float>? = { null }
+
     private val listener = object : Player.Listener {
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            val id = mediaItem?.mediaId?.takeIf { it.startsWith("yt:") || it.startsWith("file:") }?.substringAfter(':') ?: return
+            playbackFor(id)?.let { (speed, vol) -> controller?.let { it.playbackParameters = PlaybackParameters(PlaybackRules.clampSpeed(speed)); it.volume = vol } }
+        }
         override fun onEvents(player: Player, events: Player.Events) { sync(); if (!player.isPlaying) saveResume() }
         override fun onPlayerError(error: PlaybackException) {
             val st = current
@@ -118,6 +125,8 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
     fun seekBy(deltaMs: Long) = controller?.let { it.seekTo(PlaybackRules.seekBy(it.currentPosition, deltaMs, it.duration.coerceAtLeast(0))) }
     fun seekTo(ms: Long) { controller?.seekTo(ms.coerceAtLeast(0)) }
     fun cycleSpeed() { controller?.let { val s = PlaybackRules.nextSpeed(it.playbackParameters.speed); it.playbackParameters = PlaybackParameters(PlaybackRules.clampSpeed(s)); sync() } }
+    /** Sets speed and volume now (used when a song's own settings change while it plays). */
+    fun setSpeedVolume(speed: Float, vol: Float) { controller?.let { it.playbackParameters = PlaybackParameters(PlaybackRules.clampSpeed(speed)); it.volume = vol.coerceIn(0f, 1f); sync() } }
     fun toggleShuffle() { controller?.let { it.shuffleModeEnabled = !it.shuffleModeEnabled; sync() } }
     fun cycleRepeat() { controller?.let { it.repeatMode = when (it.repeatMode) { Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL; Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE; else -> Player.REPEAT_MODE_OFF }; sync() } }
     var volume: Float
