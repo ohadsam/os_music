@@ -102,7 +102,8 @@ fun AppRoot(prefs: Prefs, player: PlayerController, stations: List<RadioStation>
         resume?.source == "youtube" && prefs.resumeTitle.isNotEmpty() -> prefs.resumeTitle
         else -> null
     }
-    val pos by produceState(0L to 0L, sub, ui.mediaId) { while (sub == Sub.Now) { value = player.positionMs() to player.durationMs(); delay(500) } }
+    var pos by remember { mutableStateOf(0L to 0L) }
+    LaunchedEffect(sub, ui.mediaId) { while (sub == Sub.Now) { pos = player.positionMs() to player.durationMs(); delay(500) } }
     val openYt = { ui.videoId?.let { openOnYouTube(ctx, it) }; Unit }
     val shareSong = { ui.videoId?.let { shareChooser(ctx, ShareText.song(1, ui.title, YouTubeLink.watchUrl(it))) }; Unit }
 
