@@ -1,7 +1,9 @@
 name: Radio probe
 
-# Do the radio streams still answer with audio? Weekly + on demand. Read the log; fix data/radio-candidates.json when a station moved.
+# Do the radio streams still answer with audio? Weekly, on demand, and whenever the candidates/probe change. Read the log; fix data/radio-candidates.json when a station moved.
 on:
+  push:
+    paths: ['data/radio-candidates.json', 'scripts/probe-radio.mjs', '.github/workflows/radio-probe.yml']
   workflow_dispatch:
   schedule:
     - cron: '17 5 * * 1'
