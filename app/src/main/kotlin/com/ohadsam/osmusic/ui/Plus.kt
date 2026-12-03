@@ -316,8 +316,10 @@ fun HistoryBlock(recent: List<SearchEntry>, often: List<SearchEntry>, onPick: (S
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             items(recent, key = { it.query }) { e ->
                 val rm = stringResource(R.string.hist_remove)
-                InputChip(selected = false, onClick = { onPick(e.query) }, label = { Text(e.query) },
-                    trailingIcon = { Text("✕", Modifier.clickable(role = Role.Button) { onRemove(e.query) }.padding(6.dp).semantics { contentDescription = rm }) })
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    AssistChip(onClick = { onPick(e.query) }, label = { Text(e.query) })
+                    IconButton(onClick = { onRemove(e.query) }, Modifier.size(44.dp).semantics { contentDescription = rm }) { Text("✕", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                }
             }
         }
         if (often.isNotEmpty()) {

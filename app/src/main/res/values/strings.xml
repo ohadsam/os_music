@@ -43,7 +43,7 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• Playlists: make them, play shuffled, a Surprise me mix, lists from tags or your searches.\n• Select several songs and act on all of them.\n• Search checks your library first and shows other versions; a search box for the whole app and a trail to go back.\n</string>
+    <string name="whatsnew_body">• Playlists: make them, play shuffled, a Surprise me mix, lists from tags or your searches.\n• Select several songs and act on all of them.\n• Search checks your library first and shows other versions; a search box for the whole app and a trail to go back.\n• The notification now has volume buttons, Close, and shows the next song under the title.\n</string>
     <string name="whatsnew_ok">Got it</string>
     <string name="guide_title">How to use OS Music</string>
     <string name="guide_1_title">Getting started</string>
@@ -354,4 +354,8 @@
     <string name="ga_clearhistory_kw">clear history searches delete ניקוי היסטוריה חיפושים מחיקה</string>
     <string name="guide_15_title">Playlists, selecting and search tools</string>
     <string name="guide_15_body">Open Playlists on Home: make a list, play it in order or shuffled, or press Surprise me for a new mix. Press and hold any song (in search, the library or a list) to select several, then add them to a list, tag them or move them. The magnifier on Home searches the whole app. Search checks your library first, remembers what you searched, and the three dots on a result show other versions of the song. The trail under the top (Home > ...) takes you back.</string>
+    <string name="notif_close">Close</string>
+    <string name="notif_vol_down">Volume down</string>
+    <string name="notif_vol_up">Volume up</string>
+    <string name="notif_next">Next: %1$s</string>
 </resources>

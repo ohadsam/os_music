@@ -18,7 +18,12 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
-import androidx.media3.session.DefaultMediaNotificationProvider
+import androidx.media3.session.SessionCommand
+import androidx.media3.session.SessionResult
+import com.google.common.util.concurrent.Futures
+import com.google.common.util.concurrent.ListenableFuture
+import android.media.AudioManager
+import android.os.Bundle
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.ohadsam.osmusic.Prefs
@@ -85,10 +90,26 @@ class PlaybackService : MediaSessionService() {
             override fun onPlaybackStateChanged(state: Int) = AppLog.d("player", "state $state")
             override fun onEvents(player: Player, events: Player.Events) = pushWidget(player)
         })
-        setMediaNotificationProvider(DefaultMediaNotificationProvider(this).apply { setSmallIcon(R.drawable.ic_notification) })
-        session = MediaSession.Builder(this, player).build()
+        setMediaNotificationProvider(AppNotificationProvider(this))
+        session = MediaSession.Builder(this, player).setCustomLayout(NotifCommands.layout(this)).setCallback(object : MediaSession.Callback {
+            override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
+                val cmds = MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon().also { b -> NotifCommands.all.forEach { b.add(it) } }.build()
+                return MediaSession.ConnectionResult.AcceptedResultBuilder(session).setAvailableSessionCommands(cmds).build()
+            }
+            override fun onCustomCommand(session: MediaSession, controller: MediaSession.ControllerInfo, customCommand: SessionCommand, args: Bundle): ListenableFuture<SessionResult> {
+                when (customCommand.customAction) {
+                    NotifCommands.CLOSE -> { session.player.stop(); session.player.clearMediaItems(); stopSelf() }
+                    NotifCommands.VOL_UP -> adjustVolume(AudioManager.ADJUST_RAISE)
+                    NotifCommands.VOL_DOWN -> adjustVolume(AudioManager.ADJUST_LOWER)
+                }
+                return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+            }
+        }).build()
         AppLog.i("player", "service created")
     }
+
+    /** The phone's music volume (also shows the system volume panel), the same one the hardware keys change. */
+    private fun adjustVolume(direction: Int) = getSystemService(AudioManager::class.java)?.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, AudioManager.FLAG_SHOW_UI)
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 

@@ -52,7 +52,7 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 46 | A menu (three dots) on every item with all actions: volume, speed, download, tags, save, add to folder... | P4b | done in 0.9.0 for search results and the library; "download" arrives with P3c-2 |
 | 47 | Make sure the app is really in Hebrew; much better text boxes, buttons, backgrounds and overall look/UX, accessible and simple | P4c | todo (strings audited: 219 he = en keys, none left in English; owner to send a screenshot if English still shows) |
 | 48 | The dancer animations also in the widgets | P5b | todo (slow pose swap while playing; widgets cannot animate smoothly) |
-| 49 | A notification/banner visible over other apps: stop, close completely, volume, next song (with the next title under it), same for radio | P4b2 | todo |
+| 49 | A notification/banner visible over other apps: stop, close completely, volume, next song (with the next title under it), same for radio | P4d | done in 0.11.0 as notification buttons (volume = phone music volume buttons; an overlay over other apps would need an extra permission, offered later); only a phone can prove the layout |
 | 50 | After the above: go back to the remaining planned phases (P5b library widget, P6 scheduling, P7), verify everything is finished, then propose more features | all | todo |
 | 51 | YouTube playback confirmed working on the owner's phone (0.8.x) | - | done (owner report) |
 | 52 | Breadcrumbs for going back (searches and so on) | P4b | done in 0.10.0 (a trail bar under the top of every inner screen) |

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.0
+- Notification (and lock screen): play/pause, next, volume down, volume up and **Close** (stops and removes the player completely), for songs and radio alike; songs also show a small "Next: ..." line under the title. The volume buttons change the phone's music volume and show the system volume panel (a notification cannot hold a slider).
+- The remove button of a search-history chip is now its own 44 dp button (found by the new UI behaviour tests; the old one was too small to tap).
+- New: UI behaviour tests (Robolectric + Compose) run in the normal build.
+
 ## 0.10.1
 - Fix: bulk actions (add to playlist, tag, move, queue, remove) now act only on the songs you can see ticked; a song ticked and then hidden by a filter or the narrow box is no longer included.
 - Faster loading of big libraries with many playlists.

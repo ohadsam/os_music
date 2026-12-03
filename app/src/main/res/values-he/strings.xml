@@ -43,7 +43,7 @@
     <string name="about_problems">נתקלת בבעיה? ספר לנו כאן:</string>
     <string name="about_report">דווח על בעיה</string>
     <string name="whatsnew_title">מה חדש בגרסה %1$s</string>
-    <string name="whatsnew_body">• רשימות השמעה: יצירה, ערבוב, מיקס הפתעה, רשימות לפי תגיות או לפי החיפושים שלך.\n• בחירת כמה שירים ופעולה על כולם.\n• החיפוש בודק קודם בספרייה ומציג גרסאות נוספות; חיפוש בכל האפליקציה ושביל כדי לחזור אחורה.\n</string>
+    <string name="whatsnew_body">• רשימות השמעה: יצירה, ערבוב, מיקס הפתעה, רשימות לפי תגיות או לפי החיפושים שלך.\n• בחירת כמה שירים ופעולה על כולם.\n• החיפוש בודק קודם בספרייה ומציג גרסאות נוספות; חיפוש בכל האפליקציה ושביל כדי לחזור אחורה.\n• בהתראה יש עכשיו כפתורי עוצמה, סגירה, והשיר הבא מוצג מתחת לשם.\n</string>
     <string name="whatsnew_ok">הבנתי</string>
     <string name="guide_title">איך משתמשים ב-OS Music</string>
     <string name="guide_1_title">מתחילים</string>
@@ -354,4 +354,8 @@
     <string name="ga_clearhistory_kw">clear history searches delete ניקוי היסטוריה חיפושים מחיקה</string>
     <string name="guide_15_title">רשימות, בחירה וכלי חיפוש</string>
     <string name="guide_15_body">בבית פותחים רשימות השמעה: יוצרים רשימה, מנגנים לפי הסדר או בערבוב, או לוחצים הפתע אותי למיקס חדש. לחיצה ארוכה על שיר (בחיפוש, בספרייה או ברשימה) בוחרת כמה שירים, ואז אפשר להוסיף לרשימה, לתייג או להעביר. הזכוכית המגדלת בבית מחפשת בכל האפליקציה. החיפוש בודק קודם בספרייה, זוכר מה חיפשת, ושלוש הנקודות על תוצאה מראות גרסאות נוספות של השיר. השביל מתחת לראש המסך (בית > ...) מחזיר אחורה.</string>
+    <string name="notif_close">סגירה</string>
+    <string name="notif_vol_down">הנמכת עוצמה</string>
+    <string name="notif_vol_up">הגברת עוצמה</string>
+    <string name="notif_next">הבא: %1$s</string>
 </resources>
