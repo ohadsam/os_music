@@ -21,3 +21,6 @@
 | Only a phone can prove | background playback, widgets, exact alarms, real streams, installer/update-over-install | the owner's device |
 
 New logic => unit test in `:core`; new screen => screenshot test; fixed bug => regression test. After a "dead code" cleanup grep every deleted Kotlin name first (CI is the only compiler).
+
+## Smart search
+`SmartTest` (9 cases: catalogue, queries, junk filter, ranking), `UiBehaviorTest` (home and wizard enable rules), screenshots `smart` and `smart-wizard`. The real YouTube results and their ordering can only be judged on a phone with internet.

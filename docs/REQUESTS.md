@@ -65,3 +65,7 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 59 | Keep search history and repeat searches fast; make a quick playlist from my searches automatically | P4b | done in 0.10.0 |
 | 60 | Clear searches and similar | P4b | done in 0.10.0 (Clear on the history, remove one, and a button in Settings) |
 | 61 | Sleep timer with fade (roadmap P6) | P6 | done in 0.13.0 (player button; scheduling, reminders and alarms still to do) |
+| 62 | Smart search by subject (holidays, events, army bands...) showing high-rated songs, choose from the list and make a playlist from all or chosen | P6b | done in 0.14.0 (rating = views; see honesty note) |
+| 63 | Search within a search, and suggestions for common smart searches (also artist/band) | P6b | done in 0.14.0 (filter + search again deeper; topic chips + artist chips) |
+| 64 | Smart wizard with parameters (age, subject, artists...) that builds a playlist | P6b | done in 0.14.0 |
+| 65 | In those playlists: remove, add, reorder by drag and buttons, inner search | P6b | done in 0.14.0 (remove/up-down existed; added drag handle, inner search, add-to-playlist from results) |

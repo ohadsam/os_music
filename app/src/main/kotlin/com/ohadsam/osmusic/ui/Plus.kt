@@ -1,5 +1,8 @@
 package com.ohadsam.osmusic.ui
 
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -146,7 +149,7 @@ fun TagPlaylistDialog(tagDefs: List<TagDef>, lang: String, count: (Set<String>, 
 // ---------------------------------------------------------------- playlists
 
 class PlaylistsActions(
-    val onOpen: (String) -> Unit = {}, val onNew: () -> Unit = {}, val onSurprise: () -> Unit = {}, val onFromTags: () -> Unit = {}, val onFromSearches: () -> Unit = {}, val onBack: () -> Unit = {},
+    val onOpen: (String) -> Unit = {}, val onNew: () -> Unit = {}, val onSurprise: () -> Unit = {}, val onFromTags: () -> Unit = {}, val onFromSearches: () -> Unit = {}, val onSmart: () -> Unit = {}, val onWizard: () -> Unit = {}, val onBack: () -> Unit = {},
 )
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -158,6 +161,10 @@ fun PlaylistsScreen(lib: Library, a: PlaylistsActions) {
             Text(stringResource(R.string.playlists_title), style = MaterialTheme.typography.headlineSmall)
         }
         BigButton("🎲 " + stringResource(R.string.pl_surprise), a.onSurprise, Modifier.fillMaxWidth())
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            BigButton("✨ " + stringResource(R.string.smart_title), a.onSmart, Modifier.weight(1f))
+            OutlinedBtn("🧙 " + stringResource(R.string.smart_wizard), a.onWizard, Modifier.weight(1f))
+        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             OutlinedBtn("＋ " + stringResource(R.string.pl_new), a.onNew)
             OutlinedBtn("🏷 " + stringResource(R.string.pl_from_tags), a.onFromTags)
@@ -198,6 +205,7 @@ fun PlaylistScreen(lib: Library, p: Playlist, playingId: String?, sel: Selection
     var sortMenu by remember { mutableStateOf(false) }
     var reorder by remember { mutableStateOf(false) }
     var rename by remember { mutableStateOf(false) }
+    var inner by remember { mutableStateOf("") }
     var confirmDelete by remember { mutableStateOf(false) }
     var extract by remember { mutableStateOf(false) }
     val sec = songs.sumOf { it.durationSec }
@@ -233,18 +241,31 @@ fun PlaylistScreen(lib: Library, p: Playlist, playingId: String?, sel: Selection
             BigButton("▶ " + stringResource(R.string.pl_play), { a.onPlay(false, null) }, Modifier.weight(1f), enabled = songs.isNotEmpty())
             OutlinedBtn("🔀 " + stringResource(R.string.pl_shuffle), { a.onPlay(true, null) }, Modifier.weight(1f))
         }
+        if (songs.size > 5) OutlinedTextField(inner, { inner = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.pl_inner_search)) })
+        val shown = if (inner.isBlank()) songs else songs.filter { s -> inner.trim().lowercase().split(' ').all { w -> w in (s.title + " " + s.artist).lowercase() } }
         if (songs.isEmpty()) EmptyState(Scene.Library, stringResource(R.string.pl_empty_list))
         else LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(songs.size, key = { songs[it].videoId }) { i ->
-                val s = songs[i]; val mine = s.videoId == playingId; val on = s.videoId in sel.ids
-                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (on) MaterialTheme.colorScheme.secondaryContainer else if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)) {
+            items(shown.size, key = { shown[it].videoId }) { n ->
+                val s = shown[n]; val i = songs.indexOf(s); val canMove = inner.isBlank()
+                var rowH by remember { mutableStateOf(1f) }; var acc by remember { mutableStateOf(0f) }
+                val idx by rememberUpdatedState(i)
+                val last = songs.lastIndex
+ val mine = s.videoId == playingId; val on = s.videoId in sel.ids
+                Card(Modifier.fillMaxWidth().onSizeChanged { rowH = it.height.toFloat() + 24f }, shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (on) MaterialTheme.colorScheme.secondaryContainer else if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)) {
                     Row(Modifier.padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (sel.active) Checkbox(on, { onSel(sel.toggle(s.videoId)) })
                         Column(Modifier.weight(1f).tapOrSelect(sel, s.videoId, onSel) { a.onPlay(false, s.videoId) }.padding(vertical = 10.dp, horizontal = 8.dp)) {
                             Text(s.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Text(listOf(s.artist, TrackText.duration(s.durationSec)).filter { it.isNotEmpty() }.joinToString("  ·  "), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
-                        if (reorder && !sel.active) {
+                        if (reorder && !sel.active && canMove) {
+                            val grab = stringResource(R.string.pl_drag)
+                            Text("☰", Modifier.size(48.dp).wrapContentSize().semantics { contentDescription = grab }.pointerInput(s.videoId) {
+                                detectDragGesturesAfterLongPress(
+                                    onDrag = { c, d -> c.consume(); acc += d.y
+                                        if (acc > rowH * 0.6f && idx < last) { a.onMove(idx, idx + 1); acc -= rowH } else if (acc < -rowH * 0.6f && idx > 0) { a.onMove(idx, idx - 1); acc += rowH } },
+                                    onDragEnd = { acc = 0f }, onDragCancel = { acc = 0f })
+                            }, style = MaterialTheme.typography.titleLarge)
                             val up = stringResource(R.string.pl_up); val down = stringResource(R.string.pl_down)
                             IconButton(onClick = { a.onMove(i, i - 1) }, Modifier.size(48.dp).semantics { contentDescription = up }, enabled = i > 0) { Text("▲") }
                             IconButton(onClick = { a.onMove(i, i + 1) }, Modifier.size(48.dp).semantics { contentDescription = down }, enabled = i < songs.lastIndex) { Text("▼") }

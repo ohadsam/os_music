@@ -43,7 +43,7 @@
     <string name="about_problems">נתקלת בבעיה? ספר לנו כאן:</string>
     <string name="about_report">דווח על בעיה</string>
     <string name="whatsnew_title">מה חדש בגרסה %1$s</string>
-    <string name="whatsnew_body">• טיימר שינה: כפתור אחד בנגן עוצר את המוזיקה אחרי 15 עד 90 דקות, עם הנמכה הדרגתית של הקול.</string>
+    <string name="whatsnew_body">• חיפוש חכם ואשף פלייליסט: בחרו נושא (חנוכה, יום הולדת, להקות צבאיות...), קבלו את השירים הפופולריים ביותר ובנו פלייליסט מהכל או מהמסומנים. בפלייליסט נוספו חיפוש פנימי וגרירה לשינוי סדר.</string>
     <string name="whatsnew_ok">הבנתי</string>
     <string name="guide_title">איך משתמשים ב-OS Music</string>
     <string name="guide_1_title">מתחילים</string>
@@ -393,4 +393,40 @@
     <string name="ga_storage_kw">storage saved songs offline cleanup space download archive אחסון שמורים אופליין ניקוי מקום הורדה ארכיון</string>
     <string name="sleep_off">טיימר שינה: כבוי (לחצו כדי לבחור)</string>
     <string name="sleep_on">טיימר שינה: נעצר בעוד %1$d דק\' (לחצו לשינוי)</string>
+
+    <!-- Smart search and wizard -->
+    <string name="smart_title">חיפוש חכם</string>
+    <string name="smart_intro">בחרו נושא או הקלידו משלכם (חג, אירוע, אמן). אני מחפש בכמה דרכים, משאיר את השירים הפופולריים ביותר (לפי צפיות) ואתם בוחרים מה ייכנס לפלייליסט.</string>
+    <string name="smart_hint">נושא, אמן או להקה</string>
+    <string name="smart_go">מצא את השירים הכי טובים</string>
+    <string name="smart_wizard">אשף פלייליסט</string>
+    <string name="smart_grp_holiday">חגים</string>
+    <string name="smart_grp_event">אירועים</string>
+    <string name="smart_grp_style">סגנונות ותקופות</string>
+    <string name="smart_grp_mood">מצבי רוח</string>
+    <string name="smart_grp_artist">אמנים</string>
+    <string name="smart_none">לא נמצא כלום. נסו מילים אחרות.</string>
+    <string name="smart_filter_hint">חיפוש בתוך התוצאות</string>
+    <string name="smart_deeper">חפש שוב עם \"%1$s\"</string>
+    <string name="smart_count">%1$d שירים, הפופולריים קודם</string>
+    <string name="smart_select_all">סמן הכל</string>
+    <string name="smart_clear">נקה</string>
+    <string name="smart_all">פלייליסט מהכל (%1$d)</string>
+    <string name="smart_chosen">פלייליסט מהמסומנים (%1$d)</string>
+    <string name="smart_name_title">שם לפלייליסט</string>
+    <string name="wiz_title">אשף פלייליסט</string>
+    <string name="wiz_topic">נושא (חג, אירוע, סגנון...)</string>
+    <string name="wiz_artist">אמן או להקה (לא חובה)</string>
+    <string name="wiz_age">למי</string>
+    <string name="wiz_lang">שפת השירים</string>
+    <string name="wiz_mood">מצב רוח</string>
+    <string name="wiz_decade">תקופה</string>
+    <string name="wiz_count">כמה שירים</string>
+    <string name="wiz_build">בנה את הפלייליסט</string>
+    <string name="aud_any">כולם</string><string name="aud_kids">ילדים</string><string name="aud_teens">נוער</string><string name="aud_adults">מבוגרים</string><string name="aud_seniors">גיל הזהב</string>
+    <string name="lang_any">הכל</string><string name="lang_he">עברית</string><string name="lang_en">אנגלית</string>
+    <string name="mood_any">הכל</string><string name="mood_happy">שמח</string><string name="mood_calm">רגוע</string><string name="mood_dance">ריקודים</string><string name="mood_sentimental">מרגש</string>
+    <string name="pl_inner_search">חיפוש בתוך הפלייליסט</string>
+    <string name="pl_drag">החזיקו וגררו להזזה</string>
+    <string name="smart_add_to">הוסף לפלייליסט קיים...</string>
 </resources>

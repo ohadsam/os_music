@@ -56,7 +56,7 @@ import kotlinx.coroutines.withContext
 import com.ohadsam.osmusic.player.PlayerController
 import com.ohadsam.osmusic.update.Updater
 
-private enum class Sub { Radio, Logs, YouTube, Now, Library, Playlists, Playlist, Search, Storage }
+private enum class Sub { Radio, Logs, YouTube, Now, Library, Playlists, Playlist, Search, Storage, Smart }
 
 /** A song from search that we already have in another form: ask which one to play. */
 private class DupAsk(val list: List<Track>, val index: Int, val have: SongEntry)
@@ -153,7 +153,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         Sub.YouTube -> ctx.getString(if (arg.startsWith("v:")) R.string.crumb_versions else R.string.src_youtube)
         Sub.Now -> ctx.getString(R.string.crumb_now); Sub.Library -> ctx.getString(R.string.src_library)
         Sub.Playlists -> ctx.getString(R.string.playlists_title); Sub.Playlist -> library.lib.playlist(arg)?.name ?: ctx.getString(R.string.playlists_title)
-        Sub.Search -> ctx.getString(R.string.crumb_search); Sub.Storage -> ctx.getString(R.string.crumb_storage); Sub.Logs -> ctx.getString(R.string.crumb_logs)
+        Sub.Search -> ctx.getString(R.string.crumb_search); Sub.Storage -> ctx.getString(R.string.crumb_storage); Sub.Smart -> ctx.getString(R.string.smart_title); Sub.Logs -> ctx.getString(R.string.crumb_logs)
     }
     fun applyTrail() { val c = trail.current; sub = c?.let { Sub.valueOf(it.screen) }; if (c != null && c.screen == Sub.Playlist.name) playlistId = c.arg }
     fun open(x: Sub, arg: String = "") { trail = trail.push(Crumb(x.name, label(x, arg), arg)); sub = x; if (x == Sub.Playlist) playlistId = arg }
@@ -234,6 +234,18 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         player.playTracks(tracks, idx); open(Sub.Now)
     }
     fun madeList(id: String, name: String) { Toast.makeText(ctx, ctx.getString(R.string.pl_made, name), Toast.LENGTH_SHORT).show(); open(Sub.Playlist, id) }
+    /** Smart search / wizard result: the songs join the library (so the playlist can hold them) and become a normal playlist. */
+    fun makeSmart(name: String, tracks: List<Track>) {
+        if (tracks.isEmpty()) return
+        val id = library.newFolderId(); val t0 = now()
+        library.update { l -> Playlists.create(tracks.fold(l) { a, t -> if (a.contains(t.id)) a else a.add(t, t0) }, id, name, tracks.map { it.id }, t0, origin = "smart") }
+        madeList(id, name)
+    }
+    fun addSmart(listId: String, tracks: List<Track>) {
+        val t0 = now()
+        library.update { l -> Playlists.add(tracks.fold(l) { a, t -> if (a.contains(t.id)) a else a.add(t, t0) }, listId, tracks.map { it.id }) }
+        madeList(listId, library.lib.playlist(listId)?.name.orEmpty())
+    }
     fun surprise() {
         val l = library.lib
         val avoid = l.playlists.filter { it.origin == "surprise" }.maxByOrNull { it.createdAt }?.videoIds?.toSet().orEmpty()
@@ -323,8 +335,10 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     PlayerActions(player::toggle, player::next, player::previous, { player.seekBy(-PlaybackRules.BACK_MS) }, { player.seekBy(PlaybackRules.FORWARD_MS) },
                         player::seekTo, { player.cycleSpeed(); persistPlayback() }, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); back() }, saveCurrent, volumeDone = { persistPlayback() }, sleep = player::cycleSleep), onBack = { back() }, sleepEndAt = player.sleepEndAt,
                     stage = { PlayerStage(if (prefs.dancer == "auto") Dancers.forSong(ui.mediaId) else prefs.dancer, prefs.visualizer, ui.state == PlayState.PLAYING) })
+                sub == Sub.Smart -> SmartScreen(prefs.lang == "he", trail.current?.arg == "wizard", ::makeSmart, library.lib.playlists, ::addSmart,
+                    { list, i -> player.playTracks(list, i); open(Sub.Now) }, { open(Sub.Smart, "wizard") }, { back() })
                 sub == Sub.Playlists -> PlaylistsScreen(library.lib, PlaylistsActions(onOpen = { open(Sub.Playlist, it) }, onNew = { newListDialog = true }, onSurprise = ::surprise,
-                    onFromTags = { tagListDialog = true }, onFromSearches = ::fromSearches, onBack = { back() }))
+                    onFromTags = { tagListDialog = true }, onFromSearches = ::fromSearches, onSmart = { open(Sub.Smart) }, onWizard = { open(Sub.Smart, "wizard") }, onBack = { back() }))
                 sub == Sub.Playlist -> {
                     val p = playlistId?.let { library.lib.playlist(it) }
                     if (p == null) LaunchedEffect(Unit) { back() } else PlaylistScreen(library.lib, p, ui.songId, plSel, { plSel = it }, PlaylistActions(

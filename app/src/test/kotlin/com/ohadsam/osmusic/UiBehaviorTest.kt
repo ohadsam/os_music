@@ -3,6 +3,7 @@ package com.ohadsam.osmusic
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -92,5 +93,22 @@ class UiBehaviorTest {
         rule.onNodeWithText("Delete everything").performScrollTo().performClick()
         assertEquals("", all)
         rule.onNodeWithText("Delete the song completely", substring = true).assertExists()
+    }
+
+    @Test fun smartSearchHomeNeedsATopicAndOffersReadyMadeOnes() {
+        var wizard = 0
+        rule.setContent { com.ohadsam.osmusic.ui.SmartScreen(false, false, { _, _ -> }, emptyList(), { _, _ -> }, { _, _ -> }, { wizard++ }, {}) }
+        rule.onNodeWithText("Find the best songs").assertIsNotEnabled()
+        rule.onNodeWithText("Hanukkah").assertExists()
+        rule.onNodeWithText("Playlist wizard").performClick(); assertEquals(1, wizard)
+        rule.onNodeWithText("A subject, an artist or a band").performTextInput("Purim")
+        rule.onNodeWithText("Find the best songs").assertIsEnabled()
+    }
+
+    @Test fun wizardBuildNeedsASubjectOrArtist() {
+        rule.setContent { com.ohadsam.osmusic.ui.SmartScreen(false, true, { _, _ -> }, emptyList(), { _, _ -> }, { _, _ -> }, {}, {}) }
+        rule.onNodeWithText("Build the playlist").performScrollTo().assertIsNotEnabled()
+        rule.onNodeWithText("Artist or band (optional)").performTextInput("Queen")
+        rule.onNodeWithText("Build the playlist").performScrollTo().assertIsEnabled()
     }
 }

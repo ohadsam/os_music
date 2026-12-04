@@ -43,7 +43,7 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• Sleep timer: one button on the player stops the music after 15 to 90 minutes, with a gentle fade-out.</string>
+    <string name="whatsnew_body">• Smart search and a playlist wizard: pick a subject (Hanukkah, birthday, army bands...), get the most popular songs and make a playlist from all or the ticked ones. Playlists also got inner search and drag to reorder.</string>
     <string name="whatsnew_ok">Got it</string>
     <string name="guide_title">How to use OS Music</string>
     <string name="guide_1_title">Getting started</string>
@@ -393,4 +393,40 @@
     <string name="ga_storage_kw">storage saved songs offline cleanup space download archive אחסון שמורים אופליין ניקוי מקום הורדה ארכיון</string>
     <string name="sleep_off">Sleep timer: off (tap to choose)</string>
     <string name="sleep_on">Sleep timer: stops in %1$d min (tap to change)</string>
+
+    <!-- Smart search and wizard -->
+    <string name="smart_title">Smart search</string>
+    <string name="smart_intro">Pick a subject or type your own (a holiday, an event, an artist). I search in a few ways, keep the most popular songs (by views) and you choose what goes into a playlist.</string>
+    <string name="smart_hint">A subject, an artist or a band</string>
+    <string name="smart_go">Find the best songs</string>
+    <string name="smart_wizard">Playlist wizard</string>
+    <string name="smart_grp_holiday">Holidays</string>
+    <string name="smart_grp_event">Events</string>
+    <string name="smart_grp_style">Styles and eras</string>
+    <string name="smart_grp_mood">Moods</string>
+    <string name="smart_grp_artist">Artists</string>
+    <string name="smart_none">Nothing found. Try other words.</string>
+    <string name="smart_filter_hint">Search inside these results</string>
+    <string name="smart_deeper">Search again with \"%1$s\"</string>
+    <string name="smart_count">%1$d songs, most popular first</string>
+    <string name="smart_select_all">Tick all</string>
+    <string name="smart_clear">Clear</string>
+    <string name="smart_all">Playlist from all (%1$d)</string>
+    <string name="smart_chosen">Playlist from ticked (%1$d)</string>
+    <string name="smart_name_title">Name the playlist</string>
+    <string name="wiz_title">Playlist wizard</string>
+    <string name="wiz_topic">Subject (holiday, event, style...)</string>
+    <string name="wiz_artist">Artist or band (optional)</string>
+    <string name="wiz_age">For whom</string>
+    <string name="wiz_lang">Song language</string>
+    <string name="wiz_mood">Mood</string>
+    <string name="wiz_decade">Era</string>
+    <string name="wiz_count">How many songs</string>
+    <string name="wiz_build">Build the playlist</string>
+    <string name="aud_any">Anyone</string><string name="aud_kids">Kids</string><string name="aud_teens">Teens</string><string name="aud_adults">Adults</string><string name="aud_seniors">Seniors</string>
+    <string name="lang_any">Any</string><string name="lang_he">Hebrew</string><string name="lang_en">English</string>
+    <string name="mood_any">Any</string><string name="mood_happy">Happy</string><string name="mood_calm">Calm</string><string name="mood_dance">Dance</string><string name="mood_sentimental">Emotional</string>
+    <string name="pl_inner_search">Search inside this playlist</string>
+    <string name="pl_drag">Hold and drag to move</string>
+    <string name="smart_add_to">Add to a playlist...</string>
 </resources>

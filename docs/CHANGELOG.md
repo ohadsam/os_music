@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.0
+- Smart search (Playlists -> Smart search): pick a ready-made subject (holidays, events, styles, moods, a few artists) or type your own. It runs several YouTube searches at once, removes mixes/compilations and duplicates, and orders by popularity (views; YouTube shows no star ratings any more, so views are the honest measure, plus a bonus for songs several searches found). Tick songs, search inside the results, or search again deeper, then make a playlist from all or only the ticked ones, or add them to an existing playlist.
+- Playlist wizard: subject, artist/band, audience (kids/teens/adults/seniors), language, mood, era and how many songs, then the same review list.
+- Playlist editing: search inside a playlist, and in reorder mode a drag handle (hold and drag) next to the up/down buttons. Remove and add were already there.
+- Pure rules in `core/.../smart/` (topics catalogue, query builder, ranking) with tests; UI tests and screenshots for both screens.
+
 ## 0.13.0
 - Sleep timer (P6 first part): a button on the player cycles off / 15 / 30 / 45 / 60 / 90 minutes. The service counts down (so it works with the screen off and the app closed), fades the volume over the last 30 seconds, then pauses and restores the volume. Pure rules in `core/.../sleep/SleepTimer.kt` with tests.
 

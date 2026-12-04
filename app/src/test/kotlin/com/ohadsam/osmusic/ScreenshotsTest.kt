@@ -194,4 +194,6 @@ class ScreenshotsTest {
     private fun savedLib() = sampleLibrary().let { l -> Cleanup.markSaved(Cleanup.markSaved(Cleanup.markSaved(l, "aaaaaaaaaaa", "file:///a", 4_200_000, 1_000_000_000_000L), "dQw4w9WgXcQ", "file:///b", 3_100_000, 1_767_000_000_000L), "fa1b2c3d4e5", "file:///c", 900_000, 1_767_000_000_000L) }
     @Test fun storage() = shoot("storage") { StorageScreen(savedLib(), 1_767_000_000_000L + 100 * Cleanup.DAY, emptyMap(), StorageActions()) }
     @Test fun storageEmpty() = shoot("storage-empty") { StorageScreen(Library(), 0L, emptyMap(), StorageActions()) }
+    @Test fun smartSearch() = shoot("smart") { com.ohadsam.osmusic.ui.SmartScreen(store.lang == "he", false, { _, _ -> }, emptyList(), { _, _ -> }, { _, _ -> }, {}, {}) }
+    @Test fun smartWizard() = shoot("smart-wizard") { com.ohadsam.osmusic.ui.SmartScreen(store.lang == "he", true, { _, _ -> }, emptyList(), { _, _ -> }, { _, _ -> }, {}, {}) }
 }
