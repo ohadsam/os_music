@@ -36,7 +36,7 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 30 | Share song / receive YouTube share | P2 | done |
 | 31 | "What takes space" cleanup screen | P3 | done |
 | 32 | Quick Settings tile | P7 | done 0.22.0 (phone check pending) |
-| 33 | Automatic tagging of YouTube songs (events, birthdays, holidays, kids, adults...) usable in search | P3 | todo (rule-based on device, PLAN 3.10) |
+| 33 | Automatic tagging of YouTube songs (events, birthdays, holidays, kids, adults...) usable in search | P3 | done (rule-based on device, PLAN 3.10) |
 | 34 | Smart automatic name suggestions, Hebrew and English | P3 | done |
 | 35 | App in Hebrew (default) and English | all | rule |
 | 36 | User guide (in app + docs) | P0+ | done |
