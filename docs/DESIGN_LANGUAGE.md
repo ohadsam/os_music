@@ -32,3 +32,10 @@ Motion: calm by default, beat-reactive only while playing; every loop >= 800 ms;
 - Below 360 dp width or font scale 1.3: choice rows stack one per line; picture thumbnails shrink to 56x32; header rows with more than a title and a back button split into two rows.
 - Never put more than four 52 dp controls in one row; a second row is fine.
 - Buttons that carry words (not icons) are full width when two would not fit side by side at 320 dp.
+
+## New look (0.17.0)
+- Every screen sits on `AppBackdrop` (a top glow fading into the base colour); the Scaffold is transparent.
+- Brand gradient violet `#7C3AED` to blue `#3B82F6` (`BrandBrush`): the main button (`BigButton`, pill, glow), the play button and the "continue" card. Disabled = flat grey.
+- Shapes: 14 / 20 / 28 / 32 dp. Headings bold, titles semibold.
+- Home tiles: one gradient per source (radio violet-magenta, YouTube red-orange, library teal-blue, playlists green-blue), white text, a large symbol, at least 140 dp high; one column on narrow screens or big fonts.
+- Reference apps for the feel: Find My Car (dark gradient, glowing pill button) and StepUp (big numbers, rounded outlined cards, characters).

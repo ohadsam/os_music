@@ -84,7 +84,7 @@ class ScreenshotsTest {
                 paparazzi.unsafeUpdateConfig(DeviceConfig.PIXEL_5.copy(locale = "he", screenWidth = 880, screenHeight = 2200, fontScale = 2f))
                 store.lang = "he"; store.theme = theme
                 paparazzi.snapshot("stress_${screen}_he_$theme") {
-                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { OsMusicTheme(theme) { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { content() } } }
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { OsMusicTheme(theme) { com.ohadsam.osmusic.ui.AppBackdrop { content() } } }
                 }
             }
         }
@@ -93,7 +93,7 @@ class ScreenshotsTest {
             store.lang = lang; store.theme = theme
             paparazzi.snapshot("${screen}_${lang}_$theme") {
                 CompositionLocalProvider(LocalLayoutDirection provides if (lang == "he") LayoutDirection.Rtl else LayoutDirection.Ltr) {
-                    OsMusicTheme(theme) { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { content() } }
+                    OsMusicTheme(theme) { com.ohadsam.osmusic.ui.AppBackdrop { content() } }
                 }
             }
         }

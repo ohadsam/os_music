@@ -297,11 +297,11 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         bottomBar = {
           Column {
             if (ui.active) MiniPlayer(ui, onToggle = player::toggle, onStop = player::stop, onOpen = { open(Sub.Now) })
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)) {
                 Tab.entries.forEach { t ->
                     NavigationBarItem(selected = tab == t, onClick = { tab = t; sub = null; trail = Trail() }, icon = { Text(t.glyph) }, label = { Text(stringResource(t.label)) })
                 }

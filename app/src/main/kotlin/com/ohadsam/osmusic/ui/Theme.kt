@@ -1,7 +1,18 @@
 package com.ohadsam.osmusic.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -31,5 +42,27 @@ private val Light = lightColorScheme(
 @Composable
 fun OsMusicTheme(mode: String, content: @Composable () -> Unit) {
     val dark = when (mode) { "light" -> false; "system" -> isSystemInDarkTheme(); else -> true }
-    MaterialTheme(colorScheme = if (dark) Dark else Light, content = content)
+    MaterialTheme(colorScheme = if (dark) Dark else Light, shapes = AppShapes, typography = AppType, content = content)
+}
+
+private val AppShapes = Shapes(small = RoundedCornerShape(14.dp), medium = RoundedCornerShape(20.dp), large = RoundedCornerShape(28.dp), extraLarge = RoundedCornerShape(32.dp))
+private val base = Typography()
+private val AppType = base.copy(
+    headlineMedium = base.headlineMedium.copy(fontWeight = FontWeight.Bold), headlineSmall = base.headlineSmall.copy(fontWeight = FontWeight.Bold),
+    titleLarge = base.titleLarge.copy(fontWeight = FontWeight.SemiBold), titleMedium = base.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+)
+
+/** The brand colours of the new look: violet into blue (buttons, hero cards), and the gradient that fills every screen. */
+val BrandViolet = Color(0xFF7C3AED); val BrandBlue = Color(0xFF3B82F6)
+val BrandBrush: Brush get() = Brush.linearGradient(listOf(BrandViolet, BrandBlue))
+
+/** Fills the screen with a soft top glow that fades into the base colour (all screens sit on it). */
+@Composable
+fun AppBackdrop(content: @Composable () -> Unit) {
+    val bg = MaterialTheme.colorScheme.background
+    val dark = bg.luminance() < 0.5f
+    val glow = if (dark) Color(0xFF241A63) else Color(0xFFE4DBFF)
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to glow, 0.45f to bg, 1f to bg))) { content() }
+    }
 }

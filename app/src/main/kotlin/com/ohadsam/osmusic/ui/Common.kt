@@ -14,12 +14,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import com.ohadsam.osmusic.R
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 /** Shared building blocks: a titled card, a >=48dp button row of choices, and a big button. */
 @Composable
 fun SectionCard(title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Card(modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    Card(modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)), border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.secondary)
             content()
@@ -27,9 +31,16 @@ fun SectionCard(title: String, modifier: Modifier = Modifier, content: @Composab
     }
 }
 
+/** The main button: a violet-to-blue pill with a soft glow (flat grey when disabled). */
 @Composable
 fun BigButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    Button(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = 52.dp), shape = RoundedCornerShape(16.dp)) { Text(text) }
+    val shape = RoundedCornerShape(28.dp)
+    Box(
+        modifier.heightIn(min = 52.dp).then(if (enabled) Modifier.shadow(10.dp, shape, ambientColor = BrandViolet, spotColor = BrandViolet) else Modifier).clip(shape)
+            .background(if (enabled) BrandBrush else androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)))
+            .clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).padding(horizontal = 24.dp, vertical = 12.dp),
+        contentAlignment = androidx.compose.ui.Alignment.Center,
+    ) { Text(text, color = if (enabled) Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center) }
 }
 
 /** Outlined button whose label keeps full contrast on both themes (the default violet label is too dim on the dark surface). */

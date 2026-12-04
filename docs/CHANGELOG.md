@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.17.0
+- New look, step 1 (the owner found the app dated next to Find My Car and StepUp; native Compose stays, the engine is untouched): a soft glowing gradient behind every screen, rounder cards and shapes, bolder headings, a violet-to-blue glowing main button, a Home with four big coloured tiles (radio, YouTube, library, playlists) and a gradient "continue" card, and a player with the dancer on a tinted card and a glowing round play button. Next steps: the library and list rows, the mini player, the search screens, motion.
+
 ## 0.16.0
 - Library widget (P5b): a third home-screen widget, "OS Music library". Up to four big buttons: everything, favorites, most played, then your folders and playlists (ones with no songs are hidden). One tap starts a shuffled mix (most played keeps its order). It updates when the library changes. Phone must prove: the tap starting playback from the home screen, and the look on real launchers.
 

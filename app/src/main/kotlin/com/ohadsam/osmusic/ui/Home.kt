@@ -1,6 +1,14 @@
 package com.ohadsam.osmusic.ui
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -18,12 +26,14 @@ import com.ohadsam.osmusic.R
 fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String? = null, onResume: () -> Unit = {}, onRadio: () -> Unit = {}, onYouTube: () -> Unit = {}, onLibrary: () -> Unit = {}, onPlaylists: () -> Unit = {}, onSearch: () -> Unit = {}) {
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Image(painterResource(R.drawable.logo_symbol), contentDescription = null, modifier = Modifier.size(72.dp))
-            Text(stringResource(R.string.home_title), Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium)
+            Image(painterResource(R.drawable.logo_symbol), contentDescription = null, modifier = Modifier.size(60.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.home_title), style = MaterialTheme.typography.headlineMedium)
+                Text(stringResource(R.string.home_sub), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             val cd = stringResource(R.string.home_search_cd)
-            IconButton(onClick = onSearch, Modifier.size(52.dp).semantics { contentDescription = cd }) { Text("🔍", style = MaterialTheme.typography.headlineSmall) }
+            Box(Modifier.size(52.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onSearch).semantics { contentDescription = cd }, contentAlignment = androidx.compose.ui.Alignment.Center) { Text("🔍", style = MaterialTheme.typography.titleLarge) }
         }
-        Text(stringResource(R.string.home_sub), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (updateBanner != null) {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiary), modifier = Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -33,30 +43,43 @@ fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String?
             }
         }
         if (resumeLabel != null) {
-            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-                Row(Modifier.padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.resume_title), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(resumeLabel, style = MaterialTheme.typography.titleLarge)
-                    }
-                    BigButton(stringResource(R.string.resume_go), onResume)
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(BrandBrush).padding(start = 22.dp, end = 12.dp, top = 14.dp, bottom = 14.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.resume_title), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f))
+                    Text(resumeLabel, style = MaterialTheme.typography.titleLarge, color = Color.White, maxLines = 2)
+                }
+                Box(Modifier.heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).background(Color.White).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onResume).padding(horizontal = 20.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                    Text(stringResource(R.string.resume_go), color = BrandViolet, fontWeight = FontWeight.Bold)
                 }
             }
         }
-        SourceCard(stringResource(R.string.src_radio), soon = false, onClick = onRadio)
-        SourceCard(stringResource(R.string.src_youtube), soon = false, onClick = onYouTube)
-        SourceCard(stringResource(R.string.src_library), soon = false, onClick = onLibrary)
-        SourceCard(stringResource(R.string.playlists_title), soon = false, onClick = onPlaylists)
+        val c = androidx.compose.ui.platform.LocalConfiguration.current
+        val tiles = listOf(
+            Tile(stringResource(R.string.src_radio), "📻", Color(0xFF7C3AED), Color(0xFFC026D3), onRadio),
+            Tile(stringResource(R.string.src_youtube), "▶️", Color(0xFFEF4444), Color(0xFFF97316), onYouTube),
+            Tile(stringResource(R.string.src_library), "🎵", Color(0xFF0891B2), Color(0xFF3B82F6), onLibrary),
+            Tile(stringResource(R.string.playlists_title), "🗂️", Color(0xFF059669), Color(0xFF0EA5E9), onPlaylists),
+        )
+        val perRow = if (c.fontScale > 1.4f || c.screenWidthDp < 340) 1 else 2
+        tiles.chunked(perRow).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                row.forEach { SourceTile(it, Modifier.weight(1f)) }
+            }
+        }
     }
 }
 
+private class Tile(val name: String, val glyph: String, val from: Color, val to: Color, val onClick: () -> Unit)
+
+/** A big coloured tile: a gradient, a large symbol and the name. */
 @Composable
-private fun SourceCard(name: String, soon: Boolean = true, onClick: () -> Unit = {}) {
-    val m = if (soon) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
-    Card(m, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-        Row(Modifier.padding(20.dp).heightIn(min = 56.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            Text(name, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
-            Text(if (soon) stringResource(R.string.soon) else "▶", color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.titleLarge)
-        }
+private fun SourceTile(t: Tile, modifier: Modifier) {
+    Column(
+        modifier.heightIn(min = 140.dp).clip(RoundedCornerShape(28.dp)).background(Brush.linearGradient(listOf(t.from, t.to)))
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = t.onClick).padding(18.dp),
+        verticalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(t.glyph, fontSize = 38.sp)
+        Text(t.name, style = MaterialTheme.typography.titleLarge, color = Color.White)
     }
 }

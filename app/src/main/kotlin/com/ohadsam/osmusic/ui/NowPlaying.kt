@@ -3,6 +3,14 @@ package com.ohadsam.osmusic.ui
 import com.ohadsam.osmusic.core.sleep.SleepPlan
 import com.ohadsam.osmusic.core.sleep.SleepTimer
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -41,7 +49,7 @@ fun NowPlayingScreen(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack, Modifier.heightIn(min = 48.dp)) { Text("‹ " + stringResource(R.string.back)) }
         }
-        if (player.state == PlayState.ERROR && player.error == "YT_BLOCKED") EmptyState(Scene.YouTube, stringResource(R.string.player_yt_blocked)) else stage()
+        if (player.state == PlayState.ERROR && player.error == "YT_BLOCKED") EmptyState(Scene.YouTube, stringResource(R.string.player_yt_blocked)) else Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(Brush.verticalGradient(listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.28f), MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)))).padding(vertical = 18.dp), contentAlignment = Alignment.Center) { stage() }
         Text(player.title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, maxLines = 3)
         val sub = if (player.isSong) player.artist else stateText(player)
         if (sub.isNotEmpty() && !(player.state == PlayState.ERROR && player.error == "YT_BLOCKED")) Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
@@ -117,5 +125,8 @@ private fun IconGlyph(icon: Int, label: String?, description: String, onClick: (
 
 @Composable
 private fun BigGlyph(text: String, description: String, onClick: () -> Unit) {
-    FilledIconButton(onClick = onClick, modifier = Modifier.size(68.dp).semantics { contentDescription = description }) { Text(text, style = MaterialTheme.typography.headlineSmall) }
+    Box(Modifier.size(76.dp).shadow(12.dp, CircleShape, ambientColor = BrandViolet, spotColor = BrandViolet).clip(CircleShape).background(BrandBrush)
+        .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).semantics { contentDescription = description }, contentAlignment = Alignment.Center) {
+        Text(text, style = MaterialTheme.typography.headlineSmall, color = Color.White)
+    }
 }

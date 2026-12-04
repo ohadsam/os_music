@@ -62,14 +62,14 @@ class MainActivity : ComponentActivity() {
         val controller = PlayerController(this, prefs, stations).also { player = it }
         setContent {
             var theme by remember { mutableStateOf(prefs.theme) }
-            OsMusicTheme(theme) {
+            OsMusicTheme(theme) { com.ohadsam.osmusic.ui.AppBackdrop {
                 AppRoot(
                     prefs = prefs, library = library, player = controller, stations = stations, onPickFiles = { filePicker.launch(arrayOf("audio/*")) },
                     permissions = permissionRows(resumeTick.intValue),
                     onThemeChange = { theme = it; prefs.theme = it },
                     onLanguageChange = { prefs.lang = it; recreate() },
                 )
-            }
+            } }
         }
     }
 
