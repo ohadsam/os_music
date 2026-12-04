@@ -33,7 +33,8 @@ class PlayTile : TileService() {
         val snap = WidgetSnapshot.decode(Prefs(applicationContext).widgetSnap)
         val ctx = LocaleHelper.wrap(applicationContext)
         tile.label = ctx.getString(R.string.tile_label)
-        tile.subtitle = if (snap.active) snap.title else ctx.getString(R.string.widget_player_idle)
+        val line = if (snap.active) snap.title else ctx.getString(R.string.widget_player_idle)
+        if (android.os.Build.VERSION.SDK_INT >= 29) tile.subtitle = line else tile.label = line // Android 9 has no subtitle: the song name goes in the label
         tile.state = if (snap.active && snap.playing) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.icon = Icon.createWithResource(this, if (snap.playing) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play)
         tile.updateTile()
