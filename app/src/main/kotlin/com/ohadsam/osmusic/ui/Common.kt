@@ -31,6 +31,15 @@ fun SectionCard(title: String, modifier: Modifier = Modifier, content: @Composab
     }
 }
 
+/** The "back" control of every sub-screen: a soft rounded pill (a big target, clearly a button). */
+@Composable
+fun BackPill(onBack: () -> Unit) {
+    Box(Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f))
+        .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onBack).padding(horizontal = 16.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
+        Text("‹ " + androidx.compose.ui.res.stringResource(R.string.back), fontWeight = FontWeight.SemiBold)
+    }
+}
+
 /** The main button: a violet-to-blue pill with a soft glow (flat grey when disabled). */
 @Composable
 fun BigButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {

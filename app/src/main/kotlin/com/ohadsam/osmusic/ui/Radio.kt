@@ -27,7 +27,7 @@ import com.ohadsam.osmusic.player.PlayerUi
 fun RadioScreen(stations: List<RadioStation>, lang: String, player: PlayerUi, onPlay: (RadioStation) -> Unit, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = onBack, Modifier.heightIn(min = 48.dp)) { Text("‹ " + stringResource(R.string.back)) }
+            BackPill(onBack)
             Text(stringResource(R.string.src_radio), style = MaterialTheme.typography.headlineSmall)
         }
         Text(stringResource(R.string.radio_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -37,16 +37,16 @@ fun RadioScreen(stations: List<RadioStation>, lang: String, player: PlayerUi, on
             items(stations, key = { it.id }) { st ->
                 val mine = player.mediaId == "radio:${st.id}"
                 Card(
-                    Modifier.fillMaxWidth().clickable(role = Role.Button) { onPlay(st) },
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface),
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).then(if (mine) Modifier.background(BrandBrush) else Modifier).clickable(role = Role.Button) { onPlay(st) },
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(containerColor = if (mine) Color.Transparent else MaterialTheme.colorScheme.surface.copy(alpha = 0.92f), contentColor = if (mine) Color.White else MaterialTheme.colorScheme.onSurface),
                 ) {
                     Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp).heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(st.name(lang), style = MaterialTheme.typography.titleLarge)
-                            if (mine) Text(stateText(player), color = MaterialTheme.colorScheme.secondary)
+                            if (mine) Text(stateText(player), color = Color.White.copy(alpha = 0.85f))
                         }
-                        Text(if (mine && player.isPlaying) "♪" else "▶", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.secondary)
+                        Text(if (mine && player.isPlaying) "♪" else "▶", style = MaterialTheme.typography.titleLarge, color = if (mine) Color.White else MaterialTheme.colorScheme.secondary)
                     }
                 }
             }

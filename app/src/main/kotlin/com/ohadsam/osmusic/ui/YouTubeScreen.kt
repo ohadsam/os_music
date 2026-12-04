@@ -57,7 +57,7 @@ fun YouTubeScreen(
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (sel.active) SelectionBar(sel.keepVisible(shown.map { it.id }), shown.map { it.id }, listOf(Bulk.PLAYLIST to stringResource(R.string.bulk_playlist), Bulk.TAG to stringResource(R.string.bulk_tag), Bulk.FOLDER to stringResource(R.string.bulk_folder), Bulk.QUEUE to stringResource(R.string.bulk_queue)), onSel) { k -> onBulk(k, sel.keepVisible(shown.map { it.id }).ids) }
         else Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack, Modifier.heightIn(min = 48.dp)) { Text("‹ " + stringResource(R.string.back)) }
+            BackPill(onBack)
             Text(stringResource(R.string.src_youtube), style = MaterialTheme.typography.headlineSmall)
         }
         if (versionsOf != null) Text(stringResource(R.string.ver_banner, versionsOf.title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.secondary, maxLines = 2, overflow = TextOverflow.Ellipsis)

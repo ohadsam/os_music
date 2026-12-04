@@ -157,7 +157,7 @@ class PlaylistsActions(
 fun PlaylistsScreen(lib: Library, a: PlaylistsActions) {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = a.onBack, Modifier.heightIn(min = 48.dp)) { Text("‹ " + stringResource(R.string.back)) }
+            BackPill(a.onBack)
             Text(stringResource(R.string.playlists_title), style = MaterialTheme.typography.headlineSmall)
         }
         BigButton("🎲 " + stringResource(R.string.pl_surprise), a.onSurprise, Modifier.fillMaxWidth())
@@ -211,7 +211,7 @@ fun PlaylistScreen(lib: Library, p: Playlist, playingId: String?, sel: Selection
         if (sel.active) SelectionBar(sel.keepVisible(visible), visible, listOf("remove" to stringResource(R.string.pl_remove), "extract" to stringResource(R.string.pl_extract), "other" to stringResource(R.string.bulk_playlist), "tag" to stringResource(R.string.bulk_tag)), onSel) { k ->
             when (k) { "remove" -> { a.onRemove(chosen); onSel(sel.exit()) }; "extract" -> extract = true; "other" -> a.onAddToOther(chosen); "tag" -> a.onTag(chosen) }
         } else Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = a.onBack, Modifier.heightIn(min = 48.dp)) { Text("‹ " + stringResource(R.string.back)) }
+            BackPill(a.onBack)
             Text(p.name, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Box {
                 val cd = stringResource(R.string.pl_menu)
@@ -286,7 +286,7 @@ fun GlobalSearchScreen(query: String, onQuery: (String) -> Unit, hits: List<Hit>
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack, Modifier.heightIn(min = 48.dp)) { Text("‹ " + stringResource(R.string.back)) }
+            BackPill(onBack)
             Text(stringResource(R.string.gs_title), style = MaterialTheme.typography.headlineSmall)
         }
         OutlinedTextField(query, onQuery, Modifier.fillMaxWidth().focusRequester(focus), singleLine = true, label = { Text(stringResource(R.string.gs_hint)) },

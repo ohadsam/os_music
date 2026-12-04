@@ -72,7 +72,7 @@ fun SmartScreen(hebrew: Boolean, wizard: Boolean, onMake: (String, List<Track>) 
 
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { if (results != null) results = null else onBack() }, Modifier.heightIn(min = 48.dp)) { Text("‹ " + stringResource(R.string.back)) }
+            BackPill({ if (results != null) results = null else onBack() })
             Text(stringResource(if (wizard) R.string.wiz_title else R.string.smart_title), style = MaterialTheme.typography.headlineSmall)
         }
         val res = results

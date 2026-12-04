@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.17.2
+- New look, step 2: every sub-screen has the same soft rounded Back pill, and the radio station that plays glows with the brand gradient.
+
 ## 0.17.1
 - Home: the tiles are taller, the logo has rounded corners, and the screen scrolls on small phones. The mini player is now a floating gradient card with a round white play button.
 

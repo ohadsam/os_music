@@ -23,7 +23,7 @@ import com.ohadsam.osmusic.core.log.LogFormat
 fun LogsScreen(entries: List<LogEntry>, level: Level, query: String, onLevel: (Level) -> Unit, onQuery: (String) -> Unit, onCopy: () -> Unit, onShare: () -> Unit, onClear: () -> Unit, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            TextButton(onClick = onBack, Modifier.heightIn(min = 48.dp)) { Text("‹ " + stringResource(R.string.back)) }
+            BackPill(onBack)
             Text(stringResource(R.string.logs_title), style = MaterialTheme.typography.headlineSmall)
         }
         ChoiceRow(
