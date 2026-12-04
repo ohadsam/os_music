@@ -161,10 +161,8 @@ fun PlaylistsScreen(lib: Library, a: PlaylistsActions) {
             Text(stringResource(R.string.playlists_title), style = MaterialTheme.typography.headlineSmall)
         }
         BigButton("🎲 " + stringResource(R.string.pl_surprise), a.onSurprise, Modifier.fillMaxWidth())
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            BigButton("✨ " + stringResource(R.string.smart_title), a.onSmart, Modifier.weight(1f))
-            OutlinedBtn("🧙 " + stringResource(R.string.smart_wizard), a.onWizard, Modifier.weight(1f))
-        }
+        BigButton("✨ " + stringResource(R.string.smart_title), a.onSmart, Modifier.fillMaxWidth())
+        OutlinedBtn("🧙 " + stringResource(R.string.smart_wizard), a.onWizard, Modifier.fillMaxWidth())
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             OutlinedBtn("＋ " + stringResource(R.string.pl_new), a.onNew)
             OutlinedBtn("🏷 " + stringResource(R.string.pl_from_tags), a.onFromTags)
@@ -256,7 +254,7 @@ fun PlaylistScreen(lib: Library, p: Playlist, playingId: String?, sel: Selection
                         if (sel.active) Checkbox(on, { onSel(sel.toggle(s.videoId)) })
                         Column(Modifier.weight(1f).tapOrSelect(sel, s.videoId, onSel) { a.onPlay(false, s.videoId) }.padding(vertical = 10.dp, horizontal = 8.dp)) {
                             Text(s.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(listOf(s.artist, TrackText.duration(s.durationSec)).filter { it.isNotEmpty() }.joinToString("  ·  "), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(listOf(s.artist, TrackText.duration(s.durationSec)).filter { it.isNotEmpty() }.joinToString("  ·  "), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                         if (reorder && !sel.active && canMove) {
                             val grab = stringResource(R.string.pl_drag)

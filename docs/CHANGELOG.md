@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.15.1
+- Small phones and big fonts (P4c, first pass, found from the new 320 dp / 200% stress screenshots): the player's seven controls no longer run off the screen (shuffle and repeat move to a second row on narrow screens), the library title is no longer squeezed to one letter per line, choice rows (language, theme) stack one per line instead of cutting words, the Playlists buttons are full width, list pictures shrink so titles keep their room, and playlist rows show two lines of detail.
+
 ## 0.15.0
 - Bedtime fade (replaces the one-tap timer): choose how long until the music ends (15-120 min), how slowly the volume falls (1 minute up to the whole time), how low it goes (silence, 10/25/50 percent) and what happens at the end (stop, or keep playing quietly). The fall is smooth (eases in and out), runs inside the service so it works with the screen off, and the last choice is remembered.
 - Quick volume buttons on the player: Mute / Unmute (remembers the old level) and 25 / 50 / 100 percent.

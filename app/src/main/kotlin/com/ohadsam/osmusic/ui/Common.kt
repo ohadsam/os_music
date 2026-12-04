@@ -42,13 +42,15 @@ fun OutlinedBtn(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
 /** A row of mutually exclusive choices; the selected one is filled. */
 @Composable
 fun ChoiceRow(options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        options.forEach { (key, label) ->
-            val m = Modifier.weight(1f).heightIn(min = 48.dp)
-            if (key == selected) Button(onClick = { onSelect(key) }, modifier = m, contentPadding = PaddingValues(4.dp)) { Text(label) }
-            else OutlinedButton(onClick = { onSelect(key) }, modifier = m, contentPadding = PaddingValues(4.dp), colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) { Text(label) }
-        }
+    val c = androidx.compose.ui.platform.LocalConfiguration.current
+    val stacked = c.fontScale > 1.3f || c.screenWidthDp < 360 // big text or a narrow phone: one choice per line, never a word cut in half
+    @Composable fun one(key: String, label: String, m: Modifier) {
+        val mm = m.heightIn(min = 48.dp)
+        if (key == selected) Button(onClick = { onSelect(key) }, modifier = mm, contentPadding = PaddingValues(4.dp)) { Text(label) }
+        else OutlinedButton(onClick = { onSelect(key) }, modifier = mm, contentPadding = PaddingValues(4.dp), colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) { Text(label) }
     }
+    if (stacked) Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) { options.forEach { (k, l) -> one(k, l, Modifier.fillMaxWidth()) } }
+    else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { options.forEach { (k, l) -> one(k, l, Modifier.weight(1f)) } }
 }
 
 /** Opens the system share sheet with plain text. */
@@ -82,6 +84,13 @@ fun EmptyState(scene: Scene, text: String, modifier: Modifier = Modifier) {
 }
 
 /** A small search-result picture (16:9); a plain tinted box while it loads, when there is none, or offline. */
+/** Picture size for list rows: smaller on a narrow phone or with a big font, so titles keep their room. */
+@Composable
+fun thumbSize(): Pair<androidx.compose.ui.unit.Dp, androidx.compose.ui.unit.Dp> {
+    val c = androidx.compose.ui.platform.LocalConfiguration.current
+    return if (c.screenWidthDp < 360 || c.fontScale > 1.4f) 56.dp to 32.dp else 96.dp to 54.dp
+}
+
 @Composable
 fun Thumb(url: String, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(12.dp)

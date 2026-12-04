@@ -28,3 +28,5 @@ Background playback, widget taps from the background, real streams, beat trackin
 - RTL: a number with a unit inside Hebrew text flips ("MB 7.8"). Wrap such runs with `Bytes.display` (LRI..PDI isolates) or equivalent; look at the Hebrew screenshots of every new screen with numbers.
 
 - Lesson (0.14.0): a duplicated string name (lang_he) broke the Android build but not the static check; the check now reports duplicates.
+
+- Lesson (0.15.1): look at the stress screenshots (320 dp, 200% font) for every new screen. Rows of 3+ buttons, header rows with a title plus buttons, and fixed picture sizes are what break first. Fix by stacking (Column) below 360 dp or font scale 1.3.

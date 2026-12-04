@@ -27,3 +27,8 @@ Motion: calm by default, beat-reactive only while playing; every loop >= 800 ms;
 - Characters: PNG sprite sheets, flat #FF00FF background (no alpha, no shadows), 8 frames per row, 512x512 px per frame, identical baseline/scale/registration between frames.
 - Size budget: all art together <= 6 MB in the APK (WebP conversion by script, originals kept in `design/`).
 - File naming: lowercase, hyphens, `<kind>-<name>-<variant>.<ext>`; a `MANIFEST.md` listing every file.
+
+## Adaptive rules (0.15.1)
+- Below 360 dp width or font scale 1.3: choice rows stack one per line; picture thumbnails shrink to 56x32; header rows with more than a title and a back button split into two rows.
+- Never put more than four 52 dp controls in one row; a second row is fine.
+- Buttons that carry words (not icons) are full width when two would not fit side by side at 320 dp.

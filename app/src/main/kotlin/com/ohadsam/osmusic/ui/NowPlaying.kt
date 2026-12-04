@@ -56,17 +56,26 @@ fun NowPlayingScreen(
                 Text(TrackText.duration(((drag?.times(dur) ?: positionMs.toFloat()) / 1000).toLong()).ifEmpty { "0:00" }); Spacer(Modifier.weight(1f)); Text(TrackText.duration(durationMs / 1000))
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-            if (player.isSong) {
-                Glyph("⇄", stringResource(R.string.cd_shuffle), actions.shuffle, on = player.shuffle)
-                Glyph("⏮", stringResource(R.string.cd_previous), actions.previous, enabled = player.hasPrevious)
-                IconGlyph(R.drawable.ic_rewind10, "10", stringResource(R.string.cd_back10), actions.back10)
-            }
-            BigGlyph(if (player.isPlaying) "❚❚" else "▶", stringResource(if (player.isPlaying) R.string.cd_pause else R.string.cd_play), actions.toggle)
-            if (player.isSong) {
-                IconGlyph(R.drawable.ic_forward30, "30", stringResource(R.string.cd_forward30), actions.forward30)
-                Glyph("⏭", stringResource(R.string.cd_next), actions.next, enabled = player.hasNext)
-                IconGlyph(if (player.repeat == 2) R.drawable.ic_repeat_one else R.drawable.ic_repeat, null, stringResource(R.string.cd_repeat), actions.repeat, on = player.repeat != 0)
+        // Seven controls need ~380 dp: on narrow phones (or a big font) shuffle and repeat move to a second row so nothing is cut off.
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val narrow = maxWidth < 400.dp && player.isSong
+            val shuffleBtn: @Composable () -> Unit = { Glyph("⇄", stringResource(R.string.cd_shuffle), actions.shuffle, on = player.shuffle) }
+            val repeatBtn: @Composable () -> Unit = { IconGlyph(if (player.repeat == 2) R.drawable.ic_repeat_one else R.drawable.ic_repeat, null, stringResource(R.string.cd_repeat), actions.repeat, on = player.repeat != 0) }
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                    if (player.isSong) {
+                        if (!narrow) shuffleBtn()
+                        Glyph("⏮", stringResource(R.string.cd_previous), actions.previous, enabled = player.hasPrevious)
+                        IconGlyph(R.drawable.ic_rewind10, "10", stringResource(R.string.cd_back10), actions.back10)
+                    }
+                    BigGlyph(if (player.isPlaying) "❚❚" else "▶", stringResource(if (player.isPlaying) R.string.cd_pause else R.string.cd_play), actions.toggle)
+                    if (player.isSong) {
+                        IconGlyph(R.drawable.ic_forward30, "30", stringResource(R.string.cd_forward30), actions.forward30)
+                        Glyph("⏭", stringResource(R.string.cd_next), actions.next, enabled = player.hasNext)
+                        if (!narrow) repeatBtn()
+                    }
+                }
+                if (narrow) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(48.dp, Alignment.CenterHorizontally)) { shuffleBtn(); repeatBtn() }
             }
         }
         }

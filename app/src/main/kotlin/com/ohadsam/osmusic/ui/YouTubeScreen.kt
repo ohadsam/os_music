@@ -98,7 +98,7 @@ fun YouTubeScreen(
                     Row(Modifier.fillMaxWidth().padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (sel.active) Checkbox(on, { onSel(sel.toggle(t.id)) })
                         Row(Modifier.weight(1f).tapOrSelect(sel, t.id, onSel) { onPlay(shown, i) }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Thumb(t.thumb, Modifier.width(96.dp).height(54.dp))
+                            thumbSize().let { (w, h) -> Thumb(t.thumb, Modifier.width(w).height(h)) }
                             Column(Modifier.weight(1f)) {
                                 Text(t.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 if (t.artist.isNotEmpty()) Text(t.artist, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
