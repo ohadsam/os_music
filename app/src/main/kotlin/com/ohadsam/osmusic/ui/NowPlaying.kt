@@ -49,7 +49,7 @@ fun NowPlayingScreen(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             BackPill(onBack)
         }
-        if (player.state == PlayState.ERROR && player.error == "YT_BLOCKED") EmptyState(Scene.YouTube, stringResource(R.string.player_yt_blocked)) else Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(Brush.verticalGradient(listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.28f), MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)))).padding(vertical = 18.dp), contentAlignment = Alignment.Center) { stage() }
+        if (player.state == PlayState.ERROR && player.error == "YT_BLOCKED") EmptyState(Scene.YouTube, stringResource(R.string.player_yt_blocked)) else Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(Brush.verticalGradient(listOf(accentOf(player.mediaId).first.copy(alpha = 0.40f), accentOf(player.mediaId).second.copy(alpha = 0.10f)))).padding(vertical = 18.dp), contentAlignment = Alignment.Center) { stage() }
         Text(player.title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, maxLines = 3)
         val sub = if (player.isSong) player.artist else stateText(player)
         if (sub.isNotEmpty() && !(player.state == PlayState.ERROR && player.error == "YT_BLOCKED")) Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.18.0
+- New look, step 3: playlists show as rows with a coloured cover (each list keeps its own colour pair), the Playlists header no longer crowds the Back pill, and the player card takes a colour from the song (stable per song). Screen-to-screen animations were considered and left out for now: the Root screen switch reads outer state, so a cross-fade would briefly show the new screen twice; to be done with a proper navigation host.
+
 ## 0.17.2
 - New look, step 2: every sub-screen has the same soft rounded Back pill, and the radio station that plays glows with the brand gradient.
 

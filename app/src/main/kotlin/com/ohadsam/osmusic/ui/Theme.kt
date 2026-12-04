@@ -66,3 +66,10 @@ fun AppBackdrop(content: @Composable () -> Unit) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to glow, 0.45f to bg, 1f to bg))) { content() }
     }
 }
+
+/** Six lively gradient pairs; the same key always gets the same pair (a playlist cover, a song's player card). */
+private val Accents = listOf(
+    Color(0xFF7C3AED) to Color(0xFFC026D3), Color(0xFFEF4444) to Color(0xFFF97316), Color(0xFF0891B2) to Color(0xFF3B82F6),
+    Color(0xFF059669) to Color(0xFF0EA5E9), Color(0xFFDB2777) to Color(0xFF8B5CF6), Color(0xFFD97706) to Color(0xFFDC2626),
+)
+fun accentOf(key: String): Pair<Color, Color> = Accents[(key.hashCode() and 0x7fffffff) % Accents.size]

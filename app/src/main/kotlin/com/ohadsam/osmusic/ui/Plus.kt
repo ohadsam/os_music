@@ -5,6 +5,9 @@ import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -156,9 +159,9 @@ class PlaylistsActions(
 @Composable
 fun PlaylistsScreen(lib: Library, a: PlaylistsActions) {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             BackPill(a.onBack)
-            Text(stringResource(R.string.playlists_title), style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.playlists_title), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
         }
         BigButton("🎲 " + stringResource(R.string.pl_surprise), a.onSurprise, Modifier.fillMaxWidth())
         BigButton("✨ " + stringResource(R.string.smart_title), a.onSmart, Modifier.fillMaxWidth())
@@ -172,9 +175,14 @@ fun PlaylistsScreen(lib: Library, a: PlaylistsActions) {
         else LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(lib.playlists.sortedByDescending { it.createdAt }, key = { it.id }) { p ->
                 val (sec, _) = Playlists.totalSec(lib, p.id)
-                Card(Modifier.fillMaxWidth().clickable(role = Role.Button) { a.onOpen(p.id) }, shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                    Column(Modifier.padding(16.dp).heightIn(min = 48.dp)) {
-                        Text("🎵 " + p.name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)).clickable(role = Role.Button) { a.onOpen(p.id) }.padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    val (c1, c2) = accentOf(p.id)
+                    Box(Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(Brush.linearGradient(listOf(c1, c2))), contentAlignment = Alignment.Center) { Text("🎵", style = MaterialTheme.typography.titleLarge) }
+                    Column(Modifier.weight(1f).heightIn(min = 48.dp), verticalArrangement = Arrangement.Center) {
+                        Text(p.name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Text(stringResource(R.string.pl_count, lib.playlistSongs(p.id).size, (sec / 60).toInt()) + if (p.temp) "  ·  " + stringResource(R.string.pl_temp) else "", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
