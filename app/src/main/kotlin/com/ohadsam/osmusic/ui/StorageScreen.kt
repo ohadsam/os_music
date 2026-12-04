@@ -38,7 +38,7 @@ fun StorageScreen(lib: Library, nowMs: Long, labels: Map<String, String>, a: Sto
         }
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(stringResource(R.string.storage_summary, saved.size, Bytes.format(Cleanup.used(lib))), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.storage_summary, saved.size, Bytes.display(Cleanup.used(lib))), style = MaterialTheme.typography.titleLarge)
                 Text(stringResource(R.string.storage_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (archived > 0) OutlinedBtn(stringResource(R.string.storage_archive, archived) + "  ›", a.onOpenArchive, Modifier.fillMaxWidth())
             }
@@ -57,7 +57,7 @@ fun StorageScreen(lib: Library, nowMs: Long, labels: Map<String, String>, a: Sto
                         Row(Modifier.padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
                                 Text(s.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
-                                Text(Bytes.format(s.fileBytes) + "  ·  " + (SearchRules.date(s.lastPlayedAt).takeIf { it.isNotEmpty() } ?: stringResource(R.string.storage_never_played)), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(Bytes.display(s.fileBytes) + "  ·  " + (SearchRules.date(s.lastPlayedAt).takeIf { it.isNotEmpty() } ?: stringResource(R.string.storage_never_played)), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             TextButton(onClick = { a.onShare(s.videoId) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.share_short)) }
                             TextButton(onClick = { a.onDeleteFile(s.videoId) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.delete_short)) }
@@ -73,7 +73,7 @@ fun StorageScreen(lib: Library, nowMs: Long, labels: Map<String, String>, a: Sto
 @Composable
 private fun SuggestionCard(lib: Library, s: Suggestion, a: StorageActions, onDeleteAll: (String) -> Unit) {
     val song = lib.song(s.videoId) ?: return
-    val why = if (s.why == Why.NEVER_PLAYED) stringResource(R.string.why_never, s.days, Bytes.format(s.bytes)) else stringResource(R.string.why_long, s.days, Bytes.format(s.bytes))
+    val why = if (s.why == Why.NEVER_PLAYED) stringResource(R.string.why_never, s.days, Bytes.display(s.bytes)) else stringResource(R.string.why_long, s.days, Bytes.display(s.bytes))
     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(song.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)

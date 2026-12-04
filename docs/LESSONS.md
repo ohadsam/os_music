@@ -25,3 +25,4 @@ Background playback, widget taps from the background, real streams, beat trackin
 - Downloads: the video servers throttle one long request, so download in 1 MB `Range` pieces; the worker never writes the library, the disk is the truth (scan + pure reconcile) so a job that ends while the app is closed is not lost.
 - Cleanup defaults protect the owner: suggestions only, never favourites, per-song choice, "delete everything" asks first, archive keeps link and tags.
 - Never "neutralise" an edit with an empty replacement string: it deletes text (it stripped the `<application` tag once). Validate edited XML (`python3 -c "import xml.dom.minidom as m;m.parse(path)"`) before pushing.
+- RTL: a number with a unit inside Hebrew text flips ("MB 7.8"). Wrap such runs with `Bytes.display` (LRI..PDI isolates) or equivalent; look at the Hebrew screenshots of every new screen with numbers.

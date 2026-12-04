@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.12.1
+- Fix (found in the screenshots): sizes such as "7.8 MB" were shown as "MB 7.8" inside Hebrew text; numbers with units are now isolated left-to-right.
+
 ## 0.12.0
 - Save to the phone: "Save to the phone (works offline)" in a song's menu downloads the original audio stream as is (no conversion) to the app's private folder, in 1 MB pieces, as background work that waits for Wi-Fi by default (Settings: "Save only on Wi-Fi") and survives closing the app. Saved songs show "💾 size" (or "⬇ 42%", "waiting for Wi-Fi", "failed - try again") and play from the file without network.
 - Share the audio file (WhatsApp, e-mail...) of a saved song or a phone file, after a note that it is for personal and family use only (the file goes through a private FileProvider).

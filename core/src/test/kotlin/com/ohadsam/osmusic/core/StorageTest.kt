@@ -11,6 +11,7 @@ class StorageTest {
     @Test fun bytesFormat() {
         assertEquals("950 B", Bytes.format(950)); assertEquals("1.5 KB", Bytes.format(1536)); assertEquals("4.0 MB", Bytes.format(4 * 1024 * 1024L)); assertEquals("1.50 GB", Bytes.format(1536L * 1024 * 1024)); assertEquals("0 B", Bytes.format(-5))
     }
+    @Test fun displayIsIsolatedForRtl() { assertEquals("\u20664.0 MB\u2069", Bytes.display(4 * 1024 * 1024L)) }
     @Test fun savedCopyChangesAndKeepsTheRest() {
         var l = Cleanup.markSaved(lib().addSongTag("aaaaaaaaaaa", "kids"), "aaaaaaaaaaa", "file:///x/a.m4a", 4_000_000, 10)
         assertEquals(1, Cleanup.count(l)); assertEquals(4_000_000, Cleanup.used(l)); assertEquals("file:///x/a.m4a", l.song("aaaaaaaaaaa")!!.toTrack().fileUri)

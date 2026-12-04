@@ -2,6 +2,9 @@ package com.ohadsam.osmusic.core.library
 
 /** Saved copies on the phone: sizes, the cleanup suggestion and the changes of a song's saved copy. Pure. */
 object Bytes {
+    /** [format] as an isolated left-to-right run, so "7.8 MB" keeps its order inside Hebrew text. */
+    fun display(n: Long): String = "\u2066" + format(n) + "\u2069"
+
     /** "950 B", "12.3 KB", "4.0 MB", "1.20 GB" (one decimal below a gigabyte). */
     fun format(n: Long): String {
         val v = n.coerceAtLeast(0).toDouble()

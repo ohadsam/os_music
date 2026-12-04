@@ -86,7 +86,7 @@ fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideo
                         if (sel.active) Checkbox(on, { actions.onSel(sel.toggle(s.videoId)) })
                         Column(Modifier.weight(1f).tapOrSelect(sel, s.videoId, actions.onSel) { actions.onPlay(songs, songs.indexOf(s)) }.padding(vertical = 10.dp)) {
                             Text(s.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(listOf(if (s.device) "📱" else "", s.artist, TrackText.duration(s.durationSec), labels[s.videoId] ?: if (s.file != null) "💾 " + com.ohadsam.osmusic.core.library.Bytes.format(s.fileBytes) else "").filter { it.isNotEmpty() }.joinToString("  ·  "), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(listOf(if (s.device) "📱" else "", s.artist, TrackText.duration(s.durationSec), labels[s.videoId] ?: if (s.file != null) "💾 " + com.ohadsam.osmusic.core.library.Bytes.display(s.fileBytes) else "").filter { it.isNotEmpty() }.joinToString("  ·  "), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             val folder = lib.folders.firstOrNull { it.id == s.folderId }?.let { "📁 " + it.name }
                             val tagText = s.tags.mapNotNull { lib.tagDef(it)?.name(lang) }.joinToString(", ").takeIf { it.isNotEmpty() }?.let { "🏷 $it" }
                             listOfNotNull(folder, tagText).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
