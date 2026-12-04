@@ -116,9 +116,9 @@ class UiBehaviorTest {
         var got: com.ohadsam.osmusic.core.sleep.SleepPlan? = null
         rule.setContent { com.ohadsam.osmusic.ui.BedtimeDialog(com.ohadsam.osmusic.core.sleep.SleepPlan(30, 10, 0, true), false, { got = it }, {}, {}) }
         rule.onNodeWithText("The volume eases down over 10 min to Silence, and the music stops after 30 min.").assertExists()
-        rule.onNodeWithText("60 min").performClick()
-        rule.onNodeWithText("25%").performClick()
-        rule.onNodeWithText("Keep playing quietly").performClick()
+        rule.onNodeWithText("60 min").performScrollTo().performClick()
+        rule.onNodeWithText("25%").performScrollTo().performClick()
+        rule.onNodeWithText("Keep playing quietly").performScrollTo().performClick()
         rule.onNodeWithText("Start").performClick()
         assertEquals(com.ohadsam.osmusic.core.sleep.SleepPlan(60, 10, 25, false), got)
     }
