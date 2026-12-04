@@ -17,7 +17,7 @@ import com.ohadsam.osmusic.core.youtube.Track
 fun TrackMenuDialog(
     track: Track, inLibrary: Boolean, folders: List<Folder>,
     onPlay: () -> Unit, onQueue: () -> Unit, onSave: (String?) -> Unit, onMore: () -> Unit, onShare: () -> Unit, onOpenYt: () -> Unit, onClose: () -> Unit,
-    onPlaylist: () -> Unit = {}, onVersions: () -> Unit = {}, onSelect: () -> Unit = {},
+    onSaveFile: () -> Unit = {}, onPlaylist: () -> Unit = {}, onVersions: () -> Unit = {}, onSelect: () -> Unit = {},
 ) {
     var pickFolder by remember { mutableStateOf(false) }
     AlertDialog(
@@ -33,6 +33,7 @@ fun TrackMenuDialog(
                         OutlinedBtn(stringResource(R.string.menu_save), { onSave(null); onClose() }, Modifier.fillMaxWidth())
                         if (folders.isNotEmpty()) OutlinedBtn(stringResource(R.string.menu_save_folder), { pickFolder = true }, Modifier.fillMaxWidth())
                     }
+                    OutlinedBtn(stringResource(R.string.save_phone), { onSaveFile(); onClose() }, Modifier.fillMaxWidth())
                     OutlinedBtn(stringResource(R.string.lib_menu_playlist), { onPlaylist(); onClose() }, Modifier.fillMaxWidth())
                     OutlinedBtn(stringResource(R.string.menu_versions), { onVersions(); onClose() }, Modifier.fillMaxWidth())
                     OutlinedBtn(stringResource(R.string.menu_select), { onSelect(); onClose() }, Modifier.fillMaxWidth())

@@ -43,11 +43,11 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 37 | Create/edit/delete tags; edit song names in the app | P3 | todo |
 | 38 | Share song links (WhatsApp, e-mail, user's choice) | P2 | todo |
 | 39 | In-app update, store entry, share-the-app, smart update checks, like the other apps | P0 | todo |
-| 40 | Share a song through WhatsApp and e-mail, both as a link and as the audio file (mp3) | P3c-2 | link done (0.3.0+); file = todo |
-| 41 | On any song: "Save as mp3" stores it on the phone with all tagging, library and sharing abilities | P3c-2 | todo (deviation to confirm: the original audio stream is saved as .m4a; real MP3 needs an encoder library) |
-| 42 | A view of how much storage the saved songs use | P3c-2 | todo |
-| 43 | Smart suggestion to clean saved songs not used for a long time, with a choice per song: delete the file but keep the link (and tags), move to an archive that stays searchable, or remove everything (file, link, tags) | P3c-2 | todo |
-| 44 | Save format: original audio (.m4a) by default, with an option to download as real MP3 for whoever wants it | P3c-2 | decided by the owner; todo |
+| 40 | Share a song through WhatsApp and e-mail, both as a link and as the audio file (mp3) | P3c-2 | link done 0.3.0; file share done in 0.12.0 |
+| 41 | On any song: "Save as mp3" stores it on the phone with all tagging, library and sharing abilities | P3c-2 | saving done in 0.12.0 (m4a; mp3 later) |
+| 42 | A view of how much storage the saved songs use | P3c-2 | done in 0.12.0 |
+| 43 | Smart suggestion to clean saved songs not used for a long time, with a choice per song: delete the file but keep the link (and tags), move to an archive that stays searchable, or remove everything (file, link, tags) | P3c-2 | done in 0.12.0 |
+| 44 | Save format: original audio (.m4a) by default, with an option to download as real MP3 for whoever wants it | P3c-2 | m4a default done in 0.12.0; the MP3 option is next (encoder licence/size to check) |
 | 45 | Search: small picture, upload date, sorting, and narrowing inside the results | P4b | done in 0.9.0 (date/picture depend on what YouTube returns) |
 | 46 | A menu (three dots) on every item with all actions: volume, speed, download, tags, save, add to folder... | P4b | done in 0.9.0 for search results and the library; "download" arrives with P3c-2 |
 | 47 | Make sure the app is really in Hebrew; much better text boxes, buttons, backgrounds and overall look/UX, accessible and simple | P4c | todo (strings audited: 219 he = en keys, none left in English; owner to send a screenshot if English still shows) |

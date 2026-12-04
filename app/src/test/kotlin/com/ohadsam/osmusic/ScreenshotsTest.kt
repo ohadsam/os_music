@@ -56,6 +56,9 @@ import com.ohadsam.osmusic.ui.PlaylistActions
 import com.ohadsam.osmusic.ui.PlaylistScreen
 import com.ohadsam.osmusic.ui.PlaylistsActions
 import com.ohadsam.osmusic.ui.PlaylistsScreen
+import com.ohadsam.osmusic.core.library.Cleanup
+import com.ohadsam.osmusic.ui.StorageActions
+import com.ohadsam.osmusic.ui.StorageScreen
 import org.junit.Rule
 import org.junit.Test
 
@@ -67,7 +70,7 @@ class ScreenshotsTest {
     @get:Rule val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5, theme = "android:Theme.Material.Light.NoActionBar")
 
     private val store = object : SettingsStore {
-        override var lang = "he"; override var theme = "dark"; override var autoUpdateCheck = true; override var lastUpdateCheck = 0L; override var keepScreenOn = false; override var dancer = "auto"; override var visualizer = true
+        override var lang = "he"; override var theme = "dark"; override var autoUpdateCheck = true; override var lastUpdateCheck = 0L; override var keepScreenOn = false; override var dancer = "auto"; override var visualizer = true; override var saveWifiOnly = true
     }
     private val updater = object : UpdateSource {
         override suspend fun check() = Updater.Check.UpToDate
@@ -188,4 +191,7 @@ class ScreenshotsTest {
         val l = sampleLibrary()
         LibraryScreen(l, LibraryFilter(), 1_767_100_000_000L, null, store.lang, LibraryActions(sel = Selection(setOf(l.songs[0].videoId, l.songs[1].videoId), true)))
     }
+    private fun savedLib() = sampleLibrary().let { l -> Cleanup.markSaved(Cleanup.markSaved(Cleanup.markSaved(l, "aaaaaaaaaaa", "file:///a", 4_200_000, 1_000_000_000_000L), "dQw4w9WgXcQ", "file:///b", 3_100_000, 1_767_000_000_000L), "fa1b2c3d4e5", "file:///c", 900_000, 1_767_000_000_000L) }
+    @Test fun storage() = shoot("storage") { StorageScreen(savedLib(), 1_767_100_000_000L, emptyMap(), StorageActions()) }
+    @Test fun storageEmpty() = shoot("storage-empty") { StorageScreen(Library(), 0L, emptyMap(), StorageActions()) }
 }

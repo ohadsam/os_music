@@ -12,6 +12,8 @@ interface SettingsStore {
     /** "auto" (a dancer per song) | beanie | noodle | pip | boxy | "off" */
     var dancer: String
     var visualizer: Boolean
+    /** Saving songs on the phone waits for Wi-Fi (default on: protects the mobile data). */
+    var saveWifiOnly: Boolean
 }
 
 /** Per-device preferences (language, theme, update bookkeeping). The only thing stored in P0; never leaves the phone. */
@@ -46,6 +48,10 @@ class Prefs(context: Context) : SettingsStore {
     override var visualizer: Boolean
         get() = sp.getBoolean("visualizer", true)
         set(v) { sp.edit().putBoolean("visualizer", v).apply() }
+
+    override var saveWifiOnly: Boolean
+        get() = sp.getBoolean("save_wifi_only", true)
+        set(v) { sp.edit().putBoolean("save_wifi_only", v).apply() }
 
     /** The widgets view of the player (rules in :core WidgetSnapshot), written by the playback service. */
     var widgetSnap: String

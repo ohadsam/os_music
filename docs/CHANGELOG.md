@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.0
+- Save to the phone: "Save to the phone (works offline)" in a song's menu downloads the original audio stream as is (no conversion) to the app's private folder, in 1 MB pieces, as background work that waits for Wi-Fi by default (Settings: "Save only on Wi-Fi") and survives closing the app. Saved songs show "💾 size" (or "⬇ 42%", "waiting for Wi-Fi", "failed - try again") and play from the file without network.
+- Share the audio file (WhatsApp, e-mail...) of a saved song or a phone file, after a note that it is for personal and family use only (the file goes through a private FileProvider).
+- Storage screen (Settings, global search): how much the saved songs take, every saved song with size and last played, share/delete file per song.
+- Smart cleanup suggestion: saved copies not played for 60 days (never favourites), biggest first, with the reason ("Never played - saved 91 days ago - 4.2 MB"). Per song: delete the file only (link, tags and history stay), move to the archive (file removed, link and tags stay, shown in an Archive view you can search, restorable), or delete everything (asks first). Nothing is deleted unless you press.
+- The library always agrees with the files on disk (checked at start and after each save); files of songs no longer in the library are removed.
+- Still to come: the optional real MP3 conversion (original audio stays the default).
+
 ## 0.11.1
 - The dancer in the player widget now dances while music plays: a new frame every 1.5 s and a new dance (bounce, sway, groove) every 6 s, only while the screen is on (nothing runs with the screen off or when nothing plays). It is a calm slow dance, not smooth animation: a widget cannot animate.
 

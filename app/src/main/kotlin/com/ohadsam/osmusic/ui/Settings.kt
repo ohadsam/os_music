@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
 
 /** Settings: language, appearance, playback, permissions, updates (check + install + automatic daily check), share the app. */
 @Composable
-fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater.Check.Available?, permissions: List<PermRow>, onLanguage: (String) -> Unit, onTheme: (String) -> Unit, onOpenLogs: () -> Unit, onClearHistory: () -> Unit = {}) {
+fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater.Check.Available?, permissions: List<PermRow>, onLanguage: (String) -> Unit, onTheme: (String) -> Unit, onOpenLogs: () -> Unit, onClearHistory: () -> Unit = {}, onOpenStorage: () -> Unit = {}) {
     val ctx = LocalContext.current
     var theme by remember { mutableStateOf(prefs.theme) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -43,6 +43,15 @@ fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater
                 Switch(checked = keepOn, onCheckedChange = { keepOn = it; prefs.keepScreenOn = it })
             }
             Text(stringResource(R.string.keep_screen_on_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        SectionCard(stringResource(R.string.storage_title)) {
+            var wifi by remember { mutableStateOf(prefs.saveWifiOnly) }
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.storage_wifi), Modifier.weight(1f))
+                Switch(checked = wifi, onCheckedChange = { wifi = it; prefs.saveWifiOnly = it })
+            }
+            Text(stringResource(R.string.storage_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedBtn(stringResource(R.string.storage_open), onOpenStorage, Modifier.fillMaxWidth())
         }
         SectionCard(stringResource(R.string.settings_dancer)) {
             var dancer by remember { mutableStateOf(prefs.dancer) }

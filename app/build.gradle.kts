@@ -57,6 +57,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-guava:1.9.0")
     implementation("androidx.media3:media3-exoplayer:1.5.0")
     implementation("androidx.media3:media3-session:1.5.0")
+    implementation("androidx.work:work-runtime-ktx:2.9.1") // saving songs on the phone (waits for Wi-Fi, survives the app closing)
     implementation("io.coil-kt:coil-compose:2.7.0") // search-result pictures
     implementation("androidx.glance:glance-appwidget:1.1.1") // home-screen widgets
     implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.27.1") // YouTube search + audio streams, no API key (GPL-3.0, personal use)

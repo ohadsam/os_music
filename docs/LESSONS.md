@@ -22,3 +22,5 @@ Background playback, widget taps from the background, real streams, beat trackin
 - Behaviour tests found a too-small tap target (the chip remove "✕"): give every tap target its own >= 44 dp button, never a glyph inside another control.
 - Media3 1.5 notification: subclass `DefaultMediaNotificationProvider` (filter buttons in `getMediaButtons`, add text in `createNotification` through the notification extras; `recoverBuilder` would lose the media style); extra buttons = `setCustomLayout` + session commands accepted in `onConnect`.
 - Widget dancer: frames are redrawn every 1.5 s only while playing and the screen is interactive; the decoded sprite sheet is cached (LruCache) and the frame scaled to 160 px to keep binder payloads small. Watch battery on the phone.
+- Downloads: the video servers throttle one long request, so download in 1 MB `Range` pieces; the worker never writes the library, the disk is the truth (scan + pure reconcile) so a job that ends while the app is closed is not lost.
+- Cleanup defaults protect the owner: suggestions only, never favourites, per-song choice, "delete everything" asks first, archive keeps link and tags.

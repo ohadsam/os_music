@@ -1,0 +1,86 @@
+package com.ohadsam.osmusic.ui
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.ohadsam.osmusic.R
+import com.ohadsam.osmusic.core.library.Bytes
+import com.ohadsam.osmusic.core.library.Cleanup
+import com.ohadsam.osmusic.core.library.Library
+import com.ohadsam.osmusic.core.library.Suggestion
+import com.ohadsam.osmusic.core.library.Why
+import com.ohadsam.osmusic.core.youtube.SearchRules
+
+class StorageActions(
+    val onDeleteFile: (String) -> Unit = {}, val onArchive: (String) -> Unit = {}, val onDeleteAll: (String) -> Unit = {}, val onShare: (String) -> Unit = {},
+    val onOpenArchive: () -> Unit = {}, val onBack: () -> Unit = {},
+)
+
+/** How much the saved songs take, what the app suggests cleaning (and why), and every saved song with its size. Nothing happens unless a button is pressed. */
+@Composable
+fun StorageScreen(lib: Library, nowMs: Long, labels: Map<String, String>, a: StorageActions) {
+    val saved = remember(lib) { lib.songs.filter { it.file != null }.sortedByDescending { it.fileBytes } }
+    val suggestions = remember(lib, nowMs) { Cleanup.suggest(lib, nowMs) }
+    val archived = lib.songs.count { it.archived }
+    var confirmAll by remember { mutableStateOf<String?>(null) }
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = a.onBack, Modifier.heightIn(min = 48.dp)) { Text("‹ " + stringResource(R.string.back)) }
+            Text(stringResource(R.string.storage_title), style = MaterialTheme.typography.headlineSmall)
+        }
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(stringResource(R.string.storage_summary, saved.size, Bytes.format(Cleanup.used(lib))), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.storage_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (archived > 0) OutlinedBtn(stringResource(R.string.storage_archive, archived) + "  ›", a.onOpenArchive, Modifier.fillMaxWidth())
+            }
+        }
+        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (suggestions.isNotEmpty()) {
+                item { Text(stringResource(R.string.cleanup_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.secondary) }
+                item { Text(stringResource(R.string.cleanup_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                items(suggestions, key = { "s" + it.videoId }) { s -> SuggestionCard(lib, s, a, onDeleteAll = { confirmAll = it }) }
+            }
+            if (saved.isEmpty()) item { EmptyState(Scene.Library, stringResource(R.string.storage_none)) }
+            else {
+                item { Text(stringResource(R.string.storage_saved_list), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.secondary) }
+                items(saved, key = { "f" + it.videoId }) { s ->
+                    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                        Row(Modifier.padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+                                Text(s.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
+                                Text(Bytes.format(s.fileBytes) + "  ·  " + (SearchRules.date(s.lastPlayedAt).takeIf { it.isNotEmpty() } ?: stringResource(R.string.storage_never_played)), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            TextButton(onClick = { a.onShare(s.videoId) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.share_short)) }
+                            TextButton(onClick = { a.onDeleteFile(s.videoId) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.delete_short)) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    confirmAll?.let { id -> ConfirmDialog(stringResource(R.string.act_delete_all_confirm), stringResource(R.string.act_delete_all), { a.onDeleteAll(id) }) { confirmAll = null } }
+}
+
+@Composable
+private fun SuggestionCard(lib: Library, s: Suggestion, a: StorageActions, onDeleteAll: (String) -> Unit) {
+    val song = lib.song(s.videoId) ?: return
+    val why = if (s.why == Why.NEVER_PLAYED) stringResource(R.string.why_never, s.days, Bytes.format(s.bytes)) else stringResource(R.string.why_long, s.days, Bytes.format(s.bytes))
+    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(song.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(why, style = MaterialTheme.typography.bodyMedium)
+            OutlinedBtn(stringResource(R.string.act_delete_file), { a.onDeleteFile(s.videoId) }, Modifier.fillMaxWidth())
+            OutlinedBtn(stringResource(R.string.act_archive), { a.onArchive(s.videoId) }, Modifier.fillMaxWidth())
+            OutlinedBtn(stringResource(R.string.act_delete_all), { onDeleteAll(s.videoId) }, Modifier.fillMaxWidth())
+        }
+    }
+}

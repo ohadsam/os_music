@@ -14,6 +14,7 @@
 | Duplicates, versions, history, global search, trail | `FindersTest` | sandbox + CI |
 | UI behaviour (taps, selection, trail, history, dialogs) | `UiBehaviorTest` (Robolectric + Compose test rule, in `./gradlew test`) | CI |
 | Notification text | `NotifRulesTest`; buttons and Next line = phone only | sandbox + CI / phone |
+| Saved copies, cleanup suggestion, archive, disk reconcile | `StorageTest`; cleanup buttons + confirm: `UiBehaviorTest`; real downloads, Wi-Fi wait and share = phone only | sandbox + CI / phone |
 | YouTube canary | `youtube-canary.yml` runs `YouTubeLiveTest` (real search + stream read) weekly/on demand; a data-center address may be refused, so red = a hint | CI |
 | YouTube | `youtube-probe.yml` checks the library release is on JitPack; live search/resolve only on a phone (the sandbox cannot reach YouTube) | CI + the owner's device |
 | Player glue | not unit-testable in CI (needs a device): `PlaybackService`, `PlayerController` | the owner's device |

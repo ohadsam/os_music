@@ -18,7 +18,8 @@ data class SongEntry(
     /** What the song is tagged with now: the person's tags plus automatic ones they did not remove. */
     val tags: Set<String> get() = manualTags + (autoTags - blockedTags)
     val title: String get() = customTitle?.takeIf { it.isNotBlank() } ?: originalTitle
-    fun toTrack() = Track(videoId, title, artist, durationSec, fileUri, device, thumb, uploadedMs)
+    /** A saved copy plays from its file (no network); a phone file from its own address. */
+    fun toTrack() = Track(videoId, title, artist, durationSec, fileUri ?: file, device, thumb, uploadedMs)
 }
 
 data class Folder(val id: String, val name: String)
@@ -34,6 +35,7 @@ sealed interface View {
     data object Favorites : View
     data object Old : View
     data object Unfiled : View
+    data object Archived : View
     data class OfFolder(val id: String) : View
 }
 
@@ -137,14 +139,16 @@ data class Library(val songs: List<SongEntry> = emptyList(), val folders: List<F
 
     /** Songs of a view, filtered by an optional search text (display name, original name, artist; he/en, no niqqud). */
     fun list(view: View, query: String = "", now: Long = 0, oldDays: Int = 60, tagFilter: Set<String> = emptySet(), matchAll: Boolean = true): List<SongEntry> {
+        val live = songs.filter { !it.archived }
         val base = when (view) {
-            View.All -> songs.sortedBy { Norm.text(it.title) }
-            View.Recent -> songs.sortedByDescending { it.addedAt }
-            View.MostPlayed -> songs.filter { it.playCount > 0 }.sortedByDescending { it.playCount }
-            View.Favorites -> songs.filter { it.favorite }.sortedBy { Norm.text(it.title) }
-            View.Old -> songs.filter { (it.lastPlayedAt.takeIf { t -> t > 0 } ?: it.addedAt) < now - oldDays * 86_400_000L }.sortedBy { it.lastPlayedAt }
-            View.Unfiled -> songs.filter { it.folderId == null }.sortedBy { Norm.text(it.title) }
-            is View.OfFolder -> songs.filter { it.folderId == view.id }.sortedBy { Norm.text(it.title) }
+            View.Archived -> songs.filter { it.archived }.sortedBy { Norm.text(it.title) }
+            View.All -> live.sortedBy { Norm.text(it.title) }
+            View.Recent -> live.sortedByDescending { it.addedAt }
+            View.MostPlayed -> live.filter { it.playCount > 0 }.sortedByDescending { it.playCount }
+            View.Favorites -> live.filter { it.favorite }.sortedBy { Norm.text(it.title) }
+            View.Old -> live.filter { (it.lastPlayedAt.takeIf { t -> t > 0 } ?: it.addedAt) < now - oldDays * 86_400_000L }.sortedBy { it.lastPlayedAt }
+            View.Unfiled -> live.filter { it.folderId == null }.sortedBy { Norm.text(it.title) }
+            is View.OfFolder -> live.filter { it.folderId == view.id }.sortedBy { Norm.text(it.title) }
         }
         val byTag = if (tagFilter.isEmpty()) base else base.filter { s -> if (matchAll) tagFilter.all { it in s.tags } else tagFilter.any { it in s.tags } }
         return if (query.isBlank()) byTag else byTag.filter { Norm.matches(listOf(it.title, it.originalTitle, it.artist) + tagNames(it), query) }

@@ -29,9 +29,9 @@ import com.ohadsam.osmusic.core.playlist.Selection
 import com.ohadsam.osmusic.core.youtube.TrackText
 
 /** View <-> short key (survives rotation / process death). */
-fun viewKey(v: View): String = when (v) { View.All -> "all"; View.Recent -> "recent"; View.MostPlayed -> "most"; View.Favorites -> "fav"; View.Old -> "old"; View.Unfiled -> "unfiled"; is View.OfFolder -> "f:" + v.id }
+fun viewKey(v: View): String = when (v) { View.All -> "all"; View.Recent -> "recent"; View.MostPlayed -> "most"; View.Favorites -> "fav"; View.Old -> "old"; View.Unfiled -> "unfiled"; View.Archived -> "archive"; is View.OfFolder -> "f:" + v.id }
 fun viewOf(key: String): View = when {
-    key == "all" -> View.All; key == "most" -> View.MostPlayed; key == "fav" -> View.Favorites; key == "old" -> View.Old; key == "unfiled" -> View.Unfiled
+    key == "all" -> View.All; key == "most" -> View.MostPlayed; key == "fav" -> View.Favorites; key == "old" -> View.Old; key == "unfiled" -> View.Unfiled; key == "archive" -> View.Archived
     key.startsWith("f:") -> View.OfFolder(key.substring(2)); else -> View.Recent
 }
 
@@ -47,7 +47,7 @@ class LibraryActions(
 
 /** My library: search, smart views, folders and tags as chips, songs with a favourite heart and a menu. Plain state in, lambdas out. */
 @Composable
-fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideoId: String?, lang: String, actions: LibraryActions) {
+fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideoId: String?, lang: String, actions: LibraryActions, labels: Map<String, String> = emptyMap()) {
     val view = viewOf(filter.viewKey)
     val songs = remember(lib, filter, nowMs) { lib.list(view, filter.query, nowMs, tagFilter = filter.tags, matchAll = filter.matchAll) }
     val used = remember(lib) { lib.usedTags() }
@@ -64,6 +64,7 @@ fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideo
         OutlinedBtn(stringResource(R.string.lib_add_files), actions.onImport, Modifier.fillMaxWidth())
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(SMART) { (v, label) -> FilterChip(selected = filter.viewKey == viewKey(v), onClick = { actions.onFilter(filter.copy(viewKey = viewKey(v))) }, label = { Text(stringResource(label)) }) }
+            if (lib.songs.any { it.archived }) item { FilterChip(selected = filter.viewKey == "archive", onClick = { actions.onFilter(filter.copy(viewKey = "archive")) }, label = { Text("🗄 " + stringResource(R.string.view_archive)) }) }
             items(lib.folders) { f -> FilterChip(selected = filter.viewKey == "f:" + f.id, onClick = { actions.onFilter(filter.copy(viewKey = "f:" + f.id)) }, label = { Text("📁 " + f.name) }) }
         }
         if (used.isNotEmpty()) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -85,7 +86,7 @@ fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideo
                         if (sel.active) Checkbox(on, { actions.onSel(sel.toggle(s.videoId)) })
                         Column(Modifier.weight(1f).tapOrSelect(sel, s.videoId, actions.onSel) { actions.onPlay(songs, songs.indexOf(s)) }.padding(vertical = 10.dp)) {
                             Text(s.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(listOf(if (s.device) "📱" else "", s.artist, TrackText.duration(s.durationSec)).filter { it.isNotEmpty() }.joinToString("  ·  "), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(listOf(if (s.device) "📱" else "", s.artist, TrackText.duration(s.durationSec), labels[s.videoId] ?: if (s.file != null) "💾 " + com.ohadsam.osmusic.core.library.Bytes.format(s.fileBytes) else "").filter { it.isNotEmpty() }.joinToString("  ·  "), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             val folder = lib.folders.firstOrNull { it.id == s.folderId }?.let { "📁 " + it.name }
                             val tagText = s.tags.mapNotNull { lib.tagDef(it)?.name(lang) }.joinToString(", ").takeIf { it.isNotEmpty() }?.let { "🏷 $it" }
                             listOfNotNull(folder, tagText).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -111,6 +112,7 @@ fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideo
 fun SongDialog(
     song: SongEntry, folders: List<Folder>, tagDefs: List<TagDef>, lang: String, onTagToggle: (String, Boolean) -> Unit, onRename: (String) -> Unit, onRestore: () -> Unit, onMove: (String?) -> Unit,
     onOpenYt: () -> Unit, onShare: () -> Unit, onRemove: () -> Unit, onClose: () -> Unit, onPlayback: (Float, Float) -> Unit = { _, _ -> }, onPlaylist: () -> Unit = {},
+    onSaveFile: () -> Unit = {}, onDeleteFile: () -> Unit = {}, onShareFile: () -> Unit = {}, onUnarchive: () -> Unit = {},
 ) {
     var name by remember(song.videoId) { mutableStateOf(song.title) }
     var confirmRemove by remember(song.videoId) { mutableStateOf(false) }
@@ -130,6 +132,10 @@ fun SongDialog(
                     if (song.customTitle != null) OutlinedBtn(stringResource(R.string.song_restore), { onRestore(); name = song.originalTitle }, Modifier.weight(1f))
                 }
                 OutlinedBtn(stringResource(R.string.lib_menu_playlist), onPlaylist, Modifier.fillMaxWidth())
+                if (song.archived) OutlinedBtn(stringResource(R.string.unarchive), onUnarchive, Modifier.fillMaxWidth())
+                if (!song.device && song.file == null) OutlinedBtn(stringResource(R.string.save_phone), onSaveFile, Modifier.fillMaxWidth())
+                if (song.file != null || song.device) OutlinedBtn(stringResource(R.string.share_file), onShareFile, Modifier.fillMaxWidth())
+                if (song.file != null) OutlinedBtn(stringResource(R.string.delete_file), onDeleteFile, Modifier.fillMaxWidth())
                 Text(stringResource(R.string.song_tags), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
                 Text(stringResource(R.string.song_tags_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

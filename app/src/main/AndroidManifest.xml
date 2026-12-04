@@ -9,7 +9,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
-    <application
+
         android:name=".OsMusicApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
@@ -26,6 +26,9 @@
             </intent-filter>
         </activity>
         <!-- The media session: exported on purpose so the system (notification, lock screen, Bluetooth buttons) can control playback. -->
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.files" android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
+        </provider>
         <service
             android:name=".player.PlaybackService"
             android:exported="true"

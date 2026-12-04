@@ -16,6 +16,11 @@ import com.ohadsam.osmusic.ui.CrumbBar
 import com.ohadsam.osmusic.ui.HistoryBlock
 import com.ohadsam.osmusic.ui.NameDialog
 import com.ohadsam.osmusic.ui.SelectionBar
+import com.ohadsam.osmusic.core.library.Cleanup
+import com.ohadsam.osmusic.core.library.Library
+import com.ohadsam.osmusic.core.youtube.Track
+import com.ohadsam.osmusic.ui.StorageActions
+import com.ohadsam.osmusic.ui.StorageScreen
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -74,5 +79,17 @@ class UiBehaviorTest {
         rule.onNodeWithText("Create").performClick(); assertEquals("", got); assertEquals(0, closed)
         rule.onNodeWithText("Name").performTextInput("Road trip")
         rule.onNodeWithText("Create").performClick(); assertEquals("Road trip", got); assertEquals(1, closed)
+    }
+
+    @Test fun storageCleanupNeverDeletesEverythingWithoutAsking() {
+        val l = Cleanup.markSaved(Library().add(Track("aaaaaaaaaaa", "Old song", "A", 200), 0), "aaaaaaaaaaa", "file:///x", 4_000_000, 0)
+        var del = ""; var arch = ""; var all = ""
+        rule.setContent { StorageScreen(l, 100 * Cleanup.DAY, emptyMap(), StorageActions(onDeleteFile = { del = it }, onArchive = { arch = it }, onDeleteAll = { all = it })) }
+        rule.onNodeWithText("Never played", substring = true).assertExists()
+        rule.onNodeWithText("Delete the file only").performClick(); assertEquals("aaaaaaaaaaa", del)
+        rule.onNodeWithText("Move to the archive").performClick(); assertEquals("aaaaaaaaaaa", arch)
+        rule.onNodeWithText("Delete everything").performClick()
+        assertEquals("", all)
+        rule.onNodeWithText("Delete the song completely", substring = true).assertExists()
     }
 }
