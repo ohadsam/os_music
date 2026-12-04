@@ -424,7 +424,7 @@
     <string name="wiz_count">כמה שירים</string>
     <string name="wiz_build">בנה את הפלייליסט</string>
     <string name="aud_any">כולם</string><string name="aud_kids">ילדים</string><string name="aud_teens">נוער</string><string name="aud_adults">מבוגרים</string><string name="aud_seniors">גיל הזהב</string>
-    <string name="lang_any">הכל</string><string name="lang_he">עברית</string><string name="lang_en">אנגלית</string>
+    <string name="wiz_lang_any">הכל</string><string name="wiz_lang_he">עברית</string><string name="wiz_lang_en">אנגלית</string>
     <string name="mood_any">הכל</string><string name="mood_happy">שמח</string><string name="mood_calm">רגוע</string><string name="mood_dance">ריקודים</string><string name="mood_sentimental">מרגש</string>
     <string name="pl_inner_search">חיפוש בתוך הפלייליסט</string>
     <string name="pl_drag">החזיקו וגררו להזזה</string>

@@ -39,7 +39,7 @@ suspend fun smartFind(queries: List<String>, limit: Int): List<Track>? = withCon
 }
 
 private fun Audience.res() = when (this) { Audience.ANY -> R.string.aud_any; Audience.KIDS -> R.string.aud_kids; Audience.TEENS -> R.string.aud_teens; Audience.ADULTS -> R.string.aud_adults; Audience.SENIORS -> R.string.aud_seniors }
-private fun SongLang.res() = when (this) { SongLang.ANY -> R.string.lang_any; SongLang.HE -> R.string.lang_he; SongLang.EN -> R.string.lang_en }
+private fun SongLang.res() = when (this) { SongLang.ANY -> R.string.wiz_lang_any; SongLang.HE -> R.string.wiz_lang_he; SongLang.EN -> R.string.wiz_lang_en }
 private fun Mood.res() = when (this) { Mood.ANY -> R.string.mood_any; Mood.HAPPY -> R.string.mood_happy; Mood.CALM -> R.string.mood_calm; Mood.DANCE -> R.string.mood_dance; Mood.SENTIMENTAL -> R.string.mood_sentimental }
 private fun TopicGroup.res() = when (this) { TopicGroup.HOLIDAY -> R.string.smart_grp_holiday; TopicGroup.EVENT -> R.string.smart_grp_event; TopicGroup.STYLE -> R.string.smart_grp_style; TopicGroup.MOOD -> R.string.smart_grp_mood; TopicGroup.ARTIST -> R.string.smart_grp_artist }
 

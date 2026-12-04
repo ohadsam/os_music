@@ -10,6 +10,7 @@ for (const f of coreSrc) if (/^\s*import\s+(android|androidx)\./m.test(readFileS
 
 // 2. Strings: same keys and same %-placeholders in values/ and values-he/ (translatable="false" keys are exempt).
 const parse = (file) => { const out = {}; for (const m of readFileSync(file, 'utf8').matchAll(/<string name="([^"]+)"([^>]*)>([\s\S]*?)<\/string>/g)) if (!/translatable="false"/.test(m[2])) out[m[1]] = [...m[3].matchAll(/%\d\$[sd]/g)].map((x) => x[0]).sort().join(','); return out; };
+for (const f of ['app/src/main/res/values/strings.xml', 'app/src/main/res/values-he/strings.xml']) { const seen = new Set(); for (const m of readFileSync(f, 'utf8').matchAll(/<string name="([^"]+)"/g)) { if (seen.has(m[1])) fail(`strings: "${m[1]}" defined twice in ${f}`); seen.add(m[1]); } }
 const en = parse('app/src/main/res/values/strings.xml'); const he = parse('app/src/main/res/values-he/strings.xml');
 for (const k of Object.keys(en)) { if (!(k in he)) fail(`strings: "${k}" missing in values-he`); else if (en[k] !== he[k]) fail(`strings: "${k}" placeholders differ (${en[k]} vs ${he[k]})`); }
 for (const k of Object.keys(he)) if (!(k in en)) fail(`strings: "${k}" only in values-he`);

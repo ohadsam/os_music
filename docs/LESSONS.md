@@ -26,3 +26,5 @@ Background playback, widget taps from the background, real streams, beat trackin
 - Cleanup defaults protect the owner: suggestions only, never favourites, per-song choice, "delete everything" asks first, archive keeps link and tags.
 - Never "neutralise" an edit with an empty replacement string: it deletes text (it stripped the `<application` tag once). Validate edited XML (`python3 -c "import xml.dom.minidom as m;m.parse(path)"`) before pushing.
 - RTL: a number with a unit inside Hebrew text flips ("MB 7.8"). Wrap such runs with `Bytes.display` (LRI..PDI isolates) or equivalent; look at the Hebrew screenshots of every new screen with numbers.
+
+- Lesson (0.14.0): a duplicated string name (lang_he) broke the Android build but not the static check; the check now reports duplicates.

@@ -424,7 +424,7 @@
     <string name="wiz_count">How many songs</string>
     <string name="wiz_build">Build the playlist</string>
     <string name="aud_any">Anyone</string><string name="aud_kids">Kids</string><string name="aud_teens">Teens</string><string name="aud_adults">Adults</string><string name="aud_seniors">Seniors</string>
-    <string name="lang_any">Any</string><string name="lang_he">Hebrew</string><string name="lang_en">English</string>
+    <string name="wiz_lang_any">Any</string><string name="wiz_lang_he">Hebrew</string><string name="wiz_lang_en">English</string>
     <string name="mood_any">Any</string><string name="mood_happy">Happy</string><string name="mood_calm">Calm</string><string name="mood_dance">Dance</string><string name="mood_sentimental">Emotional</string>
     <string name="pl_inner_search">Search inside this playlist</string>
     <string name="pl_drag">Hold and drag to move</string>
