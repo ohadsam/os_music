@@ -92,8 +92,8 @@ fun YouTubeScreen(
                 val mine = player.mediaId == t.mediaId
                 val on = t.id in sel.ids
                 Card(
-                    Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = if (on) MaterialTheme.colorScheme.secondaryContainer else if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface),
+                    Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp),
+                    colors = rowColors(on, mine), border = rowBorder(on),
                 ) {
                     Row(Modifier.fillMaxWidth().padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (sel.active) Checkbox(on, { onSel(sel.toggle(t.id)) })

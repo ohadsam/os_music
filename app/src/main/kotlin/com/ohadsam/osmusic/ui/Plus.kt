@@ -166,11 +166,11 @@ fun PlaylistsScreen(lib: Library, a: PlaylistsActions) {
         BigButton("🎲 " + stringResource(R.string.pl_surprise), a.onSurprise, Modifier.fillMaxWidth())
         BigButton("✨ " + stringResource(R.string.smart_title), a.onSmart, Modifier.fillMaxWidth())
         OutlinedBtn("🧙 " + stringResource(R.string.smart_wizard), a.onWizard, Modifier.fillMaxWidth())
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            OutlinedBtn("＋ " + stringResource(R.string.pl_new), a.onNew)
-            OutlinedBtn("🏷 " + stringResource(R.string.pl_from_tags), a.onFromTags)
-            OutlinedBtn("🔎 " + stringResource(R.string.pl_from_searches), a.onFromSearches)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedBtn("＋ " + stringResource(R.string.pl_new), a.onNew, Modifier.weight(1f))
+            OutlinedBtn("🏷 " + stringResource(R.string.pl_from_tags), a.onFromTags, Modifier.weight(1f))
         }
+        OutlinedBtn("🔎 " + stringResource(R.string.pl_from_searches), a.onFromSearches, Modifier.fillMaxWidth())
         if (lib.playlists.isEmpty()) EmptyState(Scene.Library, stringResource(R.string.pl_empty))
         else LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(lib.playlists.sortedByDescending { it.createdAt }, key = { it.id }) { p ->
@@ -257,7 +257,7 @@ fun PlaylistScreen(lib: Library, p: Playlist, playingId: String?, sel: Selection
                 val idx by rememberUpdatedState(i)
                 val last = songs.lastIndex
  val mine = s.videoId == playingId; val on = s.videoId in sel.ids
-                Card(Modifier.fillMaxWidth().onSizeChanged { rowH = it.height.toFloat() + 24f }, shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = if (on) MaterialTheme.colorScheme.secondaryContainer else if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)) {
+                Card(Modifier.fillMaxWidth().onSizeChanged { rowH = it.height.toFloat() + 24f }, shape = RoundedCornerShape(24.dp), colors = rowColors(on, mine), border = rowBorder(on) {
                     Row(Modifier.padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (sel.active) Checkbox(on, { onSel(sel.toggle(s.videoId)) })
                         Column(Modifier.weight(1f).tapOrSelect(sel, s.videoId, onSel) { a.onPlay(false, s.videoId) }.padding(vertical = 10.dp, horizontal = 8.dp)) {

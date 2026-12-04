@@ -31,6 +31,16 @@ fun SectionCard(title: String, modifier: Modifier = Modifier, content: @Composab
     }
 }
 
+/** Song and list rows: a calm translucent card; ticked = blue tint, playing = violet tint. */
+@Composable
+fun rowColors(selected: Boolean, playing: Boolean) = CardDefaults.cardColors(
+    containerColor = if (selected) MaterialTheme.colorScheme.secondary.copy(alpha = 0.22f) else if (playing) BrandViolet.copy(alpha = 0.32f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+    contentColor = MaterialTheme.colorScheme.onSurface,
+)
+
+@Composable
+fun rowBorder(selected: Boolean) = androidx.compose.foundation.BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f))
+
 /** The "back" control of every sub-screen: a soft rounded pill (a big target, clearly a button). */
 @Composable
 fun BackPill(onBack: () -> Unit) {
@@ -55,8 +65,8 @@ fun BigButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
 /** Outlined button whose label keeps full contrast on both themes (the default violet label is too dim on the dark surface). */
 @Composable
 fun OutlinedBtn(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    OutlinedButton(onClick = onClick, modifier = modifier.heightIn(min = 48.dp), shape = RoundedCornerShape(16.dp),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) { Text(text) }
+    FilledTonalButton(onClick = onClick, modifier = modifier.heightIn(min = 48.dp), shape = RoundedCornerShape(24.dp),
+        colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text(text, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center) }
 }
 
 /** A row of mutually exclusive choices; the selected one is filled. */
@@ -66,8 +76,8 @@ fun ChoiceRow(options: List<Pair<String, String>>, selected: String, onSelect: (
     val stacked = c.fontScale > 1.3f || c.screenWidthDp < 360 // big text or a narrow phone: one choice per line, never a word cut in half
     @Composable fun one(key: String, label: String, m: Modifier) {
         val mm = m.heightIn(min = 48.dp)
-        if (key == selected) Button(onClick = { onSelect(key) }, modifier = mm, contentPadding = PaddingValues(4.dp)) { Text(label) }
-        else OutlinedButton(onClick = { onSelect(key) }, modifier = mm, contentPadding = PaddingValues(4.dp), colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) { Text(label) }
+        if (key == selected) Button(onClick = { onSelect(key) }, modifier = mm, contentPadding = PaddingValues(4.dp), shape = RoundedCornerShape(24.dp)) { Text(label, fontWeight = FontWeight.SemiBold) }
+        else FilledTonalButton(onClick = { onSelect(key) }, modifier = mm, contentPadding = PaddingValues(4.dp), colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text(label) }
     }
     if (stacked) Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) { options.forEach { (k, l) -> one(k, l, Modifier.fillMaxWidth()) } }
     else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { options.forEach { (k, l) -> one(k, l, Modifier.weight(1f)) } }
