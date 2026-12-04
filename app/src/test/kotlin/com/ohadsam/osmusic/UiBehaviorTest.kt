@@ -111,4 +111,28 @@ class UiBehaviorTest {
         rule.onNodeWithText("Artist or band (optional)").performTextInput("Queen")
         rule.onNodeWithText("Build the playlist").performScrollTo().assertIsEnabled()
     }
+
+    @Test fun bedtimeDialogReturnsTheChosenPlan() {
+        var got: com.ohadsam.osmusic.core.sleep.SleepPlan? = null
+        rule.setContent { com.ohadsam.osmusic.ui.BedtimeDialog(com.ohadsam.osmusic.core.sleep.SleepPlan(30, 10, 0, true), false, { got = it }, {}, {}) }
+        rule.onNodeWithText("The volume eases down over 10 min to Silence, and the music stops after 30 min.").assertExists()
+        rule.onNodeWithText("60 min").performClick()
+        rule.onNodeWithText("25%").performClick()
+        rule.onNodeWithText("Keep playing quietly").performClick()
+        rule.onNodeWithText("Start").performClick()
+        assertEquals(com.ohadsam.osmusic.core.sleep.SleepPlan(60, 10, 25, false), got)
+    }
+
+    @Test fun bedtimeCancelOnlyWhenRunning() {
+        rule.setContent { com.ohadsam.osmusic.ui.BedtimeDialog(com.ohadsam.osmusic.core.sleep.SleepPlan(), false, {}, {}, {}) }
+        rule.onNodeWithText("Cancel timer").assertDoesNotExist()
+    }
+
+    @Test fun quickVolumeMutesAndRestores() {
+        var v by mutableStateOf(0.8f)
+        rule.setContent { com.ohadsam.osmusic.ui.QuickVolume(v) { v = it } }
+        rule.onNodeWithText("🔇 Mute").performClick(); assertEquals(0f, v)
+        rule.onNodeWithText("🔇 Unmute").performClick(); assertEquals(0.8f, v)
+        rule.onNodeWithText("50%").performClick(); assertEquals(0.5f, v)
+    }
 }

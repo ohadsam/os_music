@@ -391,8 +391,8 @@
     <string name="crumb_storage">אחסון</string>
     <string name="ga_storage">אחסון ושירים שמורים</string>
     <string name="ga_storage_kw">storage saved songs offline cleanup space download archive אחסון שמורים אופליין ניקוי מקום הורדה ארכיון</string>
-    <string name="sleep_off">טיימר שינה: כבוי (לחצו כדי לבחור)</string>
-    <string name="sleep_on">טיימר שינה: נעצר בעוד %1$d דק\' (לחצו לשינוי)</string>
+    <string name="sleep_off">הנמכה לפני שינה (לחצו להגדרה)</string>
+    <string name="sleep_on">הנמכה לפני שינה: מסתיים בעוד %1$d דק\' (לחצו לשינוי)</string>
 
     <!-- Smart search and wizard -->
     <string name="smart_title">חיפוש חכם</string>
@@ -429,4 +429,24 @@
     <string name="pl_inner_search">חיפוש בתוך הפלייליסט</string>
     <string name="pl_drag">החזיקו וגררו להזזה</string>
     <string name="smart_add_to">הוסף לפלייליסט קיים...</string>
+
+    <!-- Bedtime fade and quick volume -->
+    <string name="bed_title">הנמכה לפני שינה</string>
+    <string name="bed_total">המוזיקה מסתיימת אחרי</string>
+    <string name="bed_fade">הקול יורד במשך</string>
+    <string name="bed_whole">כל הזמן</string>
+    <string name="bed_floor">יורד עד</string>
+    <string name="bed_silence">שקט מוחלט</string>
+    <string name="bed_percent">%1$d%%</string>
+    <string name="bed_min">%1$d דק\'</string>
+    <string name="bed_end">בסיום</string>
+    <string name="bed_end_stop">עצור את המוזיקה</string>
+    <string name="bed_end_keep">המשך לנגן בשקט</string>
+    <string name="bed_sum_stop">הקול יורד בהדרגה במשך %1$d דק\' עד %2$s, והמוזיקה נעצרת אחרי %3$d דק\'.</string>
+    <string name="bed_sum_keep">הקול יורד בהדרגה במשך %1$d דק\' עד %2$s ונשאר שם (הטיימר: %3$d דק\').</string>
+    <string name="bed_start">התחל</string>
+    <string name="bed_cancel">בטל טיימר</string>
+    <string name="bed_close">סגור</string>
+    <string name="mute">השתק</string>
+    <string name="unmute">בטל השתקה</string>
 </resources>

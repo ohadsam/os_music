@@ -1,5 +1,6 @@
 package com.ohadsam.osmusic.ui
 
+import com.ohadsam.osmusic.core.sleep.SleepPlan
 import com.ohadsam.osmusic.core.sleep.SleepTimer
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -27,13 +28,13 @@ class PlayerActions(
     val toggle: () -> Unit = {}, val next: () -> Unit = {}, val previous: () -> Unit = {}, val back10: () -> Unit = {}, val forward30: () -> Unit = {},
     val seekTo: (Long) -> Unit = {}, val speed: () -> Unit = {}, val shuffle: () -> Unit = {}, val repeat: () -> Unit = {}, val volume: (Float) -> Unit = {},
     val openYt: () -> Unit = {}, val share: () -> Unit = {}, val stop: () -> Unit = {}, val save: () -> Unit = {}, val volumeDone: () -> Unit = {},
-    val sleep: () -> Unit = {},
+    val sleepStart: (SleepPlan) -> Unit = {}, val sleepCancel: () -> Unit = {},
 )
 
 /** The full player. Songs get seek/skip/speed/shuffle/repeat; radio shows the essentials only. */
 @Composable
 fun NowPlayingScreen(
-    player: PlayerUi, positionMs: Long, durationMs: Long, volume: Float, saved: Boolean, actions: PlayerActions, onBack: () -> Unit, sleepEndAt: Long = 0L,
+    player: PlayerUi, positionMs: Long, durationMs: Long, volume: Float, saved: Boolean, actions: PlayerActions, onBack: () -> Unit, sleepEndAt: Long = 0L, sleepPlan: SleepPlan = SleepPlan(),
     stage: @Composable () -> Unit = { Image(painterResource(R.drawable.logo_symbol), contentDescription = null, modifier = Modifier.size(140.dp)) },
 ) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -71,10 +72,13 @@ fun NowPlayingScreen(
         }
         if (player.isSong) OutlinedBtn(stringResource(R.string.speed_label, "%.2f".format(player.speed).trimEnd('0').trimEnd('.')), actions.speed, Modifier.fillMaxWidth())
         val left = SleepTimer.minutesLeft(System.currentTimeMillis(), sleepEndAt)
-        OutlinedBtn(if (left > 0) stringResource(R.string.sleep_on, left) else stringResource(R.string.sleep_off), actions.sleep, Modifier.fillMaxWidth())
+        var bed by remember { mutableStateOf(false) }
+        OutlinedBtn("🌙 " + if (left > 0) stringResource(R.string.sleep_on, left) else stringResource(R.string.sleep_off), { bed = true }, Modifier.fillMaxWidth())
+        if (bed) BedtimeDialog(sleepPlan, left > 0, actions.sleepStart, actions.sleepCancel) { bed = false }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.volume_label)); Slider(volume, actions.volume, Modifier.weight(1f).semantics { contentDescription = "volume" }, onValueChangeFinished = actions.volumeDone)
         }
+        QuickVolume(volume) { actions.volume(it); actions.volumeDone() }
         if (player.isYouTube) OutlinedBtn(stringResource(if (saved) R.string.lib_saved else R.string.lib_save), actions.save, Modifier.fillMaxWidth())
         if (player.isSong) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (player.isYouTube) OutlinedBtn(stringResource(R.string.yt_open), actions.openYt, Modifier.weight(1f)); OutlinedBtn(stringResource(R.string.logs_share), actions.share, Modifier.weight(1f))

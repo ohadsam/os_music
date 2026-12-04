@@ -19,7 +19,7 @@ import com.ohadsam.osmusic.R
 import android.os.Bundle
 import androidx.media3.session.SessionCommand
 import com.ohadsam.osmusic.core.player.ResumeSnapshot
-import com.ohadsam.osmusic.core.sleep.SleepTimer
+import com.ohadsam.osmusic.core.sleep.SleepPlan
 import com.ohadsam.osmusic.core.queue.PlaybackRules
 import com.ohadsam.osmusic.core.radio.RadioStation
 import com.ohadsam.osmusic.core.youtube.Track
@@ -127,13 +127,20 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
     fun previous() { controller?.seekToPreviousMediaItem() }
     fun seekBy(deltaMs: Long) = controller?.let { it.seekTo(PlaybackRules.seekBy(it.currentPosition, deltaMs, it.duration.coerceAtLeast(0))) }
     fun seekTo(ms: Long) { controller?.seekTo(ms.coerceAtLeast(0)) }
-    /** Minutes the sleep timer was set to and when it ends (0 = off). The service does the work, so it keeps running with the app closed. */
+    /** When the bedtime timer ends (0 = off); the service does the work, so it keeps running with the app closed. The last plan is remembered for the dialog. */
     var sleepEndAt by mutableStateOf(0L)
         private set
-    fun cycleSleep() {
-        val min = SleepTimer.nextStep(SleepTimer.stepFor(System.currentTimeMillis(), sleepEndAt))
-        sleepEndAt = SleepTimer.endAt(System.currentTimeMillis(), min)
-        controller?.sendCustomCommand(SessionCommand(NotifCommands.SLEEP, Bundle.EMPTY), Bundle().apply { putInt("min", min) })
+    private val sleepPrefs get() = ctx.getSharedPreferences("sleep", Context.MODE_PRIVATE)
+    fun sleepPlan(): SleepPlan = sleepPrefs.let { SleepPlan(it.getInt("min", 30), it.getInt("fade", 10), it.getInt("floor", 0), it.getBoolean("stop", true)).sane() }
+    fun startSleep(plan: SleepPlan) {
+        val p = plan.sane()
+        sleepPrefs.edit().putInt("min", p.minutes).putInt("fade", p.fadeMinutes).putInt("floor", p.floorPct).putBoolean("stop", p.stopAtEnd).apply()
+        sleepEndAt = System.currentTimeMillis() + p.minutes * 60_000L
+        controller?.sendCustomCommand(SessionCommand(NotifCommands.SLEEP, Bundle.EMPTY), Bundle().apply { putInt("min", p.minutes); putInt("fade", p.fadeMinutes); putInt("floor", p.floorPct); putBoolean("stop", p.stopAtEnd) })
+    }
+    fun cancelSleep() {
+        sleepEndAt = 0L
+        controller?.sendCustomCommand(SessionCommand(NotifCommands.SLEEP, Bundle.EMPTY), Bundle().apply { putInt("min", 0) })
     }
     fun cycleSpeed() { controller?.let { val s = PlaybackRules.nextSpeed(it.playbackParameters.speed); it.playbackParameters = PlaybackParameters(PlaybackRules.clampSpeed(s)); sync() } }
     /** Sets speed and volume now (used when a song's own settings change while it plays). */

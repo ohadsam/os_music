@@ -28,6 +28,7 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.ohadsam.osmusic.Prefs
 import com.ohadsam.osmusic.R
+import com.ohadsam.osmusic.core.sleep.SleepPlan
 import com.ohadsam.osmusic.core.sleep.SleepTimer
 import com.ohadsam.osmusic.core.widget.WidgetSnapshot
 import com.ohadsam.osmusic.widget.updatePlayerWidget
@@ -116,7 +117,7 @@ class PlaybackService : MediaSessionService() {
                     NotifCommands.CLOSE -> { session.player.stop(); session.player.clearMediaItems(); stopSelf() }
                     NotifCommands.VOL_UP -> adjustVolume(AudioManager.ADJUST_RAISE)
                     NotifCommands.VOL_DOWN -> adjustVolume(AudioManager.ADJUST_LOWER)
-                    NotifCommands.SLEEP -> setSleep(session.player, args.getInt("min", 0))
+                    NotifCommands.SLEEP -> setSleep(session.player, args.getInt("min", 0).takeIf { it > 0 }?.let { SleepPlan(it, args.getInt("fade", 1), args.getInt("floor", 0), args.getBoolean("stop", true)).sane() })
                 }
                 return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
             }
@@ -128,19 +129,22 @@ class PlaybackService : MediaSessionService() {
     private var sleepJob: Job? = null
     private var sleepNormal: Float? = null // the volume before the fade began
 
-    /** Starts (minutes > 0) or cancels the sleep timer: every second the volume follows the fade, at the end playback pauses and the volume is restored. */
-    private fun setSleep(p: Player, minutes: Int) {
+    /** Starts (minutes > 0) or cancels the bedtime timer: every half second the volume follows the smooth fade; at the end playback stops (volume restored) or keeps playing quietly. */
+    private fun setSleep(p: Player, plan: SleepPlan?) {
         sleepJob?.cancel()
-        sleepNormal?.let { p.volume = it }; sleepNormal = null // a fade in progress is undone first
-        if (minutes <= 0) return
-        val end = SleepTimer.endAt(System.currentTimeMillis(), minutes)
+        sleepNormal?.let { p.volume = it }; sleepNormal = null // an unfinished fade is undone first
+        if (plan == null) return
+        val start = System.currentTimeMillis(); val base = p.volume
         sleepJob = scope.launch {
             while (true) {
                 val now = System.currentTimeMillis()
-                if (!SleepTimer.active(now, end)) { p.pause(); sleepNormal?.let { p.volume = it }; sleepNormal = null; break }
-                val f = SleepTimer.volumeFactor(now, end)
-                if (f < 1f) { if (sleepNormal == null) sleepNormal = p.volume; p.volume = sleepNormal!! * f }
-                delay(1000)
+                val g = SleepTimer.gain(now, start, plan)
+                if (g < 1f) { if (sleepNormal == null) sleepNormal = base; p.volume = base * g }
+                if (SleepTimer.finished(now, start, plan)) {
+                    if (plan.stopAtEnd) { p.pause(); p.volume = base; sleepNormal = null }
+                    break
+                }
+                delay(500)
             }
         }
     }

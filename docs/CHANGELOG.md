@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.0
+- Bedtime fade (replaces the one-tap timer): choose how long until the music ends (15-120 min), how slowly the volume falls (1 minute up to the whole time), how low it goes (silence, 10/25/50 percent) and what happens at the end (stop, or keep playing quietly). The fall is smooth (eases in and out), runs inside the service so it works with the screen off, and the last choice is remembered.
+- Quick volume buttons on the player: Mute / Unmute (remembers the old level) and 25 / 50 / 100 percent.
+- Calls and other apps: the player already asks Android for audio focus, so a phone call (and alarms, navigation voice) pauses songs and radio and playback resumes by itself when it ends; if another music app takes over for good, it stays paused. Unplugging headphones also pauses. Documented and covered by the service settings; only a real phone can prove it.
+
 ## 0.14.0
 - Smart search (Playlists -> Smart search): pick a ready-made subject (holidays, events, styles, moods, a few artists) or type your own. It runs several YouTube searches at once, removes mixes/compilations and duplicates, and orders by popularity (views; YouTube shows no star ratings any more, so views are the honest measure, plus a bonus for songs several searches found). Tick songs, search inside the results, or search again deeper, then make a playlist from all or only the ticked ones, or add them to an existing playlist.
 - Playlist wizard: subject, artist/band, audience (kids/teens/adults/seniors), language, mood, era and how many songs, then the same review list.

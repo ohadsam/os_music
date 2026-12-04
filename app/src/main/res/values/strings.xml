@@ -391,8 +391,8 @@
     <string name="crumb_storage">Storage</string>
     <string name="ga_storage">Storage and saved songs</string>
     <string name="ga_storage_kw">storage saved songs offline cleanup space download archive אחסון שמורים אופליין ניקוי מקום הורדה ארכיון</string>
-    <string name="sleep_off">Sleep timer: off (tap to choose)</string>
-    <string name="sleep_on">Sleep timer: stops in %1$d min (tap to change)</string>
+    <string name="sleep_off">Bedtime: fade out and stop (tap to set)</string>
+    <string name="sleep_on">Bedtime: ends in %1$d min (tap to change)</string>
 
     <!-- Smart search and wizard -->
     <string name="smart_title">Smart search</string>
@@ -429,4 +429,24 @@
     <string name="pl_inner_search">Search inside this playlist</string>
     <string name="pl_drag">Hold and drag to move</string>
     <string name="smart_add_to">Add to a playlist...</string>
+
+    <!-- Bedtime fade and quick volume -->
+    <string name="bed_title">Bedtime fade</string>
+    <string name="bed_total">The music ends after</string>
+    <string name="bed_fade">The volume goes down over</string>
+    <string name="bed_whole">The whole time</string>
+    <string name="bed_floor">Down to</string>
+    <string name="bed_silence">Silence</string>
+    <string name="bed_percent">%1$d%%</string>
+    <string name="bed_min">%1$d min</string>
+    <string name="bed_end">At the end</string>
+    <string name="bed_end_stop">Stop the music</string>
+    <string name="bed_end_keep">Keep playing quietly</string>
+    <string name="bed_sum_stop">The volume eases down over %1$d min to %2$s, and the music stops after %3$d min.</string>
+    <string name="bed_sum_keep">The volume eases down over %1$d min to %2$s and stays there (the timer is %3$d min).</string>
+    <string name="bed_start">Start</string>
+    <string name="bed_cancel">Cancel timer</string>
+    <string name="bed_close">Close</string>
+    <string name="mute">Mute</string>
+    <string name="unmute">Unmute</string>
 </resources>
