@@ -204,5 +204,12 @@ class ScreenshotsTest {
     @Test fun storage() = shoot("storage", stress = true) { StorageScreen(savedLib(), 1_767_000_000_000L + 100 * Cleanup.DAY, emptyMap(), StorageActions()) }
     @Test fun storageEmpty() = shoot("storage-empty") { StorageScreen(Library(), 0L, emptyMap(), StorageActions()) }
     @Test fun smartSearch() = shoot("smart", stress = true) { com.ohadsam.osmusic.ui.SmartScreen(store.lang == "he", false, { _, _ -> }, emptyList(), { _, _ -> }, { _, _ -> }, {}, {}) }
+    @Test fun schedule() = shoot("schedule", stress = true) {
+        val sources = listOf(com.ohadsam.osmusic.ui.ScheduleSource("radio:galgalatz", "📻 " + stations[0].name(store.lang)), com.ohadsam.osmusic.ui.ScheduleSource("mix:fav", "🔀 Favorites"))
+        com.ohadsam.osmusic.ui.ScheduleScreen(
+            listOf(com.ohadsam.osmusic.core.schedule.Schedule("a", "Wake up", 6, 45, com.ohadsam.osmusic.core.schedule.Schedule.WEEKDAYS, "radio:galgalatz", 10, 60), com.ohadsam.osmusic.core.schedule.Schedule("b", "", 22, 0, 0, "mix:fav", 0, 30, false)),
+            sources, java.util.Locale(store.lang), com.ohadsam.osmusic.ui.ScheduleActions(), now = 1_796_000_000_000L)
+    }
+
     @Test fun smartWizard() = shoot("smart-wizard", stress = true) { com.ohadsam.osmusic.ui.SmartScreen(store.lang == "he", true, { _, _ -> }, emptyList(), { _, _ -> }, { _, _ -> }, {}, {}) }
 }

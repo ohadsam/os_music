@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.ohadsam.osmusic.BuildConfig
 import com.ohadsam.osmusic.Prefs
 import com.ohadsam.osmusic.R
+import com.ohadsam.osmusic.schedule.ScheduleStore
 import com.ohadsam.osmusic.core.dance.Dancers
 import com.ohadsam.osmusic.core.log.Level
 import com.ohadsam.osmusic.core.player.ResumeSnapshot
@@ -56,7 +57,7 @@ import kotlinx.coroutines.withContext
 import com.ohadsam.osmusic.player.PlayerController
 import com.ohadsam.osmusic.update.Updater
 
-private enum class Sub { Radio, Logs, YouTube, Now, Library, Playlists, Playlist, Search, Storage, Smart }
+private enum class Sub { Radio, Logs, YouTube, Now, Library, Playlists, Playlist, Search, Storage, Smart, Schedule }
 
 /** A song from search that we already have in another form: ask which one to play. */
 private class DupAsk(val list: List<Track>, val index: Int, val have: SongEntry)
@@ -153,9 +154,10 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         Sub.YouTube -> ctx.getString(if (arg.startsWith("v:")) R.string.crumb_versions else R.string.src_youtube)
         Sub.Now -> ctx.getString(R.string.crumb_now); Sub.Library -> ctx.getString(R.string.src_library)
         Sub.Playlists -> ctx.getString(R.string.playlists_title); Sub.Playlist -> library.lib.playlist(arg)?.name ?: ctx.getString(R.string.playlists_title)
-        Sub.Search -> ctx.getString(R.string.crumb_search); Sub.Storage -> ctx.getString(R.string.crumb_storage); Sub.Smart -> ctx.getString(R.string.smart_title); Sub.Logs -> ctx.getString(R.string.crumb_logs)
+        Sub.Search -> ctx.getString(R.string.crumb_search); Sub.Storage -> ctx.getString(R.string.crumb_storage); Sub.Smart -> ctx.getString(R.string.smart_title); Sub.Schedule -> ctx.getString(R.string.sched_title); Sub.Logs -> ctx.getString(R.string.crumb_logs)
     }
     fun applyTrail() { val c = trail.current; sub = c?.let { Sub.valueOf(it.screen) }; if (c != null && c.screen == Sub.Playlist.name) playlistId = c.arg }
+    var schedules by remember { mutableStateOf(ScheduleStore.load(ctx)) }
     fun open(x: Sub, arg: String = "") { trail = trail.push(Crumb(x.name, label(x, arg), arg)); sub = x; if (x == Sub.Playlist) playlistId = arg }
     fun back() { trail = trail.back(); applyTrail() }
     fun goTo(i: Int) { if (i <= 0) { trail = Trail(); sub = null } else { trail = trail.backTo(i - 1); applyTrail() } }
@@ -338,6 +340,12 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     stage = { PlayerStage(if (prefs.dancer == "auto") Dancers.forSong(ui.mediaId) else prefs.dancer, prefs.visualizer, ui.state == PlayState.PLAYING) })
                 sub == Sub.Smart -> SmartScreen(prefs.lang == "he", trail.current?.arg == "wizard", ::makeSmart, library.lib.playlists, ::addSmart,
                     { list, i -> player.playTracks(list, i); open(Sub.Now) }, { open(Sub.Smart, "wizard") }, { back() })
+                sub == Sub.Schedule -> {
+                    val sources = stations.map { ScheduleSource("radio:" + it.id, "📻 " + it.name(prefs.lang)) } +
+                        listOf(ScheduleSource("mix:all", ctx.getString(R.string.sched_mix_all)), ScheduleSource("mix:fav", ctx.getString(R.string.sched_mix_fav)), ScheduleSource("mix:top", ctx.getString(R.string.sched_mix_top))) +
+                        library.lib.playlists.map { ScheduleSource("list:" + it.id, "🎵 " + it.name) }
+                    ScheduleScreen(schedules, sources, java.util.Locale(prefs.lang), ScheduleActions(onChange = { list, removed -> schedules = list; ScheduleStore.save(ctx, list, removed) }, onBack = { back() }))
+                }
                 sub == Sub.Playlists -> PlaylistsScreen(library.lib, PlaylistsActions(onOpen = { open(Sub.Playlist, it) }, onNew = { newListDialog = true }, onSurprise = ::surprise,
                     onFromTags = { tagListDialog = true }, onFromSearches = ::fromSearches, onSmart = { open(Sub.Smart) }, onWizard = { open(Sub.Smart, "wizard") }, onBack = { back() }))
                 sub == Sub.Playlist -> {
@@ -368,7 +376,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     onResume = {
                         if (resumeStation != null) player.playStation(resumeStation)
                         else if (resume != null) player.playTracks(listOf(library.lib.song(resume.id)?.toTrack() ?: Track(resume.id, prefs.resumeTitle, prefs.resumeArtist, 0)), 0, resume.positionMs)
-                    }, onRadio = { open(Sub.Radio) }, onYouTube = { open(Sub.YouTube) }, onLibrary = { open(Sub.Library) }, onPlaylists = { open(Sub.Playlists) }, onSearch = { gQuery = ""; open(Sub.Search) })
+                    }, onRadio = { open(Sub.Radio) }, onYouTube = { open(Sub.YouTube) }, onLibrary = { open(Sub.Library) }, onPlaylists = { open(Sub.Playlists) }, onSchedule = { open(Sub.Schedule) }, onSearch = { gQuery = ""; open(Sub.Search) })
                 Tab.Settings -> SettingsScreen(prefs, updater, pending, permissions, onLanguageChange, onThemeChange, onOpenLogs = { open(Sub.Logs) }, onClearHistory = { clearHistoryAsk = true }, onOpenStorage = { open(Sub.Storage) })
                 Tab.Guide -> GuideScreen()
                 Tab.About -> AboutScreen()

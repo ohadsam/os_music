@@ -43,7 +43,7 @@
     <string name="about_problems">נתקלת בבעיה? ספר לנו כאן:</string>
     <string name="about_report">דווח על בעיה</string>
     <string name="whatsnew_title">מה חדש בגרסה %1$s</string>
-    <string name="whatsnew_body">• מעברים חלקים בין מסכים.</string>
+    <string name="whatsnew_body">• השמעות מתוזמנות: תחנה, רשימה או מיקס מתחילים לבד בשעה שבחרת, עם עלייה עדינה של הקול.</string>
     <string name="whatsnew_ok">הבנתי</string>
     <string name="guide_title">איך משתמשים ב-OS Music</string>
     <string name="guide_1_title">מתחילים</string>
@@ -459,4 +459,32 @@
     <string name="widget_lib_fav">מועדפים</string>
     <string name="widget_lib_top">הכי מושמעים</string>
     <string name="widget_lib_empty">שומרים שירים ב-OS Music והמיקסים יופיעו כאן.</string>
+    <string name="sched_title">השמעות מתוזמנות</string>
+    <string name="sched_new">תזמון חדש</string>
+    <string name="sched_edit">עריכת תזמון</string>
+    <string name="sched_empty">עוד לא תוזמן כלום. בוחרים שעה ותחנה או רשימה וזה מתחיל לבד.</string>
+    <string name="sched_name">שם (לא חובה)</string>
+    <string name="sched_time">שעה</string>
+    <string name="sched_hour">שעות</string>
+    <string name="sched_minute">דקות</string>
+    <string name="sched_days">ימים (בלי בחירה = פעם אחת)</string>
+    <string name="sched_source">מה מושמע</string>
+    <string name="sched_fade">הקול עולה במשך</string>
+    <string name="sched_stop">נעצר אחרי</string>
+    <string name="sched_none">מיד</string>
+    <string name="sched_never">ממשיך</string>
+    <string name="sched_save">שמור</string>
+    <string name="sched_delete">מחק</string>
+    <string name="sched_once">פעם אחת</string>
+    <string name="sched_every_day">כל יום</string>
+    <string name="sched_weekdays">א׳-ה׳</string>
+    <string name="sched_next">הבא: %1$s</string>
+    <string name="sched_on_cd">הפעלה או כיבוי</string>
+    <string name="sched_note">מנגן גם כשהמסך כבוי. אם הטלפון היה כבוי בזמן הזה, זה לא מנגן באיחור. צריך לאשר לאפליקציה להפעיל התראות מדויקות.</string>
+    <string name="sched_mix_all">🔀 כל הספרייה</string>
+    <string name="sched_mix_fav">🔀 מועדפים</string>
+    <string name="sched_mix_top">🔀 הכי מושמעים</string>
+    <string name="home_schedule">השמעות מתוזמנות</string>
+    <string name="guide_18_title">השמעות מתוזמנות</string>
+    <string name="guide_18_body">בבית: השמעות מתוזמנות, תזמון חדש. בוחרים שעה, ימים (בלי בחירה = פעם אחת) ומה מושמע: תחנת רדיו, רשימה או מיקס מעורבב. בוחרים אם הקול יעלה לאט משקט (נעים להתעורר) ואם זה ייעצר לבד אחרי זמן. זה מתחיל גם כשהמסך כבוי. כדאי להשאיר לאפליקציה אישור להפעיל התראות מדויקות, ובחלק מהטלפונים גם להסיר הגבלת סוללה ל-OS Music.</string>
 </resources>

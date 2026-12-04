@@ -74,3 +74,4 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 68 | Quick mute buttons | P6 | done in 0.15.0 (player: mute/unmute + 25/50/100) |
 | 69 | Incoming call detection: stop songs and radio, resume afterwards | P6 | done by audio focus (already on); proven only on a phone |
 | 70 | Library widget (folder choice, shuffle) | P5b | done in 0.16.0 (buttons chosen automatically; no settings screen) |
+| 71 | Scheduling / alarms / reminders: play a station or list at a set time, with fade | P6d | done in 0.19.0 (time, days, source, fade-in, stop-after); phone-only proof |

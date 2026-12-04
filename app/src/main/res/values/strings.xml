@@ -43,7 +43,7 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• Smooth screen transitions.</string>
+    <string name="whatsnew_body">• Scheduled plays: a station, playlist or mix starts by itself at the time you choose, with a gentle fade-in.</string>
     <string name="whatsnew_ok">Got it</string>
     <string name="guide_title">How to use OS Music</string>
     <string name="guide_1_title">Getting started</string>
@@ -459,4 +459,32 @@
     <string name="widget_lib_fav">Favorites</string>
     <string name="widget_lib_top">Most played</string>
     <string name="widget_lib_empty">Save songs in OS Music and your mixes appear here.</string>
+    <string name="sched_title">Scheduled plays</string>
+    <string name="sched_new">New schedule</string>
+    <string name="sched_edit">Edit schedule</string>
+    <string name="sched_empty">Nothing scheduled yet. Pick a time and a station or playlist and it starts by itself.</string>
+    <string name="sched_name">Name (optional)</string>
+    <string name="sched_time">Time</string>
+    <string name="sched_hour">Hour</string>
+    <string name="sched_minute">Minute</string>
+    <string name="sched_days">Days (none = just once)</string>
+    <string name="sched_source">What plays</string>
+    <string name="sched_fade">Volume rises over</string>
+    <string name="sched_stop">Stops after</string>
+    <string name="sched_none">At once</string>
+    <string name="sched_never">Keeps going</string>
+    <string name="sched_save">Save</string>
+    <string name="sched_delete">Delete</string>
+    <string name="sched_once">Once</string>
+    <string name="sched_every_day">Every day</string>
+    <string name="sched_weekdays">Sun-Thu</string>
+    <string name="sched_next">Next: %1$s</string>
+    <string name="sched_on_cd">Switch on or off</string>
+    <string name="sched_note">Plays even with the screen off. If the phone was off at that time, it does not play late. Phone must allow alarms for this app.</string>
+    <string name="sched_mix_all">🔀 Whole library</string>
+    <string name="sched_mix_fav">🔀 Favorites</string>
+    <string name="sched_mix_top">🔀 Most played</string>
+    <string name="home_schedule">Scheduled plays</string>
+    <string name="guide_18_title">Scheduled plays</string>
+    <string name="guide_18_body">Home, Scheduled plays, New schedule. Choose the time, the days (none = just once), and what plays: a radio station, a playlist, or a shuffled mix. Choose whether the volume rises slowly from silence (nice for waking up) and whether it stops by itself after a while. It starts even with the screen off. Keep the app allowed to run alarms; on some phones also remove battery limits for OS Music.</string>
 </resources>

@@ -21,7 +21,9 @@ object NotifCommands {
     const val CLOSE = "os.close"; const val VOL_UP = "os.vol_up"; const val VOL_DOWN = "os.vol_down"
     /** Sleep timer: arg "min" = minutes (0 = cancel). Sent by the app, never shown as a notification button. */
     const val SLEEP = "os.sleep"
-    val all = listOf(CLOSE, VOL_UP, VOL_DOWN, SLEEP).map { SessionCommand(it, Bundle.EMPTY) }
+    /** A scheduled play just started: args "fade" (minutes of fade-in, 0 = none) and "stop" (minutes until it stops, 0 = never). */
+    const val SCHEDULED = "os.scheduled"
+    val all = listOf(CLOSE, VOL_UP, VOL_DOWN, SLEEP, SCHEDULED).map { SessionCommand(it, Bundle.EMPTY) }
 
     /** Volume down, volume up, close (the standard play/pause and next buttons come first). */
     fun layout(ctx: Context): ImmutableList<CommandButton> {

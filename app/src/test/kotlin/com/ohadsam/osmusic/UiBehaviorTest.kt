@@ -123,6 +123,18 @@ class UiBehaviorTest {
         assertEquals(com.ohadsam.osmusic.core.sleep.SleepPlan(60, 10, 25, false), got)
     }
 
+    @Test fun scheduleDialogSavesTheChosenPlay() {
+        var saved: List<com.ohadsam.osmusic.core.schedule.Schedule> = emptyList()
+        val sources = listOf(com.ohadsam.osmusic.ui.ScheduleSource("radio:a", "Station A"), com.ohadsam.osmusic.ui.ScheduleSource("mix:fav", "Favorites mix"))
+        rule.setContent { com.ohadsam.osmusic.ui.ScheduleScreen(saved, sources, java.util.Locale.ENGLISH, com.ohadsam.osmusic.ui.ScheduleActions(onChange = { l, _ -> saved = l })) }
+        rule.onNodeWithText("New schedule", substring = true).performClick()
+        rule.onNodeWithText("Favorites mix").performScrollTo().performClick()
+        rule.onNodeWithText("5 min").performScrollTo().performClick()
+        rule.onNodeWithText("Save").performClick()
+        assertEquals(1, saved.size)
+        assertEquals("mix:fav", saved[0].source); assertEquals(5, saved[0].fadeInMin)
+    }
+
     @Test fun bedtimeCancelOnlyWhenRunning() {
         rule.setContent { com.ohadsam.osmusic.ui.BedtimeDialog(com.ohadsam.osmusic.core.sleep.SleepPlan(), false, {}, {}, {}) }
         rule.onNodeWithText("Cancel timer").assertDoesNotExist()

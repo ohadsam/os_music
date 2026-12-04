@@ -25,9 +25,12 @@ for (const f of walk('app/src').filter((f) => f.endsWith('.kt'))) { const s = re
 // 4. Manifest: only the launcher activity and the media session service are exported; no cleartext.
 const man = readFileSync('app/src/main/AndroidManifest.xml', 'utf8');
 // Exported: MainActivity, PlaybackService + the home-screen widget receivers (each must be a <receiver> that only listens for APPWIDGET_UPDATE).
-const widgetRecv = (man.match(/<receiver[^>]*android:exported="true"[\s\S]*?<\/receiver>/g) || []);
+const allExported = (man.match(/<receiver[^>]*android:exported="true"[\s\S]*?<\/receiver>/g) || []);
+const bootRecv = allExported.filter(r => /ScheduleBootReceiver/.test(r)); // the one non-widget receiver: re-arms alarms after boot / clock change, reads nothing from the intent
+for (const r of bootRecv) { const acts = (r.match(/android:name="android\.intent\.action\.[A-Z_]+"/g) || []); if (acts.some(a => !/BOOT_COMPLETED|TIME_SET|TIMEZONE_CHANGED|MY_PACKAGE_REPLACED/.test(a))) fail('AndroidManifest: ScheduleBootReceiver may only listen to boot/time/package-replaced'); }
+const widgetRecv = allExported.filter(r => !/ScheduleBootReceiver/.test(r));
 for (const r of widgetRecv) if (!/android\.appwidget\.action\.APPWIDGET_UPDATE/.test(r) || (r.match(/<action /g) || []).length !== 1) fail('AndroidManifest: an exported receiver must be a widget receiver with only APPWIDGET_UPDATE');
-if ((man.match(/android:exported="true"/g) || []).length !== 2 + widgetRecv.length) fail('AndroidManifest: only MainActivity, PlaybackService and widget receivers may be exported - review security before adding more');
+if ((man.match(/android:exported="true"/g) || []).length !== 2 + widgetRecv.length + bootRecv.length) fail('AndroidManifest: only MainActivity, PlaybackService and widget receivers may be exported - review security before adding more');
 if (/usesCleartextTraffic="true"/.test(man)) fail('AndroidManifest: cleartext traffic is not allowed');
 
 // 5. Version is one source: version.json == package.json, CHANGELOG has the entry.

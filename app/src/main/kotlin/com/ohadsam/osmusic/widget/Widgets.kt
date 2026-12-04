@@ -73,7 +73,7 @@ private val STATION = ActionParameters.Key<String>("station")
 private val CMD = ActionParameters.Key<String>("cmd")
 private val PICK = ActionParameters.Key<String>("pick")
 
-private suspend fun <T> withController(ctx: Context, block: suspend (MediaController) -> T): T? = try {
+internal suspend fun <T> withController(ctx: Context, block: suspend (MediaController) -> T): T? = try {
     val c = MediaController.Builder(ctx, SessionToken(ctx, ComponentName(ctx, PlaybackService::class.java))).buildAsync().await()
     try { block(c) } finally { c.release() }
 } catch (e: Exception) { AppLog.e("widget", "cannot reach the player: ${e.javaClass.simpleName}: ${e.message}"); null }

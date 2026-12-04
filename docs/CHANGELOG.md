@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.19.0
+- Scheduled plays (P6d): Home, "Scheduled plays". Each schedule has a time, days (none = once), what plays (a radio station, a playlist or a shuffled mix of the library, favorites or most played), a volume fade-in (at once, 1, 5, 10, 20 minutes) and an optional stop-after (30, 60, 120 minutes, with a gentle fade). It uses an exact alarm, so it plays with the screen off; alarms are set again after a reboot, a time or time-zone change and an app update. A one-time schedule switches itself off after firing. New permissions: exact alarms (`USE_EXACT_ALARM`, `SCHEDULE_EXACT_ALARM` up to Android 12L) and `RECEIVE_BOOT_COMPLETED`; one new exported receiver that only re-arms alarms (static check updated). Phone must prove: playing from a cold start with the screen off, battery-saver behaviour, the exact-alarm permission on Android 12.
+
 ## 0.18.2
 - New look, step 5: a newly opened screen fades in and rises a little (240 ms, `ScreenEnter`). Only the arriving screen animates, so the earlier worry (the old screen reading the new state) does not apply; it follows the phone's animation setting. Phone must confirm it feels smooth.
 

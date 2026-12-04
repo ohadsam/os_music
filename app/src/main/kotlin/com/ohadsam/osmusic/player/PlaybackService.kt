@@ -117,6 +117,7 @@ class PlaybackService : MediaSessionService() {
                     NotifCommands.CLOSE -> { session.player.stop(); session.player.clearMediaItems(); stopSelf() }
                     NotifCommands.VOL_UP -> adjustVolume(AudioManager.ADJUST_RAISE)
                     NotifCommands.VOL_DOWN -> adjustVolume(AudioManager.ADJUST_LOWER)
+                    NotifCommands.SCHEDULED -> startScheduled(session.player, args.getInt("fade", 0), args.getInt("stop", 0))
                     NotifCommands.SLEEP -> setSleep(session.player, args.getInt("min", 0).takeIf { it > 0 }?.let { SleepPlan(it, args.getInt("fade", 1), args.getInt("floor", 0), args.getBoolean("stop", true)).sane() })
                 }
                 return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
@@ -130,11 +131,11 @@ class PlaybackService : MediaSessionService() {
     private var sleepNormal: Float? = null // the volume before the fade began
 
     /** Starts (minutes > 0) or cancels the bedtime timer: every half second the volume follows the smooth fade; at the end playback stops (volume restored) or keeps playing quietly. */
-    private fun setSleep(p: Player, plan: SleepPlan?) {
+    private fun setSleep(p: Player, plan: SleepPlan?, baseVolume: Float? = null) {
         sleepJob?.cancel()
         sleepNormal?.let { p.volume = it }; sleepNormal = null // an unfinished fade is undone first
         if (plan == null) return
-        val start = System.currentTimeMillis(); val base = p.volume
+        val start = System.currentTimeMillis(); val base = baseVolume ?: p.volume
         sleepJob = scope.launch {
             while (true) {
                 val now = System.currentTimeMillis()
@@ -147,6 +148,26 @@ class PlaybackService : MediaSessionService() {
                 delay(500)
             }
         }
+    }
+
+    private var fadeInJob: Job? = null
+
+    /** A scheduled play: the volume rises from silence over [fadeMin] minutes (smooth ease), and after [stopMin] minutes it stops with a gentle fade. */
+    private fun startScheduled(p: Player, fadeMin: Int, stopMin: Int) {
+        fadeInJob?.cancel()
+        val base = p.volume.takeIf { it > 0.05f } ?: 1f
+        if (fadeMin > 0) {
+            val start = System.currentTimeMillis(); p.volume = 0f
+            fadeInJob = scope.launch {
+                while (true) {
+                    val g = com.ohadsam.osmusic.core.schedule.ScheduleMath.fadeInGain(System.currentTimeMillis() - start, fadeMin)
+                    p.volume = base * g
+                    if (g >= 1f) break
+                    delay(500)
+                }
+            }
+        } else p.volume = base
+        if (stopMin > 0) setSleep(p, SleepPlan(stopMin, minOf(5, stopMin), 0, true).sane(), base)
     }
 
     private fun adjustVolume(direction: Int) = getSystemService(AudioManager::class.java)?.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, AudioManager.FLAG_SHOW_UI)

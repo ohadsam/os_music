@@ -24,7 +24,7 @@ import com.ohadsam.osmusic.R
 
 /** Home: "continue where I was" (when there is something), then the three sources. Radio opens since P1; the others are still "coming soon". */
 @Composable
-fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String? = null, onResume: () -> Unit = {}, onRadio: () -> Unit = {}, onYouTube: () -> Unit = {}, onLibrary: () -> Unit = {}, onPlaylists: () -> Unit = {}, onSearch: () -> Unit = {}) {
+fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String? = null, onResume: () -> Unit = {}, onRadio: () -> Unit = {}, onYouTube: () -> Unit = {}, onLibrary: () -> Unit = {}, onPlaylists: () -> Unit = {}, onSchedule: () -> Unit = {}, onSearch: () -> Unit = {}) {
     Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Image(painterResource(R.drawable.logo_symbol), contentDescription = null, modifier = Modifier.size(60.dp).clip(RoundedCornerShape(18.dp)))
@@ -60,6 +60,7 @@ fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String?
             Tile(stringResource(R.string.src_youtube), "▶️", Color(0xFFEF4444), Color(0xFFF97316), onYouTube),
             Tile(stringResource(R.string.src_library), "🎵", Color(0xFF0891B2), Color(0xFF3B82F6), onLibrary),
             Tile(stringResource(R.string.playlists_title), "🗂️", Color(0xFF059669), Color(0xFF0EA5E9), onPlaylists),
+            Tile(stringResource(R.string.home_schedule), "⏰", Color(0xFFDB2777), Color(0xFF8B5CF6), onSchedule),
         )
         val perRow = if (c.fontScale > 1.4f || c.screenWidthDp < 340) 1 else 2
         tiles.chunked(perRow).forEach { row ->
