@@ -3,7 +3,7 @@ package com.ohadsam.osmusic.widget
 import android.graphics.drawable.Icon
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
-import com.ohadsam.osmusic.AppLog
+import com.ohadsam.osmusic.log.AppLog
 import com.ohadsam.osmusic.LocaleHelper
 import com.ohadsam.osmusic.Prefs
 import com.ohadsam.osmusic.R
