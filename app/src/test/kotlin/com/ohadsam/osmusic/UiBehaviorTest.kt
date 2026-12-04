@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.ohadsam.osmusic.core.playlist.Selection
 import com.ohadsam.osmusic.core.search.SearchEntry
@@ -86,9 +87,9 @@ class UiBehaviorTest {
         var del = ""; var arch = ""; var all = ""
         rule.setContent { StorageScreen(l, 100 * Cleanup.DAY, emptyMap(), StorageActions(onDeleteFile = { del = it }, onArchive = { arch = it }, onDeleteAll = { all = it })) }
         rule.onNodeWithText("Never played", substring = true).assertExists()
-        rule.onNodeWithText("Delete the file only").performClick(); assertEquals("aaaaaaaaaaa", del)
-        rule.onNodeWithText("Move to the archive").performClick(); assertEquals("aaaaaaaaaaa", arch)
-        rule.onNodeWithText("Delete everything").performClick()
+        rule.onNodeWithText("Delete the file only").performScrollTo().performClick(); assertEquals("aaaaaaaaaaa", del)
+        rule.onNodeWithText("Move to the archive").performScrollTo().performClick(); assertEquals("aaaaaaaaaaa", arch)
+        rule.onNodeWithText("Delete everything").performScrollTo().performClick()
         assertEquals("", all)
         rule.onNodeWithText("Delete the song completely", substring = true).assertExists()
     }
