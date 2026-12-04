@@ -69,3 +69,7 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 63 | Search within a search, and suggestions for common smart searches (also artist/band) | P6b | done in 0.14.0 (filter + search again deeper; topic chips + artist chips) |
 | 64 | Smart wizard with parameters (age, subject, artists...) that builds a playlist | P6b | done in 0.14.0 |
 | 65 | In those playlists: remove, add, reorder by drag and buttons, inner search | P6b | done in 0.14.0 (remove/up-down existed; added drag handle, inner search, add-to-playlist from results) |
+| 66 | Bedtime: smooth gradual volume fall to help falling asleep, optional full shut-off | P6 | done in 0.15.0 |
+| 67 | Control how long the fade takes and the minimum level (down to silence) | P6 | done in 0.15.0 (fade length, floor 0/10/25/50, stop or keep quiet) |
+| 68 | Quick mute buttons | P6 | done in 0.15.0 (player: mute/unmute + 25/50/100) |
+| 69 | Incoming call detection: stop songs and radio, resume afterwards | P6 | done by audio focus (already on); proven only on a phone |

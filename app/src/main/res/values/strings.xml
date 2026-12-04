@@ -43,7 +43,7 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• Smart search and a playlist wizard: pick a subject (Hanukkah, birthday, army bands...), get the most popular songs and make a playlist from all or the ticked ones. Playlists also got inner search and drag to reorder.</string>
+    <string name="whatsnew_body">• Bedtime fade: the volume eases down slowly to silence (you choose how long and how low), then the music stops. Quick mute buttons on the player. Calls pause the music and it resumes after.</string>
     <string name="whatsnew_ok">Got it</string>
     <string name="guide_title">How to use OS Music</string>
     <string name="guide_1_title">Getting started</string>

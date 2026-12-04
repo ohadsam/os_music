@@ -43,7 +43,7 @@
     <string name="about_problems">נתקלת בבעיה? ספר לנו כאן:</string>
     <string name="about_report">דווח על בעיה</string>
     <string name="whatsnew_title">מה חדש בגרסה %1$s</string>
-    <string name="whatsnew_body">• חיפוש חכם ואשף פלייליסט: בחרו נושא (חנוכה, יום הולדת, להקות צבאיות...), קבלו את השירים הפופולריים ביותר ובנו פלייליסט מהכל או מהמסומנים. בפלייליסט נוספו חיפוש פנימי וגרירה לשינוי סדר.</string>
+    <string name="whatsnew_body">• הנמכה לפני שינה: הקול יורד לאט ובצורה חלקה עד שקט (אתם בוחרים כמה זמן וכמה נמוך) ואז המוזיקה נעצרת. כפתורי השתקה מהירים בנגן. שיחה עוצרת את המוזיקה והיא ממשיכה אחריה.</string>
     <string name="whatsnew_ok">הבנתי</string>
     <string name="guide_title">איך משתמשים ב-OS Music</string>
     <string name="guide_1_title">מתחילים</string>

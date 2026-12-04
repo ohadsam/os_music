@@ -17,8 +17,8 @@
 15. **Search and the song menu** - Songs from YouTube: each result has a picture, length, upload date, views; sort and narrow the results; three dots = queue, save (to a folder), tags/speed/volume/rename, share, open on YouTube. Each library song remembers its own speed and volume.
 16. **Playlists, selecting, search tools** - Playlists on Home (make, shuffle, Surprise me, from tags or searches); press and hold songs to select several; the magnifier on Home searches everything; search checks the library first and offers other versions; the trail at the top goes back.
 
-## Sleep timer
-On the player screen tap the "Sleep timer" button to cycle: off, 15, 30, 45, 60, 90 minutes. The music fades out during the last 30 seconds and then pauses. It keeps working with the screen off.
+## Bedtime fade and quick volume
+On the player tap the moon button: choose when the music ends, how slowly the volume goes down (up to the whole time), how low (silence or a quiet level) and whether it stops or keeps playing quietly. It works with the screen off. Below the volume slider: Mute/Unmute and 25/50/100 percent. A phone call pauses songs and radio and they resume by themselves after it.
 
 ## Smart search and the playlist wizard
 Playlists -> Smart search: tap a subject (a holiday, an event, a style, an artist) or type your own. The app searches in a few ways and shows the most popular songs first (popularity = YouTube views; YouTube has no star ratings any more). Tick the songs you want, search inside the results, then make a playlist from all or from the ticked ones, or add them to a playlist you already have. The wizard asks for subject, artist, who it is for, language, mood, era and how many songs. In a playlist, use the search box, and in reorder mode hold the handle to drag a song.
