@@ -43,7 +43,7 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• Driving mode with huge buttons, tag lessons per artist, remove tag in bulk, and a space limit for saved songs.</string>
+    <string name="whatsnew_body">• Show the video of a YouTube song (off by default), and a Play / pause tile for the notification shade.</string>
     <string name="whatsnew_ok">Got it</string>
     <string name="guide_title">How to use OS Music</string>
     <string name="guide_1_title">Getting started</string>
@@ -514,4 +514,12 @@
     <string name="budget_none">No limit</string>
     <string name="budget_used">Using %1$s of %2$s</string>
     <string name="budget_over">Over the limit: %1$s of %2$s. See the suggestions below.</string>
+    <string name="video_show">Show video</string>
+    <string name="video_hide">Hide video</string>
+    <string name="video_bigger">Bigger picture</string>
+    <string name="video_smaller">Smaller picture</string>
+    <string name="video_note">The picture uses more data (up to 480p). Hide it to go back to audio only. If YouTube has no video for this song, only the sound plays.</string>
+    <string name="guide_21_title">Video</string>
+    <string name="guide_21_body">On the player of a YouTube song press Show video: the picture appears under the controls, and you can make it bigger. It is off by default because it uses more data; hiding it returns to audio only. When you leave the player, the picture stops by itself.</string>
+    <string name="tile_label">Play / pause</string>
 </resources>

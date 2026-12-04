@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.22.0
+- Video (P7): on the player of a YouTube song, "Show video" opens a picture (up to 480p, with sound) under the controls, with "Bigger picture". Off by default because it uses more data; hiding it, or leaving the player, returns to audio only. If YouTube has no muxed video for a song, only the sound plays.
+- Quick Settings tile (P7): "Play / pause" in the notification shade, showing the current song.
+
 ## 0.21.0
 - Driving mode (P7): the player's "Driving mode" button opens a screen with only the song name, three huge round buttons (previous, play/pause, next) and Quieter / Louder; the screen stays on, the mini player and the bottom bar are hidden. Layout only: the owner decides when it is safe to touch the phone.
 - Learning from tag corrections (P7): when you remove the same automatic tag from at least two songs of an artist, that tag is no longer suggested for that artist's new songs; when you add the same tag by hand to at least two of their songs, it is suggested for their new ones (shown with the automatic mark, removable). Per artist, only from your own corrections (`Library.lessonsFor`).

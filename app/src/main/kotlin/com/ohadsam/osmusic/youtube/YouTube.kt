@@ -78,6 +78,22 @@ object YouTube {
         return remember(id, info)
     }
 
+    private val videos = ConcurrentHashMap<String, Cached>()
+
+    /** A playable progressive video that already contains sound, at most 480p (to spare data), or null when YouTube offers none (then the song plays as audio). */
+    fun videoUrl(id: String): String? {
+        val now = System.currentTimeMillis()
+        videos[id]?.takeIf { now - it.at < URL_TTL_MS }?.let { return it.url }
+        init()
+        val info = StreamInfo.getInfo(ServiceList.YouTube, YouTubeLink.watchUrl(id))
+        remember(id, info) // keeps the audio link warm too
+        val pick = info.videoStreams.filter { !it.isVideoOnly && it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP && it.content.isNotEmpty() && it.height in 1..480 }.maxByOrNull { it.height }
+        if (pick == null) { AppLog.i("youtube", "no muxed video for $id"); return null }
+        videos[id] = Cached(pick.content, System.currentTimeMillis())
+        AppLog.d("youtube", "video $id: ${pick.height}p")
+        return pick.content
+    }
+
     private fun remember(id: String, info: StreamInfo): String {
         // Progressive audio only (a single file ExoPlayer can stream); prefer m4a, the best bitrate up to 160 kbit/s to spare data.
         val ok = info.audioStreams.filter { it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP && it.content.isNotEmpty() }

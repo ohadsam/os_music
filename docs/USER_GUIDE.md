@@ -25,3 +25,6 @@ On the player tap the moon button: choose when the music ends, how slowly the vo
 
 ## Smart search and the playlist wizard
 Playlists -> Smart search: tap a subject (a holiday, an event, a style, an artist) or type your own. The app searches in a few ways and shows the most popular songs first (popularity = YouTube views; YouTube has no star ratings any more). Tick the songs you want, search inside the results, then make a playlist from all or from the ticked ones, or add them to a playlist you already have. The wizard asks for subject, artist, who it is for, language, mood, era and how many songs. In a playlist, use the search box, and in reorder mode hold the handle to drag a song.
+
+## Video and the Quick Settings tile
+On the player of a YouTube song press Show video: the picture appears under the controls (Bigger picture makes it larger). It is off by default because it uses more data; hide it to return to audio only. Add the "Play / pause" tile from the notification shade edit screen to start or stop music from anywhere.

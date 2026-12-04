@@ -141,6 +141,9 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
         sleepEndAt = 0L
         controller?.sendCustomCommand(SessionCommand(NotifCommands.SLEEP, Bundle.EMPTY), Bundle().apply { putInt("min", 0) })
     }
+    /** Turns the picture of the current YouTube song on or off (off = audio only again). */
+    fun setVideo(on: Boolean) { controller?.sendCustomCommand(SessionCommand(NotifCommands.VIDEO, Bundle.EMPTY), Bundle().apply { putBoolean("on", on) }) }
+    fun setVideoSurface(v: android.view.SurfaceView?) { val c = controller ?: return; if (v != null) c.setVideoSurfaceView(v) else c.clearVideoSurface() }
     fun cycleSpeed() { controller?.let { val s = PlaybackRules.nextSpeed(it.playbackParameters.speed); it.playbackParameters = PlaybackParameters(PlaybackRules.clampSpeed(s)); sync() } }
     /** Sets speed and volume now (used when a song's own settings change while it plays). */
     fun setSpeedVolume(speed: Float, vol: Float) { controller?.let { it.playbackParameters = PlaybackParameters(PlaybackRules.clampSpeed(speed)); it.volume = vol.coerceIn(0f, 1f); sync() } }

@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -36,7 +37,7 @@ class PlayerActions(
     val toggle: () -> Unit = {}, val next: () -> Unit = {}, val previous: () -> Unit = {}, val back10: () -> Unit = {}, val forward30: () -> Unit = {},
     val seekTo: (Long) -> Unit = {}, val speed: () -> Unit = {}, val shuffle: () -> Unit = {}, val repeat: () -> Unit = {}, val volume: (Float) -> Unit = {},
     val openYt: () -> Unit = {}, val share: () -> Unit = {}, val stop: () -> Unit = {}, val save: () -> Unit = {}, val volumeDone: () -> Unit = {},
-    val sleepStart: (SleepPlan) -> Unit = {}, val sleepCancel: () -> Unit = {}, val driving: () -> Unit = {},
+    val sleepStart: (SleepPlan) -> Unit = {}, val sleepCancel: () -> Unit = {}, val driving: () -> Unit = {}, val video: (Boolean) -> Unit = {}, val videoSurface: (android.view.SurfaceView?) -> Unit = {},
 )
 
 /** The full player. Songs get seek/skip/speed/shuffle/repeat; radio shows the essentials only. */
@@ -87,6 +88,7 @@ fun NowPlayingScreen(
             }
         }
         }
+        if (player.isYouTube) VideoSection(actions)
         if (player.isSong) OutlinedBtn(stringResource(R.string.speed_label, "%.2f".format(player.speed).trimEnd('0').trimEnd('.')), actions.speed, Modifier.fillMaxWidth())
         OutlinedBtn("🚗 " + stringResource(R.string.drive_title), actions.driving, Modifier.fillMaxWidth())
         val left = SleepTimer.minutesLeft(System.currentTimeMillis(), sleepEndAt)
@@ -129,5 +131,22 @@ private fun BigGlyph(text: String, description: String, onClick: () -> Unit) {
     Box(Modifier.size(76.dp).shadow(12.dp, CircleShape, ambientColor = BrandViolet, spotColor = BrandViolet).clip(CircleShape).background(BrandBrush)
         .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).semantics { contentDescription = description }, contentAlignment = Alignment.Center) {
         Text(text, style = MaterialTheme.typography.headlineSmall, color = Color.White)
+    }
+}
+
+/** "Show video": off by default; on shows the picture in a 16:9 box that can be made bigger. Off again returns to audio only (saves data). */
+@Composable
+private fun VideoSection(actions: PlayerActions) {
+    var on by rememberSaveable { mutableStateOf(false) }
+    var big by rememberSaveable { mutableStateOf(false) }
+    DisposableEffect(on) { if (on) actions.video(true); onDispose { if (on) actions.video(false) } }
+    OutlinedBtn("🎬 " + stringResource(if (on) R.string.video_hide else R.string.video_show), { on = !on }, Modifier.fillMaxWidth())
+    if (on) {
+        androidx.compose.ui.viewinterop.AndroidView(
+            factory = { android.view.SurfaceView(it) }, modifier = Modifier.fillMaxWidth().aspectRatio(if (big) 1f else 16f / 9f).clip(RoundedCornerShape(20.dp)),
+            update = { actions.videoSurface(it) }, onRelease = { actions.videoSurface(null) },
+        )
+        OutlinedBtn(stringResource(if (big) R.string.video_smaller else R.string.video_bigger), { big = !big }, Modifier.fillMaxWidth())
+        Text(stringResource(R.string.video_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

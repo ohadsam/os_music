@@ -81,7 +81,7 @@ class PlaybackService : MediaSessionService() {
             val host = spec.uri.host.orEmpty()
             val id = spec.uri.getQueryParameter("v")
             if ((host == "www.youtube.com" || host == "youtube.com") && id != null) {
-                try { spec.withUri(Uri.parse(YouTube.audioUrl(id))) }
+                try { spec.withUri(Uri.parse((if (videoWanted) YouTube.videoUrl(id) else null) ?: YouTube.audioUrl(id))) }
                 catch (e: Exception) {
                     AppLog.e("youtube", "cannot resolve $id: ${e.javaClass.simpleName}: ${e.message}")
                     throw IOException(if (YouTube.isBlocked(e)) "yt_blocked" else "youtube resolve failed", e)
@@ -100,6 +100,7 @@ class PlaybackService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true).build() // audio app: no picture unless the person asks
         player.addListener(object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) = AppLog.e("player", "error ${error.errorCodeName}: ${error.message}")
             override fun onIsPlayingChanged(isPlaying: Boolean) = AppLog.d("player", if (isPlaying) "playing" else "not playing")
@@ -117,6 +118,7 @@ class PlaybackService : MediaSessionService() {
                     NotifCommands.CLOSE -> { session.player.stop(); session.player.clearMediaItems(); stopSelf() }
                     NotifCommands.VOL_UP -> adjustVolume(AudioManager.ADJUST_RAISE)
                     NotifCommands.VOL_DOWN -> adjustVolume(AudioManager.ADJUST_LOWER)
+                    NotifCommands.VIDEO -> setVideo(session.player, args.getBoolean("on", false))
                     NotifCommands.SCHEDULED -> startScheduled(session.player, args.getInt("fade", 0), args.getInt("stop", 0))
                     NotifCommands.SLEEP -> setSleep(session.player, args.getInt("min", 0).takeIf { it > 0 }?.let { SleepPlan(it, args.getInt("fade", 1), args.getInt("floor", 0), args.getBoolean("stop", true)).sane() })
                 }
@@ -148,6 +150,17 @@ class PlaybackService : MediaSessionService() {
                 delay(500)
             }
         }
+    }
+
+    @Volatile private var videoWanted = false
+
+    /** Video on/off: the song is loaded again from the same place, as a muxed video (on) or audio only (off); the picture is only decoded while on. */
+    private fun setVideo(p: Player, on: Boolean) {
+        if (on == videoWanted) return
+        videoWanted = on
+        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, !on).build()
+        val item = p.currentMediaItem ?: return
+        if (item.mediaId.startsWith("yt:")) { val i = p.currentMediaItemIndex; val pos = p.currentPosition; val was = p.playWhenReady; p.replaceMediaItem(i, item); p.seekTo(i, pos); p.playWhenReady = was }
     }
 
     private var fadeInJob: Job? = null

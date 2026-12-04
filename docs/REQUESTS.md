@@ -28,14 +28,14 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 22 | Token-efficient, modular, planned in parts | all | rule |
 | 23 | Play with screen off; optional keep-screen-on | P1 | todo |
 | 24 | Button to open the song on YouTube | P2 | todo |
-| 25 | Embedded video view, off by default, expandable | P7 | todo |
+| 25 | Embedded video view, off by default, expandable | P7 | done 0.22.0 (phone check pending) |
 | 26 | Release checklist adapted like other repos (incl. store step) | P0 | done (draft: `release-checklist.SKILL.md`) |
 | 27 | Sleep timer | P6 | proposed |
 | 28 | Backup/restore library to JSON | P7 | proposed |
 | 29 | Driving mode (huge buttons) | P7 | proposed |
 | 30 | Share song / receive YouTube share | P2 | proposed |
 | 31 | "What takes space" cleanup screen | P3 | proposed |
-| 32 | Quick Settings tile | P7 | proposed |
+| 32 | Quick Settings tile | P7 | done 0.22.0 (phone check pending) |
 | 33 | Automatic tagging of YouTube songs (events, birthdays, holidays, kids, adults...) usable in search | P3 | todo (rule-based on device, PLAN 3.10) |
 | 34 | Smart automatic name suggestions, Hebrew and English | P3 | todo |
 | 35 | App in Hebrew (default) and English | all | rule |

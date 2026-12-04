@@ -23,7 +23,9 @@ object NotifCommands {
     const val SLEEP = "os.sleep"
     /** A scheduled play just started: args "fade" (minutes of fade-in, 0 = none) and "stop" (minutes until it stops, 0 = never). */
     const val SCHEDULED = "os.scheduled"
-    val all = listOf(CLOSE, VOL_UP, VOL_DOWN, SLEEP, SCHEDULED).map { SessionCommand(it, Bundle.EMPTY) }
+    /** Video on or off for the current YouTube song: arg "on". */
+    const val VIDEO = "os.video"
+    val all = listOf(CLOSE, VOL_UP, VOL_DOWN, SLEEP, SCHEDULED, VIDEO).map { SessionCommand(it, Bundle.EMPTY) }
 
     /** Volume down, volume up, close (the standard play/pause and next buttons come first). */
     fun layout(ctx: Context): ImmutableList<CommandButton> {
