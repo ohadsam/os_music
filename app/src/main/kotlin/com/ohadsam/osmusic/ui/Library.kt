@@ -60,11 +60,11 @@ fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideo
                 Text(stringResource(R.string.src_library), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = actions.onTags, Modifier.weight(1f).heightIn(min = 48.dp)) { Text(stringResource(R.string.tags_manage)) }
-                TextButton(onClick = actions.onFolders, Modifier.weight(1f).heightIn(min = 48.dp)) { Text(stringResource(R.string.folders_manage)) }
+                OutlinedBtn("🏷 " + stringResource(R.string.tags_manage), actions.onTags, Modifier.weight(1f))
+                OutlinedBtn("📁 " + stringResource(R.string.folders_manage), actions.onFolders, Modifier.weight(1f))
             }
         }
-        OutlinedTextField(filter.query, { actions.onFilter(filter.copy(query = it)) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.lib_search)) })
+        OutlinedTextField(filter.query, { actions.onFilter(filter.copy(query = it)) }, Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(28.dp), leadingIcon = { Text("🔍") }, label = { Text(stringResource(R.string.lib_search)) })
         OutlinedBtn(stringResource(R.string.lib_add_files), actions.onImport, Modifier.fillMaxWidth())
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(SMART) { (v, label) -> FilterChip(selected = filter.viewKey == viewKey(v), onClick = { actions.onFilter(filter.copy(viewKey = viewKey(v))) }, label = { Text(stringResource(label)) }) }

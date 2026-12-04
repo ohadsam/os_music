@@ -41,3 +41,6 @@ Motion: calm by default, beat-reactive only while playing; every loop >= 800 ms;
 - Reference apps for the feel: Find My Car (dark gradient, glowing pill button) and StepUp (big numbers, rounded outlined cards, characters).
 - `accentOf(key)` gives one of six gradient pairs, stable per key: playlist covers and the player card tint.
 - Rows: `rowColors` / `rowBorder` (translucent card, 24 dp). Secondary buttons: soft tonal pill (`OutlinedBtn` keeps its name but is no longer outlined).
+
+- Chips: `FilterChip` in `ui/Common.kt` shadows the stock one - soft pill, chosen = brand gradient with white text.
+- Home tiles: gradient + giant faint corner symbol + frosted badge + glow + press-in scale.

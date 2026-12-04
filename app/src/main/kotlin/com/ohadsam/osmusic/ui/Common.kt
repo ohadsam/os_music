@@ -15,6 +15,8 @@ import androidx.compose.ui.text.style.TextAlign
 import com.ohadsam.osmusic.R
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
@@ -144,5 +146,21 @@ fun ScreenEnter(key: Any, content: @Composable () -> Unit) {
         androidx.compose.runtime.LaunchedEffect(Unit) { t.animateTo(1f, androidx.compose.animation.core.tween(240, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
         val rise = androidx.compose.ui.platform.LocalDensity.current.run { 20.dp.toPx() }
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = t.value; translationY = (1f - t.value) * rise }) { content() }
+    }
+}
+
+/** The app's chip: a soft pill; the chosen one is filled with the brand gradient (replaces the stock outlined chip everywhere in this package). */
+@Composable
+fun FilterChip(selected: Boolean, onClick: () -> Unit, label: @Composable () -> Unit, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(24.dp)
+    Box(
+        modifier.heightIn(min = 40.dp).clip(shape)
+            .then(if (selected) Modifier.background(BrandBrush) else Modifier.background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)))
+            .selectable(selected = selected, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).padding(horizontal = 16.dp),
+        contentAlignment = androidx.compose.ui.Alignment.Center,
+    ) {
+        CompositionLocalProvider(LocalContentColor provides if (selected) Color.White else MaterialTheme.colorScheme.onSurface) {
+            ProvideTextStyle(MaterialTheme.typography.labelLarge.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)) { label() }
+        }
     }
 }

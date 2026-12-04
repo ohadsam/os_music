@@ -1,6 +1,12 @@
 package com.ohadsam.osmusic.ui
 
 import androidx.compose.foundation.Image
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
@@ -73,15 +79,23 @@ fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String?
 
 private class Tile(val name: String, val glyph: String, val from: Color, val to: Color, val onClick: () -> Unit)
 
-/** A big coloured tile: a gradient, a large symbol and the name. */
+/** A big coloured tile: a gradient, a giant faint symbol bleeding off the corner, a frosted badge with the symbol, the name; it presses in a little when touched. */
 @Composable
 private fun SourceTile(t: Tile, modifier: Modifier) {
-    Column(
-        modifier.heightIn(min = 170.dp).clip(RoundedCornerShape(28.dp)).background(Brush.linearGradient(listOf(t.from, t.to)))
-            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = t.onClick).padding(18.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
+    val press = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val down by press.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (down) 0.96f else 1f, label = "tile")
+    val shape = RoundedCornerShape(28.dp)
+    Box(
+        modifier.heightIn(min = 170.dp).graphicsLayer { scaleX = scale; scaleY = scale }.shadow(8.dp, shape, ambientColor = t.to, spotColor = t.from).clip(shape)
+            .background(Brush.linearGradient(listOf(t.from, t.to)))
+            .clickable(interactionSource = press, indication = null, role = androidx.compose.ui.semantics.Role.Button, onClick = t.onClick),
     ) {
-        Text(t.glyph, fontSize = 38.sp)
-        Text(t.name, style = MaterialTheme.typography.titleLarge, color = Color.White)
+        Text(t.glyph, fontSize = 120.sp, modifier = Modifier.align(androidx.compose.ui.Alignment.BottomStart).offset(x = (-22).dp, y = 30.dp).graphicsLayer { alpha = 0.16f; rotationZ = -14f })
+        Box(Modifier.align(androidx.compose.ui.Alignment.TopEnd).offset(x = 26.dp, y = (-26).dp).size(90.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.10f)))
+        Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Box(Modifier.size(58.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.22f)), contentAlignment = androidx.compose.ui.Alignment.Center) { Text(t.glyph, fontSize = 30.sp) }
+            Text(t.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Color.White)
+        }
     }
 }
