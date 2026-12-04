@@ -19,7 +19,9 @@ import com.ohadsam.osmusic.core.player.NotifRules
 /** Session commands behind the notification's extra buttons. */
 object NotifCommands {
     const val CLOSE = "os.close"; const val VOL_UP = "os.vol_up"; const val VOL_DOWN = "os.vol_down"
-    val all = listOf(CLOSE, VOL_UP, VOL_DOWN).map { SessionCommand(it, Bundle.EMPTY) }
+    /** Sleep timer: arg "min" = minutes (0 = cancel). Sent by the app, never shown as a notification button. */
+    const val SLEEP = "os.sleep"
+    val all = listOf(CLOSE, VOL_UP, VOL_DOWN, SLEEP).map { SessionCommand(it, Bundle.EMPTY) }
 
     /** Volume down, volume up, close (the standard play/pause and next buttons come first). */
     fun layout(ctx: Context): ImmutableList<CommandButton> {

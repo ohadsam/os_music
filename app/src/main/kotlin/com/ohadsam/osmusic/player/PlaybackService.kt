@@ -28,6 +28,7 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.ohadsam.osmusic.Prefs
 import com.ohadsam.osmusic.R
+import com.ohadsam.osmusic.core.sleep.SleepTimer
 import com.ohadsam.osmusic.core.widget.WidgetSnapshot
 import com.ohadsam.osmusic.widget.updatePlayerWidget
 import com.ohadsam.osmusic.widget.updateWidgets
@@ -115,6 +116,7 @@ class PlaybackService : MediaSessionService() {
                     NotifCommands.CLOSE -> { session.player.stop(); session.player.clearMediaItems(); stopSelf() }
                     NotifCommands.VOL_UP -> adjustVolume(AudioManager.ADJUST_RAISE)
                     NotifCommands.VOL_DOWN -> adjustVolume(AudioManager.ADJUST_LOWER)
+                    NotifCommands.SLEEP -> setSleep(session.player, args.getInt("min", 0))
                 }
                 return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
             }
@@ -123,6 +125,26 @@ class PlaybackService : MediaSessionService() {
     }
 
     /** The phone's music volume (also shows the system volume panel), the same one the hardware keys change. */
+    private var sleepJob: Job? = null
+    private var sleepNormal: Float? = null // the volume before the fade began
+
+    /** Starts (minutes > 0) or cancels the sleep timer: every second the volume follows the fade, at the end playback pauses and the volume is restored. */
+    private fun setSleep(p: Player, minutes: Int) {
+        sleepJob?.cancel()
+        sleepNormal?.let { p.volume = it }; sleepNormal = null // a fade in progress is undone first
+        if (minutes <= 0) return
+        val end = SleepTimer.endAt(System.currentTimeMillis(), minutes)
+        sleepJob = scope.launch {
+            while (true) {
+                val now = System.currentTimeMillis()
+                if (!SleepTimer.active(now, end)) { p.pause(); sleepNormal?.let { p.volume = it }; sleepNormal = null; break }
+                val f = SleepTimer.volumeFactor(now, end)
+                if (f < 1f) { if (sleepNormal == null) sleepNormal = p.volume; p.volume = sleepNormal!! * f }
+                delay(1000)
+            }
+        }
+    }
+
     private fun adjustVolume(direction: Int) = getSystemService(AudioManager::class.java)?.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, AudioManager.FLAG_SHOW_UI)
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session

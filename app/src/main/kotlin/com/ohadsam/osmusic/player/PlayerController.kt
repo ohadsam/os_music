@@ -16,7 +16,10 @@ import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
 import com.ohadsam.osmusic.Prefs
 import com.ohadsam.osmusic.R
+import android.os.Bundle
+import androidx.media3.session.SessionCommand
 import com.ohadsam.osmusic.core.player.ResumeSnapshot
+import com.ohadsam.osmusic.core.sleep.SleepTimer
 import com.ohadsam.osmusic.core.queue.PlaybackRules
 import com.ohadsam.osmusic.core.radio.RadioStation
 import com.ohadsam.osmusic.core.youtube.Track
@@ -124,6 +127,14 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
     fun previous() { controller?.seekToPreviousMediaItem() }
     fun seekBy(deltaMs: Long) = controller?.let { it.seekTo(PlaybackRules.seekBy(it.currentPosition, deltaMs, it.duration.coerceAtLeast(0))) }
     fun seekTo(ms: Long) { controller?.seekTo(ms.coerceAtLeast(0)) }
+    /** Minutes the sleep timer was set to and when it ends (0 = off). The service does the work, so it keeps running with the app closed. */
+    var sleepEndAt by mutableStateOf(0L)
+        private set
+    fun cycleSleep() {
+        val min = SleepTimer.nextStep(SleepTimer.stepFor(System.currentTimeMillis(), sleepEndAt))
+        sleepEndAt = SleepTimer.endAt(System.currentTimeMillis(), min)
+        controller?.sendCustomCommand(SessionCommand(NotifCommands.SLEEP, Bundle.EMPTY), Bundle().apply { putInt("min", min) })
+    }
     fun cycleSpeed() { controller?.let { val s = PlaybackRules.nextSpeed(it.playbackParameters.speed); it.playbackParameters = PlaybackParameters(PlaybackRules.clampSpeed(s)); sync() } }
     /** Sets speed and volume now (used when a song's own settings change while it plays). */
     fun setSpeedVolume(speed: Float, vol: Float) { controller?.let { it.playbackParameters = PlaybackParameters(PlaybackRules.clampSpeed(speed)); it.volume = vol.coerceIn(0f, 1f); sync() } }

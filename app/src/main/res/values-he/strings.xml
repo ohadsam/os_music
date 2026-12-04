@@ -43,7 +43,7 @@
     <string name="about_problems">נתקלת בבעיה? ספר לנו כאן:</string>
     <string name="about_report">דווח על בעיה</string>
     <string name="whatsnew_title">מה חדש בגרסה %1$s</string>
-    <string name="whatsnew_body">• שמירת שירים בטלפון (באיכות המקור, מחכה ל-Wi-Fi), שיתוף הקובץ, מסך אחסון והצעת ניקוי חכמה עם ארכיון.\n• רשימות השמעה: יצירה, ערבוב, מיקס הפתעה, רשימות לפי תגיות או לפי החיפושים שלך.\n• בחירת כמה שירים ופעולה על כולם.\n• החיפוש בודק קודם בספרייה ומציג גרסאות נוספות; חיפוש בכל האפליקציה ושביל כדי לחזור אחורה.\n• בהתראה יש עכשיו כפתורי עוצמה, סגירה, והשיר הבא מוצג מתחת לשם.\n</string>
+    <string name="whatsnew_body">• טיימר שינה: כפתור אחד בנגן עוצר את המוזיקה אחרי 15 עד 90 דקות, עם הנמכה הדרגתית של הקול.</string>
     <string name="whatsnew_ok">הבנתי</string>
     <string name="guide_title">איך משתמשים ב-OS Music</string>
     <string name="guide_1_title">מתחילים</string>
@@ -391,4 +391,6 @@
     <string name="crumb_storage">אחסון</string>
     <string name="ga_storage">אחסון ושירים שמורים</string>
     <string name="ga_storage_kw">storage saved songs offline cleanup space download archive אחסון שמורים אופליין ניקוי מקום הורדה ארכיון</string>
+    <string name="sleep_off">טיימר שינה: כבוי (לחצו כדי לבחור)</string>
+    <string name="sleep_on">טיימר שינה: נעצר בעוד %1$d דק\' (לחצו לשינוי)</string>
 </resources>

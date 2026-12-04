@@ -64,3 +64,4 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 58 | Playlists: create, save, edit, add, remove, duplicate, play in order or shuffled, from tags, "surprise me", temporary lists, save part of a list as a new list, more creative extras | P4b | done in 0.10.0 (also: sort, reverse, reorder, merge in core, share as text, expire temporary lists after 7 days, list from my recent searches) |
 | 59 | Keep search history and repeat searches fast; make a quick playlist from my searches automatically | P4b | done in 0.10.0 |
 | 60 | Clear searches and similar | P4b | done in 0.10.0 (Clear on the history, remove one, and a button in Settings) |
+| 61 | Sleep timer with fade (roadmap P6) | P6 | done in 0.13.0 (player button; scheduling, reminders and alarms still to do) |

@@ -43,7 +43,7 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• Save songs to the phone (original quality, waits for Wi-Fi), share the file, a Storage screen and a smart cleanup suggestion with an archive.\n• Playlists: make them, play shuffled, a Surprise me mix, lists from tags or your searches.\n• Select several songs and act on all of them.\n• Search checks your library first and shows other versions; a search box for the whole app and a trail to go back.\n• The notification now has volume buttons, Close, and shows the next song under the title.\n</string>
+    <string name="whatsnew_body">• Sleep timer: one button on the player stops the music after 15 to 90 minutes, with a gentle fade-out.</string>
     <string name="whatsnew_ok">Got it</string>
     <string name="guide_title">How to use OS Music</string>
     <string name="guide_1_title">Getting started</string>
@@ -391,4 +391,6 @@
     <string name="crumb_storage">Storage</string>
     <string name="ga_storage">Storage and saved songs</string>
     <string name="ga_storage_kw">storage saved songs offline cleanup space download archive אחסון שמורים אופליין ניקוי מקום הורדה ארכיון</string>
+    <string name="sleep_off">Sleep timer: off (tap to choose)</string>
+    <string name="sleep_on">Sleep timer: stops in %1$d min (tap to change)</string>
 </resources>

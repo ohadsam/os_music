@@ -16,3 +16,6 @@
 14. **Home-screen widgets** - long-press the home screen -> Widgets -> OS Music: *Radio* (your stations as buttons) and *Mini player* (previous, back, play/pause, forward, next, a small dancer pose). They redraw when the song or state changes; they do not animate.
 15. **Search and the song menu** - Songs from YouTube: each result has a picture, length, upload date, views; sort and narrow the results; three dots = queue, save (to a folder), tags/speed/volume/rename, share, open on YouTube. Each library song remembers its own speed and volume.
 16. **Playlists, selecting, search tools** - Playlists on Home (make, shuffle, Surprise me, from tags or searches); press and hold songs to select several; the magnifier on Home searches everything; search checks the library first and offers other versions; the trail at the top goes back.
+
+## Sleep timer
+On the player screen tap the "Sleep timer" button to cycle: off, 15, 30, 45, 60, 90 minutes. The music fades out during the last 30 seconds and then pauses. It keeps working with the screen off.

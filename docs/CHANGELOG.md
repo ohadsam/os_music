@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.13.0
+- Sleep timer (P6 first part): a button on the player cycles off / 15 / 30 / 45 / 60 / 90 minutes. The service counts down (so it works with the screen off and the app closed), fades the volume over the last 30 seconds, then pauses and restores the volume. Pure rules in `core/.../sleep/SleepTimer.kt` with tests.
+
 ## 0.12.1
 - Fix (found in the screenshots): sizes such as "7.8 MB" were shown as "MB 7.8" inside Hebrew text; numbers with units are now isolated left-to-right.
 
