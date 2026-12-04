@@ -84,6 +84,13 @@ fun EmptyState(scene: Scene, text: String, modifier: Modifier = Modifier) {
 }
 
 /** A small search-result picture (16:9); a plain tinted box while it loads, when there is none, or offline. */
+/** True on a narrow phone or with a big font: rows drop decoration and let text wrap. */
+@Composable
+fun crowded(): Boolean {
+    val c = androidx.compose.ui.platform.LocalConfiguration.current
+    return c.screenWidthDp < 360 || c.fontScale > 1.4f
+}
+
 /** Picture size for list rows: smaller on a narrow phone or with a big font, so titles keep their room. */
 @Composable
 fun thumbSize(): Pair<androidx.compose.ui.unit.Dp, androidx.compose.ui.unit.Dp> {

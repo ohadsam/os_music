@@ -43,7 +43,7 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• Bedtime fade: the volume eases down slowly to silence (you choose how long and how low), then the music stops. Quick mute buttons on the player. Calls pause the music and it resumes after.</string>
+    <string name="whatsnew_body">• Cleaner screens on small phones and with a big font. New guide sections for smart search and bedtime.</string>
     <string name="whatsnew_ok">Got it</string>
     <string name="guide_title">How to use OS Music</string>
     <string name="guide_1_title">Getting started</string>
@@ -449,4 +449,8 @@
     <string name="bed_close">Close</string>
     <string name="mute">Mute</string>
     <string name="unmute">Unmute</string>
+    <string name="guide_16_title">Smart search and the wizard</string>
+    <string name="guide_16_body">In Playlists press Smart search: pick a subject (a holiday, birthday, army bands, an artist...) and the app looks for the most popular songs. Popularity is how many people watched on YouTube, since YouTube no longer shows ratings. Tick the songs you want, or keep all, and press Make playlist. The narrowing box searches inside the results. The Wizard asks for age group, subject, artists, mood and language, and builds a list for you. In any list you can remove, add, reorder with the ☰ handle (press and hold, then drag) or the arrows, and search inside it.</string>
+    <string name="guide_17_title">Bedtime, mute and calls</string>
+    <string name="guide_17_body">The moon button on the player opens Bedtime: choose how long until the music ends, how slowly the volume falls, how low it goes and what happens at the end. The volume eases down smoothly and it works with the screen off. Under the volume slider, Mute and 25 / 50 / 100 percent buttons. A phone call pauses songs and radio and they continue by themselves when the call ends.</string>
 </resources>

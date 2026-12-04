@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.2
+- P4c second pass: on a narrow phone or with a big font, YouTube and smart-search result rows drop the picture and let the details wrap to three lines (words were cut mid-word before); settings switch rows keep a gap between the text and the switch.
+- In-app guide: two new sections, "Smart search and the wizard" and "Bedtime, mute and calls", in Hebrew and English.
+
 ## 0.15.1
 - Small phones and big fonts (P4c, first pass, found from the new 320 dp / 200% stress screenshots): the player's seven controls no longer run off the screen (shuffle and repeat move to a second row on narrow screens), the library title is no longer squeezed to one letter per line, choice rows (language, theme) stack one per line instead of cutting words, the Playlists buttons are full width, list pictures shrink so titles keep their room, and playlist rows show two lines of detail.
 

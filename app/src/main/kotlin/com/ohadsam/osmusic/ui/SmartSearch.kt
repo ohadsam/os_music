@@ -96,7 +96,7 @@ fun SmartScreen(hebrew: Boolean, wizard: Boolean, onMake: (String, List<Track>) 
                             Row(Modifier.fillMaxWidth().padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Checkbox(on, { picked = if (on) picked - t.id else picked + t.id })
                                 Row(Modifier.weight(1f).clickable { picked = if (on) picked - t.id else picked + t.id }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    thumbSize().let { (w, h) -> Thumb(t.thumb, Modifier.width(w).height(h)) }
+                                    if (!crowded()) thumbSize().let { (w, h) -> Thumb(t.thumb, Modifier.width(w).height(h)) }
                                     Column(Modifier.weight(1f)) {
                                         Text(t.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                         Text(listOf(t.artist, TrackText.duration(t.durationSec), SearchRules.views(t.views).let { if (it.isEmpty()) "" else "▶ $it" }).filter { it.isNotEmpty() }.joinToString("  ·  "), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)

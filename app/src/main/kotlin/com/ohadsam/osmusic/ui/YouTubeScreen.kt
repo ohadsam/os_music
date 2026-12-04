@@ -98,12 +98,12 @@ fun YouTubeScreen(
                     Row(Modifier.fillMaxWidth().padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (sel.active) Checkbox(on, { onSel(sel.toggle(t.id)) })
                         Row(Modifier.weight(1f).tapOrSelect(sel, t.id, onSel) { onPlay(shown, i) }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            thumbSize().let { (w, h) -> Thumb(t.thumb, Modifier.width(w).height(h)) }
+                            if (!crowded()) thumbSize().let { (w, h) -> Thumb(t.thumb, Modifier.width(w).height(h)) }
                             Column(Modifier.weight(1f)) {
                                 Text(t.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 if (t.artist.isNotEmpty()) Text(t.artist, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 val meta = listOf(Versions.label(t.title).takeIf { it.isNotEmpty() }?.let { stringResource(verLabel(it)) }.orEmpty(), TrackText.duration(t.durationSec), SearchRules.date(t.uploadedMs), SearchRules.views(t.views).takeIf { it.isNotEmpty() }?.let { stringResource(R.string.yt_views, it) }.orEmpty(), if (t.id in savedIds) stringResource(R.string.yt_saved) else "").filter { it.isNotEmpty() }
-                                if (meta.isNotEmpty()) Text(meta.joinToString("  ·  "), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                if (meta.isNotEmpty()) Text(meta.joinToString("  ·  "), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = if (crowded()) 3 else 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                         val more = stringResource(R.string.cd_more_options)

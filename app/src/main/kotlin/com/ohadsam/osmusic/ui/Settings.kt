@@ -39,7 +39,7 @@ fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater
         SectionCard(stringResource(R.string.settings_playback)) {
             var keepOn by remember { mutableStateOf(prefs.keepScreenOn) }
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.keep_screen_on), Modifier.weight(1f))
+                Text(stringResource(R.string.keep_screen_on), Modifier.weight(1f).padding(end = 12.dp))
                 Switch(checked = keepOn, onCheckedChange = { keepOn = it; prefs.keepScreenOn = it })
             }
             Text(stringResource(R.string.keep_screen_on_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -47,7 +47,7 @@ fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater
         SectionCard(stringResource(R.string.storage_title)) {
             var wifi by remember { mutableStateOf(prefs.saveWifiOnly) }
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.storage_wifi), Modifier.weight(1f))
+                Text(stringResource(R.string.storage_wifi), Modifier.weight(1f).padding(end = 12.dp))
                 Switch(checked = wifi, onCheckedChange = { wifi = it; prefs.saveWifiOnly = it })
             }
             Text(stringResource(R.string.storage_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -57,7 +57,7 @@ fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater
             var dancer by remember { mutableStateOf(prefs.dancer) }
             var vis by remember { mutableStateOf(prefs.visualizer) }
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.visualizer_on), Modifier.weight(1f))
+                Text(stringResource(R.string.visualizer_on), Modifier.weight(1f).padding(end = 12.dp))
                 Switch(checked = vis, onCheckedChange = { vis = it; prefs.visualizer = it })
             }
             ChoiceRow(listOf("auto" to stringResource(R.string.dancer_auto), "off" to stringResource(R.string.dancer_off)), dancer) { dancer = it; prefs.dancer = it }
@@ -134,7 +134,7 @@ private fun UpdateSection(prefs: SettingsStore, updater: UpdateSource, pending: 
             }
         }, Modifier.fillMaxWidth(), enabled = !busy)
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.update_auto), Modifier.weight(1f))
+            Text(stringResource(R.string.update_auto), Modifier.weight(1f).padding(end = 12.dp))
             Switch(checked = auto, onCheckedChange = { auto = it; prefs.autoUpdateCheck = it })
         }
     }
