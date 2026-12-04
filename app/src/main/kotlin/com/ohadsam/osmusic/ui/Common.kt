@@ -16,6 +16,7 @@ import com.ohadsam.osmusic.R
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -133,4 +134,15 @@ fun Thumb(url: String, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(12.dp)
     val box = modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceVariant)
     if (url.isEmpty()) androidx.compose.foundation.layout.Box(box) else AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = box)
+}
+
+/** A short entrance for a newly opened screen (fade in and rise a little). Only the arriving screen animates, so nothing is ever drawn twice and no state is shared; it follows the phone's animation setting. */
+@Composable
+fun ScreenEnter(key: Any, content: @Composable () -> Unit) {
+    androidx.compose.runtime.key(key) {
+        val t = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
+        androidx.compose.runtime.LaunchedEffect(Unit) { t.animateTo(1f, androidx.compose.animation.core.tween(240, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+        val rise = androidx.compose.ui.platform.LocalDensity.current.run { 20.dp.toPx() }
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = t.value; translationY = (1f - t.value) * rise }) { content() }
+    }
 }

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.18.2
+- New look, step 5: a newly opened screen fades in and rises a little (240 ms, `ScreenEnter`). Only the arriving screen animates, so the earlier worry (the old screen reading the new state) does not apply; it follows the phone's animation setting. Phone must confirm it feels smooth.
+
 ## 0.18.1
 - New look, step 4 (polish): song and list rows are calm translucent cards (ticked = blue tint, playing = violet tint), secondary buttons and unselected choices are soft tonal pills instead of outlined boxes, and the Playlists buttons sit in tidy rows.
 
