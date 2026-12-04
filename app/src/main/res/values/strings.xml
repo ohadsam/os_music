@@ -43,7 +43,7 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• Scheduled plays: a station, playlist or mix starts by itself at the time you choose, with a gentle fade-in.</string>
+    <string name="whatsnew_body">• Backup and restore: keep your library, playlists and settings in one file, or move them to a new phone.</string>
     <string name="whatsnew_ok">Got it</string>
     <string name="guide_title">How to use OS Music</string>
     <string name="guide_1_title">Getting started</string>
@@ -487,4 +487,18 @@
     <string name="home_schedule">Scheduled plays</string>
     <string name="guide_18_title">Scheduled plays</string>
     <string name="guide_18_body">Home, Scheduled plays, New schedule. Choose the time, the days (none = just once), and what plays: a radio station, a playlist, or a shuffled mix. Choose whether the volume rises slowly from silence (nice for waking up) and whether it stops by itself after a while. It starts even with the screen off. Keep the app allowed to run alarms; on some phones also remove battery limits for OS Music.</string>
+    <string name="backup_title">Backup and restore</string>
+    <string name="backup_hint">Save your library, playlists, tags, schedules and settings in one file, to keep or to move to a new phone. Songs\' audio files are not inside: they download again when played.</string>
+    <string name="backup_save">Save a backup file</string>
+    <string name="backup_restore">Restore from a backup file</string>
+    <string name="backup_saved">Backup saved</string>
+    <string name="backup_failed">Something went wrong. See the log.</string>
+    <string name="restore_title">Restore this backup?</string>
+    <string name="restore_body">Backup from %1$s: %2$d songs, %3$d playlists, %4$d schedules.</string>
+    <string name="restore_warn">It replaces your current library and settings. A copy of the current library is kept aside first.</string>
+    <string name="restore_go">Restore</string>
+    <string name="restore_done">Restored</string>
+    <string name="restore_bad">This is not an OS Music backup file.</string>
+    <string name="guide_19_title">Backup and restore</string>
+    <string name="guide_19_body">Settings, Backup and restore, Save a backup file: pick where to keep it (for example Drive or your files). To move to a new phone, install OS Music there, open Settings, Restore from a backup file, pick the file and confirm. You get back the library, playlists, tags, schedules and settings. Audio files are not inside the backup; saved songs stream again, and songs added from the phone need to be added again.</string>
 </resources>

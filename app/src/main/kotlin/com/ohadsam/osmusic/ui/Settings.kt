@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
 
 /** Settings: language, appearance, playback, permissions, updates (check + install + automatic daily check), share the app. */
 @Composable
-fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater.Check.Available?, permissions: List<PermRow>, onLanguage: (String) -> Unit, onTheme: (String) -> Unit, onOpenLogs: () -> Unit, onClearHistory: () -> Unit = {}, onOpenStorage: () -> Unit = {}) {
+fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater.Check.Available?, permissions: List<PermRow>, onLanguage: (String) -> Unit, onTheme: (String) -> Unit, onOpenLogs: () -> Unit, onClearHistory: () -> Unit = {}, onOpenStorage: () -> Unit = {}, onBackup: () -> Unit = {}, onRestore: () -> Unit = {}) {
     val ctx = LocalContext.current
     var theme by remember { mutableStateOf(prefs.theme) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -52,6 +52,11 @@ fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater
             }
             Text(stringResource(R.string.storage_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedBtn(stringResource(R.string.storage_open), onOpenStorage, Modifier.fillMaxWidth())
+        }
+        SectionCard(stringResource(R.string.backup_title)) {
+            Text(stringResource(R.string.backup_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedBtn(stringResource(R.string.backup_save), onBackup, Modifier.fillMaxWidth())
+            OutlinedBtn(stringResource(R.string.backup_restore), onRestore, Modifier.fillMaxWidth())
         }
         SectionCard(stringResource(R.string.settings_dancer)) {
             var dancer by remember { mutableStateOf(prefs.dancer) }

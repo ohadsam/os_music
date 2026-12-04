@@ -135,6 +135,14 @@ class UiBehaviorTest {
         assertEquals("mix:fav", saved[0].source); assertEquals(5, saved[0].fadeInMin)
     }
 
+    @Test fun restoreDialogShowsWhatIsInTheBackup() {
+        var ok = false
+        rule.setContent { com.ohadsam.osmusic.ui.RestoreDialog(com.ohadsam.osmusic.core.backup.BackupSummary(12, 3, 2, 1, 4), "1 Jan 2027", { ok = true }, {}) }
+        rule.onNodeWithText("Backup from 1 Jan 2027: 12 songs, 3 playlists, 1 schedules.").assertExists()
+        rule.onNodeWithText("Restore").performClick()
+        assertEquals(true, ok)
+    }
+
     @Test fun bedtimeCancelOnlyWhenRunning() {
         rule.setContent { com.ohadsam.osmusic.ui.BedtimeDialog(com.ohadsam.osmusic.core.sleep.SleepPlan(), false, {}, {}, {}) }
         rule.onNodeWithText("Cancel timer").assertDoesNotExist()

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.20.0
+- Backup and restore (P7): Settings, "Backup and restore". "Save a backup file" writes one text file (you pick where, with the system file picker) holding the library (songs, tags, folders, playlists), the schedules, the search history and a few settings (language, theme, dancer, equalizer, keep screen on, Wi-Fi-only saving, auto update check). "Restore from a backup file" shows what is inside (date, songs, playlists, schedules), asks, keeps a copy of the current library aside (`library.before-restore.txt`), and replaces. Audio files are not in the backup: saved songs stream again, phone songs that can no longer be opened are dropped from lists. The format is length-prefixed and validated (a wrong, truncated or oversized file is refused). Phone must prove: the file picker flow and a restore on a second phone.
+
 ## 0.19.0
 - Scheduled plays (P6d): Home, "Scheduled plays". Each schedule has a time, days (none = once), what plays (a radio station, a playlist or a shuffled mix of the library, favorites or most played), a volume fade-in (at once, 1, 5, 10, 20 minutes) and an optional stop-after (30, 60, 120 minutes, with a gentle fade). It uses an exact alarm, so it plays with the screen off; alarms are set again after a reboot, a time or time-zone change and an app update. A one-time schedule switches itself off after firing. New permissions: exact alarms (`USE_EXACT_ALARM`, `SCHEDULE_EXACT_ALARM` up to Android 12L) and `RECEIVE_BOOT_COMPLETED`; one new exported receiver that only re-arms alarms (static check updated). Phone must prove: playing from a cold start with the screen off, battery-saver behaviour, the exact-alarm permission on Android 12.
 

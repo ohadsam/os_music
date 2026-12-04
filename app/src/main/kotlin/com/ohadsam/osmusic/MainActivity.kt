@@ -50,6 +50,13 @@ class MainActivity : ComponentActivity() {
         }.start()
     }
 
+    private var pendingRestore by mutableStateOf<com.ohadsam.osmusic.core.backup.BackupData?>(null)
+    private val backupSaver = registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        if (uri != null) android.widget.Toast.makeText(this, if (com.ohadsam.osmusic.backup.BackupIo.write(this, uri, library)) R.string.backup_saved else R.string.backup_failed, android.widget.Toast.LENGTH_LONG).show()
+    }
+    private val backupPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) { val d = com.ohadsam.osmusic.backup.BackupIo.read(this, uri); if (d == null) android.widget.Toast.makeText(this, R.string.restore_bad, android.widget.Toast.LENGTH_LONG).show() else pendingRestore = d }
+    }
     private val notifLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { resumeTick.intValue++ }
 
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(LocaleHelper.wrap(newBase))
@@ -68,7 +75,13 @@ class MainActivity : ComponentActivity() {
                     permissions = permissionRows(resumeTick.intValue),
                     onThemeChange = { theme = it; prefs.theme = it },
                     onLanguageChange = { prefs.lang = it; recreate() },
+                    onBackup = { backupSaver.launch(com.ohadsam.osmusic.backup.BackupIo.suggestedName()) }, onRestore = { backupPicker.launch(arrayOf("text/plain", "application/octet-stream", "*/*")) },
                 )
+                pendingRestore?.let { d ->
+                    com.ohadsam.osmusic.ui.RestoreDialog(com.ohadsam.osmusic.core.backup.BackupCodec.summary(d), java.text.DateFormat.getDateInstance().format(java.util.Date(d.createdAt)),
+                        onConfirm = { pendingRestore = null; val ok = com.ohadsam.osmusic.backup.BackupIo.apply(this, d, library); android.widget.Toast.makeText(this, if (ok) R.string.restore_done else R.string.backup_failed, android.widget.Toast.LENGTH_LONG).show(); if (ok) recreate() },
+                        onCancel = { pendingRestore = null })
+                }
             } }
         }
     }

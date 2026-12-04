@@ -75,3 +75,4 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 69 | Incoming call detection: stop songs and radio, resume afterwards | P6 | done by audio focus (already on); proven only on a phone |
 | 70 | Library widget (folder choice, shuffle) | P5b | done in 0.16.0 (buttons chosen automatically; no settings screen) |
 | 71 | Scheduling / alarms / reminders: play a station or list at a set time, with fade | P6d | done in 0.19.0 (time, days, source, fade-in, stop-after); phone-only proof |
+| 72 | Backup and restore | P7 | done in 0.20.0 (one file; audio files not included) |

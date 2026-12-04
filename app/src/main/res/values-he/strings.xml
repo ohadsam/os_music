@@ -43,7 +43,7 @@
     <string name="about_problems">נתקלת בבעיה? ספר לנו כאן:</string>
     <string name="about_report">דווח על בעיה</string>
     <string name="whatsnew_title">מה חדש בגרסה %1$s</string>
-    <string name="whatsnew_body">• השמעות מתוזמנות: תחנה, רשימה או מיקס מתחילים לבד בשעה שבחרת, עם עלייה עדינה של הקול.</string>
+    <string name="whatsnew_body">• גיבוי ושחזור: שומרים את הספרייה, הרשימות וההגדרות בקובץ אחד, או עוברים איתם לטלפון חדש.</string>
     <string name="whatsnew_ok">הבנתי</string>
     <string name="guide_title">איך משתמשים ב-OS Music</string>
     <string name="guide_1_title">מתחילים</string>
@@ -487,4 +487,18 @@
     <string name="home_schedule">השמעות מתוזמנות</string>
     <string name="guide_18_title">השמעות מתוזמנות</string>
     <string name="guide_18_body">בבית: השמעות מתוזמנות, תזמון חדש. בוחרים שעה, ימים (בלי בחירה = פעם אחת) ומה מושמע: תחנת רדיו, רשימה או מיקס מעורבב. בוחרים אם הקול יעלה לאט משקט (נעים להתעורר) ואם זה ייעצר לבד אחרי זמן. זה מתחיל גם כשהמסך כבוי. כדאי להשאיר לאפליקציה אישור להפעיל התראות מדויקות, ובחלק מהטלפונים גם להסיר הגבלת סוללה ל-OS Music.</string>
+    <string name="backup_title">גיבוי ושחזור</string>
+    <string name="backup_hint">שומרים את הספרייה, הרשימות, התגיות, התזמונים וההגדרות בקובץ אחד, לשמירה או למעבר לטלפון חדש. קובצי השמע של השירים לא נמצאים בו: הם יורדים שוב כשמנגנים.</string>
+    <string name="backup_save">שמירת קובץ גיבוי</string>
+    <string name="backup_restore">שחזור מקובץ גיבוי</string>
+    <string name="backup_saved">הגיבוי נשמר</string>
+    <string name="backup_failed">משהו השתבש. אפשר לראות ביומן.</string>
+    <string name="restore_title">לשחזר את הגיבוי?</string>
+    <string name="restore_body">גיבוי מתאריך %1$s: %2$d שירים, %3$d רשימות, %4$d תזמונים.</string>
+    <string name="restore_warn">זה מחליף את הספרייה וההגדרות הנוכחיות. קודם נשמר עותק של הספרייה הנוכחית בצד.</string>
+    <string name="restore_go">שחזר</string>
+    <string name="restore_done">שוחזר</string>
+    <string name="restore_bad">זה לא קובץ גיבוי של OS Music.</string>
+    <string name="guide_19_title">גיבוי ושחזור</string>
+    <string name="guide_19_body">הגדרות, גיבוי ושחזור, שמירת קובץ גיבוי: בוחרים איפה לשמור (למשל בדרייב או בקבצים). למעבר לטלפון חדש מתקינים שם את OS Music, פותחים הגדרות, שחזור מקובץ גיבוי, בוחרים את הקובץ ומאשרים. חוזרים הספרייה, הרשימות, התגיות, התזמונים וההגדרות. קובצי השמע לא נמצאים בגיבוי: שירים שנשמרו יוזרמו שוב, ושירים שנוספו מהטלפון צריך להוסיף מחדש.</string>
 </resources>
