@@ -85,7 +85,7 @@ fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideo
             items(songs, key = { it.videoId }) { s ->
                 val mine = s.videoId == playingVideoId
                 val on = s.videoId in sel.ids
-                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = rowColors(on, mine), border = rowBorder(on) {
+                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = rowColors(on, mine), border = rowBorder(on)) {
                     Row(Modifier.padding(start = if (sel.active) 6.dp else 16.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (sel.active) Checkbox(on, { actions.onSel(sel.toggle(s.videoId)) })
                         Column(Modifier.weight(1f).tapOrSelect(sel, s.videoId, actions.onSel) { actions.onPlay(songs, songs.indexOf(s)) }.padding(vertical = 10.dp)) {

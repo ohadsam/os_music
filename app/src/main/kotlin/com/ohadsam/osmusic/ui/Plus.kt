@@ -257,7 +257,7 @@ fun PlaylistScreen(lib: Library, p: Playlist, playingId: String?, sel: Selection
                 val idx by rememberUpdatedState(i)
                 val last = songs.lastIndex
  val mine = s.videoId == playingId; val on = s.videoId in sel.ids
-                Card(Modifier.fillMaxWidth().onSizeChanged { rowH = it.height.toFloat() + 24f }, shape = RoundedCornerShape(24.dp), colors = rowColors(on, mine), border = rowBorder(on) {
+                Card(Modifier.fillMaxWidth().onSizeChanged { rowH = it.height.toFloat() + 24f }, shape = RoundedCornerShape(24.dp), colors = rowColors(on, mine), border = rowBorder(on)) {
                     Row(Modifier.padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (sel.active) Checkbox(on, { onSel(sel.toggle(s.videoId)) })
                         Column(Modifier.weight(1f).tapOrSelect(sel, s.videoId, onSel) { a.onPlay(false, s.videoId) }.padding(vertical = 10.dp, horizontal = 8.dp)) {

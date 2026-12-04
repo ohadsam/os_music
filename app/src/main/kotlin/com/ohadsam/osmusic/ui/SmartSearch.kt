@@ -92,7 +92,7 @@ fun SmartScreen(hebrew: Boolean, wizard: Boolean, onMake: (String, List<Track>) 
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(shown.size, key = { shown[it].id }) { i ->
                         val t = shown[i]; val on = t.id in picked
-                        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = rowColors(on, false), border = rowBorder(on) {
+                        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = rowColors(on, false), border = rowBorder(on)) {
                             Row(Modifier.fillMaxWidth().padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Checkbox(on, { picked = if (on) picked - t.id else picked + t.id })
                                 Row(Modifier.weight(1f).clickable { picked = if (on) picked - t.id else picked + t.id }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
