@@ -46,7 +46,7 @@ import com.ohadsam.osmusic.core.search.SearchEntry
 import com.ohadsam.osmusic.core.youtube.TrackText
 
 /** Kinds of bulk action on ticked songs (Root decides how to do them). */
-object Bulk { const val PLAYLIST = "playlist"; const val TAG = "tag"; const val FOLDER = "folder"; const val QUEUE = "queue"; const val DELETE = "delete" }
+object Bulk { const val PLAYLIST = "playlist"; const val TAG = "tag"; const val UNTAG = "untag"; const val FOLDER = "folder"; const val QUEUE = "queue"; const val DELETE = "delete" }
 
 /** "Home > Songs from YouTube > Other versions": every crumb but the last goes back to that screen. Long trails keep the first and the last two. */
 @Composable

@@ -57,7 +57,7 @@ import kotlinx.coroutines.withContext
 import com.ohadsam.osmusic.player.PlayerController
 import com.ohadsam.osmusic.update.Updater
 
-private enum class Sub { Radio, Logs, YouTube, Now, Library, Playlists, Playlist, Search, Storage, Smart, Schedule }
+private enum class Sub { Radio, Logs, YouTube, Now, Library, Playlists, Playlist, Search, Storage, Smart, Schedule, Driving }
 
 /** A song from search that we already have in another form: ask which one to play. */
 private class DupAsk(val list: List<Track>, val index: Int, val have: SongEntry)
@@ -154,9 +154,10 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         Sub.YouTube -> ctx.getString(if (arg.startsWith("v:")) R.string.crumb_versions else R.string.src_youtube)
         Sub.Now -> ctx.getString(R.string.crumb_now); Sub.Library -> ctx.getString(R.string.src_library)
         Sub.Playlists -> ctx.getString(R.string.playlists_title); Sub.Playlist -> library.lib.playlist(arg)?.name ?: ctx.getString(R.string.playlists_title)
-        Sub.Search -> ctx.getString(R.string.crumb_search); Sub.Storage -> ctx.getString(R.string.crumb_storage); Sub.Smart -> ctx.getString(R.string.smart_title); Sub.Schedule -> ctx.getString(R.string.sched_title); Sub.Logs -> ctx.getString(R.string.crumb_logs)
+        Sub.Search -> ctx.getString(R.string.crumb_search); Sub.Storage -> ctx.getString(R.string.crumb_storage); Sub.Smart -> ctx.getString(R.string.smart_title); Sub.Schedule -> ctx.getString(R.string.sched_title); Sub.Driving -> ctx.getString(R.string.drive_title); Sub.Logs -> ctx.getString(R.string.crumb_logs)
     }
     fun applyTrail() { val c = trail.current; sub = c?.let { Sub.valueOf(it.screen) }; if (c != null && c.screen == Sub.Playlist.name) playlistId = c.arg }
+    var budgetMb by remember { mutableStateOf(prefs.storageBudgetMb) }
     var schedules by remember { mutableStateOf(ScheduleStore.load(ctx)) }
     fun open(x: Sub, arg: String = "") { trail = trail.push(Crumb(x.name, label(x, arg), arg)); sub = x; if (x == Sub.Playlist) playlistId = arg }
     fun back() { trail = trail.back(); applyTrail() }
@@ -302,8 +303,8 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         bottomBar = {
           Column {
-            if (ui.active) MiniPlayer(ui, onToggle = player::toggle, onStop = player::stop, onOpen = { open(Sub.Now) })
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)) {
+            if (ui.active && sub != Sub.Driving) MiniPlayer(ui, onToggle = player::toggle, onStop = player::stop, onOpen = { open(Sub.Now) })
+            if (sub != Sub.Driving) NavigationBar(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)) {
                 Tab.entries.forEach { t ->
                     NavigationBarItem(selected = tab == t, onClick = { tab = t; sub = null; trail = Trail() }, icon = { Text(t.glyph) }, label = { Text(stringResource(t.label)) })
                 }
@@ -312,7 +313,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         },
     ) { pad ->
         Column(Modifier.padding(pad).statusBarsPadding()) {
-          if (sub != null) CrumbBar(listOf(stringResource(R.string.crumb_home)) + trail.crumbs.map { c -> if (c.screen == Sub.Playlist.name) library.lib.playlist(c.arg)?.name ?: c.label else c.label }.ifEmpty { listOf(label(sub!!, "")) }, ::goTo)
+          if (sub != null && sub != Sub.Driving) CrumbBar(listOf(stringResource(R.string.crumb_home)) + trail.crumbs.map { c -> if (c.screen == Sub.Playlist.name) library.lib.playlist(c.arg)?.name ?: c.label else c.label }.ifEmpty { listOf(label(sub!!, "")) }, ::goTo)
           Box(Modifier.weight(1f)) {
             ScreenEnter("${tab.name}/${sub?.name}/${trail.crumbs.lastOrNull()?.arg}") {
             when {
@@ -327,7 +328,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     onDeleteFile = { id -> Saves.delete(library.lib.song(id)?.file); library.update { Cleanup.deleteFile(it, id) } },
                     onArchive = { id -> Saves.delete(library.lib.song(id)?.file); library.update { Cleanup.archive(it, id) } },
                     onDeleteAll = { id -> removeSongs(listOf(id)) }, onShare = { id -> shareAsk = library.lib.song(id)?.file },
-                    onOpenArchive = { libView = "archive"; libQuery = ""; libTags = ""; open(Sub.Library) }, onBack = { back() }))
+                    onOpenArchive = { libView = "archive"; libQuery = ""; libTags = ""; open(Sub.Library) }, onBack = { back() }), budgetMb = budgetMb, onBudget = { budgetMb = it; prefs.storageBudgetMb = it })
                 sub == Sub.Library -> LibraryScreen(library.lib, LibraryFilter(libView, libQuery, libTags.split(',').filter { it.isNotEmpty() }.toSet(), libMatchAll), System.currentTimeMillis(), ui.songId, prefs.lang,
                     LibraryActions(
                         onFilter = { f -> libView = f.viewKey; libQuery = f.query; libTags = f.tags.joinToString(","); libMatchAll = f.matchAll },
@@ -336,8 +337,9 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         onFolders = { foldersDialog = true }, onTags = { tagsDialog = true }, onImport = onPickFiles, onBack = { back() }), labels = saveLabels)
                 sub == Sub.Now -> NowPlayingScreen(ui, pos.first, pos.second, player.volume, saved = ui.songId?.let { library.lib.contains(it) } == true,
                     PlayerActions(player::toggle, player::next, player::previous, { player.seekBy(-PlaybackRules.BACK_MS) }, { player.seekBy(PlaybackRules.FORWARD_MS) },
-                        player::seekTo, { player.cycleSpeed(); persistPlayback() }, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); back() }, saveCurrent, volumeDone = { persistPlayback() }, sleepStart = player::startSleep, sleepCancel = player::cancelSleep), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(),
+                        player::seekTo, { player.cycleSpeed(); persistPlayback() }, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); back() }, saveCurrent, volumeDone = { persistPlayback() }, driving = { open(Sub.Driving) }, sleepStart = player::startSleep, sleepCancel = player::cancelSleep), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(),
                     stage = { PlayerStage(if (prefs.dancer == "auto") Dancers.forSong(ui.mediaId) else prefs.dancer, prefs.visualizer, ui.state == PlayState.PLAYING) })
+                sub == Sub.Driving -> DrivingScreen(ui, player.volume, PlayerActions(toggle = player::toggle, next = player::next, previous = player::previous, volume = { player.volume = it }, volumeDone = { persistPlayback() }), onExit = { back() })
                 sub == Sub.Smart -> SmartScreen(prefs.lang == "he", trail.current?.arg == "wizard", ::makeSmart, library.lib.playlists, ::addSmart,
                     { list, i -> player.playTracks(list, i); open(Sub.Now) }, { open(Sub.Smart, "wizard") }, { back() })
                 sub == Sub.Schedule -> {
@@ -430,6 +432,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
             Bulk.PLAYLIST -> PickPlaylistDialog(library.lib.playlists, ctx.getString(R.string.bulk_saved_note),
                 onPick = { id -> library.update { Playlists.add(it, id, ids) }; done() },
                 onNew = { n -> val nid = library.newFolderId(); library.update { Playlists.create(it, nid, n, ids, now()) }; done() }, onClose = close)
+            Bulk.UNTAG -> ChooseDialog(stringResource(R.string.pick_untag_title), library.lib.tagDefs.filter { !it.hidden }.map { it.id to it.name(prefs.lang) }, { t -> library.update { l -> ids.fold(l) { a, v -> if (t in (a.song(v)?.tags ?: emptySet())) a.removeSongTag(v, t) else a } }; done() }, close)
             Bulk.TAG -> ChooseDialog(stringResource(R.string.pick_tag_title), library.lib.tagDefs.filter { !it.hidden }.map { it.id to it.name(prefs.lang) }, { t -> library.update { it.addTagToSongs(ids.toSet(), t) }; done() }, close)
             Bulk.FOLDER -> ChooseDialog(stringResource(R.string.pick_folder_title), listOf("" to ctx.getString(R.string.folder_none)) + library.lib.folders.map { it.id to "📁 " + it.name },
                 { f -> library.update { l -> ids.fold(l) { a, v -> a.move(v, f.ifEmpty { null }) } }; done() }, close)

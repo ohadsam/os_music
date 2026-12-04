@@ -53,6 +53,11 @@ class Prefs(context: Context) : SettingsStore {
         get() = sp.getBoolean("save_wifi_only", true)
         set(v) { sp.edit().putBoolean("save_wifi_only", v).apply() }
 
+    /** How much the saved songs may take, in MB (0 = no limit): above it the Storage screen suggests which songs to clean. */
+    var storageBudgetMb: Int
+        get() = sp.getInt("storage_budget_mb", 0).let { if (it in listOf(500, 1000, 2000, 5000)) it else 0 }
+        set(v) { sp.edit().putInt("storage_budget_mb", v).apply() }
+
     /** The widgets view of the player (rules in :core WidgetSnapshot), written by the playback service. */
     var widgetSnap: String
         get() = sp.getString("widget_snap", "") ?: ""

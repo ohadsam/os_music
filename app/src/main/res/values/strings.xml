@@ -43,7 +43,7 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• Backup and restore: keep your library, playlists and settings in one file, or move them to a new phone.</string>
+    <string name="whatsnew_body">• Driving mode with huge buttons, tag lessons per artist, remove tag in bulk, and a space limit for saved songs.</string>
     <string name="whatsnew_ok">Got it</string>
     <string name="guide_title">How to use OS Music</string>
     <string name="guide_1_title">Getting started</string>
@@ -501,4 +501,17 @@
     <string name="restore_bad">This is not an OS Music backup file.</string>
     <string name="guide_19_title">Backup and restore</string>
     <string name="guide_19_body">Settings, Backup and restore, Save a backup file: pick where to keep it (for example Drive or your files). To move to a new phone, install OS Music there, open Settings, Restore from a backup file, pick the file and confirm. You get back the library, playlists, tags, schedules and settings. Audio files are not inside the backup; saved songs stream again, and songs added from the phone need to be added again.</string>
+    <string name="drive_title">Driving mode</string>
+    <string name="drive_exit">Exit</string>
+    <string name="drive_nothing">Nothing is playing</string>
+    <string name="drive_quieter">Quieter</string>
+    <string name="drive_louder">Louder</string>
+    <string name="guide_20_title">Driving mode</string>
+    <string name="guide_20_body">On the player screen press Driving mode: only the song name and three huge buttons (previous, play or pause, next) and Quieter / Louder. The screen stays on. Set it up before you drive, and only use it when it is safe.</string>
+    <string name="bulk_untag">Remove tag</string>
+    <string name="pick_untag_title">Remove which tag from the chosen songs?</string>
+    <string name="budget_title">Space limit for saved songs</string>
+    <string name="budget_none">No limit</string>
+    <string name="budget_used">Using %1$s of %2$s</string>
+    <string name="budget_over">Over the limit: %1$s of %2$s. See the suggestions below.</string>
 </resources>

@@ -43,7 +43,7 @@
     <string name="about_problems">נתקלת בבעיה? ספר לנו כאן:</string>
     <string name="about_report">דווח על בעיה</string>
     <string name="whatsnew_title">מה חדש בגרסה %1$s</string>
-    <string name="whatsnew_body">• גיבוי ושחזור: שומרים את הספרייה, הרשימות וההגדרות בקובץ אחד, או עוברים איתם לטלפון חדש.</string>
+    <string name="whatsnew_body">• מצב נהיגה עם כפתורים ענקיים, למידת תגיות לפי אמן, הסרת תג לכמה שירים, ומגבלת מקום לשירים שנשמרו.</string>
     <string name="whatsnew_ok">הבנתי</string>
     <string name="guide_title">איך משתמשים ב-OS Music</string>
     <string name="guide_1_title">מתחילים</string>
@@ -501,4 +501,17 @@
     <string name="restore_bad">זה לא קובץ גיבוי של OS Music.</string>
     <string name="guide_19_title">גיבוי ושחזור</string>
     <string name="guide_19_body">הגדרות, גיבוי ושחזור, שמירת קובץ גיבוי: בוחרים איפה לשמור (למשל בדרייב או בקבצים). למעבר לטלפון חדש מתקינים שם את OS Music, פותחים הגדרות, שחזור מקובץ גיבוי, בוחרים את הקובץ ומאשרים. חוזרים הספרייה, הרשימות, התגיות, התזמונים וההגדרות. קובצי השמע לא נמצאים בגיבוי: שירים שנשמרו יוזרמו שוב, ושירים שנוספו מהטלפון צריך להוסיף מחדש.</string>
+    <string name="drive_title">מצב נהיגה</string>
+    <string name="drive_exit">יציאה</string>
+    <string name="drive_nothing">שום דבר לא מנגן</string>
+    <string name="drive_quieter">חלש יותר</string>
+    <string name="drive_louder">חזק יותר</string>
+    <string name="guide_20_title">מצב נהיגה</string>
+    <string name="guide_20_body">במסך הנגן לוחצים מצב נהיגה: רק שם השיר ושלושה כפתורים ענקיים (הקודם, ניגון או עצירה, הבא) וגם חלש יותר וחזק יותר. המסך נשאר דלוק. מכינים הכול לפני הנסיעה, ומשתמשים רק כשבטוח.</string>
+    <string name="bulk_untag">הסרת תג</string>
+    <string name="pick_untag_title">איזה תג להסיר מהשירים שנבחרו?</string>
+    <string name="budget_title">מגבלת מקום לשירים שנשמרו</string>
+    <string name="budget_none">בלי הגבלה</string>
+    <string name="budget_used">בשימוש %1$s מתוך %2$s</string>
+    <string name="budget_over">מעל המגבלה: %1$s מתוך %2$s. ראה את ההצעות למטה.</string>
 </resources>

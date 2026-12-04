@@ -60,7 +60,19 @@ data class Library(val songs: List<SongEntry> = emptyList(), val folders: List<F
         return copy(songs = songs + e.copy(autoTags = autoTagsOf(e)))
     }
 
-    private fun autoTagsOf(e: SongEntry) = AutoTagger.suggest(e.title, e.artist, tagDefs).map { it.tagId }.toSet()
+    /** What the person's own tag corrections teach about one artist: a tag removed from at least [LESSON_MIN] of their songs is no longer suggested for them (off), a tag added by hand to at least that many is suggested for them (on). */
+    data class Lessons(val off: Set<String> = emptySet(), val on: Set<String> = emptySet())
+    fun lessonsFor(artist: String): Lessons {
+        val key = Norm.text(artist); if (key.isBlank()) return Lessons()
+        val same = songs.filter { Norm.text(it.artist) == key }
+        fun common(pick: (SongEntry) -> Set<String>) = same.flatMap(pick).groupingBy { it }.eachCount().filterValues { it >= LESSON_MIN }.keys.filter { id -> tagDef(id) != null }.toSet()
+        return Lessons(off = common { it.blockedTags }, on = common { it.manualTags })
+    }
+
+    private fun autoTagsOf(e: SongEntry): Set<String> {
+        val l = lessonsFor(e.artist)
+        return (AutoTagger.suggest(e.title, e.artist, tagDefs).map { it.tagId }.toSet() - l.off) + (l.on - e.manualTags)
+    }
 
     /** Re-runs the automatic tagger on every song (after tags change, or on a library saved before tagging existed). Manual choices are never touched. */
     fun autoTagAll() = copy(songs = songs.map { it.copy(autoTags = autoTagsOf(it)) })
@@ -153,4 +165,6 @@ data class Library(val songs: List<SongEntry> = emptyList(), val folders: List<F
         val byTag = if (tagFilter.isEmpty()) base else base.filter { s -> if (matchAll) tagFilter.all { it in s.tags } else tagFilter.any { it in s.tags } }
         return if (query.isBlank()) byTag else byTag.filter { Norm.matches(listOf(it.title, it.originalTitle, it.artist) + tagNames(it), query) }
     }
+
+    companion object { const val LESSON_MIN = 2 }
 }

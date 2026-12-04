@@ -36,7 +36,7 @@ class PlayerActions(
     val toggle: () -> Unit = {}, val next: () -> Unit = {}, val previous: () -> Unit = {}, val back10: () -> Unit = {}, val forward30: () -> Unit = {},
     val seekTo: (Long) -> Unit = {}, val speed: () -> Unit = {}, val shuffle: () -> Unit = {}, val repeat: () -> Unit = {}, val volume: (Float) -> Unit = {},
     val openYt: () -> Unit = {}, val share: () -> Unit = {}, val stop: () -> Unit = {}, val save: () -> Unit = {}, val volumeDone: () -> Unit = {},
-    val sleepStart: (SleepPlan) -> Unit = {}, val sleepCancel: () -> Unit = {},
+    val sleepStart: (SleepPlan) -> Unit = {}, val sleepCancel: () -> Unit = {}, val driving: () -> Unit = {},
 )
 
 /** The full player. Songs get seek/skip/speed/shuffle/repeat; radio shows the essentials only. */
@@ -88,6 +88,7 @@ fun NowPlayingScreen(
         }
         }
         if (player.isSong) OutlinedBtn(stringResource(R.string.speed_label, "%.2f".format(player.speed).trimEnd('0').trimEnd('.')), actions.speed, Modifier.fillMaxWidth())
+        OutlinedBtn("🚗 " + stringResource(R.string.drive_title), actions.driving, Modifier.fillMaxWidth())
         val left = SleepTimer.minutesLeft(System.currentTimeMillis(), sleepEndAt)
         var bed by remember { mutableStateOf(false) }
         OutlinedBtn("🌙 " + if (left > 0) stringResource(R.string.sleep_on, left) else stringResource(R.string.sleep_off), { bed = true }, Modifier.fillMaxWidth())

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.0
+- Driving mode (P7): the player's "Driving mode" button opens a screen with only the song name, three huge round buttons (previous, play/pause, next) and Quieter / Louder; the screen stays on, the mini player and the bottom bar are hidden. Layout only: the owner decides when it is safe to touch the phone.
+- Learning from tag corrections (P7): when you remove the same automatic tag from at least two songs of an artist, that tag is no longer suggested for that artist's new songs; when you add the same tag by hand to at least two of their songs, it is suggested for their new ones (shown with the automatic mark, removable). Per artist, only from your own corrections (`Library.lessonsFor`).
+- Bulk tagging (P7): the library selection bar gains "Remove tag" next to "Tag".
+- Storage budget (P7): the Storage screen has a space limit (none, 500 MB, 1, 2, 5 GB), a usage bar, and when the limit is passed the cleanup suggestions also list the least recently used songs until it fits. Nothing is deleted without a tap.
+
 ## 0.20.0
 - Backup and restore (P7): Settings, "Backup and restore". "Save a backup file" writes one text file (you pick where, with the system file picker) holding the library (songs, tags, folders, playlists), the schedules, the search history and a few settings (language, theme, dancer, equalizer, keep screen on, Wi-Fi-only saving, auto update check). "Restore from a backup file" shows what is inside (date, songs, playlists, schedules), asks, keeps a copy of the current library aside (`library.before-restore.txt`), and replaces. Audio files are not in the backup: saved songs stream again, phone songs that can no longer be opened are dropped from lists. The format is length-prefixed and validated (a wrong, truncated or oversized file is refused). Phone must prove: the file picker flow and a restore on a second phone.
 

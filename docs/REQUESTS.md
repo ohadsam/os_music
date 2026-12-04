@@ -76,3 +76,7 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 70 | Library widget (folder choice, shuffle) | P5b | done in 0.16.0 (buttons chosen automatically; no settings screen) |
 | 71 | Scheduling / alarms / reminders: play a station or list at a set time, with fade | P6d | done in 0.19.0 (time, days, source, fade-in, stop-after); phone-only proof |
 | 72 | Backup and restore | P7 | done in 0.20.0 (one file; audio files not included) |
+| 73 | Driving mode | P7 | done in 0.21.0 |
+| 74 | Learning from tag corrections | P7 | done in 0.21.0 (per artist, 2 corrections) |
+| 75 | Bulk tagging | P7 | done (add existed; remove added in 0.21.0) |
+| 76 | Storage budget UI | P7 | done in 0.21.0 |

@@ -13,6 +13,7 @@
 11. **Tags** - Songs are tagged automatically by name (birthday, holidays, kids, style...), searchable in Hebrew and English; filter with the tag chips; edit a song's tags in its menu; Tags button manages your own.
 12. **Songs from the phone** - My library -> Add songs from this phone: pick audio files; they are tagged/filed like the rest; 📱 marks them; nothing is copied.
 13. **Dancer and equalizer** - the player screen shows a dancer and an equalizer that follow the beat; Settings -> Dancer and equalizer: pick a dancer, surprise me, or off; the equalizer has its own switch. They move only while a song plays and the screen is on.
+14d. **Driving mode** - the player's Driving mode button: huge buttons, song name only.
 14c. **Backup and restore** - Settings -> Backup and restore: save one file with your library, playlists, tags, schedules and settings; restore it on this or a new phone.
 14b. **Scheduled plays** - Home -> Scheduled plays -> New schedule: pick the time, the days (none = once), what plays (a station, a playlist, a shuffled mix), whether the volume rises slowly, and whether it stops after a while. Works with the screen off.
 14. **Home-screen widgets** - long-press the home screen -> Widgets -> OS Music: *Radio* (your stations as buttons) and *Mini player* (previous, back, play/pause, forward, next, a small dancer pose) and *OS Music library* (big buttons for everything, favorites, most played, your folders and playlists: one tap plays a shuffled mix). They redraw when the song or state changes; they do not animate.

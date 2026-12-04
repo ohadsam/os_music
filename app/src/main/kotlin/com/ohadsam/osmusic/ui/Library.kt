@@ -53,7 +53,7 @@ fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideo
     val used = remember(lib) { lib.usedTags() }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val sel = actions.sel.keepVisible(songs.map { it.videoId })
-        if (sel.active) SelectionBar(sel, songs.map { it.videoId }, listOf(Bulk.PLAYLIST to stringResource(R.string.bulk_playlist), Bulk.TAG to stringResource(R.string.bulk_tag), Bulk.FOLDER to stringResource(R.string.bulk_folder), Bulk.QUEUE to stringResource(R.string.bulk_queue), Bulk.DELETE to stringResource(R.string.bulk_delete)), actions.onSel) { k -> actions.onBulk(k, sel.ids) }
+        if (sel.active) SelectionBar(sel, songs.map { it.videoId }, listOf(Bulk.PLAYLIST to stringResource(R.string.bulk_playlist), Bulk.TAG to stringResource(R.string.bulk_tag), Bulk.UNTAG to stringResource(R.string.bulk_untag), Bulk.FOLDER to stringResource(R.string.bulk_folder), Bulk.QUEUE to stringResource(R.string.bulk_queue), Bulk.DELETE to stringResource(R.string.bulk_delete)), actions.onSel) { k -> actions.onBulk(k, sel.ids) }
         else Column { // two rows so the title never gets squeezed to one letter per line on a narrow phone or a big font
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BackPill(actions.onBack)

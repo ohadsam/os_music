@@ -202,6 +202,7 @@ class ScreenshotsTest {
     }
     private fun savedLib() = sampleLibrary().let { l -> Cleanup.markSaved(Cleanup.markSaved(Cleanup.markSaved(l, "aaaaaaaaaaa", "file:///a", 4_200_000, 1_000_000_000_000L), "dQw4w9WgXcQ", "file:///b", 3_100_000, 1_767_000_000_000L), "fa1b2c3d4e5", "file:///c", 900_000, 1_767_000_000_000L) }
     @Test fun storage() = shoot("storage", stress = true) { StorageScreen(savedLib(), 1_767_000_000_000L + 100 * Cleanup.DAY, emptyMap(), StorageActions()) }
+    @Test fun storageBudget() = shoot("storage-budget") { StorageScreen(savedLib(), 1_767_000_000_000L + 100 * Cleanup.DAY, emptyMap(), StorageActions(), budgetMb = 500) }
     @Test fun storageEmpty() = shoot("storage-empty") { StorageScreen(Library(), 0L, emptyMap(), StorageActions()) }
     @Test fun smartSearch() = shoot("smart", stress = true) { com.ohadsam.osmusic.ui.SmartScreen(store.lang == "he", false, { _, _ -> }, emptyList(), { _, _ -> }, { _, _ -> }, {}, {}) }
     @Test fun schedule() = shoot("schedule", stress = true) {
@@ -209,6 +210,10 @@ class ScreenshotsTest {
         com.ohadsam.osmusic.ui.ScheduleScreen(
             listOf(com.ohadsam.osmusic.core.schedule.Schedule("a", "Wake up", 6, 45, com.ohadsam.osmusic.core.schedule.Schedule.WEEKDAYS, "radio:galgalatz", 10, 60), com.ohadsam.osmusic.core.schedule.Schedule("b", "", 22, 0, 0, "mix:fav", 0, 30, false)),
             sources, java.util.Locale(store.lang), com.ohadsam.osmusic.ui.ScheduleActions(), now = 1_796_000_000_000L)
+    }
+
+    @Test fun driving() = shoot("driving", stress = true) {
+        com.ohadsam.osmusic.ui.DrivingScreen(PlayerUi("yt:dQw4w9WgXcQ", tracks[0].title, "", PlayState.PLAYING, artist = tracks[0].artist, hasNext = true, hasPrevious = true), 0.7f, PlayerActions(), {})
     }
 
     @Test fun smartWizard() = shoot("smart-wizard", stress = true) { com.ohadsam.osmusic.ui.SmartScreen(store.lang == "he", true, { _, _ -> }, emptyList(), { _, _ -> }, { _, _ -> }, {}, {}) }

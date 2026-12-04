@@ -143,6 +143,15 @@ class UiBehaviorTest {
         assertEquals(true, ok)
     }
 
+    @Test fun drivingModeButtonsWork() {
+        var toggles = 0; var vol = -1f; var exited = false
+        rule.setContent { com.ohadsam.osmusic.ui.DrivingScreen(com.ohadsam.osmusic.player.PlayerUi("yt:aaaaaaaaaaa", "Song", "", com.ohadsam.osmusic.player.PlayState.PLAYING, artist = "Artist", hasNext = true), 0.5f, com.ohadsam.osmusic.ui.PlayerActions(toggle = { toggles++ }, volume = { vol = it }), { exited = true }) }
+        rule.onNodeWithText("Song").assertExists()
+        rule.onNodeWithContentDescription("Pause").performClick(); assertEquals(1, toggles)
+        rule.onNodeWithText("+  Louder").performClick(); assertEquals(true, kotlin.math.abs(vol - 0.65f) < 0.001f)
+        rule.onNodeWithText("‹ Exit").performClick(); assertEquals(true, exited)
+    }
+
     @Test fun bedtimeCancelOnlyWhenRunning() {
         rule.setContent { com.ohadsam.osmusic.ui.BedtimeDialog(com.ohadsam.osmusic.core.sleep.SleepPlan(), false, {}, {}, {}) }
         rule.onNodeWithText("Cancel timer").assertDoesNotExist()

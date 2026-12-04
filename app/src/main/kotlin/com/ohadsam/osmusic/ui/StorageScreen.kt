@@ -26,9 +26,10 @@ class StorageActions(
 
 /** How much the saved songs take, what the app suggests cleaning (and why), and every saved song with its size. Nothing happens unless a button is pressed. */
 @Composable
-fun StorageScreen(lib: Library, nowMs: Long, labels: Map<String, String>, a: StorageActions) {
+@OptIn(ExperimentalLayoutApi::class)
+fun StorageScreen(lib: Library, nowMs: Long, labels: Map<String, String>, a: StorageActions, budgetMb: Int = 0, onBudget: (Int) -> Unit = {}) {
     val saved = remember(lib) { lib.songs.filter { it.file != null }.sortedByDescending { it.fileBytes } }
-    val suggestions = remember(lib, nowMs) { Cleanup.suggest(lib, nowMs) }
+    val suggestions = remember(lib, nowMs, budgetMb) { Cleanup.suggest(lib, nowMs, budgetBytes = budgetMb * 1_048_576L) }
     val archived = lib.songs.count { it.archived }
     var confirmAll by remember { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -40,6 +41,16 @@ fun StorageScreen(lib: Library, nowMs: Long, labels: Map<String, String>, a: Sto
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(stringResource(R.string.storage_summary, saved.size, Bytes.display(Cleanup.used(lib))), style = MaterialTheme.typography.titleLarge)
                 Text(stringResource(R.string.storage_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val used = Cleanup.used(lib)
+                if (budgetMb > 0) {
+                    val frac = (used.toFloat() / (budgetMb * 1_048_576f)).coerceIn(0f, 1f)
+                    LinearProgressIndicator(progress = { frac }, Modifier.fillMaxWidth().height(10.dp), color = if (used > budgetMb * 1_048_576L) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary, trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
+                    Text(stringResource(if (used > budgetMb * 1_048_576L) R.string.budget_over else R.string.budget_used, Bytes.display(used), Bytes.display(budgetMb * 1_048_576L)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text(stringResource(R.string.budget_title), style = MaterialTheme.typography.titleSmall)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(0, 500, 1000, 2000, 5000).forEach { mb -> FilterChip(budgetMb == mb, { onBudget(mb) }, { Text(if (mb == 0) stringResource(R.string.budget_none) else Bytes.display(mb * 1_048_576L)) }, Modifier.heightIn(min = 48.dp)) }
+                }
                 if (archived > 0) OutlinedBtn(stringResource(R.string.storage_archive, archived) + "  ›", a.onOpenArchive, Modifier.fillMaxWidth())
             }
         }
