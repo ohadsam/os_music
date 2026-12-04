@@ -4,45 +4,45 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 
 | # | Request (owner, 2026-12-03 and later) | Phase | Status |
 |---|---|---|---|
-| 1 | New native Android app "OS Music" with widgets, private APK, not for the store of Google | P0 | todo |
-| 2 | Radio channels: Galgalatz, Reshet Gimmel, Galei Tzahal, 99FM | P1 | todo |
-| 3 | YouTube songs without an API key; show songs, not videos; search | P2 | todo |
-| 4 | Save links + save locally; efficient MP3-like download | P3 | deviation (original audio stream m4a/opus, no re-encode; MP3 export optional later) |
-| 5 | Smart auto-filing of songs for replay (link + local) | P3 | todo |
-| 6 | Auto-save songs replayed often; auto-clean unplayed for long -> back to URL-only; smart memory management | P3 | todo |
-| 7 | Folder management (how/what to save, folders) | P3 | todo |
+| 1 | New native Android app "OS Music" with widgets, private APK, not for the store of Google | P0 | done |
+| 2 | Radio channels: Galgalatz, Reshet Gimmel, Galei Tzahal, 99FM | P1 | done |
+| 3 | YouTube songs without an API key; show songs, not videos; search | P2 | done |
+| 4 | Save links + save locally; efficient MP3-like download | P3 | declined for now: Android has no MP3 encoder and the only candidate library (jump3r) could not be verified (Maven Central refused the check, HTTP 429); needs a phone-side test before adding |
+| 5 | Smart auto-filing of songs for replay (link + local) | P3 | done |
+| 6 | Auto-save songs replayed often; auto-clean unplayed for long -> back to URL-only; smart memory management | P3 | done |
+| 7 | Folder management (how/what to save, folders) | P3 | done |
 | 8 | Very beautiful design, animations, special logos (ChatGPT prompts) | P4 | part done: dancers, icons, empty-state pictures in 0.7.0; theme/animation polish later |
 | 9 | Automatic equalizer by the beat, as one display option | P4 | done in 0.7.0 (phone to confirm with real streams) |
-| 10 | Volume, playback speed, fast-forward/rewind, faster seek, skip forward, shuffle | P1/P2 | todo |
-| 11 | Choose source: radio / YouTube (default one of them) | P1 | todo |
-| 12 | Load songs from the device, not only YouTube | P3 | todo |
-| 13 | Logging mechanism to find problems | P1 | todo |
-| 14 | "Remember where I was" | P1 | todo |
+| 10 | Volume, playback speed, fast-forward/rewind, faster seek, skip forward, shuffle | P1/P2 | done |
+| 11 | Choose source: radio / YouTube (default one of them) | P1 | done |
+| 12 | Load songs from the device, not only YouTube | P3 | done |
+| 13 | Logging mechanism to find problems | P1 | done |
+| 14 | "Remember where I was" | P1 | done |
 | 15 | Funny cartoon dancer characters dancing to the beat, in app and (as feasible) widgets | P4/P5 | in app done in 0.7.0; widget P5 (slow pose swap, see PLAN 3.6) |
 | 16 | Widget: radio with station picker | P5 | done in 0.8.0 (phone to confirm) |
 | 17 | Widget: saved songs with folder choice + start/play/ff/rew/random | P5 | part done in 0.8.0: mini player (prev/back/play/forward/next); folder choice + random = P5b |
 | 18 | Name "OS Music" + nice, special logo | P0/P4 | todo (prompt written) |
 | 19 | Simplicity, usability, looks above all | all | rule |
-| 20 | Notifications / reminders; scheduled song (e.g. birthday morning) from a playlist; fade in/out | P6 | todo |
+| 20 | Notifications / reminders; scheduled song (e.g. birthday morning) from a playlist; fade in/out | P6 | done |
 | 21 | Copyright handled smartly (private use) | P0 | todo (PLAN §5) |
 | 22 | Token-efficient, modular, planned in parts | all | rule |
-| 23 | Play with screen off; optional keep-screen-on | P1 | todo |
-| 24 | Button to open the song on YouTube | P2 | todo |
+| 23 | Play with screen off; optional keep-screen-on | P1 | done |
+| 24 | Button to open the song on YouTube | P2 | done |
 | 25 | Embedded video view, off by default, expandable | P7 | done 0.22.0 (phone check pending) |
 | 26 | Release checklist adapted like other repos (incl. store step) | P0 | done (draft: `release-checklist.SKILL.md`) |
-| 27 | Sleep timer | P6 | proposed |
-| 28 | Backup/restore library to JSON | P7 | proposed |
-| 29 | Driving mode (huge buttons) | P7 | proposed |
-| 30 | Share song / receive YouTube share | P2 | proposed |
-| 31 | "What takes space" cleanup screen | P3 | proposed |
+| 27 | Sleep timer | P6 | done |
+| 28 | Backup/restore library to JSON | P7 | done |
+| 29 | Driving mode (huge buttons) | P7 | done |
+| 30 | Share song / receive YouTube share | P2 | done |
+| 31 | "What takes space" cleanup screen | P3 | done |
 | 32 | Quick Settings tile | P7 | done 0.22.0 (phone check pending) |
 | 33 | Automatic tagging of YouTube songs (events, birthdays, holidays, kids, adults...) usable in search | P3 | todo (rule-based on device, PLAN 3.10) |
-| 34 | Smart automatic name suggestions, Hebrew and English | P3 | todo |
+| 34 | Smart automatic name suggestions, Hebrew and English | P3 | done |
 | 35 | App in Hebrew (default) and English | all | rule |
-| 36 | User guide (in app + docs) | P0+ | todo |
-| 37 | Create/edit/delete tags; edit song names in the app | P3 | todo |
-| 38 | Share song links (WhatsApp, e-mail, user's choice) | P2 | todo |
-| 39 | In-app update, store entry, share-the-app, smart update checks, like the other apps | P0 | todo |
+| 36 | User guide (in app + docs) | P0+ | done |
+| 37 | Create/edit/delete tags; edit song names in the app | P3 | done |
+| 38 | Share song links (WhatsApp, e-mail, user's choice) | P2 | done |
+| 39 | In-app update, store entry, share-the-app, smart update checks, like the other apps | P0 | done |
 | 40 | Share a song through WhatsApp and e-mail, both as a link and as the audio file (mp3) | P3c-2 | link done 0.3.0; file share done in 0.12.0 |
 | 41 | On any song: "Save as mp3" stores it on the phone with all tagging, library and sharing abilities | P3c-2 | saving done in 0.12.0 (m4a; mp3 later) |
 | 42 | A view of how much storage the saved songs use | P3c-2 | done in 0.12.0 |
@@ -53,7 +53,7 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 47 | Make sure the app is really in Hebrew; much better text boxes, buttons, backgrounds and overall look/UX, accessible and simple | P4c | todo (strings audited: 219 he = en keys, none left in English; owner to send a screenshot if English still shows) |
 | 48 | The dancer animations also in the widgets | P5b | done in 0.11.1 as a slow frame-by-frame dance while playing and the screen is on (widgets cannot animate smoothly); feel and battery only provable on a phone |
 | 49 | A notification/banner visible over other apps: stop, close completely, volume, next song (with the next title under it), same for radio | P4d | done in 0.11.0 as notification buttons (volume = phone music volume buttons; an overlay over other apps would need an extra permission, offered later); only a phone can prove the layout |
-| 50 | After the above: go back to the remaining planned phases (P5b library widget, P6 scheduling, P7), verify everything is finished, then propose more features | all | todo |
+| 50 | After the above: go back to the remaining planned phases (P5b library widget, P6 scheduling, P7), verify everything is finished, then propose more features | all | done |
 | 51 | YouTube playback confirmed working on the owner's phone (0.8.x) | - | done (owner report) |
 | 52 | Breadcrumbs for going back (searches and so on) | P4b | done in 0.10.0 (a trail bar under the top of every inner screen) |
 | 53 | One global search over the whole app: songs, playlists, folders, tags, actions, past searches | P4b | done in 0.10.0 (magnifier on Home) |
