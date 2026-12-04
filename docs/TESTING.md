@@ -24,3 +24,6 @@ New logic => unit test in `:core`; new screen => screenshot test; fixed bug => r
 
 ## Smart search
 `SmartTest` (9 cases: catalogue, queries, junk filter, ranking), `UiBehaviorTest` (home and wizard enable rules), screenshots `smart` and `smart-wizard`. The real YouTube results and their ordering can only be judged on a phone with internet.
+
+## Stress screenshots (320 dp wide, 200% font, Hebrew)
+12 key screens are also shot as `stress_<screen>_he_<theme>` (Paparazzi, width 880 px at 2.75 density = 320 dp, fontScale 2). They are how P4c (large font / small phone) is reviewed: look for clipped text, buttons off screen, overlaps.

@@ -78,7 +78,16 @@ class ScreenshotsTest {
         override fun canInstall() = true
     }
 
-    private fun shoot(screen: String, content: @Composable () -> Unit) {
+    private fun shoot(screen: String, stress: Boolean = false, content: @Composable () -> Unit) {
+        if (stress) { // the hard case: a 320 dp wide phone with the largest font (200 percent), Hebrew, both themes
+            for (theme in listOf("dark", "light")) {
+                paparazzi.unsafeUpdateConfig(DeviceConfig.PIXEL_5.copy(locale = "he", screenWidth = 880, screenHeight = 2200, fontScale = 2f))
+                store.lang = "he"; store.theme = theme
+                paparazzi.snapshot("stress_${screen}_he_$theme") {
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { OsMusicTheme(theme) { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { content() } } }
+                }
+            }
+        }
         for (lang in listOf("he", "en")) for (theme in listOf("dark", "light")) {
             paparazzi.unsafeUpdateConfig(DeviceConfig.PIXEL_5.copy(locale = lang))
             store.lang = lang; store.theme = theme
@@ -90,12 +99,12 @@ class ScreenshotsTest {
         }
     }
 
-    @Test fun home() = shoot("home") { HomeScreen(updateBanner = null, onUpdate = {}) }
+    @Test fun home() = shoot("home", stress = true) { HomeScreen(updateBanner = null, onUpdate = {}) }
     @Test fun homeWithUpdate() = shoot("home-update") { HomeScreen(updateBanner = "0.2.0", onUpdate = {}) }
     @Test fun guide() = shoot("guide") { GuideScreen() }
     @Test fun about() = shoot("about") { AboutScreen() }
     @Test fun homeResume() = shoot("home-resume") { HomeScreen(updateBanner = null, onUpdate = {}, resumeLabel = if (store.lang == "he") "גלגלצ" else "Galgalatz") }
-    @Test fun settings() = shoot("settings") { SettingsScreen(store, updater, null, perms, {}, {}, {}) }
+    @Test fun settings() = shoot("settings", stress = true) { SettingsScreen(store, updater, null, perms, {}, {}, {}) }
 
     private val perms = listOf(
         PermRow(R.string.perm_notifications, R.string.perm_notifications_why, PermState.GRANTED) {},
@@ -109,7 +118,7 @@ class ScreenshotsTest {
         RadioStation("99fm", "99FM", "99FM", listOf("https://example.com/d")),
     )
 
-    @Test fun radio() = shoot("radio") {
+    @Test fun radio() = shoot("radio", stress = true) {
         Column { RadioScreen(stations, store.lang, PlayerUi("radio:galgalatz", stations[0].name(store.lang), "", PlayState.PLAYING), {}, {}) }
     }
     @Test fun miniPlayer() = shoot("mini-player") {
@@ -126,11 +135,11 @@ class ScreenshotsTest {
         Track("dQw4w9WgXcQ", "Yerushalayim Shel Zahav", "Naomi Shemer", 214, uploadedMs = 1_600_000_000_000, views = 2_500_000), Track("aaaaaaaaaaa", "Hatikva", "Israel Philharmonic", 187, uploadedMs = 1_700_000_000_000, views = 340_000),
         Track("bbbbbbbbbbb", "Ani Ve'ata", "Arik Einstein", 232),
     )
-    @Test fun youtube() = shoot("youtube") {
+    @Test fun youtube() = shoot("youtube", stress = true) {
         YouTubeScreen("naomi shemer", {}, tracks, false, null, PlayerUi("yt:dQw4w9WgXcQ", "", "", PlayState.PLAYING), setOf("aaaaaaaaaaa"), SearchSort.NEWEST, {}, "", {}, {}, { _, _ -> }, {}, {})
     }
     @Test fun youtubeEmpty() = shoot("youtube-empty") { YouTubeScreen("", {}, emptyList(), false, null, PlayerUi(), emptySet(), SearchSort.NEWEST, {}, "", {}, {}, { _, _ -> }, {}, {}) }
-    @Test fun nowPlayingSong() = shoot("now-song") {
+    @Test fun nowPlayingSong() = shoot("now-song", stress = true) {
         NowPlayingScreen(PlayerUi("yt:dQw4w9WgXcQ", tracks[0].title, "", PlayState.PLAYING, artist = tracks[0].artist, speed = 1.25f, shuffle = true, repeat = 1, hasNext = true, hasPrevious = true), 83_000, 214_000, 0.7f, saved = false, actions = PlayerActions(), onBack = {}, stage = { stillStage("noodle") })
     }
     @Test fun nowPlayingRepeatOne() = shoot("now-repeat-one") {
@@ -160,7 +169,7 @@ class ScreenshotsTest {
     private fun sampleLibrary() = Library().addFolder("f1", if (store.lang == "he") "לילדים" else "Kids").addFolder("f2", if (store.lang == "he") "חגים" else "Holidays")
         .add(tracks[0], 1_767_000_000_000L).add(tracks[1], 1_767_000_100_000L).add(tracks[2], 1_767_000_200_000L).add(Track("fa1b2c3d4e5", if (store.lang == "he") "שיר ליום הולדת (מהטלפון)" else "Birthday song (from the phone)", "", 95, "content://x/1", device = true), 1_767_000_300_000L)
         .addSongTag("aaaaaaaaaaa", "independence").addSongTag("dQw4w9WgXcQ", "kids").toggleFavorite("dQw4w9WgXcQ").move("aaaaaaaaaaa", "f2").recordPlay("dQw4w9WgXcQ", 1_767_000_300_000L)
-    @Test fun library() = shoot("library") {
+    @Test fun library() = shoot("library", stress = true) {
         LibraryScreen(sampleLibrary(), LibraryFilter(), 1_767_100_000_000L, "dQw4w9WgXcQ", store.lang, LibraryActions())
     }
     @Test fun libraryEmpty() = shoot("library-empty") { LibraryScreen(Library(), LibraryFilter(), 0L, null, store.lang, LibraryActions()) }
@@ -168,12 +177,12 @@ class ScreenshotsTest {
         LibraryScreen(sampleLibrary(), LibraryFilter(tags = setOf("independence", "hebrew"), matchAll = false), 1_767_100_000_000L, null, store.lang, LibraryActions())
     }
     private fun listLib() = sampleLibrary().let { l -> Playlists.create(Playlists.create(l, "p1", if (store.lang == "he") "נסיעה ארוכה" else "Road trip", l.songs.map { it.videoId }, 1_767_000_400_000L), "p2", if (store.lang == "he") "מיקס הפתעה" else "Surprise mix", l.songs.take(2).map { it.videoId }, 1_767_000_500_000L, temp = true, origin = "surprise") }
-    @Test fun playlists() = shoot("playlists") { PlaylistsScreen(listLib(), PlaylistsActions()) }
+    @Test fun playlists() = shoot("playlists", stress = true) { PlaylistsScreen(listLib(), PlaylistsActions()) }
     @Test fun playlistsEmpty() = shoot("playlists-empty") { PlaylistsScreen(Library(), PlaylistsActions()) }
-    @Test fun playlistDetail() = shoot("playlist") { val l = listLib(); PlaylistScreen(l, l.playlist("p1")!!, "dQw4w9WgXcQ", Selection(), {}, PlaylistActions()) }
+    @Test fun playlistDetail() = shoot("playlist", stress = true) { val l = listLib(); PlaylistScreen(l, l.playlist("p1")!!, "dQw4w9WgXcQ", Selection(), {}, PlaylistActions()) }
     @Test fun playlistSelecting() = shoot("playlist-select") { val l = listLib(); PlaylistScreen(l, l.playlist("p1")!!, null, Selection(setOf("dQw4w9WgXcQ", "aaaaaaaaaaa"), true), {}, PlaylistActions()) }
     @Test fun playlistTemp() = shoot("playlist-temp") { val l = listLib(); PlaylistScreen(l, l.playlist("p2")!!, null, Selection(), {}, PlaylistActions()) }
-    @Test fun globalSearch() = shoot("global-search") {
+    @Test fun globalSearch() = shoot("global-search", stress = true) {
         val l = listLib(); val h = SearchHistory().record("שלום חנוך", 1, "yt")
         val acts = listOf(GlobalAction("settings", if (store.lang == "he") "הגדרות" else "Settings", if (store.lang == "he") "הגדרות" else "Settings", "settings הגדרות"))
         val q = if (store.lang == "he") "ה" else "s"
@@ -192,8 +201,8 @@ class ScreenshotsTest {
         LibraryScreen(l, LibraryFilter(), 1_767_100_000_000L, null, store.lang, LibraryActions(sel = Selection(setOf(l.songs[0].videoId, l.songs[1].videoId), true)))
     }
     private fun savedLib() = sampleLibrary().let { l -> Cleanup.markSaved(Cleanup.markSaved(Cleanup.markSaved(l, "aaaaaaaaaaa", "file:///a", 4_200_000, 1_000_000_000_000L), "dQw4w9WgXcQ", "file:///b", 3_100_000, 1_767_000_000_000L), "fa1b2c3d4e5", "file:///c", 900_000, 1_767_000_000_000L) }
-    @Test fun storage() = shoot("storage") { StorageScreen(savedLib(), 1_767_000_000_000L + 100 * Cleanup.DAY, emptyMap(), StorageActions()) }
+    @Test fun storage() = shoot("storage", stress = true) { StorageScreen(savedLib(), 1_767_000_000_000L + 100 * Cleanup.DAY, emptyMap(), StorageActions()) }
     @Test fun storageEmpty() = shoot("storage-empty") { StorageScreen(Library(), 0L, emptyMap(), StorageActions()) }
-    @Test fun smartSearch() = shoot("smart") { com.ohadsam.osmusic.ui.SmartScreen(store.lang == "he", false, { _, _ -> }, emptyList(), { _, _ -> }, { _, _ -> }, {}, {}) }
-    @Test fun smartWizard() = shoot("smart-wizard") { com.ohadsam.osmusic.ui.SmartScreen(store.lang == "he", true, { _, _ -> }, emptyList(), { _, _ -> }, { _, _ -> }, {}, {}) }
+    @Test fun smartSearch() = shoot("smart", stress = true) { com.ohadsam.osmusic.ui.SmartScreen(store.lang == "he", false, { _, _ -> }, emptyList(), { _, _ -> }, { _, _ -> }, {}, {}) }
+    @Test fun smartWizard() = shoot("smart-wizard", stress = true) { com.ohadsam.osmusic.ui.SmartScreen(store.lang == "he", true, { _, _ -> }, emptyList(), { _, _ -> }, { _, _ -> }, {}, {}) }
 }
