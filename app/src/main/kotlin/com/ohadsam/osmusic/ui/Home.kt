@@ -2,6 +2,7 @@ package com.ohadsam.osmusic.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
@@ -24,9 +25,9 @@ import com.ohadsam.osmusic.R
 /** Home: "continue where I was" (when there is something), then the three sources. Radio opens since P1; the others are still "coming soon". */
 @Composable
 fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String? = null, onResume: () -> Unit = {}, onRadio: () -> Unit = {}, onYouTube: () -> Unit = {}, onLibrary: () -> Unit = {}, onPlaylists: () -> Unit = {}, onSearch: () -> Unit = {}) {
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Image(painterResource(R.drawable.logo_symbol), contentDescription = null, modifier = Modifier.size(60.dp))
+            Image(painterResource(R.drawable.logo_symbol), contentDescription = null, modifier = Modifier.size(60.dp).clip(RoundedCornerShape(18.dp)))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.home_title), style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.home_sub), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -75,7 +76,7 @@ private class Tile(val name: String, val glyph: String, val from: Color, val to:
 @Composable
 private fun SourceTile(t: Tile, modifier: Modifier) {
     Column(
-        modifier.heightIn(min = 140.dp).clip(RoundedCornerShape(28.dp)).background(Brush.linearGradient(listOf(t.from, t.to)))
+        modifier.heightIn(min = 170.dp).clip(RoundedCornerShape(28.dp)).background(Brush.linearGradient(listOf(t.from, t.to)))
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = t.onClick).padding(18.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {

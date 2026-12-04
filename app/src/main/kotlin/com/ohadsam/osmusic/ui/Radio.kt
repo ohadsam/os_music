@@ -1,6 +1,11 @@
 package com.ohadsam.osmusic.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -61,17 +66,17 @@ fun stateText(p: PlayerUi): String = when (p.state) {
 /** Always-visible strip above the navigation bar while something is loaded: what plays, play/pause, stop. */
 @Composable
 fun MiniPlayer(player: PlayerUi, onToggle: () -> Unit, onStop: () -> Unit, onOpen: () -> Unit = {}) {
-    Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-        Row(Modifier.padding(start = 16.dp, end = 4.dp).heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
+    Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = BrandViolet, spotColor = BrandViolet).clip(RoundedCornerShape(28.dp)).background(BrandBrush)) {
+        Row(Modifier.padding(start = 20.dp, end = 8.dp).heightIn(min = 68.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen)) {
-                Text(player.title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                Text(stateText(player), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                Text(player.title, style = MaterialTheme.typography.titleMedium, color = Color.White, maxLines = 1)
+                Text(stateText(player), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f), maxLines = 1)
             }
-            TextButton(onClick = onToggle, Modifier.size(56.dp), contentPadding = PaddingValues(0.dp)) {
-                Text(if (player.isPlaying) "❚❚" else "▶", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+            Box(Modifier.size(48.dp).clip(CircleShape).background(Color.White).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onToggle), contentAlignment = Alignment.Center) {
+                Text(if (player.isPlaying) "❚❚" else "▶", style = MaterialTheme.typography.titleMedium, color = BrandViolet)
             }
             TextButton(onClick = onStop, Modifier.size(56.dp), contentPadding = PaddingValues(0.dp)) {
-                Text("■", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text("■", style = MaterialTheme.typography.titleLarge, color = Color.White)
             }
         }
     }

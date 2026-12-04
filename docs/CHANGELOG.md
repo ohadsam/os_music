@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.17.1
+- Home: the tiles are taller, the logo has rounded corners, and the screen scrolls on small phones. The mini player is now a floating gradient card with a round white play button.
+
 ## 0.17.0
 - New look, step 1 (the owner found the app dated next to Find My Car and StepUp; native Compose stays, the engine is untouched): a soft glowing gradient behind every screen, rounder cards and shapes, bolder headings, a violet-to-blue glowing main button, a Home with four big coloured tiles (radio, YouTube, library, playlists) and a gradient "continue" card, and a player with the dancer on a tinted card and a glowing round play button. Next steps: the library and list rows, the mini player, the search screens, motion.
 
