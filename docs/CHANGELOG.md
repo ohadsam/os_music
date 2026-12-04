@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.16.0
+- Library widget (P5b): a third home-screen widget, "OS Music library". Up to four big buttons: everything, favorites, most played, then your folders and playlists (ones with no songs are hidden). One tap starts a shuffled mix (most played keeps its order). It updates when the library changes. Phone must prove: the tap starting playback from the home screen, and the look on real launchers.
+
 ## 0.15.2
 - P4c second pass: on a narrow phone or with a big font, YouTube and smart-search result rows drop the picture and let the details wrap to three lines (words were cut mid-word before); settings switch rows keep a gap between the text and the switch.
 - In-app guide: two new sections, "Smart search and the wizard" and "Bedtime, mute and calls", in Hebrew and English.

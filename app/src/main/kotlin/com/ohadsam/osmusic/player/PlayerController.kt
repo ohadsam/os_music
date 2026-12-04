@@ -109,8 +109,7 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
     }
 
     /** A local copy (phone file or saved download) plays from the file; a YouTube song points at its page and is resolved when loaded. */
-    private fun toItem(t: Track) = MediaItem.Builder().setMediaId(t.mediaId).setUri(t.fileUri ?: YouTubeLink.watchUrl(t.id))
-        .setMediaMetadata(MediaMetadata.Builder().setTitle(t.title).setArtist(t.artist).setIsPlayable(true).build()).build()
+    private fun toItem(t: Track) = trackItem(t)
 
     // ---- transport
     fun toggle() {
@@ -192,3 +191,7 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
         )
     }
 }
+
+/** A song as a player item (also used by the library widget). */
+fun trackItem(t: Track) = MediaItem.Builder().setMediaId(t.mediaId).setUri(t.fileUri ?: YouTubeLink.watchUrl(t.id))
+    .setMediaMetadata(MediaMetadata.Builder().setTitle(t.title).setArtist(t.artist).setIsPlayable(true).build()).build()

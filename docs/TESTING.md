@@ -8,7 +8,7 @@
 | Android build | `testDebugUnitTest`, `lintDebug`, `assembleRelease` | CI only (no Android SDK in the sandbox) |
 | Screens | Paparazzi (`ScreenshotsTest`, he/en x dark/light; CI job `screenshots` records them and uploads the artifact; large font/320 dp to add) | CI only; images feed the guide + store |
 | Dance logic | `DanceTest` (FFT band of a tone, tempo of a steady kick, silence, loop choice, frame clock); the audio tap and sprites need a device/CI | sandbox + CI; feel on the owner's device |
-| Widgets | `WidgetSnapshotTest` (codec, cleaning, pose); Glance widgets have no screenshot test (Paparazzi cannot render them) | tap -> playback only on the owner's device |
+| Widgets | `WidgetSnapshotTest` (codec, cleaning, pose), `LibraryPicksTest` (buttons, caps, queue order); Glance widgets have no screenshot test (Paparazzi cannot render them) | tap -> playback only on the owner's device |
 | Search rules | `SearchRulesTest` (narrow, sort, formats, per-song settings in the file, old file still loads) | sandbox + CI |
 | Playlists, surprise, selection | `PlaylistTest` (rules, codec round trip, shuffle stability, expiry, mix properties) | sandbox + CI |
 | Duplicates, versions, history, global search, trail | `FindersTest` | sandbox + CI |

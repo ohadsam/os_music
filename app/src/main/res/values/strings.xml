@@ -43,7 +43,7 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• Cleaner screens on small phones and with a big font. New guide sections for smart search and bedtime.</string>
+    <string name="whatsnew_body">• New home-screen widget: your library. One tap starts a shuffled mix of everything, favorites, most played, a folder or a playlist.</string>
     <string name="whatsnew_ok">Got it</string>
     <string name="guide_title">How to use OS Music</string>
     <string name="guide_1_title">Getting started</string>
@@ -197,7 +197,7 @@
     <string name="widget_now">Now:</string>
     <string name="widget_player_idle">Open the app to choose music</string>
     <string name="guide_13_title">Home-screen widgets</string>
-    <string name="guide_13_body">Long-press the home screen, choose Widgets, find OS Music. The Radio widget shows your stations as big buttons; tap one to listen (the one playing is highlighted). The Mini player shows what plays, with previous, back, play/pause, forward and next, and a small dancer pose (switch it off in Settings, Dancer and equalizer). Widgets do not move smoothly like the app: they redraw when the song or state changes. If a tap does nothing, open the app once and check the log.</string>
+    <string name="guide_13_body">Long-press the home screen, choose Widgets, find OS Music. The Radio widget shows your stations as big buttons; tap one to listen (the one playing is highlighted). The Library widget has big buttons (everything, favorites, most played, folders, playlists): one tap plays a shuffled mix. The Mini player shows what plays, with previous, back, play/pause, forward and next, and a small dancer pose (switch it off in Settings, Dancer and equalizer). Widgets do not move smoothly like the app: they redraw when the song or state changes. If a tap does nothing, open the app once and check the log.</string>
     <string name="sort_relevance">Best match</string>
     <string name="sort_newest">Newest</string>
     <string name="sort_oldest">Oldest</string>
@@ -453,4 +453,10 @@
     <string name="guide_16_body">In Playlists press Smart search: pick a subject (a holiday, birthday, army bands, an artist...) and the app looks for the most popular songs. Popularity is how many people watched on YouTube, since YouTube no longer shows ratings. Tick the songs you want, or keep all, and press Make playlist. The narrowing box searches inside the results. The Wizard asks for age group, subject, artists, mood and language, and builds a list for you. In any list you can remove, add, reorder with the ☰ handle (press and hold, then drag) or the arrows, and search inside it.</string>
     <string name="guide_17_title">Bedtime, mute and calls</string>
     <string name="guide_17_body">The moon button on the player opens Bedtime: choose how long until the music ends, how slowly the volume falls, how low it goes and what happens at the end. The volume eases down smoothly and it works with the screen off. Under the volume slider, Mute and 25 / 50 / 100 percent buttons. A phone call pauses songs and radio and they continue by themselves when the call ends.</string>
+    <string name="widget_library_label">OS Music library</string>
+    <string name="widget_library_desc">Tap a button to play a shuffled mix: your library, favorites, most played, a folder or a playlist.</string>
+    <string name="widget_lib_all">Everything</string>
+    <string name="widget_lib_fav">Favorites</string>
+    <string name="widget_lib_top">Most played</string>
+    <string name="widget_lib_empty">Save songs in OS Music and your mixes appear here.</string>
 </resources>

@@ -73,3 +73,4 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 67 | Control how long the fade takes and the minimum level (down to silence) | P6 | done in 0.15.0 (fade length, floor 0/10/25/50, stop or keep quiet) |
 | 68 | Quick mute buttons | P6 | done in 0.15.0 (player: mute/unmute + 25/50/100) |
 | 69 | Incoming call detection: stop songs and radio, resume afterwards | P6 | done by audio focus (already on); proven only on a phone |
+| 70 | Library widget (folder choice, shuffle) | P5b | done in 0.16.0 (buttons chosen automatically; no settings screen) |

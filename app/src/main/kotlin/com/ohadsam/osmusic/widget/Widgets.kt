@@ -49,6 +49,10 @@ import com.ohadsam.osmusic.LocaleHelper
 import com.ohadsam.osmusic.core.dance.Dancers
 import com.ohadsam.osmusic.core.player.ResumeSnapshot
 import com.ohadsam.osmusic.core.radio.RadioStation
+import com.ohadsam.osmusic.core.widget.LibraryPick
+import com.ohadsam.osmusic.core.widget.LibraryPicks
+import com.ohadsam.osmusic.core.library.LibraryCodec
+import com.ohadsam.osmusic.player.trackItem
 import com.ohadsam.osmusic.core.widget.WidgetSnapshot
 import com.ohadsam.osmusic.log.AppLog
 import com.ohadsam.osmusic.player.PlaybackService
@@ -59,7 +63,7 @@ private val Night = Color(0xFF0B0A1F); private val Surface = Color(0xFF17153A); 
 private val Cyan = Color(0xFF22D3EE); private val Ink = Color(0xFFF4F1FF); private val Muted = Color(0xFFD9D4F5)
 
 /** Redraws both widgets (called by the playback service when the player changes). */
-suspend fun updateWidgets(ctx: Context) { RadioWidget().updateAll(ctx); PlayerWidget().updateAll(ctx) }
+suspend fun updateWidgets(ctx: Context) { RadioWidget().updateAll(ctx); PlayerWidget().updateAll(ctx); LibraryWidget().updateAll(ctx) }
 
 /** Only the player widget (its dancer steps to the next frame); the radio widget has nothing that moves. */
 suspend fun updatePlayerWidget(ctx: Context) = PlayerWidget().updateAll(ctx)
@@ -67,6 +71,7 @@ suspend fun updatePlayerWidget(ctx: Context) = PlayerWidget().updateAll(ctx)
 // ---- actions (run when a widget is tapped; they talk to the playback service through a short-lived MediaController)
 private val STATION = ActionParameters.Key<String>("station")
 private val CMD = ActionParameters.Key<String>("cmd")
+private val PICK = ActionParameters.Key<String>("pick")
 
 private suspend fun <T> withController(ctx: Context, block: suspend (MediaController) -> T): T? = try {
     val c = MediaController.Builder(ctx, SessionToken(ctx, ComponentName(ctx, PlaybackService::class.java))).buildAsync().await()
@@ -183,5 +188,49 @@ private fun Btn(glyph: String, cmd: String, big: Boolean = false) {
     }
 }
 
+// ---- library widget: big buttons that start a shuffled mix of the library, favourites, most played, a folder or a playlist
+private fun readLibrary(ctx: Context) = LibraryCodec.decode(runCatching { java.io.File(ctx.filesDir, "library.txt").takeIf { it.exists() }?.readText() }.getOrNull())
+
+class PlayLibraryAction : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val key = parameters[PICK] ?: return
+        val tracks = LibraryPicks.queue(readLibrary(context), key, System.nanoTime()).map { it.toTrack() }
+        if (tracks.isEmpty()) return
+        AppLog.i("widget", "play library mix $key (${tracks.size})")
+        withController(context) { c -> c.setMediaItems(tracks.map(::trackItem), 0, 0L); c.prepare(); c.play() }
+    }
+}
+
+class LibraryWidget : GlanceAppWidget() {
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val picks = LibraryPicks.picks(readLibrary(context))
+        val t = LocaleHelper.wrap(context)
+        val names = mapOf(LibraryPicks.ALL to t.getString(R.string.widget_lib_all), LibraryPicks.FAV to t.getString(R.string.widget_lib_fav), LibraryPicks.TOP to t.getString(R.string.widget_lib_top))
+        provideContent { LibraryContent(picks, names, t.getString(R.string.widget_lib_empty)) }
+    }
+}
+
+@Composable
+private fun LibraryContent(picks: List<LibraryPick>, names: Map<String, String>, emptyText: String) {
+    Column(GlanceModifier.fillMaxSize().background(Night).cornerRadius(20.dp).padding(8.dp)) {
+        if (picks.isEmpty()) Text(emptyText, style = TextStyle(color = ColorProvider(Ink), fontSize = 14.sp))
+        else picks.chunked(2).forEach { row ->
+            Row(GlanceModifier.fillMaxWidth().defaultWeight()) {
+                row.forEach { p ->
+                    Box(GlanceModifier.defaultWeight().fillMaxSize().padding(3.dp)) {
+                        Box(GlanceModifier.fillMaxSize().background(Surface).cornerRadius(16.dp).clickable(actionRunCallback<PlayLibraryAction>(actionParametersOf(PICK to p.key))), contentAlignment = Alignment.Center) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("🔀 " + (p.label ?: names[p.key].orEmpty()), style = TextStyle(color = ColorProvider(Ink), fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center), maxLines = 1)
+                                Text(p.count.toString(), style = TextStyle(color = ColorProvider(Cyan), fontSize = 12.sp, textAlign = TextAlign.Center))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+class LibraryWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = LibraryWidget() }
 class RadioWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = RadioWidget() }
 class PlayerWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = PlayerWidget() }
