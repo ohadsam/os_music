@@ -91,7 +91,7 @@ private enum class Tab(val label: Int, val glyph: String) {
 /** Bottom navigation (+ radio and logs sub-screens, the mini player, keep-screen-on) + the daily automatic update check + the one-time What's New after an update. */
 @OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
 @Composable
-fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stations: List<RadioStation>, onPickFiles: () -> Unit, permissions: List<PermRow>, onThemeChange: (String) -> Unit, onLanguageChange: (String) -> Unit, onBackup: () -> Unit = {}, onRestore: () -> Unit = {}, incoming: String? = null, onIncomingHandled: () -> Unit = {}) {
+fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stations: List<RadioStation>, onPickFiles: () -> Unit, permissions: List<PermRow>, onThemeChange: (String) -> Unit, onLanguageChange: (String) -> Unit, onBackup: () -> Unit = {}, onRestore: () -> Unit = {}, onMigrate: () -> Unit = {}, incoming: String? = null, onIncomingHandled: () -> Unit = {}) {
     val ctx = LocalContext.current
     val updater = remember { Updater(ctx) }
     var tab by rememberSaveable { mutableStateOf(Tab.Home) }
@@ -455,7 +455,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         if (resumeStation != null) player.playStation(resumeStation)
                         else if (resume != null) player.playTracks(listOf(library.lib.song(resume.id)?.toTrack() ?: Track(resume.id, prefs.resumeTitle, prefs.resumeArtist, 0)), 0, resume.positionMs)
                     }, onRadio = { open(Sub.Radio) }, onYouTube = { open(Sub.YouTube) }, onLibrary = { open(Sub.Library) }, onPlaylists = { open(Sub.Playlists) }, onSchedule = { open(Sub.Schedule) }, onStats = { open(Sub.Stats) }, onSearch = { gQuery = ""; open(Sub.Search) })
-                Tab.Settings -> SettingsScreen(prefs, updater, pending, permissions, onLanguageChange, onThemeChange, onOpenLogs = { open(Sub.Logs) }, onClearHistory = { clearHistoryAsk = true }, onOpenStorage = { open(Sub.Storage) }, onBackup = onBackup, onRestore = onRestore)
+                Tab.Settings -> SettingsScreen(prefs, updater, pending, permissions, onLanguageChange, onThemeChange, onOpenLogs = { open(Sub.Logs) }, onClearHistory = { clearHistoryAsk = true }, onOpenStorage = { open(Sub.Storage) }, onBackup = onBackup, onRestore = onRestore, onMigrate = onMigrate)
                 Tab.Guide -> GuideScreen()
                 Tab.About -> AboutScreen()
                 }

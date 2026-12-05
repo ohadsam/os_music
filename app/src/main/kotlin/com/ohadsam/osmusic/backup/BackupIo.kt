@@ -20,13 +20,23 @@ object BackupIo {
 
     fun suggestedName(now: Long = System.currentTimeMillis()) = "os-music-backup-" + java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date(now)) + ".txt"
 
-    fun write(ctx: Context, uri: Uri, library: LibraryStore): Boolean = try {
+    private fun encode(ctx: Context, library: LibraryStore): ByteArray {
         val sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val settings = BackupCodec.SETTING_KEYS.mapNotNull { k -> sp.all[k]?.let { k to it.toString() } }.toMap()
         val data = BackupData(LibraryCodec.encode(library.lib), ScheduleCodec.encode(ScheduleStore.load(ctx)), sp.getString("search_history", "") ?: "", settings, System.currentTimeMillis(), BuildConfig.VERSION_NAME)
-        ctx.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(BackupCodec.encode(data).toByteArray(Charsets.UTF_8)) }
+        return BackupCodec.encode(data).toByteArray(Charsets.UTF_8)
+    }
+
+    fun write(ctx: Context, uri: Uri, library: LibraryStore): Boolean = try {
+        ctx.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(encode(ctx, library)) }
         AppLog.i("backup", "saved ${library.lib.songs.size} songs"); true
     } catch (e: Exception) { AppLog.e("backup", "save failed: ${e.javaClass.simpleName}: ${e.message}"); false }
+
+    /** "Move to a new phone": the same file written to the app's private cache (one file, replaced each time) so the share sheet (Bluetooth, Quick Share, WhatsApp, Drive...) can send it. Null if it failed. */
+    fun exportForSharing(ctx: Context, library: LibraryStore): File? = try {
+        val dir = File(ctx.cacheDir, "migrate").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
+        File(dir, suggestedName()).also { it.writeBytes(encode(ctx, library)); AppLog.i("backup", "prepared ${library.lib.songs.size} songs for a new phone") }
+    } catch (e: Exception) { AppLog.e("backup", "migrate export failed: ${e.javaClass.simpleName}: ${e.message}"); null }
 
     /** The parsed backup, or null when the file is not one of ours (or unreadable). */
     fun read(ctx: Context, uri: Uri): BackupData? = try {

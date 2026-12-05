@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
             else -> null
         }
     }
-    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); incoming = sharedText(intent) }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); incoming = sharedText(intent); backupFromIntent(intent) }
 
     private lateinit var library: LibraryStore
     private val filePicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
@@ -73,6 +73,22 @@ class MainActivity : ComponentActivity() {
     private val backupPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) { val d = com.ohadsam.osmusic.backup.BackupIo.read(this, uri); if (d == null) android.widget.Toast.makeText(this, R.string.restore_bad, android.widget.Toast.LENGTH_LONG).show() else pendingRestore = d }
     }
+    /** "Send to my new phone": the backup goes to the system share sheet, where the person picks Bluetooth, Quick Share, WhatsApp, Drive... Nothing is sent without that tap. */
+    private fun migrateSend() {
+        val f = com.ohadsam.osmusic.backup.BackupIo.exportForSharing(this, library)
+        if (f == null) { android.widget.Toast.makeText(this, R.string.backup_failed, android.widget.Toast.LENGTH_LONG).show(); return }
+        val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.files", f)
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_SUBJECT, getString(R.string.migrate_subject)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        startActivity(Intent.createChooser(send, getString(R.string.migrate_send)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+    }
+
+    /** A backup file that arrived through the share sheet (the old phone's "Send to my new phone"): read it and ask before restoring. */
+    private fun backupFromIntent(i: Intent?) {
+        if (i?.action != Intent.ACTION_SEND) return
+        val uri = (if (android.os.Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java) else @Suppress("DEPRECATION") i.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)) ?: return
+        val d = com.ohadsam.osmusic.backup.BackupIo.read(this, uri)
+        if (d == null) android.widget.Toast.makeText(this, R.string.restore_bad, android.widget.Toast.LENGTH_LONG).show() else pendingRestore = d
+    }
     private val notifLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { resumeTick.intValue++ }
 
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(LocaleHelper.wrap(newBase))
@@ -83,7 +99,7 @@ class MainActivity : ComponentActivity() {
         val stations = RadioStations.load(this)
         library = LibraryStore(this)
         val controller = PlayerController(this, prefs, stations).also { player = it }
-        incoming = sharedText(intent)
+        incoming = sharedText(intent); backupFromIntent(intent)
         setContent {
             var theme by remember { mutableStateOf(prefs.theme) }
             val tint = remember(resumeTick.intValue, theme, com.ohadsam.osmusic.ui.LiveLook.holidays) { if (com.ohadsam.osmusic.ui.LiveLook.holidays) com.ohadsam.osmusic.core.calendar.Holidays.current(java.time.LocalDateTime.now())?.let { androidx.compose.ui.graphics.Color(it.color1) } else null }
@@ -93,7 +109,7 @@ class MainActivity : ComponentActivity() {
                     permissions = permissionRows(resumeTick.intValue),
                     onThemeChange = { theme = it; prefs.theme = it },
                     onLanguageChange = { prefs.lang = it; recreate() },
-                    onBackup = { backupSaver.launch(com.ohadsam.osmusic.backup.BackupIo.suggestedName()) }, onRestore = { backupPicker.launch(arrayOf("text/plain", "application/octet-stream", "*/*")) },
+                    onBackup = { backupSaver.launch(com.ohadsam.osmusic.backup.BackupIo.suggestedName()) }, onRestore = { backupPicker.launch(arrayOf("text/plain", "application/octet-stream", "*/*")) }, onMigrate = { migrateSend() },
                     incoming = incoming, onIncomingHandled = { incoming = null },
                 )
                 com.ohadsam.osmusic.ui.LogoSplash()

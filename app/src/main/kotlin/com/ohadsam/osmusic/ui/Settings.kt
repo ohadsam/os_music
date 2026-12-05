@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
 
 /** Settings: language, appearance, playback, permissions, updates (check + install + automatic daily check), share the app. */
 @Composable
-fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater.Check.Available?, permissions: List<PermRow>, onLanguage: (String) -> Unit, onTheme: (String) -> Unit, onOpenLogs: () -> Unit, onClearHistory: () -> Unit = {}, onOpenStorage: () -> Unit = {}, onBackup: () -> Unit = {}, onRestore: () -> Unit = {}) {
+fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater.Check.Available?, permissions: List<PermRow>, onLanguage: (String) -> Unit, onTheme: (String) -> Unit, onOpenLogs: () -> Unit, onClearHistory: () -> Unit = {}, onOpenStorage: () -> Unit = {}, onBackup: () -> Unit = {}, onMigrate: () -> Unit = {}, onRestore: () -> Unit = {}) {
     val ctx = LocalContext.current
     var theme by remember { mutableStateOf(prefs.theme) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -69,6 +69,13 @@ fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater
             }
             Text(stringResource(R.string.storage_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedBtn(stringResource(R.string.storage_open), onOpenStorage, Modifier.fillMaxWidth())
+        }
+        SectionCard(stringResource(R.string.migrate_title)) {
+            Text(stringResource(R.string.migrate_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("1. " + stringResource(R.string.migrate_step1), style = MaterialTheme.typography.titleSmall)
+            OutlinedBtn("📲 " + stringResource(R.string.migrate_send), onMigrate, Modifier.fillMaxWidth())
+            Text("2. " + stringResource(R.string.migrate_step2), style = MaterialTheme.typography.titleSmall)
+            OutlinedBtn("📥 " + stringResource(R.string.migrate_receive), onRestore, Modifier.fillMaxWidth())
         }
         SectionCard(stringResource(R.string.backup_title)) {
             Text(stringResource(R.string.backup_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

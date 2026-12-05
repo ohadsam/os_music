@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.38.0
+- Move to a new phone (P13): Settings, "Move to a new phone". Old phone: "Send to my new phone" writes the backup file to the private cache and opens the system share sheet (Bluetooth, Quick Share, WhatsApp, Drive...). New phone: "Receive from the old phone" (file picker), or share the file straight to SoundLikeIt (it opens the restore question). Same file format and rules as the existing backup (the library is first copied aside; saved audio and phone files do not travel).
+- Needs a phone to prove: the share sheet and Bluetooth hand-off between two real devices.
+
 ## 0.37.0
 - Art (P12): the SoundLikeIt wordmark above the Home title (dark and light versions); six holiday symbols replaced by the independently drawn ones (Rosh Hashanah, Yom Kippur, Sukkot, Simchat Torah, Hanukkah, Tu BiShvat); a playlist whose name has a holiday in it shows that holiday's symbol as its cover (`ArtRes.forPlaylist`).
 - Known: the wordmark is plain outlined lettering (a stock bold font), usable but not a designed logo; five holiday symbols, 16 covers (soft) and six dance sheets (Mochi sway/hype, Cloudy idle/celebrate/singing/poses) still wait for the round 5 art. Raw files: `docs/art-inbox/round4/`.
