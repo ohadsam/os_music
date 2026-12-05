@@ -46,11 +46,13 @@ fun NowPlayingScreen(
     player: PlayerUi, positionMs: Long, durationMs: Long, volume: Float, saved: Boolean, actions: PlayerActions, onBack: () -> Unit, sleepEndAt: Long = 0L, sleepPlan: SleepPlan = SleepPlan(),
     stage: @Composable () -> Unit = { Image(painterResource(R.drawable.logo_symbol), contentDescription = null, modifier = Modifier.size(140.dp)) },
 ) {
+    val ambient = rememberAmbient(player)
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(ambient.first.copy(alpha = 0.30f), Color.Transparent), endY = 1400f))) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             BackPill(onBack)
         }
-        if (player.state == PlayState.ERROR && player.error == "YT_BLOCKED") EmptyState(Scene.YouTube, stringResource(R.string.player_yt_blocked)) else Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(Brush.verticalGradient(listOf(accentOf(player.mediaId.orEmpty()).first.copy(alpha = 0.40f), accentOf(player.mediaId.orEmpty()).second.copy(alpha = 0.10f)))).padding(vertical = 18.dp), contentAlignment = Alignment.Center) { stage() }
+        if (player.state == PlayState.ERROR && player.error == "YT_BLOCKED") EmptyState(Scene.YouTube, stringResource(R.string.player_yt_blocked)) else Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(Brush.verticalGradient(listOf(ambient.first.copy(alpha = 0.45f), ambient.second.copy(alpha = 0.12f)))).padding(vertical = 18.dp), contentAlignment = Alignment.Center) { stage() }
         Text(player.title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, maxLines = 3)
         val sub = if (player.isSong) player.artist else stateText(player)
         if (sub.isNotEmpty() && !(player.state == PlayState.ERROR && player.error == "YT_BLOCKED")) Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
@@ -77,7 +79,7 @@ fun NowPlayingScreen(
                         Glyph("⏮", stringResource(R.string.cd_previous), actions.previous, enabled = player.hasPrevious)
                         IconGlyph(R.drawable.ic_rewind10, "10", stringResource(R.string.cd_back10), actions.back10)
                     }
-                    BigGlyph(if (player.isPlaying) "❚❚" else "▶", stringResource(if (player.isPlaying) R.string.cd_pause else R.string.cd_play), actions.toggle)
+                    BigGlyph(if (player.isPlaying) "❚❚" else "▶", stringResource(if (player.isPlaying) R.string.cd_pause else R.string.cd_play), actions.toggle, Brush.linearGradient(listOf(ambient.first, ambient.second)), ambient.first)
                     if (player.isSong) {
                         IconGlyph(R.drawable.ic_forward30, "30", stringResource(R.string.cd_forward30), actions.forward30)
                         Glyph("⏭", stringResource(R.string.cd_next), actions.next, enabled = player.hasNext)
@@ -105,6 +107,7 @@ fun NowPlayingScreen(
         }
         OutlinedBtn(stringResource(R.string.player_stop), actions.stop, Modifier.fillMaxWidth())
     }
+    }
 }
 
 @Composable
@@ -127,8 +130,8 @@ private fun IconGlyph(icon: Int, label: String?, description: String, onClick: (
 }
 
 @Composable
-private fun BigGlyph(text: String, description: String, onClick: () -> Unit) {
-    Box(Modifier.size(76.dp).shadow(12.dp, CircleShape, ambientColor = BrandViolet, spotColor = BrandViolet).clip(CircleShape).background(BrandBrush)
+private fun BigGlyph(text: String, description: String, onClick: () -> Unit, brush: Brush = BrandBrush, glow: Color = BrandViolet) {
+    Box(Modifier.size(76.dp).shadow(12.dp, CircleShape, ambientColor = glow, spotColor = glow).clip(CircleShape).background(brush)
         .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).semantics { contentDescription = description }, contentAlignment = Alignment.Center) {
         Text(text, style = MaterialTheme.typography.headlineSmall, color = Color.White)
     }

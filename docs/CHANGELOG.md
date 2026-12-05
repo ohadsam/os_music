@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.23.0
+- Look (P4): the full player glows in the colours of the song (the average colour of its YouTube picture, made livelier; a stable colour from the song for phone files and radio; fades in); the play button and the stage take the same colours.
+- Look (P4): the player now grows up out of the mini player (rises, widens, top corners round off) instead of the plain fade.
+- Look (P4): dancing sound bars in the mini player and on the playing radio station.
+
 ## 0.22.1
 - Look (P4): the home tiles are livelier (a giant faint symbol bleeding off the corner, a frosted badge, a soft coloured glow, a small press-in when touched); the chips everywhere are soft pills and the chosen one is filled with the brand gradient; the library search field is a rounded pill with a magnifier, and "Tags" / "Folders" are tonal buttons.
 

@@ -43,7 +43,7 @@
     <string name="about_problems">נתקלת בבעיה? ספר לנו כאן:</string>
     <string name="about_report">דווח על בעיה</string>
     <string name="whatsnew_title">מה חדש בגרסה %1$s</string>
-    <string name="whatsnew_body">• הצגת הווידאו של שיר מיוטיוב (כבוי כברירת מחדל), וכפתור ניגון/השהיה בלוח ההתראות.\n• מצב נהיגה עם כפתורים ענקיים, למידת תגיות לפי אמן, הסרת תג לכמה שירים, ומגבלת מקום לשירים שנשמרו.</string>
+    <string name="whatsnew_body">• נגן חי יותר: הוא זוהר בצבעי השיר, גדל מתוך המיני-נגן ויש בו עמודי קול מרקדים.\n• הצגת הווידאו של שיר מיוטיוב (כבוי כברירת מחדל), וכפתור ניגון/השהיה בלוח ההתראות.\n• מצב נהיגה עם כפתורים ענקיים, למידת תגיות לפי אמן, הסרת תג לכמה שירים, ומגבלת מקום לשירים שנשמרו.</string>
     <string name="whatsnew_ok">הבנתי</string>
     <string name="guide_title">איך משתמשים ב-OS Music</string>
     <string name="guide_1_title">מתחילים</string>

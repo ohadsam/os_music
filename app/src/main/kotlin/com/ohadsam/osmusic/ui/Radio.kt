@@ -46,7 +46,7 @@ fun RadioScreen(stations: List<RadioStation>, lang: String, player: PlayerUi, on
                             Text(st.name(lang), style = MaterialTheme.typography.titleLarge)
                             if (mine) Text(stateText(player), color = Color.White.copy(alpha = 0.85f))
                         }
-                        Text(if (mine && player.isPlaying) "♪" else "▶", style = MaterialTheme.typography.titleLarge, color = if (mine) Color.White else MaterialTheme.colorScheme.secondary)
+                        if (mine && player.isPlaying) SoundBars(true, Color.White) else Text("▶", style = MaterialTheme.typography.titleLarge, color = if (mine) Color.White else MaterialTheme.colorScheme.secondary)
                     }
                 }
             }
@@ -68,6 +68,7 @@ fun stateText(p: PlayerUi): String = when (p.state) {
 fun MiniPlayer(player: PlayerUi, onToggle: () -> Unit, onStop: () -> Unit, onOpen: () -> Unit = {}) {
     Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = BrandViolet, spotColor = BrandViolet).clip(RoundedCornerShape(28.dp)).background(BrandBrush)) {
         Row(Modifier.padding(start = 20.dp, end = 8.dp).heightIn(min = 68.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (player.isPlaying) { SoundBars(true, Color.White); Spacer(Modifier.width(12.dp)) }
             Column(Modifier.weight(1f).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen)) {
                 Text(player.title, style = MaterialTheme.typography.titleMedium, color = Color.White, maxLines = 1)
                 Text(stateText(player), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f), maxLines = 1)

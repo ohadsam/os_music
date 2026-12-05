@@ -5,6 +5,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
 import coil.compose.AsyncImage
 import androidx.compose.ui.draw.clip
@@ -140,12 +141,18 @@ fun Thumb(url: String, modifier: Modifier = Modifier) {
 
 /** A short entrance for a newly opened screen (fade in and rise a little). Only the arriving screen animates, so nothing is ever drawn twice and no state is shared; it follows the phone's animation setting. */
 @Composable
-fun ScreenEnter(key: Any, content: @Composable () -> Unit) {
+fun ScreenEnter(key: Any, fromBottom: Boolean = false, content: @Composable () -> Unit) {
     androidx.compose.runtime.key(key) {
         val t = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
-        androidx.compose.runtime.LaunchedEffect(Unit) { t.animateTo(1f, androidx.compose.animation.core.tween(240, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+        androidx.compose.runtime.LaunchedEffect(Unit) { t.animateTo(1f, androidx.compose.animation.core.tween(if (fromBottom) 360 else 240, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
         val rise = androidx.compose.ui.platform.LocalDensity.current.run { 20.dp.toPx() }
-        Box(Modifier.fillMaxSize().graphicsLayer { alpha = t.value; translationY = (1f - t.value) * rise }) { content() }
+        if (fromBottom) // the player grows up out of the mini player at the bottom: rises, widens and its top corners round off
+            Box(Modifier.fillMaxSize().graphicsLayer {
+                val k = t.value; alpha = (k * 2f).coerceAtMost(1f); translationY = (1f - k) * size.height * 0.4f
+                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f); scaleX = 0.92f + 0.08f * k; scaleY = 0.92f + 0.08f * k
+                shape = RoundedCornerShape(topStart = (32f * (1f - k)).dp, topEnd = (32f * (1f - k)).dp); clip = true
+            }) { content() }
+        else Box(Modifier.fillMaxSize().graphicsLayer { alpha = t.value; translationY = (1f - t.value) * rise }) { content() }
     }
 }
 
@@ -161,6 +168,19 @@ fun FilterChip(selected: Boolean, onClick: () -> Unit, label: @Composable () -> 
     ) {
         CompositionLocalProvider(LocalContentColor provides if (selected) Color.White else MaterialTheme.colorScheme.onSurface) {
             ProvideTextStyle(MaterialTheme.typography.labelLarge.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)) { label() }
+        }
+    }
+}
+
+/** Little dancing sound bars: they move while [playing] and rest low when paused. Decorative (no description). */
+@Composable
+fun SoundBars(playing: Boolean, color: Color, modifier: Modifier = Modifier) {
+    val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "bars")
+    val periods = listOf(520, 380, 640, 450, 570)
+    Row(modifier.height(24.dp), horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = androidx.compose.ui.Alignment.Bottom) {
+        periods.forEachIndexed { i, ms ->
+            val h by t.animateFloat(0.25f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(ms, easing = androidx.compose.animation.core.FastOutSlowInEasing), androidx.compose.animation.core.RepeatMode.Reverse, androidx.compose.animation.core.StartOffset(i * 90)), label = "bar$i")
+            Box(Modifier.width(4.dp).fillMaxHeight(if (playing) h else 0.25f).clip(RoundedCornerShape(2.dp)).background(color))
         }
     }
 }
