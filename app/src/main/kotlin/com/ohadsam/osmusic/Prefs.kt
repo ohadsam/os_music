@@ -16,6 +16,9 @@ interface SettingsStore {
     var dancerCount: Int
     var dancerMix: Boolean
     var songBackground: Boolean
+    /** The colour family of the glow (violet, ocean, sunset, forest) and whether the player's glow pulses with the music. */
+    var backdrop: String
+    var liveBackdrop: Boolean
     /** Seconds of fade between songs (0 = off) and whether loud songs are turned down to an even level. */
     var fadeSec: Int
     var leveling: Boolean
@@ -31,6 +34,12 @@ interface SettingsStore {
 class Prefs(context: Context) : SettingsStore {
     private val sp = context.applicationContext.getSharedPreferences("os_music_prefs", Context.MODE_PRIVATE)
 
+    init { // the look that is shown everywhere starts from what was saved
+        com.ohadsam.osmusic.ui.LiveLook.backdrop = com.ohadsam.osmusic.core.theme.ThemeRule.cleanBackdrop(sp.getString("backdrop", "violet"))
+        com.ohadsam.osmusic.ui.LiveLook.holidays = sp.getBoolean("holiday_look", true)
+        com.ohadsam.osmusic.ui.LiveLook.timeGlow = sp.getString("theme", "dark") == "time"
+    }
+
     override var lang: String
         get() = sp.getString("lang", "he").let { if (it == "en") "en" else "he" } // Hebrew is the default
         set(v) { sp.edit().putString("lang", if (v == "en") "en" else "he").apply() }
@@ -38,7 +47,7 @@ class Prefs(context: Context) : SettingsStore {
     /** "dark" (default) | "light" | "system" */
     override var theme: String
         get() = com.ohadsam.osmusic.core.theme.ThemeRule.clean(sp.getString("theme", "dark"))
-        set(v) { sp.edit().putString("theme", v).apply() }
+        set(v) { sp.edit().putString("theme", v).apply(); com.ohadsam.osmusic.ui.LiveLook.timeGlow = v == "time" }
 
     override var autoUpdateCheck: Boolean
         get() = sp.getBoolean("auto_update", true)
@@ -72,9 +81,15 @@ class Prefs(context: Context) : SettingsStore {
     override var leveling: Boolean
         get() = sp.getBoolean("leveling", false)
         set(v) { sp.edit().putBoolean("leveling", v).apply() }
+    override var backdrop: String
+        get() = com.ohadsam.osmusic.core.theme.ThemeRule.cleanBackdrop(sp.getString("backdrop", "violet"))
+        set(v) { val c = com.ohadsam.osmusic.core.theme.ThemeRule.cleanBackdrop(v); sp.edit().putString("backdrop", c).apply(); com.ohadsam.osmusic.ui.LiveLook.backdrop = c }
+    override var liveBackdrop: Boolean
+        get() = sp.getBoolean("live_backdrop", true)
+        set(v) { sp.edit().putBoolean("live_backdrop", v).apply() }
     override var holidayLook: Boolean
         get() = sp.getBoolean("holiday_look", true)
-        set(v) { sp.edit().putBoolean("holiday_look", v).apply() }
+        set(v) { sp.edit().putBoolean("holiday_look", v).apply(); com.ohadsam.osmusic.ui.LiveLook.holidays = v }
     override var eqMode: String
         get() = com.ohadsam.osmusic.core.dance.EqSource.clean(sp.getString("eq_mode", "real"))
         set(v) { sp.edit().putString("eq_mode", com.ohadsam.osmusic.core.dance.EqSource.clean(v)).apply() }

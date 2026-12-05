@@ -70,7 +70,7 @@ class ScreenshotsTest {
     @get:Rule val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5, theme = "android:Theme.Material.Light.NoActionBar")
 
     private val store = object : SettingsStore {
-        override var lang = "he"; override var theme = "dark"; override var autoUpdateCheck = true; override var lastUpdateCheck = 0L; override var keepScreenOn = false; override var dancer = "auto"; override var visualizer = true; override var dancerCount = 1; override var dancerMix = true; override var songBackground = true; override var holidayLook = true; override var fadeSec = 0; override var leveling = false; override var eqMode = "real"; override var saveWifiOnly = true
+        override var lang = "he"; override var theme = "dark"; override var autoUpdateCheck = true; override var lastUpdateCheck = 0L; override var keepScreenOn = false; override var dancer = "auto"; override var visualizer = true; override var dancerCount = 1; override var dancerMix = true; override var songBackground = true; override var holidayLook = true; override var backdrop = "violet"; override var liveBackdrop = true; override var fadeSec = 0; override var leveling = false; override var eqMode = "real"; override var saveWifiOnly = true
     }
     private val updater = object : UpdateSource {
         override suspend fun check() = Updater.Check.UpToDate

@@ -6,6 +6,8 @@ import androidx.compose.material3.*
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -199,5 +201,30 @@ fun Modifier.swipeSongs(enabled: Boolean, hasPrevious: Boolean, hasNext: Boolean
             },
             onDragCancel = { scope.launch { offset.animateTo(0f) } },
         ) { _, drag -> scope.launch { offset.snapTo((offset.value + drag * 0.6f).coerceIn(-160f, 160f)) } }
+    }
+}
+
+/** A list row slides up and fades in, one after another (only the first dozen rows, and only the first time they appear; nothing moves when animations are off). */
+@Composable
+fun Modifier.listEntry(index: Int): Modifier {
+    if (reduceMotion()) return this
+    var shown by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(index > 12) }
+    val a = remember { androidx.compose.animation.core.Animatable(if (shown) 1f else 0f) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { if (!shown) { kotlinx.coroutines.delay(index * 40L); a.animateTo(1f, androidx.compose.animation.core.tween(280)); shown = true } }
+    return this.graphicsLayer { alpha = a.value; translationY = (1f - a.value) * 28f }
+}
+
+/** The favourite heart: it pops when it becomes a favourite (a quick grow and a springy settle; still when animations are off). */
+@Composable
+fun HeartButton(fav: Boolean, description: String, onClick: () -> Unit) {
+    val scale = remember { androidx.compose.animation.core.Animatable(1f) }
+    val still = reduceMotion()
+    var first by remember { androidx.compose.runtime.mutableStateOf(true) }
+    androidx.compose.runtime.LaunchedEffect(fav) {
+        if (first) { first = false; return@LaunchedEffect }
+        if (fav && !still) { scale.animateTo(1.45f, androidx.compose.animation.core.tween(110)); scale.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.35f)) }
+    }
+    TextButton(onClick = onClick, Modifier.size(48.dp).semantics { contentDescription = description }, contentPadding = PaddingValues(0.dp)) {
+        Text(if (fav) "♥" else "♡", Modifier.graphicsLayer { scaleX = scale.value; scaleY = scale.value }, style = MaterialTheme.typography.titleLarge, color = if (fav) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface)
     }
 }

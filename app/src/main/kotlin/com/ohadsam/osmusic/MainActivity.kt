@@ -86,7 +86,7 @@ class MainActivity : ComponentActivity() {
         incoming = sharedText(intent)
         setContent {
             var theme by remember { mutableStateOf(prefs.theme) }
-            val tint = remember(resumeTick.intValue, theme) { if (prefs.holidayLook) com.ohadsam.osmusic.core.calendar.Holidays.current(java.time.LocalDateTime.now())?.let { androidx.compose.ui.graphics.Color(it.color1) } else null }
+            val tint = remember(resumeTick.intValue, theme, com.ohadsam.osmusic.ui.LiveLook.holidays) { if (com.ohadsam.osmusic.ui.LiveLook.holidays) com.ohadsam.osmusic.core.calendar.Holidays.current(java.time.LocalDateTime.now())?.let { androidx.compose.ui.graphics.Color(it.color1) } else null }
             OsMusicTheme(theme) { com.ohadsam.osmusic.ui.AppBackdrop(tint) {
                 AppRoot(
                     prefs = prefs, library = library, player = controller, stations = stations, onPickFiles = { filePicker.launch(arrayOf("audio/*")) },

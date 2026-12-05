@@ -35,6 +35,14 @@ fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater
         }
         SectionCard(stringResource(R.string.settings_theme)) {
             ChoiceRow(listOf("dark" to stringResource(R.string.theme_dark), "light" to stringResource(R.string.theme_light), "system" to stringResource(R.string.theme_system), "time" to stringResource(R.string.theme_time)), theme) { theme = it; onTheme(it) }
+            var bd by remember { mutableStateOf(prefs.backdrop) }
+            Text(stringResource(R.string.backdrop_title), style = MaterialTheme.typography.titleSmall)
+            ChoiceRow(listOf("violet" to stringResource(R.string.bd_violet), "ocean" to stringResource(R.string.bd_ocean), "sunset" to stringResource(R.string.bd_sunset), "forest" to stringResource(R.string.bd_forest)), bd) { bd = it; prefs.backdrop = it }
+            var live by remember { mutableStateOf(prefs.liveBackdrop) }
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.live_glow), Modifier.weight(1f).padding(end = 12.dp))
+                Switch(checked = live, onCheckedChange = { live = it; prefs.liveBackdrop = it })
+            }
         }
         SectionCard(stringResource(R.string.settings_playback)) {
             var keepOn by remember { mutableStateOf(prefs.keepScreenOn) }

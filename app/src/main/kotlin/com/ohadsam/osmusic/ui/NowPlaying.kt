@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -40,18 +41,22 @@ class PlayerActions(
     val toggle: () -> Unit = {}, val next: () -> Unit = {}, val previous: () -> Unit = {}, val back10: () -> Unit = {}, val forward30: () -> Unit = {},
     val seekTo: (Long) -> Unit = {}, val speed: () -> Unit = {}, val shuffle: () -> Unit = {}, val repeat: () -> Unit = {}, val volume: (Float) -> Unit = {},
     val openYt: () -> Unit = {}, val share: () -> Unit = {}, val stop: () -> Unit = {}, val save: () -> Unit = {}, val volumeDone: () -> Unit = {},
-    val similar: () -> Unit = {}, val sleepStart: (SleepPlan) -> Unit = {}, val sleepAtEnd: (Boolean) -> Unit = {}, val sleepCancel: () -> Unit = {}, val driving: () -> Unit = {}, val video: (Boolean) -> Unit = {}, val queue: () -> List<com.ohadsam.osmusic.player.PlayerController.QueueItem> = { emptyList() }, val queueMove: (Int, Int) -> Unit = { _, _ -> }, val queueRemove: (Int) -> Unit = {}, val queueJump: (Int) -> Unit = {}, val videoSurface: (android.view.SurfaceView?) -> Unit = {},
+    val similar: () -> Unit = {}, val lyrics: () -> Unit = {}, val dark: () -> Unit = {}, val sleepStart: (SleepPlan) -> Unit = {}, val sleepAtEnd: (Boolean) -> Unit = {}, val sleepCancel: () -> Unit = {}, val driving: () -> Unit = {}, val video: (Boolean) -> Unit = {}, val queue: () -> List<com.ohadsam.osmusic.player.PlayerController.QueueItem> = { emptyList() }, val queueMove: (Int, Int) -> Unit = { _, _ -> }, val queueRemove: (Int) -> Unit = {}, val queueJump: (Int) -> Unit = {}, val videoSurface: (android.view.SurfaceView?) -> Unit = {},
 )
 
 /** The full player. Songs get seek/skip/speed/shuffle/repeat; radio shows the essentials only. */
 @Composable
 fun NowPlayingScreen(
-    player: PlayerUi, positionMs: Long, durationMs: Long, volume: Float, saved: Boolean, actions: PlayerActions, onBack: () -> Unit, sleepEndAt: Long = 0L, sleepPlan: SleepPlan = SleepPlan(), sleepMode: String = "", showArt: Boolean = true, cardModifier: Modifier = Modifier,
+    player: PlayerUi, positionMs: Long, durationMs: Long, volume: Float, saved: Boolean, actions: PlayerActions, onBack: () -> Unit, sleepEndAt: Long = 0L, sleepPlan: SleepPlan = SleepPlan(), sleepMode: String = "", showArt: Boolean = true, liveGlow: Boolean = true, cardModifier: Modifier = Modifier,
     stage: @Composable () -> Unit = { Image(painterResource(R.drawable.logo_symbol), contentDescription = null, modifier = Modifier.size(140.dp)) },
 ) {
     val ambient = rememberAmbient(player)
     val stageCd = stringResource(R.string.stage_cd)
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(ambient.first.copy(alpha = 0.30f), Color.Transparent), endY = 1400f))) {
+    var dir by remember { mutableIntStateOf(1) } // which way the card slides when the song changes (1 = next)
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val still = reduceMotion()
+    val pulse = if (liveGlow) rememberBeatLevel(player.state == PlayState.PLAYING) else null // the glow at the top breathes with the music
+    Box(Modifier.fillMaxSize().drawBehind { val p = pulse?.value ?: 0f; drawRect(Brush.verticalGradient(listOf(ambient.first.copy(alpha = 0.26f + 0.24f * p), Color.Transparent), endY = 1400f + 500f * p)) }) {
     if (showArt) player.videoId?.let { id -> // the song's own picture, blurred (Android 12+; older phones just see the glow) and faint, behind everything
         coil.compose.AsyncImage("https://i.ytimg.com/vi/$id/mqdefault.jpg", null, Modifier.fillMaxSize().blur(32.dp).graphicsLayer { alpha = 0.22f }, contentScale = androidx.compose.ui.layout.ContentScale.Crop)
     }
@@ -59,7 +64,13 @@ fun NowPlayingScreen(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             BackPill(onBack)
         }
-        if (player.state == PlayState.ERROR && player.error == "YT_BLOCKED") EmptyState(Scene.YouTube, stringResource(R.string.player_yt_blocked)) else Box(Modifier.fillMaxWidth().then(cardModifier).swipeSongs(player.isSong, player.hasPrevious, player.hasNext, actions.previous, actions.next).semantics(mergeDescendants = true) { contentDescription = stageCd }.clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.background).background(Brush.verticalGradient(listOf(ambient.first.copy(alpha = 0.45f), ambient.second.copy(alpha = 0.12f)))).padding(vertical = 18.dp), contentAlignment = Alignment.Center) { stage() }
+        if (player.state == PlayState.ERROR && player.error == "YT_BLOCKED") EmptyState(Scene.YouTube, stringResource(R.string.player_yt_blocked)) else Box(Modifier.fillMaxWidth().then(cardModifier).swipeSongs(player.isSong, player.hasPrevious, player.hasNext, { dir = -1; actions.previous() }, { dir = 1; actions.next() }).semantics(mergeDescendants = true) { contentDescription = stageCd }.clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.background).background(Brush.verticalGradient(listOf(ambient.first.copy(alpha = 0.45f), ambient.second.copy(alpha = 0.12f)))).padding(vertical = 18.dp), contentAlignment = Alignment.Center) {
+            if (still) stage() else androidx.compose.animation.AnimatedContent(player.mediaId, transitionSpec = {
+                val s = (if (dir > 0) 1 else -1) * (if (rtl) -1 else 1)
+                (androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(300)) { w -> s * w / 3 } + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(260))) togetherWith
+                    (androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(300)) { w -> -s * w / 3 } + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(160)))
+            }, label = "stage") { _ -> stage() }
+        }
         Text(player.title, Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, maxLines = 3) // a screen reader says the new song by itself
         val sub = if (player.isSong) player.artist else stateText(player)
         if (sub.isNotEmpty() && !(player.state == PlayState.ERROR && player.error == "YT_BLOCKED")) Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
@@ -83,13 +94,13 @@ fun NowPlayingScreen(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                     if (player.isSong) {
                         if (!narrow) shuffleBtn()
-                        Glyph("⏮", stringResource(R.string.cd_previous), actions.previous, enabled = player.hasPrevious)
+                        Glyph("⏮", stringResource(R.string.cd_previous), { dir = -1; actions.previous() }, enabled = player.hasPrevious)
                         IconGlyph(R.drawable.ic_rewind10, "10", stringResource(R.string.cd_back10), actions.back10)
                     }
                     BigGlyph(if (player.isPlaying) "❚❚" else "▶", stringResource(if (player.isPlaying) R.string.cd_pause else R.string.cd_play), actions.toggle, Brush.linearGradient(listOf(ambient.first, ambient.second)), ambient.first)
                     if (player.isSong) {
                         IconGlyph(R.drawable.ic_forward30, "30", stringResource(R.string.cd_forward30), actions.forward30)
-                        Glyph("⏭", stringResource(R.string.cd_next), actions.next, enabled = player.hasNext)
+                        Glyph("⏭", stringResource(R.string.cd_next), { dir = 1; actions.next() }, enabled = player.hasNext)
                         if (!narrow) repeatBtn()
                     }
                 }
@@ -101,9 +112,11 @@ fun NowPlayingScreen(
         var showQueue by remember { mutableStateOf(false) }
         if (player.isSong) OutlinedBtn("☰ " + stringResource(R.string.queue_title), { showQueue = true }, Modifier.fillMaxWidth())
         if (showQueue) QueueDialog(actions) { showQueue = false }
+        if (player.isSong) OutlinedBtn("📝 " + stringResource(R.string.lyrics_btn), actions.lyrics, Modifier.fillMaxWidth())
         if (player.isSong && saved) OutlinedBtn("✨ " + stringResource(R.string.similar_btn), actions.similar, Modifier.fillMaxWidth())
         if (player.isSong) OutlinedBtn(stringResource(R.string.speed_label, "%.2f".format(player.speed).trimEnd('0').trimEnd('.')), actions.speed, Modifier.fillMaxWidth())
         OutlinedBtn("🚗 " + stringResource(R.string.drive_title), actions.driving, Modifier.fillMaxWidth())
+        OutlinedBtn("🌑 " + stringResource(R.string.dark_btn), actions.dark, Modifier.fillMaxWidth())
         val left = SleepTimer.minutesLeft(System.currentTimeMillis(), sleepEndAt)
         var bed by remember { mutableStateOf(false) }
         OutlinedBtn("🌙 " + if (left > 0) stringResource(R.string.sleep_on, left) else when (sleepMode) { "song" -> stringResource(R.string.sleep_song_on); "list" -> stringResource(R.string.sleep_list_on); else -> stringResource(R.string.sleep_off) }, { bed = true }, Modifier.fillMaxWidth())

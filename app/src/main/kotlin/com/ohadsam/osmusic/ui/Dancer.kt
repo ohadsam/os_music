@@ -150,3 +150,13 @@ fun PlayerStage(dancers: List<String>, visualizer: Boolean, playing: Boolean, eq
         if (visualizer) LiveEqualizer(playing, Modifier.size(width = 280.dp, height = 56.dp), eqMode)
     }
 }
+
+/** The music's loudness, smoothed, 0..1 (0 when nothing plays, the screen is off or animations are off). Read it only while drawing, so the screen does not recompose every frame. */
+@Composable
+fun rememberBeatLevel(playing: Boolean): androidx.compose.runtime.State<Float> {
+    val still = reduceMotion()
+    val level = remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(playing) { if (!playing) level.floatValue = 0f }
+    BeatLoop(playing, still) { f, _, _ -> level.floatValue = level.floatValue * 0.85f + f.level * 0.15f }
+    return level
+}

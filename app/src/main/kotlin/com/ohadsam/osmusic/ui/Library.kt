@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -82,10 +83,10 @@ fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideo
         if (songs.isEmpty()) {
             EmptyState(if (lib.songs.isEmpty()) Scene.Library else Scene.Search, stringResource(if (lib.songs.isEmpty()) R.string.lib_empty else R.string.lib_none))
         } else LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(songs, key = { it.videoId }) { s ->
+            itemsIndexed(songs, key = { _, s -> s.videoId }) { rowIndex, s ->
                 val mine = s.videoId == playingVideoId
                 val on = s.videoId in sel.ids
-                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = rowColors(on, mine), border = rowBorder(on)) {
+                Card(Modifier.fillMaxWidth().listEntry(rowIndex), shape = RoundedCornerShape(24.dp), colors = rowColors(on, mine), border = rowBorder(on)) {
                     Row(Modifier.padding(start = if (sel.active) 6.dp else 16.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (sel.active) Checkbox(on, { actions.onSel(sel.toggle(s.videoId)) }, Modifier.semantics { contentDescription = s.title })
                         Column(Modifier.weight(1f).tapOrSelect(sel, s.videoId, actions.onSel) { actions.onPlay(songs, songs.indexOf(s)) }.padding(vertical = 10.dp)) {
@@ -95,10 +96,7 @@ fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideo
                             val tagText = s.tags.mapNotNull { lib.tagDef(it)?.name(lang) }.joinToString(", ").takeIf { it.isNotEmpty() }?.let { "🏷 $it" }
                             listOfNotNull(folder, tagText).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         }
-                        val fav = stringResource(R.string.cd_favorite)
-                        TextButton(onClick = { actions.onFavorite(s) }, Modifier.size(48.dp).semantics { contentDescription = fav }, contentPadding = PaddingValues(0.dp)) {
-                            Text(if (s.favorite) "♥" else "♡", style = MaterialTheme.typography.titleLarge, color = if (s.favorite) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface)
-                        }
+                        HeartButton(s.favorite, stringResource(R.string.cd_favorite)) { actions.onFavorite(s) }
                         val more = stringResource(R.string.cd_more)
                         TextButton(onClick = { actions.onMenu(s) }, Modifier.size(48.dp).semantics { contentDescription = more }, contentPadding = PaddingValues(0.dp)) {
                             Text("⋯", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)

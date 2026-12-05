@@ -64,7 +64,7 @@ import kotlinx.coroutines.withContext
 import com.ohadsam.osmusic.player.PlayerController
 import com.ohadsam.osmusic.update.Updater
 
-private enum class Sub { Stats, Radio, Logs, YouTube, Now, Library, Playlists, Playlist, Search, Storage, Smart, Schedule, Driving, Kids }
+private enum class Sub { Stats, Radio, Logs, YouTube, Now, Library, Playlists, Playlist, Search, Storage, Smart, Schedule, Driving, Kids, Dark }
 
 /** A song from search that we already have in another form: ask which one to play. */
 private class DupAsk(val list: List<Track>, val index: Int, val have: SongEntry)
@@ -167,7 +167,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         Sub.YouTube -> ctx.getString(if (arg.startsWith("v:")) R.string.crumb_versions else R.string.src_youtube)
         Sub.Now -> ctx.getString(R.string.crumb_now); Sub.Library -> ctx.getString(R.string.src_library)
         Sub.Playlists -> ctx.getString(R.string.playlists_title); Sub.Playlist -> library.lib.playlist(arg)?.name ?: ctx.getString(R.string.playlists_title)
-        Sub.Search -> ctx.getString(R.string.crumb_search); Sub.Storage -> ctx.getString(R.string.crumb_storage); Sub.Smart -> ctx.getString(R.string.smart_title); Sub.Schedule -> ctx.getString(R.string.sched_title); Sub.Driving -> ctx.getString(R.string.drive_title); Sub.Kids -> ctx.getString(R.string.kids_title); Sub.Logs -> ctx.getString(R.string.crumb_logs); Sub.Stats -> ctx.getString(R.string.stats_title)
+        Sub.Search -> ctx.getString(R.string.crumb_search); Sub.Storage -> ctx.getString(R.string.crumb_storage); Sub.Smart -> ctx.getString(R.string.smart_title); Sub.Schedule -> ctx.getString(R.string.sched_title); Sub.Driving -> ctx.getString(R.string.drive_title); Sub.Kids -> ctx.getString(R.string.kids_title); Sub.Dark -> ctx.getString(R.string.dark_title); Sub.Logs -> ctx.getString(R.string.crumb_logs); Sub.Stats -> ctx.getString(R.string.stats_title)
     }
     fun applyTrail() { val c = trail.current; sub = c?.let { Sub.valueOf(it.screen) }; if (c != null && c.screen == Sub.Playlist.name) playlistId = c.arg }
     var budgetMb by remember { mutableStateOf(prefs.storageBudgetMb) }
@@ -288,6 +288,16 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         library.update { l -> Playlists.add(tracks.fold(l) { a, t -> if (a.contains(t.id)) a else a.add(t, t0) }, listId, tracks.map { it.id }) }
         madeList(listId, library.lib.playlist(listId)?.name.orEmpty())
     }
+    /** "Listen later": one tap puts the song in a playlist of that name (made on the first use), and in the library too. */
+    fun listenLater(t: Track) {
+        val name = ctx.getString(R.string.later_name); val t0 = now()
+        library.update { l ->
+            val l2 = if (l.contains(t.id)) l else l.add(t, t0)
+            val list = l2.playlist("later")
+            if (list == null) Playlists.create(l2, "later", name, listOf(t.id), t0) else if (t.id in list.videoIds) l2 else Playlists.add(l2, "later", listOf(t.id))
+        }
+        say(R.string.later_added)
+    }
     fun surprise() {
         val l = library.lib
         val avoid = l.playlists.filter { it.origin == "surprise" }.maxByOrNull { it.createdAt }?.videoIds?.toSet().orEmpty()
@@ -339,6 +349,8 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     }
 
     val stillTop = reduceMotion()
+    Box(Modifier.fillMaxSize()) {
+    if (sub == Sub.Dark) Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black)) // the screen-off look covers the glow too
     androidx.compose.animation.SharedTransitionLayout {
     val sts = this
     Scaffold(
@@ -346,13 +358,13 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         bottomBar = {
           Column {
             // The mini player and the player's card share one shape: opening the player grows the card out of the bar (and back). Hidden on the player itself, where the same controls are big.
-            androidx.compose.animation.AnimatedVisibility(ui.active && sub != Sub.Driving && sub != Sub.Kids && sub != Sub.Now,
+            androidx.compose.animation.AnimatedVisibility(ui.active && sub != Sub.Driving && sub != Sub.Kids && sub != Sub.Dark && sub != Sub.Now,
                 enter = if (stillTop) androidx.compose.animation.EnterTransition.None else androidx.compose.animation.fadeIn() + androidx.compose.animation.expandVertically(),
                 exit = if (stillTop) androidx.compose.animation.ExitTransition.None else androidx.compose.animation.fadeOut() + androidx.compose.animation.shrinkVertically()) {
                 val share = if (stillTop) Modifier else with(sts) { Modifier.sharedBounds(rememberSharedContentState("player-card"), this@AnimatedVisibility, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut(), resizeMode = androidx.compose.animation.SharedTransitionScope.ResizeMode.ScaleToBounds()) }
                 MiniPlayer(ui, onToggle = player::toggle, onStop = player::stop, onOpen = { open(Sub.Now) }, modifier = share)
             }
-            if (sub != Sub.Driving && sub != Sub.Kids) NavigationBar(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)) {
+            if (sub != Sub.Driving && sub != Sub.Kids && sub != Sub.Dark) NavigationBar(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)) {
                 Tab.entries.forEach { t ->
                     NavigationBarItem(selected = tab == t, onClick = { tab = t; sub = null; trail = Trail() }, icon = { Text(t.glyph) }, label = { Text(stringResource(t.label)) })
                 }
@@ -363,7 +375,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
         val still = reduceMotion()
         Column(Modifier.padding(pad).statusBarsPadding()) {
-          if (sub != null && sub != Sub.Driving && sub != Sub.Kids) CrumbBar(listOf(stringResource(R.string.crumb_home)) + trail.crumbs.map { c -> if (c.screen == Sub.Playlist.name) library.lib.playlist(c.arg)?.name ?: c.label else c.label }.ifEmpty { listOf(label(sub!!, "")) }, ::goTo)
+          if (sub != null && sub != Sub.Driving && sub != Sub.Kids && sub != Sub.Dark) CrumbBar(listOf(stringResource(R.string.crumb_home)) + trail.crumbs.map { c -> if (c.screen == Sub.Playlist.name) library.lib.playlist(c.arg)?.name ?: c.label else c.label }.ifEmpty { listOf(label(sub!!, "")) }, ::goTo)
           Box(Modifier.weight(1f)) {
             val dest = Dest(tab, sub, if (sub == Sub.Playlist) playlistId.orEmpty() else trail.current?.arg.orEmpty(), trail.crumbs.size)
             // Real navigation: the arriving screen slides in while the leaving one slides out. Every screen reads shared state (never `sub`), so the leaving copy never shows another screen's data.
@@ -390,10 +402,11 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         onFolders = { foldersDialog = true }, onTags = { tagsDialog = true }, onImport = onPickFiles, onBack = { back() }), labels = saveLabels)
                 d.sub == Sub.Now -> NowPlayingScreen(ui, pos.first, pos.second, player.volume, saved = ui.songId?.let { library.lib.contains(it) } == true,
                     PlayerActions(player::toggle, player::next, player::previous, { player.seekBy(-PlaybackRules.BACK_MS) }, { player.seekBy(PlaybackRules.FORWARD_MS) },
-                        player::seekTo, { player.cycleSpeed(); persistPlayback() }, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); back() }, saveCurrent, volumeDone = { persistPlayback() }, driving = { open(Sub.Driving) }, video = player::setVideo, videoSurface = player::setVideoSurface, queue = player::queue, queueMove = player::moveInQueue, queueRemove = player::removeFromQueue, queueJump = player::jumpInQueue, similar = { library.lib.song(ui.songId.orEmpty())?.let { seed -> Mixes.similar(library.lib.songs, seed).let { l -> if (l.isEmpty()) say(R.string.similar_none) else { player.playTracks(listOf(seed.toTrack()) + l.map { it.toTrack() }, 0) } } } }, sleepStart = player::startSleep, sleepAtEnd = player::sleepAtEnd, sleepCancel = player::cancelSleep), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(), sleepMode = player.sleepMode,
-                    showArt = prefs.songBackground,
+                        player::seekTo, { player.cycleSpeed(); persistPlayback() }, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); back() }, saveCurrent, volumeDone = { persistPlayback() }, driving = { open(Sub.Driving) }, video = player::setVideo, videoSurface = player::setVideoSurface, queue = player::queue, queueMove = player::moveInQueue, queueRemove = player::removeFromQueue, queueJump = player::jumpInQueue, lyrics = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.ohadsam.osmusic.core.share.LyricsLink.url(ui.title, ui.artist, prefs.lang == "he")))) } }, dark = { open(Sub.Dark) }, similar = { library.lib.song(ui.songId.orEmpty())?.let { seed -> Mixes.similar(library.lib.songs, seed).let { l -> if (l.isEmpty()) say(R.string.similar_none) else { player.playTracks(listOf(seed.toTrack()) + l.map { it.toTrack() }, 0) } } } }, sleepStart = player::startSleep, sleepAtEnd = player::sleepAtEnd, sleepCancel = player::cancelSleep), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(), sleepMode = player.sleepMode,
+                    showArt = prefs.songBackground, liveGlow = prefs.liveBackdrop,
                     cardModifier = if (still) Modifier else with(sts) { Modifier.sharedBounds(rememberSharedContentState("player-card"), this@AnimatedContent, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut(), resizeMode = androidx.compose.animation.SharedTransitionScope.ResizeMode.ScaleToBounds()) },
                     stage = { PlayerStage(Crew.pick(prefs.dancer, prefs.dancerCount, prefs.dancerMix, ui.mediaId), prefs.visualizer, ui.state == PlayState.PLAYING, prefs.eqMode) })
+                d.sub == Sub.Dark -> DarkScreen(ui, PlayerActions(toggle = player::toggle, next = player::next, previous = player::previous), onExit = { back() })
                 d.sub == Sub.Kids -> KidsScreen(remember(library.lib) { Mixes.forKids(library.lib.songs) }, ui.songId, ui.isPlaying, onPlay = { s -> player.playTracks(listOf(s.toTrack()), 0) }, onToggle = player::toggle, onExit = { player.stop(); back() })
                 d.sub == Sub.Driving -> DrivingScreen(ui, player.volume, PlayerActions(toggle = player::toggle, next = player::next, previous = player::previous, volume = { player.volume = it }, volumeDone = { persistPlayback() }), onExit = { back() })
                 d.sub == Sub.Smart -> SmartScreen(prefs.lang == "he", d.arg == "wizard", ::makeSmart, library.lib.playlists, ::addSmart,
@@ -451,6 +464,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         }
     }
     }
+    }
     trackMenu?.let { t ->
         TrackMenuDialog(t, inLibrary = library.lib.contains(t.id), folders = library.lib.folders,
             onPlay = { player.playTracks(listOf(t), 0); open(Sub.Now) }, onQueue = { player.addToQueue(t) },
@@ -458,7 +472,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
             onMore = { library.update { it.add(t, System.currentTimeMillis()) }; songDialog = t.id },
             onShare = { shareChooser(ctx, ShareText.song(1, t.title, YouTubeLink.watchUrl(t.id))) }, onOpenYt = { openOnYouTube(ctx, t.id) }, onClose = { trackMenu = null },
             onSaveFile = { library.update { it.add(t, now()) }; saveToPhone(t.id) },
-            onPlaylist = { library.update { it.add(t, now()) }; bulk = Bulk.PLAYLIST to listOf(t.id) },
+            onPlaylist = { library.update { it.add(t, now()) }; bulk = Bulk.PLAYLIST to listOf(t.id) }, onLater = { listenLater(t) },
             onVersions = { ytQuery = Versions.query(t); ytLocal = null; open(Sub.YouTube, "v:" + t.id); runSearch(true, t) }, onSelect = { ytSel = Selection().start(t.id) })
     }
     songDialog?.let { vid ->

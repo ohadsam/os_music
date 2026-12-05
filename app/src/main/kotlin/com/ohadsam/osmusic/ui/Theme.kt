@@ -68,8 +68,14 @@ val BrandBrush: Brush get() = Brush.linearGradient(listOf(BrandViolet, BrandBlue
 fun AppBackdrop(tint: Color? = null, content: @Composable () -> Unit) {
     val bg = MaterialTheme.colorScheme.background
     val dark = bg.luminance() < 0.5f
-    val base = if (dark) Color(0xFF241A63) else Color(0xFFE4DBFF)
-    val glow = if (tint == null) base else androidx.compose.ui.graphics.lerp(base, tint, if (dark) 0.40f else 0.22f) // a holiday tints the glow at the top of every screen
+    val base = backdropGlow(LiveLook.backdrop, dark)
+    var minute by remember { androidx.compose.runtime.mutableIntStateOf(java.time.LocalTime.now().let { it.hour * 60 + it.minute }) }
+    LaunchedEffect(LiveLook.timeGlow) { // "by the hour": the glow glides through the day, refreshed every minute
+        if (!LiveLook.timeGlow) return@LaunchedEffect
+        while (true) { java.time.LocalTime.now().let { minute = it.hour * 60 + it.minute }; kotlinx.coroutines.delay(60_000) }
+    }
+    val shade = tint ?: if (LiveLook.timeGlow) Color(com.ohadsam.osmusic.core.theme.ThemeRule.dayTint(minute)) else null // a holiday (or the hour) tints the glow at the top of every screen
+    val glow = if (shade == null) base else androidx.compose.ui.graphics.lerp(base, shade, if (dark) 0.40f else 0.22f)
     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to glow, 0.45f to bg, 1f to bg))) { content() }
     }
@@ -81,3 +87,11 @@ private val Accents = listOf(
     Color(0xFF059669) to Color(0xFF0EA5E9), Color(0xFFDB2777) to Color(0xFF8B5CF6), Color(0xFFD97706) to Color(0xFFDC2626),
 )
 fun accentOf(key: String): Pair<Color, Color> = Accents[(key.hashCode() and 0x7fffffff) % Accents.size]
+
+/** The glow colour of each background family, for the dark and the light look. */
+fun backdropGlow(id: String, dark: Boolean): Color = when (id) {
+    "ocean" -> if (dark) Color(0xFF0B3A5B) else Color(0xFFD6F0FF)
+    "sunset" -> if (dark) Color(0xFF5A2A1A) else Color(0xFFFFE3D1)
+    "forest" -> if (dark) Color(0xFF0F4A33) else Color(0xFFD9F5E6)
+    else -> if (dark) Color(0xFF241A63) else Color(0xFFE4DBFF)
+}
