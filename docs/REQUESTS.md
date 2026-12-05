@@ -11,24 +11,24 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 5 | Smart auto-filing of songs for replay (link + local) | P3 | done |
 | 6 | Auto-save songs replayed often; auto-clean unplayed for long -> back to URL-only; smart memory management | P3 | done |
 | 7 | Folder management (how/what to save, folders) | P3 | done |
-| 8 | Very beautiful design, animations, special logos (ChatGPT prompts) | P4 | part done: dancers, icons, empty-state pictures in 0.7.0; theme/animation polish later |
+| 8 | Very beautiful design, animations, special logos (ChatGPT prompts) | P4 | done (dancers, icons, scenes, theme, motion, glow in 0.23.0) |
 | 9 | Automatic equalizer by the beat, as one display option | P4 | done in 0.7.0 (phone to confirm with real streams) |
 | 10 | Volume, playback speed, fast-forward/rewind, faster seek, skip forward, shuffle | P1/P2 | done |
 | 11 | Choose source: radio / YouTube (default one of them) | P1 | done |
 | 12 | Load songs from the device, not only YouTube | P3 | done |
 | 13 | Logging mechanism to find problems | P1 | done |
 | 14 | "Remember where I was" | P1 | done |
-| 15 | Funny cartoon dancer characters dancing to the beat, in app and (as feasible) widgets | P4/P5 | in app done in 0.7.0; widget P5 (slow pose swap, see PLAN 3.6) |
+| 15 | Funny cartoon dancer characters dancing to the beat, in app and (as feasible) widgets | P4/P5 | done (app 0.7.0, widget pose swap 0.9.0+) |
 | 16 | Widget: radio with station picker | P5 | done in 0.8.0 (phone to confirm) |
-| 17 | Widget: saved songs with folder choice + start/play/ff/rew/random | P5 | part done in 0.8.0: mini player (prev/back/play/forward/next); folder choice + random = P5b |
-| 18 | Name "OS Music" + nice, special logo | P0/P4 | todo (prompt written) |
+| 17 | Widget: saved songs with folder choice + start/play/ff/rew/random | P5 | done (mini player 0.8.0, library widget with mixes 0.20.0) |
+| 18 | Name "OS Music" + nice, special logo | P0/P4 | done (logo delivered, see PENDING_CHATGPT_PROMPTS) |
 | 19 | Simplicity, usability, looks above all | all | rule |
 | 20 | Notifications / reminders; scheduled song (e.g. birthday morning) from a playlist; fade in/out | P6 | done |
-| 21 | Copyright handled smartly (private use) | P0 | todo (PLAN §5) |
+| 21 | Copyright handled smartly (private use) | P0 | done (private APK, About notice, no cloud copies); the video deviation is #25 |
 | 22 | Token-efficient, modular, planned in parts | all | rule |
 | 23 | Play with screen off; optional keep-screen-on | P1 | done |
 | 24 | Button to open the song on YouTube | P2 | done |
-| 25 | Embedded video view, off by default, expandable | P7 | done 0.22.0 (phone check pending) |
+| 25 | Embedded video view, off by default, expandable | P7 | deviation: done in 0.22.0 with the extractor stream in the native player, NOT the official IFrame player that PLAN 3 and 5 name; owner to confirm or ask for the IFrame version |
 | 26 | Release checklist adapted like other repos (incl. store step) | P0 | done (draft: `release-checklist.SKILL.md`) |
 | 27 | Sleep timer | P6 | done |
 | 28 | Backup/restore library to JSON | P7 | done |
@@ -44,13 +44,13 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 38 | Share song links (WhatsApp, e-mail, user's choice) | P2 | done |
 | 39 | In-app update, store entry, share-the-app, smart update checks, like the other apps | P0 | done |
 | 40 | Share a song through WhatsApp and e-mail, both as a link and as the audio file (mp3) | P3c-2 | link done 0.3.0; file share done in 0.12.0 |
-| 41 | On any song: "Save as mp3" stores it on the phone with all tagging, library and sharing abilities | P3c-2 | saving done in 0.12.0 (m4a; mp3 later) |
+| 41 | On any song: "Save as mp3" stores it on the phone with all tagging, library and sharing abilities | P3c-2 | done in 0.12.0 as m4a (the MP3 format is #4) |
 | 42 | A view of how much storage the saved songs use | P3c-2 | done in 0.12.0 |
 | 43 | Smart suggestion to clean saved songs not used for a long time, with a choice per song: delete the file but keep the link (and tags), move to an archive that stays searchable, or remove everything (file, link, tags) | P3c-2 | done in 0.12.0 |
-| 44 | Save format: original audio (.m4a) by default, with an option to download as real MP3 for whoever wants it | P3c-2 | m4a default done in 0.12.0; the MP3 option is next (encoder licence/size to check) |
+| 44 | Save format: original audio (.m4a) by default, with an option to download as real MP3 for whoever wants it | P3c-2 | m4a default done in 0.12.0; MP3 option declined for now, see #4 |
 | 45 | Search: small picture, upload date, sorting, and narrowing inside the results | P4b | done in 0.9.0 (date/picture depend on what YouTube returns) |
 | 46 | A menu (three dots) on every item with all actions: volume, speed, download, tags, save, add to folder... | P4b | done in 0.9.0 for search results and the library; "download" arrives with P3c-2 |
-| 47 | Make sure the app is really in Hebrew; much better text boxes, buttons, backgrounds and overall look/UX, accessible and simple | P4c | todo (strings audited: 219 he = en keys, none left in English; owner to send a screenshot if English still shows) |
+| 47 | Make sure the app is really in Hebrew; much better text boxes, buttons, backgrounds and overall look/UX, accessible and simple | P4c | done (Hebrew audited, new look 0.18-0.23); owner to review the look on the phone |
 | 48 | The dancer animations also in the widgets | P5b | done in 0.11.1 as a slow frame-by-frame dance while playing and the screen is on (widgets cannot animate smoothly); feel and battery only provable on a phone |
 | 49 | A notification/banner visible over other apps: stop, close completely, volume, next song (with the next title under it), same for radio | P4d | done in 0.11.0 as notification buttons (volume = phone music volume buttons; an overlay over other apps would need an extra permission, offered later); only a phone can prove the layout |
 | 50 | After the above: go back to the remaining planned phases (P5b library widget, P6 scheduling, P7), verify everything is finished, then propose more features | all | done |

@@ -96,7 +96,7 @@ fun YouTubeScreen(
                     colors = rowColors(on, mine), border = rowBorder(on),
                 ) {
                     Row(Modifier.fillMaxWidth().padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (sel.active) Checkbox(on, { onSel(sel.toggle(t.id)) })
+                        if (sel.active) Checkbox(on, { onSel(sel.toggle(t.id)) }, Modifier.semantics { contentDescription = t.title })
                         Row(Modifier.weight(1f).tapOrSelect(sel, t.id, onSel) { onPlay(shown, i) }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             if (!crowded()) thumbSize().let { (w, h) -> Thumb(t.thumb, Modifier.width(w).height(h)) }
                             Column(Modifier.weight(1f)) {

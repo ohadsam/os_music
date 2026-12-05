@@ -87,7 +87,7 @@ fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideo
                 val on = s.videoId in sel.ids
                 Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = rowColors(on, mine), border = rowBorder(on)) {
                     Row(Modifier.padding(start = if (sel.active) 6.dp else 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (sel.active) Checkbox(on, { actions.onSel(sel.toggle(s.videoId)) })
+                        if (sel.active) Checkbox(on, { actions.onSel(sel.toggle(s.videoId)) }, Modifier.semantics { contentDescription = s.title })
                         Column(Modifier.weight(1f).tapOrSelect(sel, s.videoId, actions.onSel) { actions.onPlay(songs, songs.indexOf(s)) }.padding(vertical = 10.dp)) {
                             Text(s.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Text(listOf(if (s.device) "📱" else "", s.artist, TrackText.duration(s.durationSec), labels[s.videoId] ?: if (s.file != null) "💾 " + com.ohadsam.osmusic.core.library.Bytes.display(s.fileBytes) else "").filter { it.isNotEmpty() }.joinToString("  ·  "), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)

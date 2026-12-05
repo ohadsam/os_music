@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.1
+- Accessibility (P4): the selection checkboxes in the library, search results, playlists and the wizard now announce the song name to TalkBack.
+- Docs: the requests ledger now matches reality; the video deviation from the plan (extractor stream instead of the official IFrame player) is recorded for the owner to confirm.
+
 ## 0.23.0
 - Look (P4): the full player glows in the colours of the song (the average colour of its YouTube picture, made livelier; a stable colour from the song for phone files and radio; fades in); the play button and the stage take the same colours.
 - Look (P4): the player now grows up out of the mini player (rises, widens, top corners round off) instead of the plain fade.

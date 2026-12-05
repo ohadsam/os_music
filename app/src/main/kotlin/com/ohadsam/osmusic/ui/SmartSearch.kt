@@ -18,6 +18,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.ohadsam.osmusic.R
 import com.ohadsam.osmusic.core.smart.*
 import com.ohadsam.osmusic.core.youtube.SearchRules
@@ -94,7 +96,7 @@ fun SmartScreen(hebrew: Boolean, wizard: Boolean, onMake: (String, List<Track>) 
                         val t = shown[i]; val on = t.id in picked
                         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = rowColors(on, false), border = rowBorder(on)) {
                             Row(Modifier.fillMaxWidth().padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Checkbox(on, { picked = if (on) picked - t.id else picked + t.id })
+                                Checkbox(on, { picked = if (on) picked - t.id else picked + t.id }, Modifier.semantics { contentDescription = t.title })
                                 Row(Modifier.weight(1f).clickable { picked = if (on) picked - t.id else picked + t.id }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                     if (!crowded()) thumbSize().let { (w, h) -> Thumb(t.thumb, Modifier.width(w).height(h)) }
                                     Column(Modifier.weight(1f)) {
