@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.29.0
+- Holidays (P4): the app now knows the Hebrew calendar (worked out on the phone, no library, no network). On Rosh Hashanah, Yom Kippur, Sukkot, Simchat Torah, Hanukkah, Tu BiShvat, Purim, Pesach, Independence Day, Lag BaOmer and Shavuot (from 18:00 the evening before) Home shows a banner in the holiday's colours with a greeting. Settings can turn it off.
+- Player (P4): the mini player and the player's card are now one shape: opening the player grows the card out of the bar, and closing it shrinks back (shared bounds; none when the phone has animations off). The mini player is hidden on the player screen itself.
+- Equalizer (P4): Settings, "Equalizer bars": from the music (default) or our animation. The bars already followed the real sound the player plays, so no microphone and no permission were added; when the music cannot be measured the animated bars appear by themselves.
+
 ## 0.28.0
 - Dancers (P4): Settings, Dancer: choose one, two or three dancers on the player, and whether they are different characters (a crew of three always has three different ones, starting with your chosen or the song's dancer) or all the same. Smaller dancers when there are several so they always fit.
 - Look (P4): Settings can turn off the blurred song picture behind the player. The dancer stage now has its own solid backing, so the picture never shows through behind the dancer.

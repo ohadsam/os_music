@@ -120,13 +120,19 @@ fun EqualizerBars(levels: FloatArray, modifier: Modifier = Modifier, peaks: Floa
 
 /** The equalizer on the player screen: bars rise fast and fall slowly; peak dots drift down. */
 @Composable
-fun LiveEqualizer(playing: Boolean, modifier: Modifier = Modifier) {
+fun LiveEqualizer(playing: Boolean, modifier: Modifier = Modifier, mode: String = "real") {
     val still = reduceMotion()
     var levels by remember { mutableStateOf(FloatArray(12) { if (still) 0.2f else 0.05f }) }
     var peaks by remember { mutableStateOf(FloatArray(12) { 0.05f }) }
     LaunchedEffect(playing) { if (!playing) { levels = FloatArray(12) { 0.05f }; peaks = FloatArray(12) { 0.05f } } }
-    BeatLoop(playing, still) { f, _, _ ->
-        val b = f.bands
+    var clock by remember { mutableLongStateOf(0L) }
+    var lastReal by remember { mutableLongStateOf(0L) }
+    var lastFrame by remember { mutableStateOf<com.ohadsam.osmusic.core.dance.BeatFrame?>(null) }
+    LaunchedEffect(playing) { lastReal = clock }
+    BeatLoop(playing, still) { f, _, dt ->
+        clock += dt
+        if (f !== lastFrame) { lastFrame = f; lastReal = clock } // the player measured new sound
+        val b = if (com.ohadsam.osmusic.core.dance.EqSource.useDemo(mode, true, clock - lastReal)) com.ohadsam.osmusic.core.dance.EqSource.demo(clock, 12) else f.bands
         levels = FloatArray(12) { i -> val v = b.getOrElse(i) { 0f }; if (v > levels[i]) v else levels[i] * 0.88f + v * 0.12f }
         peaks = FloatArray(12) { i -> if (levels[i] > peaks[i]) levels[i] else (peaks[i] - 0.012f).coerceAtLeast(levels[i]) }
     }
@@ -135,12 +141,12 @@ fun LiveEqualizer(playing: Boolean, modifier: Modifier = Modifier) {
 
 /** Dancer on top, equalizer underneath; either can be off. */
 @Composable
-fun PlayerStage(dancers: List<String>, visualizer: Boolean, playing: Boolean) {
+fun PlayerStage(dancers: List<String>, visualizer: Boolean, playing: Boolean, eqMode: String = "real") {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (dancers.isNotEmpty()) { // one big dancer, or a crew side by side (smaller so they always fit, even on a narrow phone)
             val size = when (dancers.size) { 1 -> 200.dp; 2 -> 130.dp; else -> 96.dp }
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) { dancers.forEach { LiveDancer(it, playing, size) } }
         }
-        if (visualizer) LiveEqualizer(playing, Modifier.size(width = 280.dp, height = 56.dp))
+        if (visualizer) LiveEqualizer(playing, Modifier.size(width = 280.dp, height = 56.dp), eqMode)
     }
 }

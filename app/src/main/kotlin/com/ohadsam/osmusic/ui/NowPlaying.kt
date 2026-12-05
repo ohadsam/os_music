@@ -45,7 +45,7 @@ class PlayerActions(
 /** The full player. Songs get seek/skip/speed/shuffle/repeat; radio shows the essentials only. */
 @Composable
 fun NowPlayingScreen(
-    player: PlayerUi, positionMs: Long, durationMs: Long, volume: Float, saved: Boolean, actions: PlayerActions, onBack: () -> Unit, sleepEndAt: Long = 0L, sleepPlan: SleepPlan = SleepPlan(), showArt: Boolean = true,
+    player: PlayerUi, positionMs: Long, durationMs: Long, volume: Float, saved: Boolean, actions: PlayerActions, onBack: () -> Unit, sleepEndAt: Long = 0L, sleepPlan: SleepPlan = SleepPlan(), showArt: Boolean = true, cardModifier: Modifier = Modifier,
     stage: @Composable () -> Unit = { Image(painterResource(R.drawable.logo_symbol), contentDescription = null, modifier = Modifier.size(140.dp)) },
 ) {
     val ambient = rememberAmbient(player)
@@ -57,7 +57,7 @@ fun NowPlayingScreen(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             BackPill(onBack)
         }
-        if (player.state == PlayState.ERROR && player.error == "YT_BLOCKED") EmptyState(Scene.YouTube, stringResource(R.string.player_yt_blocked)) else Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.background).background(Brush.verticalGradient(listOf(ambient.first.copy(alpha = 0.45f), ambient.second.copy(alpha = 0.12f)))).padding(vertical = 18.dp), contentAlignment = Alignment.Center) { stage() }
+        if (player.state == PlayState.ERROR && player.error == "YT_BLOCKED") EmptyState(Scene.YouTube, stringResource(R.string.player_yt_blocked)) else Box(Modifier.fillMaxWidth().then(cardModifier).clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.background).background(Brush.verticalGradient(listOf(ambient.first.copy(alpha = 0.45f), ambient.second.copy(alpha = 0.12f)))).padding(vertical = 18.dp), contentAlignment = Alignment.Center) { stage() }
         Text(player.title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, maxLines = 3)
         val sub = if (player.isSong) player.artist else stateText(player)
         if (sub.isNotEmpty() && !(player.state == PlayState.ERROR && player.error == "YT_BLOCKED")) Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)

@@ -80,6 +80,15 @@ fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater
                 Text(stringResource(R.string.song_bg), Modifier.weight(1f).padding(end = 12.dp))
                 Switch(checked = art, onCheckedChange = { art = it; prefs.songBackground = it })
             }
+            var eq by remember { mutableStateOf(prefs.eqMode) }
+            Text(stringResource(R.string.eq_title), style = MaterialTheme.typography.titleSmall)
+            ChoiceRow(listOf("real" to stringResource(R.string.eq_real), "demo" to stringResource(R.string.eq_demo)), eq) { eq = it; prefs.eqMode = it }
+            Text(stringResource(R.string.eq_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            var hol by remember { mutableStateOf(prefs.holidayLook) }
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.holiday_look), Modifier.weight(1f).padding(end = 12.dp))
+                Switch(checked = hol, onCheckedChange = { hol = it; prefs.holidayLook = it })
+            }
             Text(stringResource(R.string.dancer_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         PermissionsSection(permissions)

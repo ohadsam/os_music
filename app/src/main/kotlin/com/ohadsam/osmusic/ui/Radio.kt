@@ -65,8 +65,8 @@ fun stateText(p: PlayerUi): String = when (p.state) {
 
 /** Always-visible strip above the navigation bar while something is loaded: what plays, play/pause, stop. */
 @Composable
-fun MiniPlayer(player: PlayerUi, onToggle: () -> Unit, onStop: () -> Unit, onOpen: () -> Unit = {}) {
-    Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = BrandViolet, spotColor = BrandViolet).clip(RoundedCornerShape(28.dp)).background(BrandBrush)) {
+fun MiniPlayer(player: PlayerUi, onToggle: () -> Unit, onStop: () -> Unit, onOpen: () -> Unit = {}, modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = BrandViolet, spotColor = BrandViolet).clip(RoundedCornerShape(28.dp)).background(BrandBrush)) {
         Row(Modifier.padding(start = 20.dp, end = 8.dp).heightIn(min = 68.dp), verticalAlignment = Alignment.CenterVertically) {
             if (player.isPlaying) { SoundBars(true, Color.White); Spacer(Modifier.width(12.dp)) }
             Column(Modifier.weight(1f).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen)) {

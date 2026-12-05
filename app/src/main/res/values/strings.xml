@@ -43,7 +43,7 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• Up to three dancers on the player (different characters or the same), and a switch to hide the blurred song picture.\n• Share a YouTube link or a playlist to OS Music, My listening, a play queue you can reorder, and a theme by the hour.\n• Song of the day, duplicate finder, Shabbat-eve schedule shortcut, Play next, a welcome for new installs, and a blurred picture behind the player.\n• Real screen transitions: screens slide in and out in the direction you are going, the player rises from the bottom.\n• A livelier player: it glows in the colours of the song, grows up out of the mini player, and has dancing sound bars.\n• Show the video of a YouTube song (off by default), and a Play / pause tile for the notification shade.\n• Screen-reader names for the selection boxes.</string>
+    <string name="whatsnew_body">• Holiday greeting banner on Home (Hebrew calendar), the mini player grows into the player, and a choice of equalizer bars from the music or our animation.\n• Up to three dancers on the player (different characters or the same), and a switch to hide the blurred song picture.\n• Share a YouTube link or a playlist to OS Music, My listening, a play queue you can reorder, and a theme by the hour.\n• Song of the day, duplicate finder, Shabbat-eve schedule shortcut, Play next, a welcome for new installs, and a blurred picture behind the player.\n• Real screen transitions: screens slide in and out in the direction you are going, the player rises from the bottom.\n• A livelier player: it glows in the colours of the song, grows up out of the mini player, and has dancing sound bars.\n• Show the video of a YouTube song (off by default), and a Play / pause tile for the notification shade.\n• Screen-reader names for the selection boxes.</string>
     <string name="whatsnew_ok">Got it</string>
     <string name="guide_title">How to use OS Music</string>
     <string name="guide_1_title">Getting started</string>
@@ -188,7 +188,7 @@
     <string name="dancer_off">Off</string>
     <string name="dancer_hint">The dancer follows the music\'s beat on the player screen. It only moves while a song plays and the screen is on, and never flashes.</string>
     <string name="guide_12_title">Dancer and equalizer</string>
-    <string name="guide_12_body">On the player screen a little dancer and an equalizer move to the beat. The dancer picks a calmer or livelier dance to match the tempo, and a new song usually brings a new dancer (Beanie, Noodle, Pip or Boxy). In Settings, Dancer and equalizer: choose one dancer, surprise me, or off, and switch the equalizer off. They only move while a song plays and the screen is on, never flash, and stand still if the phone is set to no animations.</string>
+    <string name="guide_12_body">On the player screen a little dancer and an equalizer move to the beat. The dancer picks a calmer or livelier dance to match the tempo, and a new song usually brings a new dancer (Beanie, Noodle, Pip or Boxy). In Settings, Dancer and equalizer: choose one dancer, surprise me, or off, and switch the equalizer off. Up to three dancers can dance together, and the bars can come from the music itself or from our own animation (Settings). They only move while a song plays and the screen is on, never flash, and stand still if the phone is set to no animations.</string>
     <string name="widget_radio_label">OS Music - Radio</string>
     <string name="widget_radio_desc">Your radio stations as big buttons: tap one to listen.</string>
     <string name="widget_player_label">OS Music - Mini player</string>
@@ -552,4 +552,9 @@
     <string name="dancer_count">How many dancers</string>
     <string name="dancer_mix">Different characters (otherwise all the same)</string>
     <string name="song_bg">Show the song\'s picture, blurred, behind the player</string>
+    <string name="eq_title">Equalizer bars</string>
+    <string name="eq_real">From the music</string>
+    <string name="eq_demo">Our animation</string>
+    <string name="eq_hint">The bars follow the real sound the player plays, with no microphone and no permission. If the music cannot be measured, or you prefer ours, the animated bars are shown.</string>
+    <string name="holiday_look">Dress up the Home screen on holidays</string>
 </resources>

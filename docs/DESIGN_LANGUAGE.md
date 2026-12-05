@@ -3,6 +3,10 @@
 **Personality (3 words):** alive, glowing, playful. A late-night dance floor that is still easy for anyone to use.
 **Audience:** the owner (Android phone, Hebrew-first RTL, English equal). Big targets (>= 48 dp), one primary action per screen.
 
+## Motion and holidays
+- The mini player and the player card share their bounds: the card grows out of the bar and shrinks back (no motion at all when the phone has animations off). The mini player is not shown on the player itself.
+- On a holiday Home gets one banner (the holiday's two colours as a gradient, its symbol, a short greeting). Fasts and memorial days are never dressed up.
+
 ## Palette (tokens; dark is the default theme)
 | token | dark | light |
 |---|---|---|

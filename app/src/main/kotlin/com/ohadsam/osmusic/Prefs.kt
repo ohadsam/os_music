@@ -16,6 +16,10 @@ interface SettingsStore {
     var dancerCount: Int
     var dancerMix: Boolean
     var songBackground: Boolean
+    /** Dress the Home screen up on holidays (default on). */
+    var holidayLook: Boolean
+    /** "real" (the music's own sound, default) or "demo" (our animated bars). */
+    var eqMode: String
     /** Saving songs on the phone waits for Wi-Fi (default on: protects the mobile data). */
     var saveWifiOnly: Boolean
 }
@@ -59,6 +63,12 @@ class Prefs(context: Context) : SettingsStore {
     override var songBackground: Boolean
         get() = sp.getBoolean("song_background", true)
         set(v) { sp.edit().putBoolean("song_background", v).apply() }
+    override var holidayLook: Boolean
+        get() = sp.getBoolean("holiday_look", true)
+        set(v) { sp.edit().putBoolean("holiday_look", v).apply() }
+    override var eqMode: String
+        get() = com.ohadsam.osmusic.core.dance.EqSource.clean(sp.getString("eq_mode", "real"))
+        set(v) { sp.edit().putString("eq_mode", com.ohadsam.osmusic.core.dance.EqSource.clean(v)).apply() }
 
     override var visualizer: Boolean
         get() = sp.getBoolean("visualizer", true)

@@ -87,6 +87,7 @@ private enum class Tab(val label: Int, val glyph: String) {
 }
 
 /** Bottom navigation (+ radio and logs sub-screens, the mini player, keep-screen-on) + the daily automatic update check + the one-time What's New after an update. */
+@OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
 @Composable
 fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stations: List<RadioStation>, onPickFiles: () -> Unit, permissions: List<PermRow>, onThemeChange: (String) -> Unit, onLanguageChange: (String) -> Unit, onBackup: () -> Unit = {}, onRestore: () -> Unit = {}, incoming: String? = null, onIncomingHandled: () -> Unit = {}) {
     val ctx = LocalContext.current
@@ -316,11 +317,20 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         }
     }
 
+    val stillTop = reduceMotion()
+    androidx.compose.animation.SharedTransitionLayout {
+    val sts = this
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         bottomBar = {
           Column {
-            if (ui.active && sub != Sub.Driving) MiniPlayer(ui, onToggle = player::toggle, onStop = player::stop, onOpen = { open(Sub.Now) })
+            // The mini player and the player's card share one shape: opening the player grows the card out of the bar (and back). Hidden on the player itself, where the same controls are big.
+            androidx.compose.animation.AnimatedVisibility(ui.active && sub != Sub.Driving && sub != Sub.Now,
+                enter = if (stillTop) androidx.compose.animation.EnterTransition.None else androidx.compose.animation.fadeIn() + androidx.compose.animation.expandVertically(),
+                exit = if (stillTop) androidx.compose.animation.ExitTransition.None else androidx.compose.animation.fadeOut() + androidx.compose.animation.shrinkVertically()) {
+                val share = if (stillTop) Modifier else with(sts) { Modifier.sharedBounds(rememberSharedContentState("player-card"), this@AnimatedVisibility, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut(), resizeMode = androidx.compose.animation.SharedTransitionScope.ResizeMode.ScaleToBounds()) }
+                MiniPlayer(ui, onToggle = player::toggle, onStop = player::stop, onOpen = { open(Sub.Now) }, modifier = share)
+            }
             if (sub != Sub.Driving) NavigationBar(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)) {
                 Tab.entries.forEach { t ->
                     NavigationBarItem(selected = tab == t, onClick = { tab = t; sub = null; trail = Trail() }, icon = { Text(t.glyph) }, label = { Text(stringResource(t.label)) })
@@ -360,7 +370,9 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                 d.sub == Sub.Now -> NowPlayingScreen(ui, pos.first, pos.second, player.volume, saved = ui.songId?.let { library.lib.contains(it) } == true,
                     PlayerActions(player::toggle, player::next, player::previous, { player.seekBy(-PlaybackRules.BACK_MS) }, { player.seekBy(PlaybackRules.FORWARD_MS) },
                         player::seekTo, { player.cycleSpeed(); persistPlayback() }, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); back() }, saveCurrent, volumeDone = { persistPlayback() }, driving = { open(Sub.Driving) }, video = player::setVideo, videoSurface = player::setVideoSurface, queue = player::queue, queueMove = player::moveInQueue, queueRemove = player::removeFromQueue, queueJump = player::jumpInQueue, sleepStart = player::startSleep, sleepCancel = player::cancelSleep), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(),
-                    showArt = prefs.songBackground, stage = { PlayerStage(Crew.pick(prefs.dancer, prefs.dancerCount, prefs.dancerMix, ui.mediaId), prefs.visualizer, ui.state == PlayState.PLAYING) })
+                    showArt = prefs.songBackground,
+                    cardModifier = if (still) Modifier else with(sts) { Modifier.sharedBounds(rememberSharedContentState("player-card"), this@AnimatedContent, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut(), resizeMode = androidx.compose.animation.SharedTransitionScope.ResizeMode.ScaleToBounds()) },
+                    stage = { PlayerStage(Crew.pick(prefs.dancer, prefs.dancerCount, prefs.dancerMix, ui.mediaId), prefs.visualizer, ui.state == PlayState.PLAYING, prefs.eqMode) })
                 d.sub == Sub.Driving -> DrivingScreen(ui, player.volume, PlayerActions(toggle = player::toggle, next = player::next, previous = player::previous, volume = { player.volume = it }, volumeDone = { persistPlayback() }), onExit = { back() })
                 d.sub == Sub.Smart -> SmartScreen(prefs.lang == "he", d.arg == "wizard", ::makeSmart, library.lib.playlists, ::addSmart,
                     { list, i -> player.playTracks(list, i); open(Sub.Now) }, { open(Sub.Smart, "wizard") }, { back() })
@@ -397,6 +409,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                 }
                 else -> when (d.tab) {
                 Tab.Home -> HomeScreen(pending?.let { ctx.getString(R.string.update_banner, it.version) }, onUpdate = { tab = Tab.Settings },
+                    holiday = if (prefs.holidayLook) remember(d.tab, d.sub) { com.ohadsam.osmusic.core.calendar.Holidays.current(java.time.LocalDateTime.now()) } else null, hebrew = prefs.lang == "he",
                     resumeLabel = resumeLabel,
                     dayLabel = songOfDay?.title, onDay = { songOfDay?.let { player.playTracks(listOf(it.toTrack()), 0); open(Sub.Now) } },
                     onResume = {
@@ -411,6 +424,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
             }
           }
         }
+    }
     }
     trackMenu?.let { t ->
         TrackMenuDialog(t, inLibrary = library.lib.contains(t.id), folders = library.lib.folders,
@@ -504,9 +518,9 @@ private fun navTransition(from: Dest, to: Dest, rtl: Boolean, still: Boolean): a
     fun shift(w: Int, f: Float) = (w * 0.25f * f).toInt() * k
     return when {
         to.sub == Sub.Now && from.sub != Sub.Now ->
-            (androidx.compose.animation.slideInVertically(tween(ms + 60, easing = ease)) { it } + androidx.compose.animation.fadeIn(tween(ms))) togetherWith androidx.compose.animation.fadeOut(tween(ms))
+            (androidx.compose.animation.slideInVertically(tween(ms + 60, easing = ease)) { it / 12 } + androidx.compose.animation.fadeIn(tween(ms))) togetherWith androidx.compose.animation.fadeOut(tween(ms)) // the card itself grows out of the mini player (shared bounds)
         from.sub == Sub.Now && to.sub != Sub.Now ->
-            (androidx.compose.animation.fadeIn(tween(ms)) togetherWith (androidx.compose.animation.slideOutVertically(tween(ms + 60, easing = ease)) { it } + androidx.compose.animation.fadeOut(tween(ms)))).apply { targetContentZIndex = -1f }
+            (androidx.compose.animation.fadeIn(tween(ms)) togetherWith (androidx.compose.animation.slideOutVertically(tween(ms + 60, easing = ease)) { it / 12 } + androidx.compose.animation.fadeOut(tween(ms)))).apply { targetContentZIndex = -1f }
         to.depth > from.depth ->
             (androidx.compose.animation.slideInHorizontally(tween(ms, easing = ease)) { shift(it, 1f) } + androidx.compose.animation.fadeIn(tween(ms))) togetherWith
                 (androidx.compose.animation.slideOutHorizontally(tween(ms, easing = ease)) { shift(it, -1f) } + androidx.compose.animation.fadeOut(tween(ms / 2)))
