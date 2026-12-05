@@ -1,0 +1,9 @@
+character,move,frame,source_width,source_height,bbox_source,center_x,sole_y,height,bbox_out,center_pass,baseline_pass,height_pass,notes
+cloudy,bounce,1,1774,887,"(72, 47, 376, 425)",256.0,470,400,"(95, 70, 417, 470)",True,True,True,"Detected bounding box, not anatomical landmark; background keyed heuristically"
+cloudy,bounce,2,1774,887,"(69, 59, 377, 425)",256.5,470,400,"(88, 70, 425, 470)",True,True,True,"Detected bounding box, not anatomical landmark; background keyed heuristically"
+cloudy,bounce,3,1774,887,"(71, 37, 392, 415)",256.0,470,400,"(86, 70, 426, 470)",True,True,True,"Detected bounding box, not anatomical landmark; background keyed heuristically"
+cloudy,bounce,4,1774,887,"(77, 12, 397, 406)",256.5,470,400,"(94, 70, 419, 470)",True,True,True,"Detected bounding box, not anatomical landmark; background keyed heuristically"
+cloudy,bounce,5,1774,887,"(72, 44, 391, 416)",256.5,470,400,"(85, 70, 428, 470)",True,True,True,"Detected bounding box, not anatomical landmark; background keyed heuristically"
+cloudy,bounce,6,1774,887,"(69, 45, 375, 416)",256.0,470,400,"(91, 70, 421, 470)",True,True,True,"Detected bounding box, not anatomical landmark; background keyed heuristically"
+cloudy,bounce,7,1774,887,"(71, 46, 377, 424)",256.0,470,400,"(94, 70, 418, 470)",True,True,True,"Detected bounding box, not anatomical landmark; background keyed heuristically"
+cloudy,bounce,8,1774,887,"(71, 44, 377, 424)",256.0,470,400,"(95, 70, 417, 470)",True,True,True,"Detected bounding box, not anatomical landmark; background keyed heuristically"

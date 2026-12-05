@@ -1,0 +1,9 @@
+frame,center_x,bottom_y,display_height,display_bbox,background_color,source_bbox,center_pass,box_bottom_pass,height_400_pass,qualification
+1,256.0,470,400,"104,70,408,470",#FF00FF,"(84, 42, 374, 424)",True,True,True,Bounding-box aligned: anatomical sole positions unverified
+2,256.5,470,400,"87,70,426,470",#FF00FF,"(65, 42, 389, 424)",True,True,True,Bounding-box aligned: anatomical sole positions unverified
+3,256.0,470,400,"83,70,429,470",#FF00FF,"(61, 45, 387, 422)",True,True,True,Bounding-box aligned: anatomical sole positions unverified
+4,256.5,470,400,"91,70,422,470",#FF00FF,"(63, 23, 393, 422)",True,True,True,Bounding-box aligned: anatomical sole positions unverified
+5,256.0,470,400,"88,70,424,470",#FF00FF,"(64, 23, 400, 423)",True,True,True,Bounding-box aligned: anatomical sole positions unverified
+6,256.0,470,400,"95,70,417,470",#FF00FF,"(65, 28, 384, 424)",True,True,True,Bounding-box aligned: anatomical sole positions unverified
+7,256.0,470,400,"96,70,416,470",#FF00FF,"(62, 34, 372, 421)",True,True,True,Bounding-box aligned: anatomical sole positions unverified
+8,256.0,470,400,"102,70,410,470",#FF00FF,"(69, 38, 365, 423)",True,True,True,Bounding-box aligned: anatomical sole positions unverified

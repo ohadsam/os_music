@@ -1,0 +1,9 @@
+frame,bbox_left,bbox_top,bbox_right,bbox_bottom,bbox_height,bbox_center_x,center_pass,bbox_bottom_pass,bbox_height_pass,comment
+1,81,70,432,470,400,256.5,True,True,True,"bounding box, not anatomical sole; interpolation modifies source colors"
+2,100,70,412,470,400,256.0,True,True,True,"bounding box, not anatomical sole; interpolation modifies source colors"
+3,79,70,433,470,400,256.0,True,True,True,"bounding box, not anatomical sole; interpolation modifies source colors"
+4,86,70,426,470,400,256.0,True,True,True,"bounding box, not anatomical sole; interpolation modifies source colors"
+5,78,70,435,470,400,256.5,True,True,True,"bounding box, not anatomical sole; interpolation modifies source colors"
+6,107,70,405,470,400,256.0,True,True,True,"bounding box, not anatomical sole; interpolation modifies source colors"
+7,78,70,435,470,400,256.5,True,True,True,"bounding box, not anatomical sole; interpolation modifies source colors"
+8,90,70,423,470,400,256.5,True,True,True,"bounding box, not anatomical sole; interpolation modifies source colors"
