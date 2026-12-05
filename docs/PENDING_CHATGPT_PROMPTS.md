@@ -21,3 +21,6 @@ Fixes the weak spots above: StepUp-quality illustrated dancers (4 characters, 8 
 
 ## Round 4 (written 2026-12-05): `prompts/OS_MUSIC_ROUND4_FIXES_PROMPT.md`
 Fixes found when integrating round 3/7: redo Mochi sway + hype (scale, floating, frame lines), Cloudy idle/celebrate/singing/poses (low-res, cut-off pose), 16 covers at true 512 px, 11 holiday symbols each independent, logo splash preview GIF + exact bar table. Status: written, waiting for the owner to run.
+
+## Round 5 (written 2026-12-05): `prompts/OS_MUSIC_ROUND5_PROMPT.md` + `art-inbox/round5-references/`
+Round 4 delivered only 6 holidays, a plain-font wordmark and the splash preview; this asks for the rest: 6 dance sheets, 16 covers at 512, 5 holidays, a designed wordmark. Status: written, waiting for the owner to run.
