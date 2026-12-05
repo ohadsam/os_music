@@ -12,6 +12,10 @@ interface SettingsStore {
     /** "auto" (a dancer per song) | beanie | noodle | pip | boxy | "off" */
     var dancer: String
     var visualizer: Boolean
+    /** 1-3 dancers, different characters or the same, and the blurred song picture behind the player. */
+    var dancerCount: Int
+    var dancerMix: Boolean
+    var songBackground: Boolean
     /** Saving songs on the phone waits for Wi-Fi (default on: protects the mobile data). */
     var saveWifiOnly: Boolean
 }
@@ -46,13 +50,13 @@ class Prefs(context: Context) : SettingsStore {
         set(v) { sp.edit().putString("dancer", v).apply() }
 
     /** How many dancers (1-3), whether they are different characters, and whether the song's own picture is shown (blurred) behind the player. */
-    var dancerCount: Int
+    override var dancerCount: Int
         get() = com.ohadsam.osmusic.core.dance.Crew.clampCount(sp.getInt("dancer_count", 1))
         set(v) { sp.edit().putInt("dancer_count", com.ohadsam.osmusic.core.dance.Crew.clampCount(v)).apply() }
-    var dancerMix: Boolean
+    override var dancerMix: Boolean
         get() = sp.getBoolean("dancer_mix", true)
         set(v) { sp.edit().putBoolean("dancer_mix", v).apply() }
-    var songBackground: Boolean
+    override var songBackground: Boolean
         get() = sp.getBoolean("song_background", true)
         set(v) { sp.edit().putBoolean("song_background", v).apply() }
 
