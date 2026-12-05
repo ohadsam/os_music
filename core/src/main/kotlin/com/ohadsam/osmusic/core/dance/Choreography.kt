@@ -4,7 +4,7 @@ package com.ohadsam.osmusic.core.dance
 enum class Anim(val file: String, val oneShot: Boolean = false) { IDLE("idle"), SWAY("sway"), BOUNCE("bounce"), GROOVE("groove"), HYPE("hype"), SINGING("singing"), CELEBRATE("celebrate", true), POSES("poses", true) }
 
 object Dancers {
-    val ids = listOf("beanie", "noodle", "pip", "boxy")
+    val ids = listOf("beanie", "noodle", "pip", "boxy", "mochi", "cloudy")
     /** Stable pick for "surprise me": the same song always gets the same dancer, a new song usually a new one. */
     fun forSong(key: String?): String = ids[Math.floorMod((key ?: "").hashCode(), ids.size)]
     fun sprite(dancer: String, anim: Anim) = "dancers/$dancer-${anim.file}.webp"

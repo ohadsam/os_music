@@ -21,6 +21,12 @@ class CrewTest {
         assertEquals("noodle", c[0]); assertEquals(3, c.toSet().size); assertTrue(c.all { it in Dancers.ids })
     }
 
+    @Test fun theNewCharactersAreInTheCrewPool() {
+        assertTrue("mochi" in Dancers.ids && "cloudy" in Dancers.ids && Dancers.ids.size == 6)
+        assertEquals(listOf("boxy", "mochi", "cloudy"), Crew.pick("boxy", 3, true, "k"))
+        assertEquals(listOf("cloudy", "beanie", "noodle"), Crew.pick("cloudy", 3, true, "k"))
+    }
+
     @Test fun unmixedCrewIsTheSameCharacter() {
         assertEquals(listOf("boxy", "boxy"), Crew.pick("boxy", 2, false, "k"))
     }

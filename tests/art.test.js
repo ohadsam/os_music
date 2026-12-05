@@ -29,7 +29,7 @@ test('kit SVGs only use allowed elements', () => {
   }
 });
 test('every dancer has all eight loops and the empty-state scenes exist in both looks', () => {
-  for (const d of ['beanie', 'noodle', 'pip', 'boxy']) for (const a of ['bounce', 'sway', 'groove', 'hype', 'idle', 'celebrate', 'singing', 'poses'])
+  for (const d of ['beanie', 'noodle', 'pip', 'boxy', 'mochi', 'cloudy']) for (const a of ['bounce', 'sway', 'groove', 'hype', 'idle', 'celebrate', 'singing', 'poses'])
     assert.ok(existsSync(`app/src/main/assets/dancers/${d}-${a}.webp`), `${d}-${a}.webp missing (python3 scripts/make-dancers.py)`);
   for (const s of ['library', 'search', 'offline', 'youtube', 'radio', 'schedule']) for (const t of ['dark', 'light'])
     assert.ok(existsSync(`app/src/main/res/drawable-nodpi/scene_${s}_${t}.webp`), `scene_${s}_${t}.webp missing`);

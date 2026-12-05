@@ -5,9 +5,11 @@ Per frame: key the magenta out (un-mixing edge pixels), align the body centre to
 scale to 256x256 cells, write one 1024x512 WebP per character+animation. The sources stay out of the repo (design/ keeps the kit only)."""
 import sys, glob, os, re
 import numpy as np
+from scipy import ndimage as ndi  # pip install scipy (only this tool needs it)
 from PIL import Image
 
 CELL, OUT = 512, 256
+SPECK = 250  # px at 512; the smallest real shape (a spark) is far larger
 BG = np.array([255, 0, 255], float)
 
 def key(cell):
@@ -20,6 +22,15 @@ def key(cell):
     out[..., :3] = np.clip(rgb, 0, 255); out[..., 3] = alpha * 255
     # pixels that are almost fully keyed carry no colour worth keeping
     out[alpha < 0.02] = 0
+    # the sheets carry stray specks (dust left by the generator): drop every island under SPECK pixels, with its soft edge, so the measured box is the character
+    lab, n = ndi.label(alpha > 0.5, structure=np.ones((3, 3)))
+    if n:
+        sizes = ndi.sum(alpha > 0.5, lab, range(1, n + 1))
+        boxes = ndi.find_objects(lab)
+        # also drop thin frame lines the generator sometimes leaves around a cell: a big box with almost nothing inside
+        junk = [i + 1 for i, z in enumerate(sizes) if z < SPECK or z / max(1, (boxes[i][0].stop - boxes[i][0].start) * (boxes[i][1].stop - boxes[i][1].start)) < 0.04]
+        small = np.isin(lab, junk)
+        out[ndi.binary_dilation(small, iterations=3)] = 0
     return out
 
 def shift(img, dx, dy):
@@ -41,6 +52,42 @@ def align(img, still):
     dy = int(np.clip(470 - bot, -10, 10)) if bot >= 458 else 0
     return shift(img, dx, dy)
 
+# Sheets whose frames come at different scales and float above the line (found by the checks): scale every frame to the median body height and stand it on y=470.
+NORMALISE = {"mochi-sway"}
+# Sheets drawn too small (character ~255 px of 512 instead of ~360): one scale for the whole sheet (keeps crouch and jump heights), the lowest sole on y=470.
+NORMALISE_SHEET = {"mochi-hype": 360}
+
+def normalise(img):
+    m = img[..., 3] > 128
+    ys, xs = np.where(m)
+    if len(ys) == 0: return img, 0
+    return img, ys.max() - ys.min()
+
+def rescale(frames):
+    hs = [normalise(f)[1] for f in frames]; med = float(np.median(hs)); out = []
+    for f, h in zip(frames, hs):
+        k = med / h if h else 1.0
+        if abs(k - 1) > 0.03:
+            im = Image.fromarray(f.astype(np.uint8), "RGBA"); n = int(round(512 * k))
+            big = np.asarray(im.resize((n, n), Image.LANCZOS), float)
+            canvas = np.zeros_like(f); o = (512 - n) // 2
+            if n >= 512: canvas = big[-o:-o + 512, -o:-o + 512] if o else big
+            else: canvas[o:o + n, o:o + n] = big
+            f = canvas
+        ys, xs = np.where(f[..., 3] > 128)
+        out.append(shift(f, 0, int(470 - ys.max())) if len(ys) else f)
+    return out
+
+def rescale_sheet(frames, target):
+    hs = [normalise(f)[1] for f in frames]; k = target / float(np.median(hs)); out = []
+    for f in frames:
+        n = int(round(512 * k)); big = np.asarray(Image.fromarray(f.astype(np.uint8), "RGBA").resize((n, n), Image.LANCZOS), float)
+        canvas = np.zeros_like(f); o = (n - 512) // 2
+        canvas[:, :] = big[o:o + 512, o:o + 512] if o >= 0 else 0
+        out.append(canvas)
+    low = max(np.where(c[..., 3] > 128)[0].max() for c in out)
+    return [shift(c, 0, 470 - low) for c in out]
+
 def main(src, dst):
     os.makedirs(dst, exist_ok=True)
     total = 0
@@ -51,9 +98,11 @@ def main(src, dst):
         if im.size != (2048, 1024): continue
         who, anim = mt.groups()
         sheet = Image.new("RGBA", (OUT * 4, OUT * 2))
+        cells = [key(im.crop(((i % 4) * CELL, (i // 4) * CELL, (i % 4) * CELL + CELL, (i // 4) * CELL + CELL))) for i in range(8)]
+        if f"{who}-{anim}" in NORMALISE: cells = rescale(cells)
+        if f"{who}-{anim}" in NORMALISE_SHEET: cells = rescale_sheet(cells, NORMALISE_SHEET[f"{who}-{anim}"])
         for i in range(8):
-            cell = im.crop(((i % 4) * CELL, (i // 4) * CELL, (i % 4) * CELL + CELL, (i // 4) * CELL + CELL))
-            fr = align(key(cell), still=(anim == "poses" and i in (5, 6)))
+            fr = align(cells[i], still=(anim == "poses" and i in (5, 6)))
             sheet.paste(Image.fromarray(fr.astype(np.uint8), "RGBA").resize((OUT, OUT), Image.LANCZOS), ((i % 4) * OUT, (i // 4) * OUT))
         p = os.path.join(dst, f"{who}-{anim}.webp")
         sheet.save(p, "WEBP", quality=82, alpha_quality=90, method=6)

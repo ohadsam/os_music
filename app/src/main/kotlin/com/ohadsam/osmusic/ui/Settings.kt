@@ -83,7 +83,8 @@ fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater
                 Switch(checked = vis, onCheckedChange = { vis = it; prefs.visualizer = it })
             }
             ChoiceRow(listOf("auto" to stringResource(R.string.dancer_auto), "off" to stringResource(R.string.dancer_off)), dancer) { dancer = it; prefs.dancer = it }
-            ChoiceRow(listOf("beanie" to "Beanie", "noodle" to "Noodle", "pip" to "Pip", "boxy" to "Boxy"), dancer) { dancer = it; prefs.dancer = it }
+            ChoiceRow(listOf("beanie" to "Beanie", "noodle" to "Noodle", "pip" to "Pip"), dancer) { dancer = it; prefs.dancer = it }
+            ChoiceRow(listOf("boxy" to "Boxy", "mochi" to "Mochi", "cloudy" to "Cloudy"), dancer) { dancer = it; prefs.dancer = it }
             var count by remember { mutableStateOf(prefs.dancerCount) }
             var mix by remember { mutableStateOf(prefs.dancerMix) }
             Text(stringResource(R.string.dancer_count), style = MaterialTheme.typography.titleSmall)

@@ -158,10 +158,10 @@ class ScreenshotsTest {
     }
     @Test fun youtubeNone() = shoot("youtube-none") { YouTubeScreen("qqqq", {}, emptyList(), false, R.string.yt_none, PlayerUi(), emptySet(), SearchSort.NEWEST, {}, "", {}, {}, { _, _ -> }, {}, {}) }
     @Test fun youtubeOffline() = shoot("youtube-offline") { YouTubeScreen("naomi", {}, emptyList(), false, R.string.yt_failed, PlayerUi(), emptySet(), SearchSort.NEWEST, {}, "", {}, {}, { _, _ -> }, {}, {}) }
-    /** All four dancers in their groove loop (frames 1-4): the proof that every sprite sheet loads and stands on the same line. */
+    /** All six dancers in their groove loop (frames 1-4): the proof that every sprite sheet loads and stands on the same line. */
     @Test fun dancers() = shoot("dancers") {
         Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            for (d in com.ohadsam.osmusic.core.dance.Dancers.ids) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) { for (f in 0..3) DancerSprite(d, Anim.GROOVE, f, 80.dp) }
+            for (d in com.ohadsam.osmusic.core.dance.Dancers.ids) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) { for (f in 0..3) DancerSprite(d, Anim.GROOVE, f, 64.dp) }
         }
     }
     private val bars = floatArrayOf(0.35f, 0.6f, 0.85f, 0.7f, 0.5f, 0.65f, 0.4f, 0.55f, 0.3f, 0.45f, 0.25f, 0.15f)

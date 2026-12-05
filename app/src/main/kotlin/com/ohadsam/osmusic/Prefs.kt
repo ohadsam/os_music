@@ -9,7 +9,7 @@ interface SettingsStore {
     var autoUpdateCheck: Boolean
     var lastUpdateCheck: Long
     var keepScreenOn: Boolean
-    /** "auto" (a dancer per song) | beanie | noodle | pip | boxy | "off" */
+    /** "auto" (a dancer per song) | beanie | noodle | pip | boxy | mochi | cloudy | "off" */
     var dancer: String
     var visualizer: Boolean
     /** 1-3 dancers, different characters or the same, and the blurred song picture behind the player. */
