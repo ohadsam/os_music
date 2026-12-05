@@ -67,6 +67,19 @@ fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater
             }
             ChoiceRow(listOf("auto" to stringResource(R.string.dancer_auto), "off" to stringResource(R.string.dancer_off)), dancer) { dancer = it; prefs.dancer = it }
             ChoiceRow(listOf("beanie" to "Beanie", "noodle" to "Noodle", "pip" to "Pip", "boxy" to "Boxy"), dancer) { dancer = it; prefs.dancer = it }
+            var count by remember { mutableStateOf(prefs.dancerCount) }
+            var mix by remember { mutableStateOf(prefs.dancerMix) }
+            Text(stringResource(R.string.dancer_count), style = MaterialTheme.typography.titleSmall)
+            ChoiceRow(listOf("1" to "1", "2" to "2", "3" to "3"), count.toString()) { count = it.toInt(); prefs.dancerCount = count }
+            if (count > 1) Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.dancer_mix), Modifier.weight(1f).padding(end = 12.dp))
+                Switch(checked = mix, onCheckedChange = { mix = it; prefs.dancerMix = it })
+            }
+            var art by remember { mutableStateOf(prefs.songBackground) }
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.song_bg), Modifier.weight(1f).padding(end = 12.dp))
+                Switch(checked = art, onCheckedChange = { art = it; prefs.songBackground = it })
+            }
             Text(stringResource(R.string.dancer_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         PermissionsSection(permissions)

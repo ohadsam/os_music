@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.28.0
+- Dancers (P4): Settings, Dancer: choose one, two or three dancers on the player, and whether they are different characters (a crew of three always has three different ones, starting with your chosen or the song's dancer) or all the same. Smaller dancers when there are several so they always fit.
+- Look (P4): Settings can turn off the blurred song picture behind the player. The dancer stage now has its own solid backing, so the picture never shows through behind the dancer.
+
 ## 0.27.0
 - Share to OS Music (P8): the app now appears in the phone's Share list. A YouTube link opens the search with it; a playlist message sent from another OS Music becomes a playlist. A playlist's Share button now sends the playlist in a form OS Music can open (no server; ids checked, text cleaned, 300 songs at most).
 - Listening (P8): a new "My listening" tile: plays, different songs, songs this week, the most played songs (tap to play) and artists. Computed on the phone from the play counts; nothing is sent.

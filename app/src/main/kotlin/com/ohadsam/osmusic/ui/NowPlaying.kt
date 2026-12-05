@@ -45,19 +45,19 @@ class PlayerActions(
 /** The full player. Songs get seek/skip/speed/shuffle/repeat; radio shows the essentials only. */
 @Composable
 fun NowPlayingScreen(
-    player: PlayerUi, positionMs: Long, durationMs: Long, volume: Float, saved: Boolean, actions: PlayerActions, onBack: () -> Unit, sleepEndAt: Long = 0L, sleepPlan: SleepPlan = SleepPlan(),
+    player: PlayerUi, positionMs: Long, durationMs: Long, volume: Float, saved: Boolean, actions: PlayerActions, onBack: () -> Unit, sleepEndAt: Long = 0L, sleepPlan: SleepPlan = SleepPlan(), showArt: Boolean = true,
     stage: @Composable () -> Unit = { Image(painterResource(R.drawable.logo_symbol), contentDescription = null, modifier = Modifier.size(140.dp)) },
 ) {
     val ambient = rememberAmbient(player)
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(ambient.first.copy(alpha = 0.30f), Color.Transparent), endY = 1400f))) {
-    player.videoId?.let { id -> // the song's own picture, blurred (Android 12+; older phones just see the glow) and faint, behind everything
+    if (showArt) player.videoId?.let { id -> // the song's own picture, blurred (Android 12+; older phones just see the glow) and faint, behind everything
         coil.compose.AsyncImage("https://i.ytimg.com/vi/$id/mqdefault.jpg", null, Modifier.fillMaxSize().blur(32.dp).graphicsLayer { alpha = 0.22f }, contentScale = androidx.compose.ui.layout.ContentScale.Crop)
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             BackPill(onBack)
         }
-        if (player.state == PlayState.ERROR && player.error == "YT_BLOCKED") EmptyState(Scene.YouTube, stringResource(R.string.player_yt_blocked)) else Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(Brush.verticalGradient(listOf(ambient.first.copy(alpha = 0.45f), ambient.second.copy(alpha = 0.12f)))).padding(vertical = 18.dp), contentAlignment = Alignment.Center) { stage() }
+        if (player.state == PlayState.ERROR && player.error == "YT_BLOCKED") EmptyState(Scene.YouTube, stringResource(R.string.player_yt_blocked)) else Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.background).background(Brush.verticalGradient(listOf(ambient.first.copy(alpha = 0.45f), ambient.second.copy(alpha = 0.12f)))).padding(vertical = 18.dp), contentAlignment = Alignment.Center) { stage() }
         Text(player.title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, maxLines = 3)
         val sub = if (player.isSong) player.artist else stateText(player)
         if (sub.isNotEmpty() && !(player.state == PlayState.ERROR && player.error == "YT_BLOCKED")) Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)

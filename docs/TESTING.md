@@ -9,6 +9,7 @@
 | Screens | Paparazzi (`ScreenshotsTest`, he/en x dark/light; CI job `screenshots` records them and uploads the artifact; large font/320 dp to add) | CI only; images feed the guide + store |
 | Dance logic | `DanceTest` (FFT band of a tone, tempo of a steady kick, silence, loop choice, frame clock); the audio tap and sprites need a device/CI | sandbox + CI; feel on the owner's device |
 | Playlist share text, listening stats, queue moves, theme by hour | `PlaylistShareTest`, `ListeningStatsTest`, `QueueRulesTest`, `ThemeRuleTest` | core |
+| Dancer crew (count, mix) | `CrewTest` | core |
 | Share-in, queue dialog, listening screen | phone only (the share sheet) / screenshots | manual |
 | Song of the day, duplicates, Shabbat preset | `DiscoverTest`, `ScheduleTest.shabbatEvePresetIsFridayAfternoonAndSane` | core |
 | Video toggle, tile | static checks (tile permission); the picture, the tile and data use are phone-only | manual |

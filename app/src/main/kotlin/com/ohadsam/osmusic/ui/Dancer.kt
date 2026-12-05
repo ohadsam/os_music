@@ -134,9 +134,12 @@ fun LiveEqualizer(playing: Boolean, modifier: Modifier = Modifier) {
 
 /** Dancer on top, equalizer underneath; either can be off. */
 @Composable
-fun PlayerStage(dancer: String, visualizer: Boolean, playing: Boolean) {
+fun PlayerStage(dancers: List<String>, visualizer: Boolean, playing: Boolean) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (dancer != "off") LiveDancer(dancer, playing, 200.dp)
+        if (dancers.isNotEmpty()) { // one big dancer, or a crew side by side (smaller so they always fit, even on a narrow phone)
+            val size = when (dancers.size) { 1 -> 200.dp; 2 -> 130.dp; else -> 96.dp }
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) { dancers.forEach { LiveDancer(it, playing, size) } }
+        }
         if (visualizer) LiveEqualizer(playing, Modifier.size(width = 280.dp, height = 56.dp))
     }
 }
