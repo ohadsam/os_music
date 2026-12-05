@@ -70,7 +70,7 @@ fun NowPlayingScreen(
                 val s = (if (dir > 0) 1 else -1) * (if (rtl) -1 else 1)
                 (androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(300)) { w -> s * w / 3 } + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(260))) togetherWith
                     (androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(300)) { w -> -s * w / 3 } + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(160)))
-            }, label = "stage") { _ -> stage() }
+            }, label = "stage") { id -> androidx.compose.runtime.key(id) { stage() } }
         }
         Text(player.title, Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, maxLines = 3) // a screen reader says the new song by itself
         val sub = if (player.isSong) player.artist else stateText(player)
