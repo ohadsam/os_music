@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.33.0
+- Player (P12): the glow at the top of the player breathes with the music (Settings, Look, one switch); the card slides sideways when the song changes (the way you swiped or pressed).
+- Lists (P12): rows slide in one after another (first dozen only) and the favourite heart pops; nothing moves when animations are off.
+- Look (P12): a choice of background colour (violet, ocean, sunset, forest) and, with the theme "by the hour", a gradual colour of the time of day (dawn amber, day blue, dusk coral, night violet) in the glow.
+- Player buttons (P12): Lyrics (opens a web search for the song's lyrics, the phone browser, nothing sent by us), Screen-off look (pure black, dimmest brightness, three big buttons, for sleeping or night driving).
+- Song menu (P12): Listen later puts the song in a playlist of that name (made on first use) in one tap.
+- Core: `ThemeRule` backdrops, `mix`, `dayTint`; `LyricsLink`; `LookTest`.
+
 ## 0.32.0
 - Look (P11): on a holiday the glow at the top of every screen takes the holiday's colour (Settings, "Dress up the Home screen on holidays", turns both off).
 - Lock screen (P11): the notification and the lock screen show the song's own picture (YouTube songs; it is the same thumbnail the player already shows).

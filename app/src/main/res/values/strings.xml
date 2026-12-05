@@ -609,7 +609,7 @@
     <string name="lyrics_btn">Lyrics</string>
     <string name="later_btn">Listen later</string>
     <string name="later_name">Listen later</string>
-    <string name="later_added">Added to \"Listen later\"</string>
+    <string name="later_added">Added to the Listen later list</string>
     <string name="dark_btn">Screen-off look</string>
     <string name="dark_title">Screen-off look</string>
     <string name="dark_exit">Exit</string>
