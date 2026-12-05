@@ -1,9 +1,9 @@
 ---
 name: release-checklist
-description: Mandatory checklist for every change to OS Music (the owner's private native Android music app) - standing rules, five reviews, tests with screenshots, docs, update-in-place gate, store step, ship and live verification. Use before calling anything done, after any change to app code, assets, CI or docs, and whenever the owner says "run the release checklist".
+description: Mandatory checklist for every change to SoundLikeIt (the owner's private native Android music app) - standing rules, five reviews, tests with screenshots, docs, update-in-place gate, store step, ship and live verification. Use before calling anything done, after any change to app code, assets, CI or docs, and whenever the owner says "run the release checklist".
 ---
 
-# Release checklist - OS Music
+# Release checklist - SoundLikeIt
 
 Native Kotlin + Compose Android app, private APK, `main` is primary. Derived from the generic `app-development/references/release-checklist.md` with the PWA/web parts removed. Do not skip or reorder steps; if a step finds nothing, say so and move on.
 **First:** confirm the previous batch's checklist really finished (task list) - a green `main` and a half-finished checklist look identical.
@@ -65,7 +65,7 @@ All unit tests, all screenshot tests (he/en, light/dark, 320 dp, large font) wit
 Commit on the working branch, push; (owner authorised) push `main`; CI green; the release job publishes the latest release with the APK + sha256; verify the release exists. Never claim done before that. Never create a PR unless asked.
 
 ## 7. Store - update "OS APPs & Downs" (every shipped version)
-The owner's store (repo `ohadsam/os_app_store`, https://ohadsam.github.io/os_app_store/) must always show this app's latest version. OS Music is a personal-use APK (repo is public): its entry has a normal APK link and a note that it is for personal use.
+The owner's store (repo `ohadsam/os_app_store`, https://ohadsam.github.io/os_app_store/) must always show this app's latest version. SoundLikeIt is a personal-use APK (repo is public): its entry has a normal APK link and a note that it is for personal use.
 1. After the release is live, find the entry in `web/data/apps.json` (its `source` block says which file here holds the version).
 2. Preferred: run the store's "Sync catalog" workflow (Actions -> Sync catalog -> Run workflow in `ohadsam/os_app_store`); it reads this repo's version + CHANGELOG. The repo is public, so the sync needs no token.
 3. If this session can write to the store repo: edit the entry (`version`, `updated`, `whatsNew` he + en, `links` if the APK name/URL changed, new `shots`), run `npm test` there, push to `main`.

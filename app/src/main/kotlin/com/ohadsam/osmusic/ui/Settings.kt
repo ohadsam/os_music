@@ -193,6 +193,6 @@ fun shareWhatsApp(ctx: Context, text: String) {
 }
 
 private fun copy(ctx: Context, text: String) {
-    (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("OS Music", text))
+    (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("SoundLikeIt", text))
     Toast.makeText(ctx, R.string.share_copied, Toast.LENGTH_SHORT).show()
 }

@@ -1,4 +1,4 @@
-# OS Music - design language (single source of truth for every ChatGPT prompt)
+# SoundLikeIt - design language (single source of truth for every ChatGPT prompt)
 
 **Personality (3 words):** alive, glowing, playful. A late-night dance floor that is still easy for anyone to use.
 **Audience:** the owner (Android phone, Hebrew-first RTL, English equal). Big targets (>= 48 dp), one primary action per screen.

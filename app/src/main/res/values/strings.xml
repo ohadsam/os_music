@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">OS Music</string>
+    <string name="app_name" translatable="false">SoundLikeIt</string>
     <string name="nav_home">Home</string>
     <string name="nav_settings">Settings</string>
     <string name="nav_guide">Guide</string>
@@ -43,9 +43,9 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• Illustrated holiday symbols on the greeting banner, illustrated covers for playlists named Kids, Sleep, Party and more, and an animated opening with the logo\u0027s sound bars.\n• Two new dancers, Mochi the cat and Cloudy the cloud (pick them in Settings, or let them join the crew).\n• The player background breathes with the music, the card slides when the song changes, lists animate in, the heart pops, background colours and a gradual time-of-day glow, a Lyrics button, Listen later in the song menu, and a screen-off look.\n• Holiday colours, the song picture on the lock screen, voice play and icon shortcuts, a check that your songs are still there, and sending reports on WhatsApp.\n• A mix for this time of day, holiday song mixes, More like this, Kids mode, and smarter duplicate finding.\n• Fade between songs, even loudness, sleep until the song or list ends, and swipe the player card for the next song.\n• Holiday greeting banner on Home (Hebrew calendar), the mini player grows into the player, and a choice of equalizer bars from the music or our animation.\n• Up to three dancers on the player (different characters or the same), and a switch to hide the blurred song picture.\n• Share a YouTube link or a playlist to OS Music, My listening, a play queue you can reorder, and a theme by the hour.\n• Song of the day, duplicate finder, Shabbat-eve schedule shortcut, Play next, a welcome for new installs, and a blurred picture behind the player.\n• Real screen transitions: screens slide in and out in the direction you are going, the player rises from the bottom.\n• A livelier player: it glows in the colours of the song, grows up out of the mini player, and has dancing sound bars.\n• Show the video of a YouTube song (off by default), and a Play / pause tile for the notification shade.\n• Screen-reader names for the selection boxes.</string>
+    <string name="whatsnew_body">• The app is now called SoundLikeIt (the same app, your songs and settings stay).\n• Illustrated holiday symbols on the greeting banner, illustrated covers for playlists named Kids, Sleep, Party and more, and an animated opening with the logo\u0027s sound bars.\n• Two new dancers, Mochi the cat and Cloudy the cloud (pick them in Settings, or let them join the crew).\n• The player background breathes with the music, the card slides when the song changes, lists animate in, the heart pops, background colours and a gradual time-of-day glow, a Lyrics button, Listen later in the song menu, and a screen-off look.\n• Holiday colours, the song picture on the lock screen, voice play and icon shortcuts, a check that your songs are still there, and sending reports on WhatsApp.\n• A mix for this time of day, holiday song mixes, More like this, Kids mode, and smarter duplicate finding.\n• Fade between songs, even loudness, sleep until the song or list ends, and swipe the player card for the next song.\n• Holiday greeting banner on Home (Hebrew calendar), the mini player grows into the player, and a choice of equalizer bars from the music or our animation.\n• Up to three dancers on the player (different characters or the same), and a switch to hide the blurred song picture.\n• Share a YouTube link or a playlist to SoundLikeIt, My listening, a play queue you can reorder, and a theme by the hour.\n• Song of the day, duplicate finder, Shabbat-eve schedule shortcut, Play next, a welcome for new installs, and a blurred picture behind the player.\n• Real screen transitions: screens slide in and out in the direction you are going, the player rises from the bottom.\n• A livelier player: it glows in the colours of the song, grows up out of the mini player, and has dancing sound bars.\n• Show the video of a YouTube song (off by default), and a Play / pause tile for the notification shade.\n• Screen-reader names for the selection boxes.</string>
     <string name="whatsnew_ok">Got it</string>
-    <string name="guide_title">How to use OS Music</string>
+    <string name="guide_title">How to use SoundLikeIt</string>
     <string name="guide_1_title">Getting started</string>
     <string name="guide_1_body">The home screen shows where you can listen: radio, songs from YouTube and your library. Radio, YouTube songs and your library work now.</string>
     <string name="guide_2_title">Language and look</string>
@@ -189,15 +189,15 @@
     <string name="dancer_hint">The dancer follows the music\'s beat on the player screen. It only moves while a song plays and the screen is on, and never flashes.</string>
     <string name="guide_12_title">Dancer and equalizer</string>
     <string name="guide_12_body">On the player screen a little dancer and an equalizer move to the beat. The dancer picks a calmer or livelier dance to match the tempo, and a new song usually brings a new dancer (Beanie, Noodle, Pip or Boxy). In Settings, Dancer and equalizer: choose one dancer, surprise me, or off, and switch the equalizer off. Up to three dancers can dance together, and the bars can come from the music itself or from our own animation (Settings). They only move while a song plays and the screen is on, never flash, and stand still if the phone is set to no animations.</string>
-    <string name="widget_radio_label">OS Music - Radio</string>
+    <string name="widget_radio_label">SoundLikeIt - Radio</string>
     <string name="widget_radio_desc">Your radio stations as big buttons: tap one to listen.</string>
-    <string name="widget_player_label">OS Music - Mini player</string>
+    <string name="widget_player_label">SoundLikeIt - Mini player</string>
     <string name="widget_player_desc">Play, pause, skip and a little dancer, right on the home screen.</string>
     <string name="widget_radio_empty">No stations yet. Open the app once.</string>
     <string name="widget_now">Now:</string>
     <string name="widget_player_idle">Open the app to choose music</string>
     <string name="guide_13_title">Home-screen widgets</string>
-    <string name="guide_13_body">Long-press the home screen, choose Widgets, find OS Music. The Radio widget shows your stations as big buttons; tap one to listen (the one playing is highlighted). The Library widget has big buttons (everything, favorites, most played, folders, playlists): one tap plays a shuffled mix. The Mini player shows what plays, with previous, back, play/pause, forward and next, and a small dancer pose (switch it off in Settings, Dancer and equalizer). Widgets do not move smoothly like the app: they redraw when the song or state changes. If a tap does nothing, open the app once and check the log.</string>
+    <string name="guide_13_body">Long-press the home screen, choose Widgets, find SoundLikeIt. The Radio widget shows your stations as big buttons; tap one to listen (the one playing is highlighted). The Library widget has big buttons (everything, favorites, most played, folders, playlists): one tap plays a shuffled mix. The Mini player shows what plays, with previous, back, play/pause, forward and next, and a small dancer pose (switch it off in Settings, Dancer and equalizer). Widgets do not move smoothly like the app: they redraw when the song or state changes. If a tap does nothing, open the app once and check the log.</string>
     <string name="sort_relevance">Best match</string>
     <string name="sort_newest">Newest</string>
     <string name="sort_oldest">Oldest</string>
@@ -453,12 +453,12 @@
     <string name="guide_16_body">In Playlists press Smart search: pick a subject (a holiday, birthday, army bands, an artist...) and the app looks for the most popular songs. Popularity is how many people watched on YouTube, since YouTube no longer shows ratings. Tick the songs you want, or keep all, and press Make playlist. The narrowing box searches inside the results. The Wizard asks for age group, subject, artists, mood and language, and builds a list for you. In any list you can remove, add, reorder with the ☰ handle (press and hold, then drag) or the arrows, and search inside it.</string>
     <string name="guide_17_title">Bedtime, mute and calls</string>
     <string name="guide_17_body">The moon button on the player opens Bedtime: choose how long until the music ends, how slowly the volume falls, how low it goes and what happens at the end. The volume eases down smoothly and it works with the screen off. Under the volume slider, Mute and 25 / 50 / 100 percent buttons. A phone call pauses songs and radio and they continue by themselves when the call ends.</string>
-    <string name="widget_library_label">OS Music library</string>
+    <string name="widget_library_label">SoundLikeIt library</string>
     <string name="widget_library_desc">Tap a button to play a shuffled mix: your library, favorites, most played, a folder or a playlist.</string>
     <string name="widget_lib_all">Everything</string>
     <string name="widget_lib_fav">Favorites</string>
     <string name="widget_lib_top">Most played</string>
-    <string name="widget_lib_empty">Save songs in OS Music and your mixes appear here.</string>
+    <string name="widget_lib_empty">Save songs in SoundLikeIt and your mixes appear here.</string>
     <string name="sched_title">Scheduled plays</string>
     <string name="sched_new">New schedule</string>
     <string name="sched_edit">Edit schedule</string>
@@ -486,7 +486,7 @@
     <string name="sched_mix_top">🔀 Most played</string>
     <string name="home_schedule">Scheduled plays</string>
     <string name="guide_18_title">Scheduled plays</string>
-    <string name="guide_18_body">Home, Scheduled plays, New schedule. Choose the time, the days (none = just once), and what plays: a radio station, a playlist, or a shuffled mix. Choose whether the volume rises slowly from silence (nice for waking up) and whether it stops by itself after a while. It starts even with the screen off. Keep the app allowed to run alarms; on some phones also remove battery limits for OS Music.</string>
+    <string name="guide_18_body">Home, Scheduled plays, New schedule. Choose the time, the days (none = just once), and what plays: a radio station, a playlist, or a shuffled mix. Choose whether the volume rises slowly from silence (nice for waking up) and whether it stops by itself after a while. It starts even with the screen off. Keep the app allowed to run alarms; on some phones also remove battery limits for SoundLikeIt.</string>
     <string name="backup_title">Backup and restore</string>
     <string name="backup_hint">Save your library, playlists, tags, schedules and settings in one file, to keep or to move to a new phone. Songs\' audio files are not inside: they download again when played.</string>
     <string name="backup_save">Save a backup file</string>
@@ -498,9 +498,9 @@
     <string name="restore_warn">It replaces your current library and settings. A copy of the current library is kept aside first.</string>
     <string name="restore_go">Restore</string>
     <string name="restore_done">Restored</string>
-    <string name="restore_bad">This is not an OS Music backup file.</string>
+    <string name="restore_bad">This is not an SoundLikeIt backup file.</string>
     <string name="guide_19_title">Backup and restore</string>
-    <string name="guide_19_body">Settings, Backup and restore, Save a backup file: pick where to keep it (for example Drive or your files). To move to a new phone, install OS Music there, open Settings, Restore from a backup file, pick the file and confirm. You get back the library, playlists, tags, schedules and settings. Audio files are not inside the backup; saved songs stream again, and songs added from the phone need to be added again.</string>
+    <string name="guide_19_body">Settings, Backup and restore, Save a backup file: pick where to keep it (for example Drive or your files). To move to a new phone, install SoundLikeIt there, open Settings, Restore from a backup file, pick the file and confirm. You get back the library, playlists, tags, schedules and settings. Audio files are not inside the backup; saved songs stream again, and songs added from the phone need to be added again.</string>
     <string name="drive_title">Driving mode</string>
     <string name="drive_exit">Exit</string>
     <string name="drive_nothing">Nothing is playing</string>
@@ -528,7 +528,7 @@
     <string name="dup_remove_short">Remove</string>
     <string name="dup_confirm">%1$d extra copies will be removed from the library, and their saved files deleted. One copy of each song stays.</string>
     <string name="day_title">Song of the day</string>
-    <string name="welcome_title">Welcome to OS Music</string>
+    <string name="welcome_title">Welcome to SoundLikeIt</string>
     <string name="welcome_body">Three things to know:\n\n• Radio, YouTube songs and your own songs all live here, one tap to play.\n• Songs you save go to My library, where they are tagged for you.\n• Press the player\'s moon for bedtime, or Scheduled plays to wake up to music.</string>
     <string name="welcome_ok">Let\'s start</string>
     <string name="play_next">Play next</string>
@@ -542,9 +542,9 @@
     <string name="stats_top_songs">Most played songs</string>
     <string name="stats_top_artists">Most played artists</string>
     <string name="stats_times">%1$d times</string>
-    <string name="share_pl_head">🎵 Playlist %1$s for OS Music. Send this whole message to the OS Music app (Share) to open it:</string>
+    <string name="share_pl_head">🎵 Playlist %1$s for SoundLikeIt. Send this whole message to the SoundLikeIt app (Share) to open it:</string>
     <string name="share_in_playlist">The playlist was added</string>
-    <string name="share_in_unknown">OS Music opens YouTube links and playlists shared from OS Music</string>
+    <string name="share_in_unknown">SoundLikeIt opens YouTube links and playlists shared from SoundLikeIt</string>
     <string name="queue_title">Play queue</string>
     <string name="queue_up">Move up</string>
     <string name="queue_down">Move down</string>
@@ -583,7 +583,7 @@
     <string name="versions_count">%d versions</string>
     <string name="versions_hint">These are different recordings, so nothing is removed for you. Open a song to remove one.</string>
     <string name="logs_whatsapp">Send the report on WhatsApp</string>
-    <string name="logs_wa_intro">OS Music report (something did not work):</string>
+    <string name="logs_wa_intro">SoundLikeIt report (something did not work):</string>
     <string name="health_title">Are my songs still there?</string>
     <string name="health_btn">Check my songs</string>
     <string name="health_cancel">Stop checking</string>

@@ -128,7 +128,7 @@ jobs:
           VERSION=$(node -p "require('./version.json').version")
           TAG="build-${GITHUB_RUN_NUMBER}"
           awk -v v="## $VERSION" '$0==v{f=1;next} /^## /{f=0} f' docs/CHANGELOG.md > notes.md
-          [ -s notes.md ] || echo "OS Music $VERSION" > notes.md
+          [ -s notes.md ] || echo "SoundLikeIt $VERSION" > notes.md
           gh release create "$TAG" dist/os-music.apk dist/os-music.apk.sha256 \
             --title "v$VERSION (build ${GITHUB_RUN_NUMBER})" --notes-file notes.md --target "$GITHUB_SHA" --latest
           gh release list --limit 100 --json tagName --jq '.[10:][].tagName' | while read -r old; do

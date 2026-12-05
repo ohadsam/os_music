@@ -80,7 +80,7 @@ private val GACTIONS = listOf(
 )
 
 private fun copyText(ctx: Context, text: String) {
-    (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("OS Music", text))
+    (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("SoundLikeIt", text))
     Toast.makeText(ctx, R.string.logs_copied, Toast.LENGTH_SHORT).show()
 }
 

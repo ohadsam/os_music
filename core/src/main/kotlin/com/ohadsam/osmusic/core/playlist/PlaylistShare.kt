@@ -4,7 +4,7 @@ import com.ohadsam.osmusic.core.youtube.Track
 import com.ohadsam.osmusic.core.youtube.YouTubeLink
 
 /**
- * A playlist as plain text that can travel through any messenger and be opened by OS Music on another phone (no server).
+ * A playlist as plain text that can travel through any messenger and be opened by SoundLikeIt on another phone (no server).
  * Format: one header line `OSMLIST|1|<name>` then one line per YouTube song `<id>|<seconds>|<title>|<artist>`. Text from outside is untrusted: ids must be real video ids, texts are cleaned and the size is capped.
  */
 object PlaylistShare {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.36.0
+- Name: the app is now called SoundLikeIt (launcher, titles, guide, widgets, share texts, report text, docs). It was "OS Music". On purpose NOT changed: the repository name `os_music`, the package `com.ohadsam.osmusic`, the APK file `os-music.apk` and the store id `os-music`, so existing installs update over the old one and nothing is lost.
+- The logo symbol carries no text, so it is unchanged; a SoundLikeIt wordmark is requested in the round 4 ChatGPT prompt.
+
 ## 0.35.0
 - Art (P12): the 11 holiday symbols replace the emoji on the Home greeting banner; a playlist whose name says Kids, Driving, Party, Calm, Workout, Sleep, Family, Trip, Morning, Evening, Love, Dance, Classic, Rock, Hebrew songs or Favorites (Hebrew or English) gets one of 16 illustrated covers; the opening shows the logo with its six sound bars bouncing (about 1.5 s, once per start, tap to skip, none when animations are off).
 - Core: `CoverArt` (name to cover) + `CoverArtTest`. App: `ArtRes` (explicit drawable maps), `LogoSplash`/`LogoFrame`. Screenshot tests: logo splash and an art sheet.

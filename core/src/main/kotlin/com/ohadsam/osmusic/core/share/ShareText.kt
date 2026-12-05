@@ -8,8 +8,8 @@ object ShareText {
 
     /** WhatsApp/e-mail text inviting someone to the app page in the store. */
     fun appInvite(lang: String, link: String = STORE_URL): String =
-        if (lang == "he") "OS Music - אפליקציית המוזיקה שלי: רדיו ושירים. להורדה: $link"
-        else "OS Music - my music app: radio and songs. Get it here: $link"
+        if (lang == "he") "SoundLikeIt - אפליקציית המוזיקה שלי: רדיו ושירים. להורדה: $link"
+        else "SoundLikeIt - my music app: radio and songs. Get it here: $link"
 
     /** Song link in the format the person picked: 0 = link only, 1 = "title - link", 2 = title + tags + link. */
     fun song(format: Int, title: String, link: String, tags: List<String> = emptyList()): String {

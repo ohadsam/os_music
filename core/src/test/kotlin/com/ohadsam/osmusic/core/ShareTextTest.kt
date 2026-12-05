@@ -6,7 +6,7 @@ import kotlin.test.*
 class ShareTextTest {
     @Test fun inviteHasLinkInBothLanguages() {
         assertTrue(ShareText.appInvite("he").contains(ShareText.STORE_URL))
-        assertTrue(ShareText.appInvite("he").startsWith("OS Music - אפליקציית"))
+        assertTrue(ShareText.appInvite("he").startsWith("SoundLikeIt - אפליקציית"))
         assertTrue(ShareText.appInvite("en").contains("Get it here"))
     }
     @Test fun songFormats() {
