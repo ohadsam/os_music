@@ -178,7 +178,7 @@ private fun UpdateSection(prefs: SettingsStore, updater: UpdateSource, pending: 
 
 private fun sendIntent(text: String) = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
 
-private fun shareWhatsApp(ctx: Context, text: String) {
+fun shareWhatsApp(ctx: Context, text: String) {
     val i = sendIntent(text).setPackage("com.whatsapp")
     try { ctx.startActivity(i) } catch (_: Exception) { ctx.startActivity(Intent.createChooser(sendIntent(text), null)) } // WhatsApp missing -> the system sheet
 }

@@ -226,4 +226,6 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
 
 /** A song as a player item (also used by the library widget). */
 fun trackItem(t: Track) = MediaItem.Builder().setMediaId(t.mediaId).setUri(t.fileUri ?: YouTubeLink.watchUrl(t.id))
-    .setMediaMetadata(MediaMetadata.Builder().setTitle(t.title).setArtist(t.artist).setIsPlayable(true).build()).build()
+    .setMediaMetadata(MediaMetadata.Builder().setTitle(t.title).setArtist(t.artist).setIsPlayable(true)
+        .also { b -> if (t.fileUri == null) b.setArtworkUri(android.net.Uri.parse("https://i.ytimg.com/vi/${t.id}/mqdefault.jpg")) } // the notification and lock screen show the song's picture
+        .build()).build()

@@ -28,6 +28,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Home-screen shortcuts (long-press the icon) and "play ..." by voice: both only choose between a few known places or search the library. -->
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+            <intent-filter>
+                <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
             <!-- "Share to OS Music": a YouTube link or a playlist message from another phone arrives as plain text; the app only reads it (cleaned, capped), never runs it. -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />

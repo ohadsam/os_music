@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -59,6 +60,7 @@ fun StorageScreen(lib: Library, nowMs: Long, labels: Map<String, String>, a: Sto
                     Text(stringResource(R.string.dupl_title, dupGroups.size), style = MaterialTheme.typography.titleSmall)
                     OutlinedBtn(stringResource(R.string.dup_remove), { confirmExtras = true }, Modifier.fillMaxWidth())
                 }
+                HealthCheck(lib) { ids -> a.onRemoveExtras(ids) }
                 if (versionGroups.isNotEmpty()) {
                     Text(stringResource(R.string.versions_title, versionGroups.size), style = MaterialTheme.typography.titleSmall)
                     versionGroups.take(5).forEach { g -> Text("• " + g.first().title + "  (" + stringResource(R.string.versions_count, g.size) + ")", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
@@ -107,5 +109,43 @@ private fun SuggestionCard(lib: Library, s: Suggestion, a: StorageActions, onDel
             OutlinedBtn(stringResource(R.string.act_archive), { a.onArchive(s.videoId) }, Modifier.fillMaxWidth())
             OutlinedBtn(stringResource(R.string.act_delete_all), { onDeleteAll(s.videoId) }, Modifier.fillMaxWidth())
         }
+    }
+}
+
+/** "Are my songs still there?": asks YouTube about each library song one by one (at most 100, slowly, cancelable), then offers to remove the ones that are gone. Nothing is removed without a tap on the confirmation. */
+@Composable
+private fun HealthCheck(lib: Library, onRemove: (List<String>) -> Unit) {
+    val scope = rememberCoroutineScope()
+    var running by remember { mutableStateOf(false) }
+    var done by remember { mutableIntStateOf(0) }
+    var total by remember { mutableIntStateOf(0) }
+    var gone by remember { mutableStateOf<List<String>?>(null) }
+    var job by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    var confirm by remember { mutableStateOf(false) }
+    Text(stringResource(R.string.health_title), style = MaterialTheme.typography.titleSmall)
+    if (running) {
+        LinearProgressIndicator(progress = { if (total == 0) 0f else done.toFloat() / total }, Modifier.fillMaxWidth())
+        Text(stringResource(R.string.health_progress, done, total), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedBtn(stringResource(R.string.health_cancel), { job?.cancel() }, Modifier.fillMaxWidth())
+    } else {
+        OutlinedBtn("🔍 " + stringResource(R.string.health_btn), {
+            val list = lib.songs.filter { !it.archived && !it.device && it.file == null }.take(100)
+            job = scope.launch {
+                running = true; done = 0; total = list.size; gone = null
+                val bad = mutableListOf<String>()
+                try {
+                    for (s in list) {
+                        if (kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.ohadsam.osmusic.youtube.YouTube.available(s.videoId) } == false) bad += s.videoId
+                        done++; kotlinx.coroutines.delay(250)
+                    }
+                    gone = bad
+                } finally { running = false }
+            }
+        }, Modifier.fillMaxWidth())
+    }
+    gone?.let { g ->
+        if (g.isEmpty()) Text(stringResource(R.string.health_ok), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        else { Text(stringResource(R.string.health_found, g.size), style = MaterialTheme.typography.bodyMedium); OutlinedBtn(stringResource(R.string.health_remove), { confirm = true }, Modifier.fillMaxWidth()) }
+        if (confirm) ConfirmDialog(stringResource(R.string.health_confirm, g.size), stringResource(R.string.health_remove), { onRemove(g); gone = null; confirm = false }, { confirm = false })
     }
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.32.0
+- Look (P11): on a holiday the glow at the top of every screen takes the holiday's colour (Settings, "Dress up the Home screen on holidays", turns both off).
+- Lock screen (P11): the notification and the lock screen show the song's own picture (YouTube songs; it is the same thumbnail the player already shows).
+- Voice and shortcuts (P11): "play X on OS Music" (the phone's voice assistant) plays a matching song or artist from the library, else opens the search; long-press the app icon for Radio, My listening, Driving mode and Kids mode.
+- Library health (P11): Storage, "Are my songs still there?" checks up to 100 songs against YouTube (slowly, one by one, cancelable) and offers to remove the ones that are gone. Nothing is removed without confirming.
+- Reports (P11): the Log screen has "Send the report on WhatsApp".
+
 ## 0.31.0
 - Mixes (P10): Home shows "A mix for this time of day" (the songs you tend to play in the morning, afternoon, evening or night, worked out on the phone) and, on a holiday, the holiday banner plays "Songs for Hanukkah" from the songs tagged for it. The player has "More like this" (same artist, shared tags, same folder).
 - Kids mode (P10): a new Home button opens big colourful song tiles (the songs tagged Kids, else favorites) and one big play button. No menus, no bottom bar, Back does nothing; leaving needs a long press on the lock. It is a simple screen, not a lock on the phone.

@@ -262,6 +262,22 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     LaunchedEffect(incoming) {
         val text = incoming ?: return@LaunchedEffect
         onIncomingHandled()
+        if (text.startsWith("osm:go:")) {
+            when (text.removePrefix("osm:go:")) {
+                "radio" -> if (resumeStation != null) player.playStation(resumeStation) else open(Sub.Radio)
+                "stats" -> open(Sub.Stats); "driving" -> open(Sub.Driving); "kids" -> open(Sub.Kids)
+            }
+            return@LaunchedEffect
+        }
+        if (text.startsWith("osm:voice:")) { // "play X": a song or artist from the library, else the search; an empty request plays the most played songs
+            val q = text.removePrefix("osm:voice:").trim(); val ql = q.lowercase()
+            val songs = library.lib.songs.filter { !it.archived }
+            val hits = if (ql.isEmpty()) songs.sortedByDescending { it.playCount }.take(20) else songs.filter { it.title.lowercase().contains(ql) || it.artist.lowercase().contains(ql) }.sortedByDescending { it.playCount }.take(20)
+            if (hits.isNotEmpty()) { player.playTracks(hits.map { it.toTrack() }, 0); open(Sub.Now) }
+            else if (q.isNotEmpty()) { tab = Tab.Home; ytQuery = q; ytLocal = null; open(Sub.YouTube); runSearch(false) }
+            else open(Sub.Radio)
+            return@LaunchedEffect
+        }
         val shared = PlaylistShare.decode(text)
         if (shared != null) { makeSmart(shared.name, shared.tracks); say(R.string.share_in_playlist) }
         else if (YouTubeLink.looksLikeLink(text.trim())) { tab = Tab.Home; ytQuery = text.trim(); ytLocal = null; open(Sub.YouTube); runSearch(false) }
@@ -411,7 +427,8 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     LogsScreen(entries, logLevel, logQuery, { logLevel = it }, { logQuery = it },
                         onCopy = { copyText(ctx, AppLog.exportText()) },
                         onShare = { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, AppLog.exportText()), null)) },
-                        onClear = { AppLog.clear(); logTick++ }, onBack = { back() })
+                        onClear = { AppLog.clear(); logTick++ }, onBack = { back() },
+                        onWhatsApp = { shareWhatsApp(ctx, ctx.getString(R.string.logs_wa_intro) + "\n\n" + AppLog.exportText().takeLast(6000)) })
                 }
                 else -> when (d.tab) {
                 Tab.Home -> HomeScreen(pending?.let { ctx.getString(R.string.update_banner, it.version) }, onUpdate = { tab = Tab.Settings },

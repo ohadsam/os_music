@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="radio" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_radio" android:shortcutLongLabel="@string/sc_radio_long">
+        <intent android:action="com.ohadsam.osmusic.SHORTCUT" android:targetPackage="com.ohadsam.osmusic" android:targetClass="com.ohadsam.osmusic.MainActivity">
+            <extra android:name="to" android:value="radio" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="stats" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_stats" android:shortcutLongLabel="@string/sc_stats_long">
+        <intent android:action="com.ohadsam.osmusic.SHORTCUT" android:targetPackage="com.ohadsam.osmusic" android:targetClass="com.ohadsam.osmusic.MainActivity">
+            <extra android:name="to" android:value="stats" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="driving" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_driving" android:shortcutLongLabel="@string/sc_driving_long">
+        <intent android:action="com.ohadsam.osmusic.SHORTCUT" android:targetPackage="com.ohadsam.osmusic" android:targetClass="com.ohadsam.osmusic.MainActivity">
+            <extra android:name="to" android:value="driving" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="kids" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_kids" android:shortcutLongLabel="@string/sc_kids_long">
+        <intent android:action="com.ohadsam.osmusic.SHORTCUT" android:targetPackage="com.ohadsam.osmusic" android:targetClass="com.ohadsam.osmusic.MainActivity">
+            <extra android:name="to" android:value="kids" />
+        </intent>
+    </shortcut>
+</shortcuts>

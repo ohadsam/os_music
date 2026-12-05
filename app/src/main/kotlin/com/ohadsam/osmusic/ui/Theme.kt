@@ -65,10 +65,11 @@ val BrandBrush: Brush get() = Brush.linearGradient(listOf(BrandViolet, BrandBlue
 
 /** Fills the screen with a soft top glow that fades into the base colour (all screens sit on it). */
 @Composable
-fun AppBackdrop(content: @Composable () -> Unit) {
+fun AppBackdrop(tint: Color? = null, content: @Composable () -> Unit) {
     val bg = MaterialTheme.colorScheme.background
     val dark = bg.luminance() < 0.5f
-    val glow = if (dark) Color(0xFF241A63) else Color(0xFFE4DBFF)
+    val base = if (dark) Color(0xFF241A63) else Color(0xFFE4DBFF)
+    val glow = if (tint == null) base else androidx.compose.ui.graphics.lerp(base, tint, if (dark) 0.40f else 0.22f) // a holiday tints the glow at the top of every screen
     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to glow, 0.45f to bg, 1f to bg))) { content() }
     }

@@ -43,7 +43,7 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• A mix for this time of day, holiday song mixes, More like this, Kids mode, and smarter duplicate finding.\n• Fade between songs, even loudness, sleep until the song or list ends, and swipe the player card for the next song.\n• Holiday greeting banner on Home (Hebrew calendar), the mini player grows into the player, and a choice of equalizer bars from the music or our animation.\n• Up to three dancers on the player (different characters or the same), and a switch to hide the blurred song picture.\n• Share a YouTube link or a playlist to OS Music, My listening, a play queue you can reorder, and a theme by the hour.\n• Song of the day, duplicate finder, Shabbat-eve schedule shortcut, Play next, a welcome for new installs, and a blurred picture behind the player.\n• Real screen transitions: screens slide in and out in the direction you are going, the player rises from the bottom.\n• A livelier player: it glows in the colours of the song, grows up out of the mini player, and has dancing sound bars.\n• Show the video of a YouTube song (off by default), and a Play / pause tile for the notification shade.\n• Screen-reader names for the selection boxes.</string>
+    <string name="whatsnew_body">• Holiday colours, the song picture on the lock screen, voice play and icon shortcuts, a check that your songs are still there, and sending reports on WhatsApp.\n• A mix for this time of day, holiday song mixes, More like this, Kids mode, and smarter duplicate finding.\n• Fade between songs, even loudness, sleep until the song or list ends, and swipe the player card for the next song.\n• Holiday greeting banner on Home (Hebrew calendar), the mini player grows into the player, and a choice of equalizer bars from the music or our animation.\n• Up to three dancers on the player (different characters or the same), and a switch to hide the blurred song picture.\n• Share a YouTube link or a playlist to OS Music, My listening, a play queue you can reorder, and a theme by the hour.\n• Song of the day, duplicate finder, Shabbat-eve schedule shortcut, Play next, a welcome for new installs, and a blurred picture behind the player.\n• Real screen transitions: screens slide in and out in the direction you are going, the player rises from the bottom.\n• A livelier player: it glows in the colours of the song, grows up out of the mini player, and has dancing sound bars.\n• Show the video of a YouTube song (off by default), and a Play / pause tile for the notification shade.\n• Screen-reader names for the selection boxes.</string>
     <string name="whatsnew_ok">Got it</string>
     <string name="guide_title">How to use OS Music</string>
     <string name="guide_1_title">Getting started</string>
@@ -582,4 +582,22 @@
     <string name="versions_title">%d songs also exist in other versions (live, remix...)</string>
     <string name="versions_count">%d versions</string>
     <string name="versions_hint">These are different recordings, so nothing is removed for you. Open a song to remove one.</string>
+    <string name="logs_whatsapp">Send the report on WhatsApp</string>
+    <string name="logs_wa_intro">OS Music report (something did not work):</string>
+    <string name="health_title">Are my songs still there?</string>
+    <string name="health_btn">Check my songs</string>
+    <string name="health_cancel">Stop checking</string>
+    <string name="health_progress">Checked %1$d of %2$d</string>
+    <string name="health_ok">All the checked songs are still available.</string>
+    <string name="health_found">%d songs are no longer available on YouTube (removed, private or restricted).</string>
+    <string name="health_remove">Remove them from the library</string>
+    <string name="health_confirm">Remove %d songs that are no longer available?</string>
+    <string name="sc_radio">Radio</string>
+    <string name="sc_radio_long">Continue the radio</string>
+    <string name="sc_stats">My listening</string>
+    <string name="sc_stats_long">My listening</string>
+    <string name="sc_driving">Driving mode</string>
+    <string name="sc_driving_long">Driving mode</string>
+    <string name="sc_kids">Kids mode</string>
+    <string name="sc_kids_long">Kids mode</string>
 </resources>

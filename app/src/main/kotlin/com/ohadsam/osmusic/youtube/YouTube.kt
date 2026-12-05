@@ -71,6 +71,11 @@ object YouTube {
     }
 
     /** A playable audio URL for the video; cached for a few hours. Throws when YouTube refuses (age/region/removed) or changed. */
+    /** True when the song can be played now; false when YouTube says it is gone (removed, private, age or country restricted); null when we cannot tell (offline, blocked). Blocking: call off the main thread. */
+    fun available(id: String): Boolean? = try { audioUrl(id); true } catch (e: Exception) {
+        if (generateSequence<Throwable>(e) { it.cause }.any { it is org.schabi.newpipe.extractor.exceptions.ContentNotAvailableException }) false else null
+    }
+
     fun audioUrl(id: String): String {
         val now = System.currentTimeMillis()
         urls[id]?.takeIf { now - it.at < URL_TTL_MS }?.let { return it.url }

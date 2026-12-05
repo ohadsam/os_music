@@ -20,7 +20,7 @@ import com.ohadsam.osmusic.core.log.LogFormat
 
 /** The log viewer: newest first, filter by level and text, copy / share / clear. Plain state in, lambdas out. */
 @Composable
-fun LogsScreen(entries: List<LogEntry>, level: Level, query: String, onLevel: (Level) -> Unit, onQuery: (String) -> Unit, onCopy: () -> Unit, onShare: () -> Unit, onClear: () -> Unit, onBack: () -> Unit) {
+fun LogsScreen(entries: List<LogEntry>, level: Level, query: String, onLevel: (Level) -> Unit, onQuery: (String) -> Unit, onCopy: () -> Unit, onShare: () -> Unit, onClear: () -> Unit, onBack: () -> Unit, onWhatsApp: () -> Unit = {}) {
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             BackPill(onBack)
@@ -36,6 +36,7 @@ fun LogsScreen(entries: List<LogEntry>, level: Level, query: String, onLevel: (L
             OutlinedBtn(stringResource(R.string.logs_share), onShare, Modifier.weight(1f))
             OutlinedBtn(stringResource(R.string.logs_clear), onClear, Modifier.weight(1f))
         }
+        BigButton("💬 " + stringResource(R.string.logs_whatsapp), onWhatsApp, Modifier.fillMaxWidth()) // the easiest way to send the report to whoever helps
         if (entries.isEmpty()) Text(stringResource(R.string.logs_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
         else CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             items(entries.take(300)) { e ->

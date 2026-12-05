@@ -36,7 +36,19 @@ class MainActivity : ComponentActivity() {
     private val resumeTick = mutableIntStateOf(0)
     /** Text another app shared to us (a YouTube link or a shared playlist); the screen takes it and clears it. */
     private var incoming by mutableStateOf<String?>(null)
-    private fun sharedText(i: Intent?): String? = if (i?.action == Intent.ACTION_SEND) i.getStringExtra(Intent.EXTRA_TEXT)?.take(60_000) else null
+    /**
+     * What an incoming intent asks for, as one short text the app understands: shared text, a spoken "play ..." request ("osm:voice:..."), or a home-screen shortcut ("osm:go:..."; only the four known places).
+     * Nothing from outside is run: it is only matched against the library or put in the search box.
+     */
+    private fun sharedText(i: Intent?): String? {
+        val intent = i ?: return null
+        return when (intent.action) {
+            Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)?.take(60_000)
+            "android.media.action.MEDIA_PLAY_FROM_SEARCH" -> "osm:voice:" + intent.getStringExtra("query").orEmpty().trim().take(200)
+            "com.ohadsam.osmusic.SHORTCUT" -> intent.getStringExtra("to")?.takeIf { it in setOf("radio", "stats", "driving", "kids") }?.let { "osm:go:$it" }
+            else -> null
+        }
+    }
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); incoming = sharedText(intent) }
 
     private lateinit var library: LibraryStore
@@ -74,7 +86,8 @@ class MainActivity : ComponentActivity() {
         incoming = sharedText(intent)
         setContent {
             var theme by remember { mutableStateOf(prefs.theme) }
-            OsMusicTheme(theme) { com.ohadsam.osmusic.ui.AppBackdrop {
+            val tint = remember(resumeTick.intValue, theme) { if (prefs.holidayLook) com.ohadsam.osmusic.core.calendar.Holidays.current(java.time.LocalDateTime.now())?.let { androidx.compose.ui.graphics.Color(it.color1) } else null }
+            OsMusicTheme(theme) { com.ohadsam.osmusic.ui.AppBackdrop(tint) {
                 AppRoot(
                     prefs = prefs, library = library, player = controller, stations = stations, onPickFiles = { filePicker.launch(arrayOf("audio/*")) },
                     permissions = permissionRows(resumeTick.intValue),
