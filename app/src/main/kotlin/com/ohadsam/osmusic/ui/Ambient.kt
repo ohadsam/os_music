@@ -12,6 +12,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import coil.imageLoader
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import coil.request.ImageRequest
 import com.ohadsam.osmusic.player.PlayerUi
 
@@ -24,11 +26,11 @@ fun rememberAmbient(player: PlayerUi): Pair<Color, Color> {
     val ctx = LocalContext.current
     val base = accentOf(player.mediaId.orEmpty())
     val vid = player.videoId
-    var picked by remember(vid) { mutableStateOf<Color?>(null) }
+    var picked by remember { mutableStateOf<Color?>(null) } // the last picture colour stays until the next one is ready: no flash of the fallback between songs
     LaunchedEffect(vid) {
         picked = vid?.let { id ->
             val req = ImageRequest.Builder(ctx).data("https://i.ytimg.com/vi/$id/mqdefault.jpg").size(24, 24).allowHardware(false).build()
-            (ctx.imageLoader.execute(req).drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.let { averageColor(it) }
+            (ctx.imageLoader.execute(req).drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.let { withContext(Dispatchers.Default) { averageColor(it) } }
         }
     }
     val first by animateColorAsState(picked ?: base.first, label = "ambient1")

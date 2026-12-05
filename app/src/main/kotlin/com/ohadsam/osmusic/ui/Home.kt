@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ohadsam.osmusic.R
@@ -91,10 +92,10 @@ private fun SourceTile(t: Tile, modifier: Modifier) {
             .background(Brush.linearGradient(listOf(t.from, t.to)))
             .clickable(interactionSource = press, indication = null, role = androidx.compose.ui.semantics.Role.Button, onClick = t.onClick),
     ) {
-        Text(t.glyph, fontSize = 120.sp, modifier = Modifier.align(androidx.compose.ui.Alignment.BottomStart).offset(x = (-22).dp, y = 30.dp).graphicsLayer { alpha = 0.16f; rotationZ = -14f })
+        Text(t.glyph, fontSize = 120.sp, modifier = Modifier.clearAndSetSemantics {}.align(androidx.compose.ui.Alignment.BottomStart).offset(x = (-22).dp, y = 30.dp).graphicsLayer { alpha = 0.16f; rotationZ = -14f })
         Box(Modifier.align(androidx.compose.ui.Alignment.TopEnd).offset(x = 26.dp, y = (-26).dp).size(90.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.10f)))
         Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            Box(Modifier.size(58.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.22f)), contentAlignment = androidx.compose.ui.Alignment.Center) { Text(t.glyph, fontSize = 30.sp) }
+            Box(Modifier.size(58.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.22f)), contentAlignment = androidx.compose.ui.Alignment.Center) { Text(t.glyph, fontSize = 30.sp, modifier = Modifier.clearAndSetSemantics {}) }
             Text(t.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Color.White)
         }
     }

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.23.2
+- Review fixes (P4): chips are 48 dp tall again; no colour flash between songs and the picture colour is computed off the main thread; the screen entrance is skipped when the phone has animations off; the home tiles read their name once to TalkBack; the English What's New matches the Hebrew.
+
 ## 0.23.1
 - Accessibility (P4): the selection checkboxes in the library, search results, playlists and the wizard now announce the song name to TalkBack.
 - Docs: the requests ledger now matches reality; the video deviation from the plan (extractor stream instead of the official IFrame player) is recorded for the owner to confirm.

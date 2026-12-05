@@ -6,6 +6,7 @@ import androidx.compose.material3.*
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.background
 import coil.compose.AsyncImage
@@ -143,6 +144,9 @@ fun Thumb(url: String, modifier: Modifier = Modifier) {
 /** A short entrance for a newly opened screen (fade in and rise a little). Only the arriving screen animates, so nothing is ever drawn twice and no state is shared; it follows the phone's animation setting. */
 @Composable
 fun ScreenEnter(key: Any, fromBottom: Boolean = false, content: @Composable () -> Unit) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val still = remember { android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
+    if (still) { androidx.compose.runtime.key(key) { Box(Modifier.fillMaxSize()) { content() } }; return }
     androidx.compose.runtime.key(key) {
         val t = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
         androidx.compose.runtime.LaunchedEffect(Unit) { t.animateTo(1f, androidx.compose.animation.core.tween(if (fromBottom) 360 else 240, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
@@ -162,7 +166,7 @@ fun ScreenEnter(key: Any, fromBottom: Boolean = false, content: @Composable () -
 fun FilterChip(selected: Boolean, onClick: () -> Unit, label: @Composable () -> Unit, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(24.dp)
     Box(
-        modifier.heightIn(min = 40.dp).clip(shape)
+        modifier.heightIn(min = 48.dp).clip(shape)
             .then(if (selected) Modifier.background(BrandBrush) else Modifier.background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)))
             .selectable(selected = selected, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).padding(horizontal = 16.dp),
         contentAlignment = androidx.compose.ui.Alignment.Center,
