@@ -43,7 +43,7 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• Real screen transitions: screens slide in and out in the direction you are going, the player rises from the bottom.\n• A livelier player: it glows in the colours of the song, grows up out of the mini player, and has dancing sound bars.\n• Show the video of a YouTube song (off by default), and a Play / pause tile for the notification shade.\n• Screen-reader names for the selection boxes.</string>
+    <string name="whatsnew_body">• Song of the day, duplicate finder, Shabbat-eve schedule shortcut, Play next, a welcome for new installs, and a blurred picture behind the player.\n• Real screen transitions: screens slide in and out in the direction you are going, the player rises from the bottom.\n• A livelier player: it glows in the colours of the song, grows up out of the mini player, and has dancing sound bars.\n• Show the video of a YouTube song (off by default), and a Play / pause tile for the notification shade.\n• Screen-reader names for the selection boxes.</string>
     <string name="whatsnew_ok">Got it</string>
     <string name="guide_title">How to use OS Music</string>
     <string name="guide_1_title">Getting started</string>
@@ -522,4 +522,15 @@
     <string name="guide_21_title">Video</string>
     <string name="guide_21_body">On the player of a YouTube song press Show video: the picture appears under the controls, and you can make it bigger. It is off by default because it uses more data; hiding it returns to audio only. When you leave the player, the picture stops by itself.</string>
     <string name="tile_label">Play / pause</string>
+    <string name="sched_shabbat">Shabbat eve (Friday afternoon)</string>
+    <string name="dupl_title">Possible duplicates: %1$d songs appear more than once</string>
+    <string name="dup_remove">Remove extra copies (the best copy of each stays)</string>
+    <string name="dup_remove_short">Remove</string>
+    <string name="dup_confirm">%1$d extra copies will be removed from the library, and their saved files deleted. One copy of each song stays.</string>
+    <string name="day_title">Song of the day</string>
+    <string name="welcome_title">Welcome to OS Music</string>
+    <string name="welcome_body">Three things to know:\n\n• Radio, YouTube songs and your own songs all live here, one tap to play.\n• Songs you save go to My library, where they are tagged for you.\n• Press the player\'s moon for bedtime, or Scheduled plays to wake up to music.</string>
+    <string name="welcome_ok">Let\'s start</string>
+    <string name="play_next">Play next</string>
+    <string name="play_next_done">It will play after the current song</string>
 </resources>

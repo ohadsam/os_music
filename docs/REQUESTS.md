@@ -80,3 +80,7 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 74 | Learning from tag corrections | P7 | done in 0.21.0 (per artist, 2 corrections) |
 | 75 | Bulk tagging | P7 | done (add existed; remove added in 0.21.0) |
 | 76 | Storage budget UI | P7 | done in 0.21.0 |
+| 77 | (owner, 2026-12-05) Real navigation transitions | P4 | done 0.25.0 |
+| 78 | (owner, 2026-12-05) Proposed extras: song of the day, duplicates, Shabbat-eve, play next, welcome, blurred art, driving haptics | P8 | done 0.26.0 (phone check pending) |
+| 79 | Queue reorder by drag, share a playlist as a file, time-based dark mode, seasonal themes, listening stats | P8 | todo |
+| 80 | Shared-element mini player expansion; real-audio waveform; Bluetooth auto-start | P8 | declined for now: shared element needs a bigger navigation rewrite; the waveform needs the microphone permission; auto-start needs a receiver for car Bluetooth (security review first) |

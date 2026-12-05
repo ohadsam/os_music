@@ -28,3 +28,6 @@ Playlists -> Smart search: tap a subject (a holiday, an event, a style, an artis
 
 ## Video and the Quick Settings tile
 On the player of a YouTube song press Show video: the picture appears under the controls (Bigger picture makes it larger). It is off by default because it uses more data; hide it to return to audio only. Add the "Play / pause" tile from the notification shade edit screen to start or stop music from anywhere.
+
+## More small things
+Home shows a "Song of the day" from your library. In Storage, "Possible duplicates" removes extra copies of the same song after you confirm. In Scheduled plays, the Shabbat eve button sets up Friday afternoon music. In a song\'s menu, "Play next" queues it after the current song.

@@ -157,7 +157,7 @@ private fun WizardForm(hebrew: Boolean, start: SmartCriteria, onBuild: (SmartCri
         ChipGroup(R.string.wiz_lang, SongLang.entries, c.lang, { it.res() }) { c = c.copy(lang = it) }
         ChipGroup(R.string.wiz_mood, Mood.entries, c.mood, { it.res() }) { c = c.copy(mood = it) }
         Text(stringResource(R.string.wiz_decade), style = MaterialTheme.typography.titleSmall)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { decades.forEach { d -> AppChip(selected = c.decade == d, onClick = { c = c.copy(decade = d) }, label = { Text(if (d.isEmpty()) stringResource(R.string.mood_any) else d) }, modifier = Modifier.heightIn(min = 48.dp)) } }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { decades.forEach { d -> AppChip(selected = c.decade == d, onClick = { c = c.copy(decade = d) }, label = { Text(if (d.isEmpty()) stringResource(R.string.mood_any) else d) }) } }
         ChipGroup(R.string.wiz_count, SmartQuery.COUNTS, c.count, { null }, { "$it" }) { c = c.copy(count = it) }
         BigButton(stringResource(R.string.wiz_build), { onBuild(c) }, Modifier.fillMaxWidth(), enabled = !c.isEmpty())
     }
@@ -168,6 +168,6 @@ private fun WizardForm(hebrew: Boolean, start: SmartCriteria, onBuild: (SmartCri
 private fun <T> ChipGroup(title: Int, items: List<T>, selected: T, res: (T) -> Int?, text: @Composable (T) -> String = { "" }, onPick: (T) -> Unit) {
     Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        items.forEach { x -> AppChip(selected = x == selected, onClick = { onPick(x) }, label = { Text(res(x)?.let { stringResource(it) } ?: text(x)) }, modifier = Modifier.heightIn(min = 48.dp)) }
+        items.forEach { x -> AppChip(selected = x == selected, onClick = { onPick(x) }, label = { Text(res(x)?.let { stringResource(it) } ?: text(x)) }) }
     }
 }

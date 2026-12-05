@@ -18,14 +18,15 @@ import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import java.net.HttpURLConnection
 import java.net.URL
-import java.util.concurrent.ConcurrentHashMap
 
 /** The only place that talks to YouTube (through NewPipeExtractor, no API key). Blocking calls: run them off the main thread. If YouTube changes and this breaks, only this file and the library version change. */
 object YouTube {
     private const val UA = "Mozilla/5.0 (Windows NT 10.0; rv:128.0) Gecko/20100101 Firefox/128.0"
     private const val URL_TTL_MS = 4 * 3_600_000L // stream links expire after hours; refresh before that
     private class Cached(val url: String, val at: Long)
-    private val urls = ConcurrentHashMap<String, Cached>()
+    /** A small least-recently-used cache (stream links are long): the 60 newest stay. */
+    private fun lru() = java.util.Collections.synchronizedMap(object : LinkedHashMap<String, Cached>(16, 0.75f, true) { override fun removeEldestEntry(e: MutableMap.MutableEntry<String, Cached>?) = size > 60 })
+    private val urls = lru()
     @Volatile private var ready = false
 
     @Synchronized private fun init() {
@@ -78,7 +79,7 @@ object YouTube {
         return remember(id, info)
     }
 
-    private val videos = ConcurrentHashMap<String, Cached>()
+    private val videos = lru()
 
     /** A playable progressive video that already contains sound, at most 480p (to spare data), or null when YouTube offers none (then the song plays as audio). */
     fun videoUrl(id: String): String? {

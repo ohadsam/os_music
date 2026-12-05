@@ -30,6 +30,7 @@ import com.ohadsam.osmusic.core.update.UpdateMath
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.ohadsam.osmusic.core.library.Cleanup
+import com.ohadsam.osmusic.core.library.Discover
 import com.ohadsam.osmusic.files.Saves
 import com.ohadsam.osmusic.core.library.SongEntry
 import com.ohadsam.osmusic.core.library.View
@@ -150,6 +151,8 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     }
     val search = { runSearch(false) }
     var pending by remember { mutableStateOf<Updater.Check.Available?>(null) }
+    var showWelcome by remember { mutableStateOf(prefs.lastSeenVersion.isEmpty() && !prefs.welcomed) } // read before the effect below marks the install as seen
+    val songOfDay = remember(library.lib) { Discover.songOfTheDay(library.lib.songs, java.time.LocalDate.now().toEpochDay()) }
     var showWhatsNew by remember { mutableStateOf(prefs.lastSeenVersion.isNotEmpty() && prefs.lastSeenVersion != BuildConfig.VERSION_NAME) }
 
     fun label(x: Sub, arg: String): String = when (x) {
@@ -332,6 +335,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     onPickHistory = { q -> ytQuery = q; ytLocal = null; runSearch(false) }, onRemoveHistory = { q -> setHistory(history.remove(q, "yt")) }, onClearHistory = { clearHistoryAsk = true },
                     local = ytLocal, onPlayLocal = { song -> player.playTracks(listOf(song.toTrack()), 0); open(Sub.Now) }, onSearchAnyway = { runSearch(true) }, versionsOf = versionsOf)
                 d.sub == Sub.Storage -> StorageScreen(library.lib, now(), saveLabels, StorageActions(
+                    onRemoveExtras = { ids -> removeSongs(ids) },
                     onDeleteFile = { id -> Saves.delete(library.lib.song(id)?.file); library.update { Cleanup.deleteFile(it, id) } },
                     onArchive = { id -> Saves.delete(library.lib.song(id)?.file); library.update { Cleanup.archive(it, id) } },
                     onDeleteAll = { id -> removeSongs(listOf(id)) }, onShare = { id -> shareAsk = library.lib.song(id)?.file },
@@ -382,6 +386,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                 else -> when (d.tab) {
                 Tab.Home -> HomeScreen(pending?.let { ctx.getString(R.string.update_banner, it.version) }, onUpdate = { tab = Tab.Settings },
                     resumeLabel = resumeLabel,
+                    dayLabel = songOfDay?.title, onDay = { songOfDay?.let { player.playTracks(listOf(it.toTrack()), 0); open(Sub.Now) } },
                     onResume = {
                         if (resumeStation != null) player.playStation(resumeStation)
                         else if (resume != null) player.playTracks(listOf(library.lib.song(resume.id)?.toTrack() ?: Track(resume.id, prefs.resumeTitle, prefs.resumeArtist, 0)), 0, resume.positionMs)
@@ -414,6 +419,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
             onRemove = { removeSongs(listOf(vid)); songDialog = null }, onClose = { songDialog = null },
             onPlayback = { s, v -> library.update { it.setPlayback(vid, s, v) }; if (ui.songId == vid) { player.setSpeedVolume(s, v) } },
             onPlaylist = { bulk = Bulk.PLAYLIST to listOf(vid); songDialog = null },
+            onPlayNext = { player.playNext(song.toTrack()); say(R.string.play_next_done); songDialog = null },
             onSaveFile = { saveToPhone(vid) }, onShareFile = { shareAsk = song.file ?: song.fileUri },
             onDeleteFile = { Saves.delete(song.file); library.update { Cleanup.deleteFile(it, vid) } }, onUnarchive = { library.update { Cleanup.unarchive(it, vid) } })
     }
@@ -452,6 +458,14 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         { n, tags, all -> val id = library.newFolderId(); library.update { l -> Playlists.create(l, id, n, l.list(View.All, "", now(), tagFilter = tags, matchAll = all).map { it.videoId }, now(), origin = "tags") }; madeList(id, n) }) { tagListDialog = false }
     if (clearHistoryAsk) ConfirmDialog(stringResource(R.string.hist_clear_confirm), stringResource(R.string.hist_clear), { setHistory(history.clear()); say(R.string.hist_cleared) }) { clearHistoryAsk = false }
     shareAsk?.let { f -> ConfirmDialog(stringResource(R.string.share_file_note), stringResource(R.string.share_file_ok), { runCatching { Saves.share(ctx, f) } }) { shareAsk = null } }
+    if (showWelcome) {
+        AlertDialog(
+            onDismissRequest = { showWelcome = false; prefs.welcomed = true },
+            title = { Text(stringResource(R.string.welcome_title)) },
+            text = { Text(stringResource(R.string.welcome_body)) },
+            confirmButton = { TextButton(onClick = { showWelcome = false; prefs.welcomed = true }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.welcome_ok)) } },
+        )
+    }
     if (showWhatsNew) {
         AlertDialog(
             onDismissRequest = { showWhatsNew = false; prefs.lastSeenVersion = BuildConfig.VERSION_NAME },

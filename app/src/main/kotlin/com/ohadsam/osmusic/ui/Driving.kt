@@ -64,14 +64,16 @@ fun DrivingScreen(player: PlayerUi, volume: Float, actions: PlayerActions, onExi
 private fun DriveButton(glyph: String, description: String, size: androidx.compose.ui.unit.Dp, onClick: () -> Unit, enabled: Boolean = true, main: Boolean = false) {
     val base = Modifier.size(size).then(if (main) Modifier.shadow(14.dp, CircleShape, ambientColor = BrandViolet, spotColor = BrandViolet) else Modifier).clip(CircleShape)
         .background(if (main) BrandBrush else androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 0.14f else 0.05f)))
-    Box(base.clickable(enabled = enabled, role = Role.Button, onClick = onClick).semantics { contentDescription = description }, contentAlignment = Alignment.Center) {
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current // a firm tick: in the car you feel the press without looking
+    Box(base.clickable(enabled = enabled, role = Role.Button, onClick = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); onClick() }).semantics { contentDescription = description }, contentAlignment = Alignment.Center) {
         Text(glyph, style = if (main) MaterialTheme.typography.displayMedium else MaterialTheme.typography.headlineLarge, color = if (main) Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.4f))
     }
 }
 
 @Composable
 private fun WideButton(text: String, modifier: Modifier, onClick: () -> Unit) {
-    Box(modifier.heightIn(min = 72.dp).clip(RoundedCornerShape(36.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    Box(modifier.heightIn(min = 72.dp).clip(RoundedCornerShape(36.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)).clickable(role = Role.Button, onClick = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); onClick() }), contentAlignment = Alignment.Center) {
         Text(text, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
     }
 }

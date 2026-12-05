@@ -25,6 +25,8 @@ data class Schedule(
         val FADES = listOf(0, 1, 5, 10, 20)
         val STOPS = listOf(0, 30, 60, 120)
         fun dayBit(d: DayOfWeek) = 1 shl (d.value % 7)
+        /** Shabbat-eve preset: Friday 15:00, fading in over 5 minutes, stopping after two hours. */
+        fun shabbatEve(id: String, name: String, source: String) = Schedule(id, name, 15, 0, dayBit(DayOfWeek.FRIDAY), source, 5, 120)
         const val EVERY_DAY = 0x7F
         const val WEEKDAYS = 0b0011111 // Sunday..Thursday (the Israeli working week)
     }

@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.ohadsam.osmusic.R
 import com.ohadsam.osmusic.core.library.Bytes
 import com.ohadsam.osmusic.core.library.Cleanup
+import com.ohadsam.osmusic.core.library.Discover
 import com.ohadsam.osmusic.core.library.Library
 import com.ohadsam.osmusic.core.library.Suggestion
 import com.ohadsam.osmusic.core.library.Why
@@ -21,7 +22,7 @@ import com.ohadsam.osmusic.core.youtube.SearchRules
 
 class StorageActions(
     val onDeleteFile: (String) -> Unit = {}, val onArchive: (String) -> Unit = {}, val onDeleteAll: (String) -> Unit = {}, val onShare: (String) -> Unit = {},
-    val onOpenArchive: () -> Unit = {}, val onBack: () -> Unit = {},
+    val onOpenArchive: () -> Unit = {}, val onBack: () -> Unit = {}, val onRemoveExtras: (List<String>) -> Unit = {},
 )
 
 /** How much the saved songs take, what the app suggests cleaning (and why), and every saved song with its size. Nothing happens unless a button is pressed. */
@@ -32,6 +33,8 @@ fun StorageScreen(lib: Library, nowMs: Long, labels: Map<String, String>, a: Sto
     val suggestions = remember(lib, nowMs, budgetMb) { Cleanup.suggest(lib, nowMs, budgetBytes = budgetMb * 1_048_576L) }
     val archived = lib.songs.count { it.archived }
     var confirmAll by remember { mutableStateOf<String?>(null) }
+    var confirmExtras by remember { mutableStateOf(false) }
+    val dupGroups = remember(lib) { Discover.duplicateGroups(lib.songs) }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             BackPill(a.onBack)
@@ -49,7 +52,11 @@ fun StorageScreen(lib: Library, nowMs: Long, labels: Map<String, String>, a: Sto
                 }
                 Text(stringResource(R.string.budget_title), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(0, 500, 1000, 2000, 5000).forEach { mb -> AppChip(budgetMb == mb, { onBudget(mb) }, { Text(if (mb == 0) stringResource(R.string.budget_none) else Bytes.display(mb * 1_048_576L)) }, Modifier.heightIn(min = 48.dp)) }
+                    listOf(0, 500, 1000, 2000, 5000).forEach { mb -> AppChip(budgetMb == mb, { onBudget(mb) }, { Text(if (mb == 0) stringResource(R.string.budget_none) else Bytes.display(mb * 1_048_576L)) }) }
+                }
+                if (dupGroups.isNotEmpty()) {
+                    Text(stringResource(R.string.dupl_title, dupGroups.size), style = MaterialTheme.typography.titleSmall)
+                    OutlinedBtn(stringResource(R.string.dup_remove), { confirmExtras = true }, Modifier.fillMaxWidth())
                 }
                 if (archived > 0) OutlinedBtn(stringResource(R.string.storage_archive, archived) + "  ›", a.onOpenArchive, Modifier.fillMaxWidth())
             }
@@ -78,6 +85,7 @@ fun StorageScreen(lib: Library, nowMs: Long, labels: Map<String, String>, a: Sto
             }
         }
     }
+    if (confirmExtras) { val extra = Discover.extras(dupGroups); ConfirmDialog(stringResource(R.string.dup_confirm, extra.size), stringResource(R.string.dup_remove_short), { a.onRemoveExtras(extra) }) { confirmExtras = false } }
     confirmAll?.let { id -> ConfirmDialog(stringResource(R.string.act_delete_all_confirm), stringResource(R.string.act_delete_all), { a.onDeleteAll(id) }) { confirmAll = null } }
 }
 

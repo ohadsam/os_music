@@ -31,7 +31,7 @@ import com.ohadsam.osmusic.R
 
 /** Home: "continue where I was" (when there is something), then the three sources. Radio opens since P1; the others are still "coming soon". */
 @Composable
-fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String? = null, onResume: () -> Unit = {}, onRadio: () -> Unit = {}, onYouTube: () -> Unit = {}, onLibrary: () -> Unit = {}, onPlaylists: () -> Unit = {}, onSchedule: () -> Unit = {}, onSearch: () -> Unit = {}) {
+fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String? = null, onResume: () -> Unit = {}, dayLabel: String? = null, onDay: () -> Unit = {}, onRadio: () -> Unit = {}, onYouTube: () -> Unit = {}, onLibrary: () -> Unit = {}, onPlaylists: () -> Unit = {}, onSchedule: () -> Unit = {}, onSearch: () -> Unit = {}) {
     Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Image(painterResource(R.drawable.logo_symbol), contentDescription = null, modifier = Modifier.size(60.dp).clip(RoundedCornerShape(18.dp)))
@@ -59,6 +59,16 @@ fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String?
                 Box(Modifier.heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).background(Color.White).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onResume).padding(horizontal = 20.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
                     Text(stringResource(R.string.resume_go), color = BrandViolet, fontWeight = FontWeight.Bold)
                 }
+            }
+        }
+        if (dayLabel != null) {
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onDay).padding(horizontal = 18.dp, vertical = 12.dp).heightIn(min = 48.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("✨", style = MaterialTheme.typography.headlineSmall)
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.day_title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+                    Text(dayLabel, style = MaterialTheme.typography.titleMedium, maxLines = 2)
+                }
+                Text("▶", style = MaterialTheme.typography.titleLarge, color = BrandViolet)
             }
         }
         val c = androidx.compose.ui.platform.LocalConfiguration.current

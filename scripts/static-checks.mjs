@@ -22,17 +22,27 @@ for (const f of ['app/src/main/res/values/strings.xml', 'app/src/main/res/values
 const BANNED = [[/\bRuntime\.getRuntime\(\)\.exec\b/, 'Runtime.exec'], [/\bsetJavaScriptEnabled\(true\)/, 'JavaScript in WebView outside the reviewed video panel'], [/TrustAllCerts|ALLOW_ALL_HOSTNAME_VERIFIER|X509TrustManager/, 'custom TLS trust'], [/Log\.[vdiwe]\(.*(password|token|secret)/i, 'secret in log']];
 for (const f of walk('app/src').filter((f) => f.endsWith('.kt'))) { const s = readFileSync(f, 'utf8'); for (const [re, n] of BANNED) if (re.test(s)) fail(`${f}: uses ${n}`); }
 
-// 4. Manifest: only the launcher activity and the media session service are exported; no cleartext.
+// 4. Manifest: every exported component must be on this allowlist (one row each, with what it may listen to / require); no cleartext.
 const man = readFileSync('app/src/main/AndroidManifest.xml', 'utf8');
-// Exported: MainActivity, PlaybackService + the home-screen widget receivers (each must be a <receiver> that only listens for APPWIDGET_UPDATE).
-const allExported = (man.match(/<receiver[^>]*android:exported="true"[\s\S]*?<\/receiver>/g) || []);
-const bootRecv = allExported.filter(r => /ScheduleBootReceiver/.test(r)); // the one non-widget receiver: re-arms alarms after boot / clock change, reads nothing from the intent
-for (const r of bootRecv) { const acts = (r.match(/android:name="android\.intent\.action\.[A-Z_]+"/g) || []); if (acts.some(a => !/BOOT_COMPLETED|TIME_SET|TIMEZONE_CHANGED|MY_PACKAGE_REPLACED/.test(a))) fail('AndroidManifest: ScheduleBootReceiver may only listen to boot/time/package-replaced'); }
-const widgetRecv = allExported.filter(r => !/ScheduleBootReceiver/.test(r));
-for (const r of widgetRecv) if (!/android\.appwidget\.action\.APPWIDGET_UPDATE/.test(r) || (r.match(/<action /g) || []).length !== 1) fail('AndroidManifest: an exported receiver must be a widget receiver with only APPWIDGET_UPDATE');
-const tileSvc = (man.match(/<service[^>]*PlayTile[\s\S]*?<\/service>/g) || []); // the Quick Settings tile: system-bound, must require BIND_QUICK_SETTINGS_TILE
-for (const s of tileSvc) if (!/android:permission="android\.permission\.BIND_QUICK_SETTINGS_TILE"/.test(s)) fail('AndroidManifest: the tile service must require BIND_QUICK_SETTINGS_TILE');
-if ((man.match(/android:exported="true"/g) || []).length !== 2 + widgetRecv.length + bootRecv.length + tileSvc.length) fail('AndroidManifest: only MainActivity, PlaybackService and widget receivers may be exported - review security before adding more');
+const actionsOf = el => (el.match(/<action[^>]*android:name="([^"]+)"/g) || []).map(a => a.match(/android:name="([^"]+)"/)[1]);
+const EXPORTED_OK = [
+  { name: /\.MainActivity$/ },                                            // the launcher
+  { name: /\.player\.PlaybackService$/ },                                 // the media session: the system controls playback
+  { name: /Widget(Receiver)?$/, only: ['android.appwidget.action.APPWIDGET_UPDATE'] },   // home-screen widgets only redraw from stored state
+  { name: /\.schedule\.ScheduleBootReceiver$/, within: /^android\.intent\.action\.(BOOT_COMPLETED|TIME_SET|TIMEZONE_CHANGED|MY_PACKAGE_REPLACED)$/ }, // re-arms alarms
+  { name: /\.widget\.PlayTile$/, permission: 'android.permission.BIND_QUICK_SETTINGS_TILE', only: ['android.service.quicksettings.action.QS_TILE'] }, // Quick Settings tile
+];
+for (const m of man.matchAll(/<(activity|service|receiver|provider)\b[^>]*?(?:\/>|>[\s\S]*?<\/\1>)/g)) {
+  const el = m[0];
+  if (!/android:exported="true"/.test(el)) continue;
+  const name = (el.match(/android:name="([^"]+)"/) || [])[1] || '?';
+  const rule = EXPORTED_OK.find(r => r.name.test(name));
+  if (!rule) { fail(`AndroidManifest: ${name} is exported but not on the allowlist - review security before adding it`); continue; }
+  const acts = actionsOf(el);
+  if (rule.only && (acts.length !== rule.only.length || rule.only.some(x => !acts.includes(x)))) fail(`AndroidManifest: ${name} may only listen to ${rule.only.join(', ')}`);
+  if (rule.within && acts.some(x => !rule.within.test(x))) fail(`AndroidManifest: ${name} listens to an action that is not allowed`);
+  if (rule.permission && !el.includes(`android:permission="${rule.permission}"`)) fail(`AndroidManifest: ${name} must require ${rule.permission}`);
+}
 if (/usesCleartextTraffic="true"/.test(man)) fail('AndroidManifest: cleartext traffic is not allowed');
 
 // 5. Version is one source: version.json == package.json, CHANGELOG has the entry.

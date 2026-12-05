@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.26.0
+- Home (P8): "Song of the day": one song from your library, the same all day (favourites twice as likely), tap to play. Shown only when the library has songs.
+- Storage (P8): "Possible duplicates" finds songs with the same name and artist (case, spaces and punctuation ignored) and removes the extra copies after a confirmation; the best copy stays (saved file, then favourite, then most played, then oldest).
+- Schedule (P8): a "Shabbat eve" shortcut opens the new-schedule form already set to Friday 15:00, fading in, stopping after two hours.
+- Songs (P8): "Play next" in a song's menu puts it right after the current one.
+- First run (P8): a short welcome with the three things to know (fresh installs only).
+- Look (P8): the player has the song's own picture, blurred and faint, behind it (Android 12+); the driving-mode buttons give a firm tick when pressed.
+- Cleanups: the stream-link caches keep only the 60 newest; the manifest check is now an allowlist table (one row per exported component); the chip no longer needs a height from its callers.
+
 ## 0.25.0
 - Navigation (P4): real screen transitions. The arriving screen slides in while the leaving one slides out (deeper from the end side, back the reverse, mirrored in Hebrew); the player rises from the bottom and sinks back; tabs cross-fade. Built on `AnimatedContent` over the shared state: each screen reads the shared state and its own destination, never "the current screen", so the leaving copy cannot show another screen's data. No transitions when the phone has animations off.
 

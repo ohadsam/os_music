@@ -25,19 +25,19 @@ fun BedtimeDialog(initial: SleepPlan, running: Boolean, onStart: (SleepPlan) -> 
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.bed_total), style = MaterialTheme.typography.titleSmall)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { SleepPlan.MINUTES.forEach { m -> AppChip(plan.minutes == m, { set(plan.copy(minutes = m)) }, { Text(min.format(m)) }, Modifier.heightIn(min = 48.dp)) } }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { SleepPlan.MINUTES.forEach { m -> AppChip(plan.minutes == m, { set(plan.copy(minutes = m)) }, { Text(min.format(m)) }) } }
                 Text(stringResource(R.string.bed_fade), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     (SleepPlan.FADES.filter { it < plan.minutes } + plan.minutes).distinct().forEach { m ->
-                        AppChip(plan.fadeMinutes == m, { set(plan.copy(fadeMinutes = m)) }, { Text(if (m == plan.minutes) stringResource(R.string.bed_whole) else min.format(m)) }, Modifier.heightIn(min = 48.dp))
+                        AppChip(plan.fadeMinutes == m, { set(plan.copy(fadeMinutes = m)) }, { Text(if (m == plan.minutes) stringResource(R.string.bed_whole) else min.format(m)) })
                     }
                 }
                 Text(stringResource(R.string.bed_floor), style = MaterialTheme.typography.titleSmall)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { SleepPlan.FLOORS.forEach { f -> AppChip(plan.floorPct == f, { set(plan.copy(floorPct = f)) }, { Text(if (f == 0) stringResource(R.string.bed_silence) else stringResource(R.string.bed_percent, f)) }, Modifier.heightIn(min = 48.dp)) } }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { SleepPlan.FLOORS.forEach { f -> AppChip(plan.floorPct == f, { set(plan.copy(floorPct = f)) }, { Text(if (f == 0) stringResource(R.string.bed_silence) else stringResource(R.string.bed_percent, f)) }) } }
                 Text(stringResource(R.string.bed_end), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    AppChip(plan.stopAtEnd, { set(plan.copy(stopAtEnd = true)) }, { Text(stringResource(R.string.bed_end_stop)) }, Modifier.heightIn(min = 48.dp))
-                    AppChip(!plan.stopAtEnd, { set(plan.copy(stopAtEnd = false)) }, { Text(stringResource(R.string.bed_end_keep)) }, Modifier.heightIn(min = 48.dp))
+                    AppChip(plan.stopAtEnd, { set(plan.copy(stopAtEnd = true)) }, { Text(stringResource(R.string.bed_end_stop)) })
+                    AppChip(!plan.stopAtEnd, { set(plan.copy(stopAtEnd = false)) }, { Text(stringResource(R.string.bed_end_keep)) })
                 }
                 val low = if (plan.floorPct == 0) stringResource(R.string.bed_silence) else stringResource(R.string.bed_percent, plan.floorPct)
                 Text(stringResource(if (plan.stopAtEnd) R.string.bed_sum_stop else R.string.bed_sum_keep, plan.fadeMinutes, low, plan.minutes), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -58,7 +58,7 @@ fun QuickVolume(volume: Float, onVolume: (Float) -> Unit) {
     var before by rememberSaveable { mutableStateOf(0.5f) }
     val muted = volume <= 0.001f
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        AppChip(muted, { if (muted) onVolume(before) else { before = volume; onVolume(0f) } }, { Text("🔇 " + stringResource(if (muted) R.string.unmute else R.string.mute)) }, Modifier.heightIn(min = 48.dp))
-        listOf(0.25f, 0.5f, 1f).forEach { v -> AppChip(!muted && kotlin.math.abs(volume - v) < 0.02f, { onVolume(v) }, { Text(stringResource(R.string.bed_percent, (v * 100).toInt())) }, Modifier.heightIn(min = 48.dp)) }
+        AppChip(muted, { if (muted) onVolume(before) else { before = volume; onVolume(0f) } }, { Text("🔇 " + stringResource(if (muted) R.string.unmute else R.string.mute)) })
+        listOf(0.25f, 0.5f, 1f).forEach { v -> AppChip(!muted && kotlin.math.abs(volume - v) < 0.02f, { onVolume(v) }, { Text(stringResource(R.string.bed_percent, (v * 100).toInt())) }) }
     }
 }

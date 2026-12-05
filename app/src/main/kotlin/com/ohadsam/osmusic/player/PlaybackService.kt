@@ -100,7 +100,7 @@ class PlaybackService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
-        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true).build() // audio app: no picture unless the person asks
+        player.showVideo(false) // audio app: no picture unless the person asks
         player.addListener(object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) = AppLog.e("player", "error ${error.errorCodeName}: ${error.message}")
             override fun onIsPlayingChanged(isPlaying: Boolean) = AppLog.d("player", if (isPlaying) "playing" else "not playing")
@@ -158,7 +158,7 @@ class PlaybackService : MediaSessionService() {
     private fun setVideo(p: Player, on: Boolean) {
         if (on == videoWanted) return
         videoWanted = on
-        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, !on).build()
+        p.showVideo(on)
         val item = p.currentMediaItem ?: return
         if (item.mediaId.startsWith("yt:")) { val i = p.currentMediaItemIndex; val pos = p.currentPosition; val was = p.playWhenReady; p.replaceMediaItem(i, item); p.seekTo(i, pos); p.playWhenReady = was }
     }
@@ -202,3 +202,6 @@ class PlaybackService : MediaSessionService() {
         super.onDestroy()
     }
 }
+
+/** Decode the picture only while it is wanted (saves battery and data in the audio-only default). */
+private fun Player.showVideo(on: Boolean) { trackSelectionParameters = trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, !on).build() }

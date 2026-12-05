@@ -50,12 +50,14 @@ private fun two(n: Int) = n.toString().padStart(2, '0')
 fun ScheduleScreen(items: List<Schedule>, sources: List<ScheduleSource>, locale: Locale, a: ScheduleActions, now: Long = System.currentTimeMillis()) {
     var edit by remember { mutableStateOf<Schedule?>(null) }
     var creating by remember { mutableStateOf(false) }
+    var shabbat by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             BackPill(a.onBack)
             Text(stringResource(R.string.sched_title), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
         }
         BigButton("＋ " + stringResource(R.string.sched_new), { creating = true }, Modifier.fillMaxWidth())
+        OutlinedBtn("🕯 " + stringResource(R.string.sched_shabbat), { shabbat = true; creating = true }, Modifier.fillMaxWidth())
         if (items.isEmpty()) EmptyState(Scene.Schedule, stringResource(R.string.sched_empty))
         else LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(items.sortedWith(compareBy({ it.hour }, { it.minute })), key = { it.id }) { s ->
@@ -76,11 +78,12 @@ fun ScheduleScreen(items: List<Schedule>, sources: List<ScheduleSource>, locale:
             }
         }
     }
-    val target = edit ?: if (creating) Schedule(a.newId(), source = sources.firstOrNull()?.key.orEmpty(), days = Schedule.WEEKDAYS) else null
+    val shabbatName = stringResource(R.string.sched_shabbat)
+    val target = edit ?: if (creating) { if (shabbat) Schedule.shabbatEve(a.newId(), shabbatName, sources.firstOrNull()?.key.orEmpty()) else Schedule(a.newId(), source = sources.firstOrNull()?.key.orEmpty(), days = Schedule.WEEKDAYS) } else null
     if (target != null) ScheduleDialog(target, isNew = edit == null, sources, locale,
-        onSave = { s -> a.onChange(if (items.any { it.id == s.id }) items.map { if (it.id == s.id) s else it } else items + s, emptyList()); edit = null; creating = false },
-        onDelete = { a.onChange(items.filter { it.id != target.id }, listOf(target.id)); edit = null; creating = false },
-        onClose = { edit = null; creating = false })
+        onSave = { s -> a.onChange(if (items.any { it.id == s.id }) items.map { if (it.id == s.id) s else it } else items + s, emptyList()); edit = null; creating = false; shabbat = false },
+        onDelete = { a.onChange(items.filter { it.id != target.id }, listOf(target.id)); edit = null; creating = false; shabbat = false },
+        onClose = { edit = null; creating = false; shabbat = false })
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -102,20 +105,20 @@ private fun ScheduleDialog(initial: Schedule, isNew: Boolean, sources: List<Sche
                 }
                 Text(stringResource(R.string.sched_days), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    DAY_ORDER.forEach { d -> AppChip(s.days and Schedule.dayBit(d) != 0, { s = s.copy(days = s.days xor Schedule.dayBit(d)) }, { Text(d.getDisplayName(TextStyle.SHORT, locale)) }, Modifier.heightIn(min = 48.dp)) }
+                    DAY_ORDER.forEach { d -> AppChip(s.days and Schedule.dayBit(d) != 0, { s = s.copy(days = s.days xor Schedule.dayBit(d)) }, { Text(d.getDisplayName(TextStyle.SHORT, locale)) }) }
                 }
                 Text(daysText(s.days, locale), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(stringResource(R.string.sched_source), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    sources.forEach { src -> AppChip(s.source == src.key, { s = s.copy(source = src.key) }, { Text(src.label, maxLines = 1, overflow = TextOverflow.Ellipsis) }, Modifier.heightIn(min = 48.dp)) }
+                    sources.forEach { src -> AppChip(s.source == src.key, { s = s.copy(source = src.key) }, { Text(src.label, maxLines = 1, overflow = TextOverflow.Ellipsis) }) }
                 }
                 Text(stringResource(R.string.sched_fade), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Schedule.FADES.forEach { m -> AppChip(s.fadeInMin == m, { s = s.copy(fadeInMin = m) }, { Text(if (m == 0) stringResource(R.string.sched_none) else min.format(m)) }, Modifier.heightIn(min = 48.dp)) }
+                    Schedule.FADES.forEach { m -> AppChip(s.fadeInMin == m, { s = s.copy(fadeInMin = m) }, { Text(if (m == 0) stringResource(R.string.sched_none) else min.format(m)) }) }
                 }
                 Text(stringResource(R.string.sched_stop), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Schedule.STOPS.forEach { m -> AppChip(s.stopAfterMin == m, { s = s.copy(stopAfterMin = m) }, { Text(if (m == 0) stringResource(R.string.sched_never) else min.format(m)) }, Modifier.heightIn(min = 48.dp)) }
+                    Schedule.STOPS.forEach { m -> AppChip(s.stopAfterMin == m, { s = s.copy(stopAfterMin = m) }, { Text(if (m == 0) stringResource(R.string.sched_never) else min.format(m)) }) }
                 }
                 Text(stringResource(R.string.sched_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

@@ -91,6 +91,14 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
 
     // ---- songs
     /** Plays [tracks] as the queue, starting at [start]. */
+    /** "Play next": the song goes right after the one playing (or starts, when nothing is playing). */
+    fun playNext(t: Track) {
+        withController { c ->
+            if (c.mediaItemCount == 0) { c.setMediaItems(listOf(toItem(t))); c.prepare(); c.play() }
+            else c.addMediaItem(c.currentMediaItemIndex + 1, toItem(t))
+        }
+    }
+
     fun playTracks(tracks: List<Track>, start: Int, positionMs: Long = 0) {
         if (tracks.isEmpty()) return
         current = null

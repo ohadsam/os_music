@@ -86,6 +86,11 @@ class Prefs(context: Context) : SettingsStore {
         get() = sp.getBoolean("asked_notifications", false)
         set(v) { sp.edit().putBoolean("asked_notifications", v).apply() }
 
+    /** The short first-run welcome has been shown (it is only ever shown on a fresh install). */
+    var welcomed: Boolean
+        get() = sp.getBoolean("welcomed", false)
+        set(v) { sp.edit().putBoolean("welcomed", v).apply() }
+
     /** Version whose What's New the person has seen; empty on a fresh install (then nothing is shown). */
     var lastSeenVersion: String
         get() = sp.getString("last_seen_version", "") ?: ""

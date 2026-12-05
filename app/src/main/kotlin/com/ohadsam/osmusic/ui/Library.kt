@@ -115,7 +115,7 @@ fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideo
 @Composable
 fun SongDialog(
     song: SongEntry, folders: List<Folder>, tagDefs: List<TagDef>, lang: String, onTagToggle: (String, Boolean) -> Unit, onRename: (String) -> Unit, onRestore: () -> Unit, onMove: (String?) -> Unit,
-    onOpenYt: () -> Unit, onShare: () -> Unit, onRemove: () -> Unit, onClose: () -> Unit, onPlayback: (Float, Float) -> Unit = { _, _ -> }, onPlaylist: () -> Unit = {},
+    onOpenYt: () -> Unit, onShare: () -> Unit, onRemove: () -> Unit, onClose: () -> Unit, onPlayback: (Float, Float) -> Unit = { _, _ -> }, onPlaylist: () -> Unit = {}, onPlayNext: () -> Unit = {},
     onSaveFile: () -> Unit = {}, onDeleteFile: () -> Unit = {}, onShareFile: () -> Unit = {}, onUnarchive: () -> Unit = {},
 ) {
     var name by remember(song.videoId) { mutableStateOf(song.title) }
@@ -135,6 +135,7 @@ fun SongDialog(
                     BigButton(stringResource(R.string.song_save_name), { onRename(name) }, Modifier.weight(1f))
                     if (song.customTitle != null) OutlinedBtn(stringResource(R.string.song_restore), { onRestore(); name = song.originalTitle }, Modifier.weight(1f))
                 }
+                OutlinedBtn("⏭ " + stringResource(R.string.play_next), onPlayNext, Modifier.fillMaxWidth())
                 OutlinedBtn(stringResource(R.string.lib_menu_playlist), onPlaylist, Modifier.fillMaxWidth())
                 if (song.archived) OutlinedBtn(stringResource(R.string.unarchive), onUnarchive, Modifier.fillMaxWidth())
                 if (!song.device && song.file == null) OutlinedBtn(stringResource(R.string.save_phone), onSaveFile, Modifier.fillMaxWidth())

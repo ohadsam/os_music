@@ -5,6 +5,7 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -69,5 +70,11 @@ class ScheduleTest {
     @Test fun damagedFileGivesNothing() {
         assertTrue(ScheduleCodec.decode(null).isEmpty()); assertTrue(ScheduleCodec.decode("junk").isEmpty())
         assertEquals(1, ScheduleCodec.decode("OSMSCH|1\nonly|two\nok|n|7|0|0|radio:a|0|0|1").size)
+    }
+
+    @Test fun shabbatEvePresetIsFridayAfternoonAndSane() {
+        val p = Schedule.shabbatEve("x", "n", "radio:galgalatz")
+        assertTrue(p.runsOn(java.time.DayOfWeek.FRIDAY)); assertFalse(p.runsOn(java.time.DayOfWeek.SATURDAY)); assertFalse(p.runsOn(java.time.DayOfWeek.MONDAY))
+        assertEquals(15, p.hour); assertEquals(p, p.sane())
     }
 }
