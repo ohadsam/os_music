@@ -16,6 +16,9 @@ interface SettingsStore {
     var dancerCount: Int
     var dancerMix: Boolean
     var songBackground: Boolean
+    /** Seconds of fade between songs (0 = off) and whether loud songs are turned down to an even level. */
+    var fadeSec: Int
+    var leveling: Boolean
     /** Dress the Home screen up on holidays (default on). */
     var holidayLook: Boolean
     /** "real" (the music's own sound, default) or "demo" (our animated bars). */
@@ -63,6 +66,12 @@ class Prefs(context: Context) : SettingsStore {
     override var songBackground: Boolean
         get() = sp.getBoolean("song_background", true)
         set(v) { sp.edit().putBoolean("song_background", v).apply() }
+    override var fadeSec: Int
+        get() = com.ohadsam.osmusic.core.playback.Transition.clean(sp.getInt("fade_sec", 0))
+        set(v) { sp.edit().putInt("fade_sec", com.ohadsam.osmusic.core.playback.Transition.clean(v)).apply() }
+    override var leveling: Boolean
+        get() = sp.getBoolean("leveling", false)
+        set(v) { sp.edit().putBoolean("leveling", v).apply() }
     override var holidayLook: Boolean
         get() = sp.getBoolean("holiday_look", true)
         set(v) { sp.edit().putBoolean("holiday_look", v).apply() }

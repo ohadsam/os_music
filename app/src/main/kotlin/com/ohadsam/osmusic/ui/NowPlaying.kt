@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ohadsam.osmusic.R
@@ -39,16 +40,17 @@ class PlayerActions(
     val toggle: () -> Unit = {}, val next: () -> Unit = {}, val previous: () -> Unit = {}, val back10: () -> Unit = {}, val forward30: () -> Unit = {},
     val seekTo: (Long) -> Unit = {}, val speed: () -> Unit = {}, val shuffle: () -> Unit = {}, val repeat: () -> Unit = {}, val volume: (Float) -> Unit = {},
     val openYt: () -> Unit = {}, val share: () -> Unit = {}, val stop: () -> Unit = {}, val save: () -> Unit = {}, val volumeDone: () -> Unit = {},
-    val sleepStart: (SleepPlan) -> Unit = {}, val sleepCancel: () -> Unit = {}, val driving: () -> Unit = {}, val video: (Boolean) -> Unit = {}, val queue: () -> List<com.ohadsam.osmusic.player.PlayerController.QueueItem> = { emptyList() }, val queueMove: (Int, Int) -> Unit = { _, _ -> }, val queueRemove: (Int) -> Unit = {}, val queueJump: (Int) -> Unit = {}, val videoSurface: (android.view.SurfaceView?) -> Unit = {},
+    val sleepStart: (SleepPlan) -> Unit = {}, val sleepAtEnd: (Boolean) -> Unit = {}, val sleepCancel: () -> Unit = {}, val driving: () -> Unit = {}, val video: (Boolean) -> Unit = {}, val queue: () -> List<com.ohadsam.osmusic.player.PlayerController.QueueItem> = { emptyList() }, val queueMove: (Int, Int) -> Unit = { _, _ -> }, val queueRemove: (Int) -> Unit = {}, val queueJump: (Int) -> Unit = {}, val videoSurface: (android.view.SurfaceView?) -> Unit = {},
 )
 
 /** The full player. Songs get seek/skip/speed/shuffle/repeat; radio shows the essentials only. */
 @Composable
 fun NowPlayingScreen(
-    player: PlayerUi, positionMs: Long, durationMs: Long, volume: Float, saved: Boolean, actions: PlayerActions, onBack: () -> Unit, sleepEndAt: Long = 0L, sleepPlan: SleepPlan = SleepPlan(), showArt: Boolean = true, cardModifier: Modifier = Modifier,
+    player: PlayerUi, positionMs: Long, durationMs: Long, volume: Float, saved: Boolean, actions: PlayerActions, onBack: () -> Unit, sleepEndAt: Long = 0L, sleepPlan: SleepPlan = SleepPlan(), sleepMode: String = "", showArt: Boolean = true, cardModifier: Modifier = Modifier,
     stage: @Composable () -> Unit = { Image(painterResource(R.drawable.logo_symbol), contentDescription = null, modifier = Modifier.size(140.dp)) },
 ) {
     val ambient = rememberAmbient(player)
+    val stageCd = stringResource(R.string.stage_cd)
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(ambient.first.copy(alpha = 0.30f), Color.Transparent), endY = 1400f))) {
     if (showArt) player.videoId?.let { id -> // the song's own picture, blurred (Android 12+; older phones just see the glow) and faint, behind everything
         coil.compose.AsyncImage("https://i.ytimg.com/vi/$id/mqdefault.jpg", null, Modifier.fillMaxSize().blur(32.dp).graphicsLayer { alpha = 0.22f }, contentScale = androidx.compose.ui.layout.ContentScale.Crop)
@@ -57,8 +59,8 @@ fun NowPlayingScreen(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             BackPill(onBack)
         }
-        if (player.state == PlayState.ERROR && player.error == "YT_BLOCKED") EmptyState(Scene.YouTube, stringResource(R.string.player_yt_blocked)) else Box(Modifier.fillMaxWidth().then(cardModifier).clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.background).background(Brush.verticalGradient(listOf(ambient.first.copy(alpha = 0.45f), ambient.second.copy(alpha = 0.12f)))).padding(vertical = 18.dp), contentAlignment = Alignment.Center) { stage() }
-        Text(player.title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, maxLines = 3)
+        if (player.state == PlayState.ERROR && player.error == "YT_BLOCKED") EmptyState(Scene.YouTube, stringResource(R.string.player_yt_blocked)) else Box(Modifier.fillMaxWidth().then(cardModifier).swipeSongs(player.isSong, player.hasPrevious, player.hasNext, actions.previous, actions.next).semantics(mergeDescendants = true) { contentDescription = stageCd }.clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.background).background(Brush.verticalGradient(listOf(ambient.first.copy(alpha = 0.45f), ambient.second.copy(alpha = 0.12f)))).padding(vertical = 18.dp), contentAlignment = Alignment.Center) { stage() }
+        Text(player.title, Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, maxLines = 3) // a screen reader says the new song by itself
         val sub = if (player.isSong) player.artist else stateText(player)
         if (sub.isNotEmpty() && !(player.state == PlayState.ERROR && player.error == "YT_BLOCKED")) Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -103,8 +105,8 @@ fun NowPlayingScreen(
         OutlinedBtn("🚗 " + stringResource(R.string.drive_title), actions.driving, Modifier.fillMaxWidth())
         val left = SleepTimer.minutesLeft(System.currentTimeMillis(), sleepEndAt)
         var bed by remember { mutableStateOf(false) }
-        OutlinedBtn("🌙 " + if (left > 0) stringResource(R.string.sleep_on, left) else stringResource(R.string.sleep_off), { bed = true }, Modifier.fillMaxWidth())
-        if (bed) BedtimeDialog(sleepPlan, left > 0, actions.sleepStart, actions.sleepCancel) { bed = false }
+        OutlinedBtn("🌙 " + if (left > 0) stringResource(R.string.sleep_on, left) else when (sleepMode) { "song" -> stringResource(R.string.sleep_song_on); "list" -> stringResource(R.string.sleep_list_on); else -> stringResource(R.string.sleep_off) }, { bed = true }, Modifier.fillMaxWidth())
+        if (bed) BedtimeDialog(sleepPlan, left > 0 || sleepMode.isNotEmpty(), actions.sleepStart, actions.sleepCancel, onClose = { bed = false }, onAtEnd = actions.sleepAtEnd)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.volume_label)); Slider(volume, actions.volume, Modifier.weight(1f).semantics { contentDescription = "volume" }, onValueChangeFinished = actions.volumeDone)
         }

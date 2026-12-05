@@ -43,6 +43,15 @@ fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater
                 Switch(checked = keepOn, onCheckedChange = { keepOn = it; prefs.keepScreenOn = it })
             }
             Text(stringResource(R.string.keep_screen_on_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            var fade by remember { mutableStateOf(prefs.fadeSec) }
+            Text(stringResource(R.string.fade_title), style = MaterialTheme.typography.titleSmall)
+            ChoiceRow(listOf("0" to stringResource(R.string.fade_off)) + listOf(2, 4, 6, 8).map { it.toString() to stringResource(R.string.fade_sec, it) }, fade.toString()) { fade = it.toInt(); prefs.fadeSec = fade }
+            var level by remember { mutableStateOf(prefs.leveling) }
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.level_on), Modifier.weight(1f).padding(end = 12.dp))
+                Switch(checked = level, onCheckedChange = { level = it; prefs.leveling = it })
+            }
+            Text(stringResource(R.string.level_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         SectionCard(stringResource(R.string.storage_title)) {
             var wifi by remember { mutableStateOf(prefs.saveWifiOnly) }

@@ -85,6 +85,7 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 79 | Queue reorder, share a playlist between phones, time-based dark mode, listening stats | P8 | done 0.27.0 (queue uses up/down buttons, not dragging, so it works with TalkBack; phone check pending) |
 | 83 | (owner, 2026-12-05) Hebrew calendar for holidays | P4 | done 0.29.0: calendar by arithmetic, 11 holidays, Home banner, Settings switch |
 | 84 | (owner, 2026-12-05) Navigation rewrite for the mini player to full player transition | P4 | done 0.29.0: shared bounds between the mini player and the player card; the mini player hides on the player |
+| 86 | (owner, 2026-12-05) Suggestions 1-4, 12, 14, 17: fade between songs, smoother transitions, even loudness, smart sleep timer, swipe on the player, sliding long titles, TalkBack | P9 | done 0.30.0 |
 | 85 | (owner, 2026-12-05) Real-audio waveform via the microphone, falling back to ours, with a Settings choice to always show ours | P4 | done 0.29.0 differently: the bars already read the real sound the player plays (BeatTap), so no microphone and no permission; Settings chooses real or our animation, with automatic fallback |
 | 82 | (owner, 2026-12-05) Setting to turn off the blurred song picture, it must not disturb the dancer; more than one dancer, maybe mixed | P4 | done 0.28.0 |
 | 81 | Seasonal / holiday colour themes | P8 | done 0.29.0 (see 83): Hebrew calendar by arithmetic, Home banner |

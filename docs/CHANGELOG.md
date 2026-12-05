@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.30.0
+- Smooth playback (P9): Settings, Playback: a fade between songs (off, 2, 4, 6 or 8 seconds) and "Even out the loudness" (loud songs are turned down a little, never turned up; off by default). The next song is also looked up and buffered early, so gaps are shorter.
+- Sleep (P9): the bedtime dialog has two quick choices, "Until this song ends" and "Until the list ends", with no minutes to pick.
+- Player (P9): swipe the player card sideways for the next or previous song (the buttons stay). A long title in the mini player slides instead of being cut. A screen reader now says the new song by itself and describes the dancers.
+
 ## 0.29.0
 - Holidays (P4): the app now knows the Hebrew calendar (worked out on the phone, no library, no network). On Rosh Hashanah, Yom Kippur, Sukkot, Simchat Torah, Hanukkah, Tu BiShvat, Purim, Pesach, Independence Day, Lag BaOmer and Shavuot (from 18:00 the evening before) Home shows a banner in the holiday's colours with a greeting. Settings can turn it off.
 - Player (P4): the mini player and the player's card are now one shape: opening the player grows the card out of the bar, and closing it shrinks back (shared bounds; none when the phone has animations off). The mini player is hidden on the player screen itself.

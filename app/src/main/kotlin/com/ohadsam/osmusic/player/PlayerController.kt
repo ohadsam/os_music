@@ -156,7 +156,16 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
         sleepEndAt = System.currentTimeMillis() + p.minutes * 60_000L
         controller?.sendCustomCommand(SessionCommand(NotifCommands.SLEEP, Bundle.EMPTY), Bundle().apply { putInt("min", p.minutes); putInt("fade", p.fadeMinutes); putInt("floor", p.floorPct); putBoolean("stop", p.stopAtEnd) })
     }
+    /** "Until the song ends" (song) or "until the list ends": "" when neither is waiting. */
+    var sleepMode by mutableStateOf("")
+        private set
+    fun sleepAtEnd(song: Boolean) {
+        sleepEndAt = 0L; sleepMode = if (song) "song" else "list"
+        controller?.sendCustomCommand(SessionCommand(NotifCommands.SLEEP, Bundle.EMPTY), Bundle().apply { putString("mode", sleepMode) })
+    }
     fun cancelSleep() {
+        if (sleepMode.isNotEmpty()) controller?.sendCustomCommand(SessionCommand(NotifCommands.SLEEP, Bundle.EMPTY), Bundle().apply { putString("mode", "off") })
+        sleepMode = ""
         sleepEndAt = 0L
         controller?.sendCustomCommand(SessionCommand(NotifCommands.SLEEP, Bundle.EMPTY), Bundle().apply { putInt("min", 0) })
     }
@@ -193,6 +202,7 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
         val c = controller ?: return
         val id = c.currentMediaItem?.mediaId
         if (id == null) { if (ui.state != PlayState.ERROR) ui = PlayerUi(); return }
+        if (sleepMode == "song" && !c.playWhenReady) sleepMode = "" // the song ended and the music paused: the timer did its job
         val st = stationOf(id)
         if (st != null && current == null) current = st
         val md = c.mediaMetadata

@@ -70,7 +70,7 @@ fun MiniPlayer(player: PlayerUi, onToggle: () -> Unit, onStop: () -> Unit, onOpe
         Row(Modifier.padding(start = 20.dp, end = 8.dp).heightIn(min = 68.dp), verticalAlignment = Alignment.CenterVertically) {
             if (player.isPlaying) { SoundBars(true, Color.White); Spacer(Modifier.width(12.dp)) }
             Column(Modifier.weight(1f).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen)) {
-                Text(player.title, style = MaterialTheme.typography.titleMedium, color = Color.White, maxLines = 1)
+                Text(player.title, Modifier.slidingTitle(), style = MaterialTheme.typography.titleMedium, color = Color.White, maxLines = 1)
                 Text(stateText(player), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f), maxLines = 1)
             }
             Box(Modifier.size(48.dp).clip(CircleShape).background(Color.White).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onToggle), contentAlignment = Alignment.Center) {

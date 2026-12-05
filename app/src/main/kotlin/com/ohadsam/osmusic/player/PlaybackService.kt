@@ -6,6 +6,8 @@ import android.net.Uri
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import com.ohadsam.osmusic.core.playback.Transition
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -93,20 +95,33 @@ class PlaybackService : MediaSessionService() {
         val renderers = object : DefaultRenderersFactory(this) {
             override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink =
                 DefaultAudioSink.Builder(context).setEnableFloatOutput(enableFloatOutput).setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
-                    .setAudioProcessors(arrayOf(BeatTap())).build()
+                    .setAudioProcessors(arrayOf(BeatTap(), GainTap())).build()
         }
         val player = ExoPlayer.Builder(this, renderers, DefaultMediaSourceFactory(this).setDataSourceFactory(http))
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), true)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
+        player.setPreloadConfiguration(ExoPlayer.PreloadConfiguration(5_000_000L)) // the next song is looked up and buffered early: shorter gaps
         player.showVideo(false) // audio app: no picture unless the person asks
         player.addListener(object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) = AppLog.e("player", "error ${error.errorCodeName}: ${error.message}")
             override fun onIsPlayingChanged(isPlaying: Boolean) = AppLog.d("player", if (isPlaying) "playing" else "not playing")
             override fun onPlaybackStateChanged(state: Int) = AppLog.d("player", "state $state")
             override fun onEvents(player: Player, events: Player.Events) { pushWidget(player); syncDancing(player) }
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) { GainBus.leveler.reset() }
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) { if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) (player as? ExoPlayer)?.pauseAtEndOfMediaItems = false }
         })
+        scope.launch { // fade between songs and loudness levelling: refreshed ten times a second while music plays
+            val prefs = Prefs(applicationContext)
+            while (true) {
+                if (!player.isPlaying) { delay(500); continue }
+                val dur = player.duration.takeIf { it != C.TIME_UNSET } ?: 0L
+                GainBus.fade = Transition.gain(player.currentPosition, dur, Transition.clean(prefs.fadeSec) * 1000L, player.hasNextMediaItem() || player.repeatMode != Player.REPEAT_MODE_OFF)
+                GainBus.leveling = prefs.leveling; GainBus.levelGain = GainBus.leveler.gain()
+                delay(100)
+            }
+        }
         setMediaNotificationProvider(AppNotificationProvider(this))
         session = MediaSession.Builder(this, player).setCustomLayout(NotifCommands.layout(this)).setCallback(object : MediaSession.Callback {
             override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
@@ -120,7 +135,7 @@ class PlaybackService : MediaSessionService() {
                     NotifCommands.VOL_DOWN -> adjustVolume(AudioManager.ADJUST_LOWER)
                     NotifCommands.VIDEO -> setVideo(session.player, args.getBoolean("on", false))
                     NotifCommands.SCHEDULED -> startScheduled(session.player, args.getInt("fade", 0), args.getInt("stop", 0))
-                    NotifCommands.SLEEP -> setSleep(session.player, args.getInt("min", 0).takeIf { it > 0 }?.let { SleepPlan(it, args.getInt("fade", 1), args.getInt("floor", 0), args.getBoolean("stop", true)).sane() })
+                    NotifCommands.SLEEP -> if (args.getString("mode").orEmpty().isNotEmpty()) sleepAtEnd(session.player, args.getString("mode").orEmpty()) else setSleep(session.player, args.getInt("min", 0).takeIf { it > 0 }?.let { SleepPlan(it, args.getInt("fade", 1), args.getInt("floor", 0), args.getBoolean("stop", true)).sane() })
                 }
                 return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
             }
@@ -150,6 +165,13 @@ class PlaybackService : MediaSessionService() {
                 delay(500)
             }
         }
+    }
+
+    /** "Until this song ends" or "until the list ends": the music stops by itself there (no fade; the player just pauses at the end of the song). */
+    private fun sleepAtEnd(p: Player, mode: String) {
+        setSleep(p, null)
+        (p as? ExoPlayer)?.pauseAtEndOfMediaItems = mode == "song"
+        if (mode == "list") p.repeatMode = Player.REPEAT_MODE_OFF // the list ends by itself when it does not repeat
     }
 
     @Volatile private var videoWanted = false

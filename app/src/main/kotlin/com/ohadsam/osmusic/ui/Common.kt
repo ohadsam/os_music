@@ -5,6 +5,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.animation.core.animateFloat
@@ -167,5 +173,31 @@ fun SoundBars(playing: Boolean, color: Color, modifier: Modifier = Modifier) {
             val h = t?.animateFloat(0.25f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(ms, easing = androidx.compose.animation.core.FastOutSlowInEasing), androidx.compose.animation.core.RepeatMode.Reverse, androidx.compose.animation.core.StartOffset(i * 90)), label = "bar$i")
             Box(Modifier.width(4.dp).fillMaxHeight().graphicsLayer { scaleY = h?.value ?: 0.25f; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f) }.clip(RoundedCornerShape(2.dp)).background(color))
         }
+    }
+}
+
+/** A long one-line title slides sideways a few times instead of being cut (stands still when the phone has animations off). */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+fun Modifier.slidingTitle(): Modifier = if (reduceMotion()) this else this.basicMarquee()
+
+/** Swipe the player card sideways for the next or previous song (toward the start edge = next); the card follows the finger and springs back. The buttons stay for everyone who prefers them. */
+@Composable
+fun Modifier.swipeSongs(enabled: Boolean, hasPrevious: Boolean, hasNext: Boolean, onPrevious: () -> Unit, onNext: () -> Unit): Modifier {
+    if (!enabled) return this
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val offset = remember { androidx.compose.animation.core.Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    val prev by rememberUpdatedState(onPrevious); val next by rememberUpdatedState(onNext)
+    val hp by rememberUpdatedState(hasPrevious); val hn by rememberUpdatedState(hasNext)
+    return this.offset { androidx.compose.ui.unit.IntOffset(offset.value.toInt(), 0) }.pointerInput(rtl) {
+        detectHorizontalDragGestures(
+            onDragEnd = {
+                val dx = offset.value
+                scope.launch { offset.animateTo(0f, androidx.compose.animation.core.spring()) }
+                if (kotlin.math.abs(dx) > 90f) { val toNext = (dx < 0) != rtl; if (toNext && hn) next() else if (!toNext && hp) prev() }
+            },
+            onDragCancel = { scope.launch { offset.animateTo(0f) } },
+        ) { _, drag -> scope.launch { offset.snapTo((offset.value + drag * 0.6f).coerceIn(-160f, 160f)) } }
     }
 }

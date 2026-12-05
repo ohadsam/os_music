@@ -15,7 +15,7 @@ import com.ohadsam.osmusic.core.sleep.SleepPlan
 /** The bedtime dialog: how long until the music ends, how slowly the volume falls, how low it goes (silence or a quiet level) and what happens at the end. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun BedtimeDialog(initial: SleepPlan, running: Boolean, onStart: (SleepPlan) -> Unit, onCancelTimer: () -> Unit, onClose: () -> Unit) {
+fun BedtimeDialog(initial: SleepPlan, running: Boolean, onStart: (SleepPlan) -> Unit, onCancelTimer: () -> Unit, onClose: () -> Unit, onAtEnd: (Boolean) -> Unit = {}) {
     var plan by remember { mutableStateOf(initial.sane()) }
     fun set(p: SleepPlan) { plan = p.sane() }
     val min = stringResource(R.string.bed_min)
@@ -24,6 +24,10 @@ fun BedtimeDialog(initial: SleepPlan, running: Boolean, onStart: (SleepPlan) -> 
         title = { Text(stringResource(R.string.bed_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { // the two quick ones: no minutes to choose
+                    AppChip(false, { onAtEnd(true); onClose() }, { Text("⏹ " + stringResource(R.string.sleep_end_song)) })
+                    AppChip(false, { onAtEnd(false); onClose() }, { Text("⏹ " + stringResource(R.string.sleep_end_list)) })
+                }
                 Text(stringResource(R.string.bed_total), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { SleepPlan.MINUTES.forEach { m -> AppChip(plan.minutes == m, { set(plan.copy(minutes = m)) }, { Text(min.format(m)) }) } }
                 Text(stringResource(R.string.bed_fade), style = MaterialTheme.typography.titleSmall)

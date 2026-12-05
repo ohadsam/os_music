@@ -43,7 +43,7 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• Holiday greeting banner on Home (Hebrew calendar), the mini player grows into the player, and a choice of equalizer bars from the music or our animation.\n• Up to three dancers on the player (different characters or the same), and a switch to hide the blurred song picture.\n• Share a YouTube link or a playlist to OS Music, My listening, a play queue you can reorder, and a theme by the hour.\n• Song of the day, duplicate finder, Shabbat-eve schedule shortcut, Play next, a welcome for new installs, and a blurred picture behind the player.\n• Real screen transitions: screens slide in and out in the direction you are going, the player rises from the bottom.\n• A livelier player: it glows in the colours of the song, grows up out of the mini player, and has dancing sound bars.\n• Show the video of a YouTube song (off by default), and a Play / pause tile for the notification shade.\n• Screen-reader names for the selection boxes.</string>
+    <string name="whatsnew_body">• Fade between songs, even loudness, sleep until the song or list ends, and swipe the player card for the next song.\n• Holiday greeting banner on Home (Hebrew calendar), the mini player grows into the player, and a choice of equalizer bars from the music or our animation.\n• Up to three dancers on the player (different characters or the same), and a switch to hide the blurred song picture.\n• Share a YouTube link or a playlist to OS Music, My listening, a play queue you can reorder, and a theme by the hour.\n• Song of the day, duplicate finder, Shabbat-eve schedule shortcut, Play next, a welcome for new installs, and a blurred picture behind the player.\n• Real screen transitions: screens slide in and out in the direction you are going, the player rises from the bottom.\n• A livelier player: it glows in the colours of the song, grows up out of the mini player, and has dancing sound bars.\n• Show the video of a YouTube song (off by default), and a Play / pause tile for the notification shade.\n• Screen-reader names for the selection boxes.</string>
     <string name="whatsnew_ok">Got it</string>
     <string name="guide_title">How to use OS Music</string>
     <string name="guide_1_title">Getting started</string>
@@ -557,4 +557,14 @@
     <string name="eq_demo">Our animation</string>
     <string name="eq_hint">The bars follow the real sound the player plays, with no microphone and no permission. If the music cannot be measured, or you prefer ours, the animated bars are shown.</string>
     <string name="holiday_look">Dress up the Home screen on holidays</string>
+    <string name="sleep_end_song">Until this song ends</string>
+    <string name="sleep_end_list">Until the list ends</string>
+    <string name="sleep_song_on">Sleep: stops when this song ends</string>
+    <string name="sleep_list_on">Sleep: stops when the list ends</string>
+    <string name="stage_cd">Dancers dancing to the music</string>
+    <string name="fade_title">Fade between songs</string>
+    <string name="fade_off">Off</string>
+    <string name="fade_sec">%d s</string>
+    <string name="level_on">Even out the loudness</string>
+    <string name="level_hint">Loud songs are turned down a little so they are not much louder than the others. Quiet songs are left as they are.</string>
 </resources>
