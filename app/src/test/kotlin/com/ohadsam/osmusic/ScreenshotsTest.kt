@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.dp
 import com.ohadsam.osmusic.ui.PlayerActions
 import com.ohadsam.osmusic.ui.YouTubeScreen
@@ -162,6 +163,21 @@ class ScreenshotsTest {
     @Test fun dancers() = shoot("dancers") {
         Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             for (d in com.ohadsam.osmusic.core.dance.Dancers.ids) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) { for (f in 0..3) DancerSprite(d, Anim.GROOVE, f, 64.dp) }
+        }
+    }
+    /** The splash at its busiest moment: base symbol with six bars bouncing (proves all seven layers stack exactly). */
+    @Test fun logoSplash() = shoot("logo-splash") {
+        androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = androidx.compose.ui.Alignment.Center) { com.ohadsam.osmusic.ui.LogoFrame(0.45f, 240.dp) }
+    }
+    /** Every illustrated playlist cover and holiday symbol on one sheet. */
+    @Test fun artSheet() = shoot("art") {
+        Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (row in com.ohadsam.osmusic.core.library.CoverArt.ids.chunked(4)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                for (c in row) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(com.ohadsam.osmusic.ui.ArtRes.cover(c)!!), null, Modifier.size(72.dp))
+            }
+            for (row in com.ohadsam.osmusic.core.calendar.Holiday.values().toList().chunked(4)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                for (h in row) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(com.ohadsam.osmusic.ui.ArtRes.holiday(h)), null, Modifier.size(72.dp))
+            }
         }
     }
     private val bars = floatArrayOf(0.35f, 0.6f, 0.85f, 0.7f, 0.5f, 0.65f, 0.4f, 0.55f, 0.3f, 0.45f, 0.25f, 0.15f)

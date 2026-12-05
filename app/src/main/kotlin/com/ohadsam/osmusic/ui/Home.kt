@@ -52,7 +52,7 @@ fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String?
         }
         if (holiday != null) { // a holiday: its own two colours, a symbol and a greeting (Settings can turn this off)
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).then(if (onHoliday != null) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onHoliday) else Modifier).semantics(mergeDescendants = true) {}.background(Brush.linearGradient(listOf(Color(holiday.color1), Color(holiday.color2)))).padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(holiday.glyph, style = MaterialTheme.typography.displaySmall)
+                Image(painterResource(ArtRes.holiday(holiday)), contentDescription = null, modifier = Modifier.size(64.dp))
                 Column(Modifier.weight(1f)) {
                     Text(if (hebrew) holiday.he else holiday.en, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.9f))
                     Text(if (hebrew) holiday.greetHe else holiday.greetEn, style = MaterialTheme.typography.titleLarge, color = Color.White, fontWeight = FontWeight.Bold)

@@ -96,6 +96,7 @@ class MainActivity : ComponentActivity() {
                     onBackup = { backupSaver.launch(com.ohadsam.osmusic.backup.BackupIo.suggestedName()) }, onRestore = { backupPicker.launch(arrayOf("text/plain", "application/octet-stream", "*/*")) },
                     incoming = incoming, onIncomingHandled = { incoming = null },
                 )
+                com.ohadsam.osmusic.ui.LogoSplash()
                 pendingRestore?.let { d ->
                     com.ohadsam.osmusic.ui.RestoreDialog(com.ohadsam.osmusic.core.backup.BackupCodec.summary(d), java.text.DateFormat.getDateInstance().format(java.util.Date(d.createdAt)),
                         onConfirm = { pendingRestore = null; val ok = com.ohadsam.osmusic.backup.BackupIo.apply(this, d, library); android.widget.Toast.makeText(this, if (ok) R.string.restore_done else R.string.backup_failed, android.widget.Toast.LENGTH_LONG).show(); if (ok) recreate() },

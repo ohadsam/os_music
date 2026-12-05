@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.35.0
+- Art (P12): the 11 holiday symbols replace the emoji on the Home greeting banner; a playlist whose name says Kids, Driving, Party, Calm, Workout, Sleep, Family, Trip, Morning, Evening, Love, Dance, Classic, Rock, Hebrew songs or Favorites (Hebrew or English) gets one of 16 illustrated covers; the opening shows the logo with its six sound bars bouncing (about 1.5 s, once per start, tap to skip, none when animations are off).
+- Core: `CoverArt` (name to cover) + `CoverArtTest`. App: `ArtRes` (explicit drawable maps), `LogoSplash`/`LogoFrame`. Screenshot tests: logo splash and an art sheet.
+- Known: the covers are soft (small source images); the logo's colours come from the supplied layers, not re-checked against the palette.
+
 ## 0.34.0
 - Dancers (P12): two new characters, Mochi (a coral cat) and Cloudy (a cloud with a rainbow scarf), each with all eight loops, in Settings and in the "surprise me" and crew pool (six characters now).
 - Art pipeline: `scripts/make-dancers.py` now drops stray specks and thin frame lines left by the generator and can normalise a sheet drawn at the wrong scale (Mochi sway per frame, Mochi hype per sheet). Checked per sheet: soles on y=470 (256-cell 234), body centre x=128, no magenta left.

@@ -180,7 +180,9 @@ fun PlaylistsScreen(lib: Library, a: PlaylistsActions) {
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     val (c1, c2) = accentOf(p.id)
-                    Box(Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(Brush.linearGradient(listOf(c1, c2))), contentAlignment = Alignment.Center) { Text("🎵", style = MaterialTheme.typography.titleLarge) }
+                    val art = com.ohadsam.osmusic.core.library.CoverArt.forName(p.name)?.let { ArtRes.cover(it) }
+                    if (art != null) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(art), contentDescription = null, modifier = Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)))
+                    else Box(Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(Brush.linearGradient(listOf(c1, c2))), contentAlignment = Alignment.Center) { Text("🎵", style = MaterialTheme.typography.titleLarge) }
                     Column(Modifier.weight(1f).heightIn(min = 48.dp), verticalArrangement = Arrangement.Center) {
                         Text(p.name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Text(stringResource(R.string.pl_count, lib.playlistSongs(p.id).size, (sec / 60).toInt()) + if (p.temp) "  ·  " + stringResource(R.string.pl_temp) else "", color = MaterialTheme.colorScheme.onSurfaceVariant)
