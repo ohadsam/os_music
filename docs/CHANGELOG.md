@@ -3,6 +3,7 @@
 ## 0.29.0
 - Holidays (P4): the app now knows the Hebrew calendar (worked out on the phone, no library, no network). On Rosh Hashanah, Yom Kippur, Sukkot, Simchat Torah, Hanukkah, Tu BiShvat, Purim, Pesach, Independence Day, Lag BaOmer and Shavuot (from 18:00 the evening before) Home shows a banner in the holiday's colours with a greeting. Settings can turn it off.
 - Player (P4): the mini player and the player's card are now one shape: opening the player grows the card out of the bar, and closing it shrinks back (shared bounds; none when the phone has animations off). The mini player is hidden on the player screen itself.
+- Look (P4): the theme choices (four of them, one with a long name) now stack one per line instead of squeezing the fourth. New screenshot tests: Home on a holiday, one to three dancers, My listening.
 - Equalizer (P4): Settings, "Equalizer bars": from the music (default) or our animation. The bars already followed the real sound the player plays, so no microphone and no permission were added; when the music cannot be measured the animated bars appear by themselves.
 
 ## 0.28.0

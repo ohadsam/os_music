@@ -12,6 +12,7 @@
 | Dancer crew (count, mix) | `CrewTest` | core |
 | Hebrew calendar and holidays (known dates, Hanukkah across the month, Independence Day shifts, the evening before) | `HolidaysTest` | core |
 | Equalizer source (real or demo, fallback when silent) | `EqSourceTest` | core |
+| Home holiday banner, dancer crew (1-3), My listening | `ScreenshotsTest` (home-holiday, dancer-crew, listening) | Paparazzi |
 | Share-in, queue dialog, listening screen | phone only (the share sheet) / screenshots | manual |
 | Song of the day, duplicates, Shabbat preset | `DiscoverTest`, `ScheduleTest.shabbatEvePresetIsFridayAfternoonAndSane` | core |
 | Video toggle, tile | static checks (tile permission); the picture, the tile and data use are phone-only | manual |

@@ -79,7 +79,7 @@ fun OutlinedBtn(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
 @Composable
 fun ChoiceRow(options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
     val c = androidx.compose.ui.platform.LocalConfiguration.current
-    val stacked = c.fontScale > 1.3f || c.screenWidthDp < 360 // big text or a narrow phone: one choice per line, never a word cut in half
+    val stacked = c.fontScale > 1.3f || c.screenWidthDp < 360 || (options.size >= 3 && options.maxOf { it.second.length } > 14) // big text, a narrow phone or a long label: one choice per line, never a word cut in half
     @Composable fun one(key: String, label: String, m: Modifier) {
         val mm = m.heightIn(min = 48.dp)
         if (key == selected) Button(onClick = { onSelect(key) }, modifier = mm, contentPadding = PaddingValues(4.dp), shape = RoundedCornerShape(24.dp)) { Text(label, fontWeight = FontWeight.SemiBold) }

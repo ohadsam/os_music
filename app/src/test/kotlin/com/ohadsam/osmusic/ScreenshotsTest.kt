@@ -102,6 +102,13 @@ class ScreenshotsTest {
     @Test fun home() = shoot("home", stress = true) { HomeScreen(updateBanner = null, onUpdate = {}) }
     @Test fun homeWithUpdate() = shoot("home-update") { HomeScreen(updateBanner = "0.2.0", onUpdate = {}) }
     @Test fun guide() = shoot("guide") { GuideScreen() }
+    @Test fun homeHoliday() = shoot("home-holiday") { HomeScreen(updateBanner = null, onUpdate = {}, holiday = com.ohadsam.osmusic.core.calendar.Holiday.HANUKKAH, hebrew = store.lang == "he") }
+    @Test fun dancerCrew() = shoot("dancer-crew") {
+        Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            for (n in 1..3) PlayerStage(com.ohadsam.osmusic.core.dance.Crew.pick("beanie", n, true, "k"), visualizer = true, playing = false)
+        }
+    }
+    @Test fun listening() = shoot("listening", stress = true) { ListeningScreen(sampleLibrary().songs, 1_767_000_000_000L, onPlay = {}, onBack = {}) }
     @Test fun about() = shoot("about") { AboutScreen() }
     @Test fun homeResume() = shoot("home-resume") { HomeScreen(updateBanner = null, onUpdate = {}, resumeLabel = if (store.lang == "he") "גלגלצ" else "Galgalatz") }
     @Test fun settings() = shoot("settings", stress = true) { SettingsScreen(store, updater, null, perms, {}, {}, {}) }
