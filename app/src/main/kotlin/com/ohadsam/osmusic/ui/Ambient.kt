@@ -23,10 +23,10 @@ fun rememberAmbient(player: PlayerUi): Pair<Color, Color> {
     val vid = player.videoId
     val picked by produceState<Color?>(null, vid) {
         value = null
-        if (vid == null) return@produceState
-        val req = ImageRequest.Builder(ctx).data("https://i.ytimg.com/vi/$vid/mqdefault.jpg").size(24, 24).allowHardware(false).build()
-        val bmp = (ctx.imageLoader.execute(req).drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap
-        value = bmp?.let { averageColor(it) }
+        value = vid?.let { id ->
+            val req = ImageRequest.Builder(ctx).data("https://i.ytimg.com/vi/$id/mqdefault.jpg").size(24, 24).allowHardware(false).build()
+            (ctx.imageLoader.execute(req).drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.let { averageColor(it) }
+        }
     }
     val first by animateColorAsState(picked ?: base.first, label = "ambient1")
     val second by animateColorAsState(picked?.let { shift(it) } ?: base.second, label = "ambient2")
