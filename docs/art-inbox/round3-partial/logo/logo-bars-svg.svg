@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs><linearGradient id="cyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs>
+<!-- Bar 1: x=192.0, y=389.33, width=37.33, height=245.33 -->
+<rect x="192.0" y="389.33" width="37.33" height="245.33" rx="14.00" fill="url(#cyan)"/>
+<!-- Bar 2: x=248.0, y=333.33, width=37.33, height=301.33 -->
+<rect x="248.0" y="333.33" width="37.33" height="301.33" rx="14.00" fill="url(#cyan)"/>
+<!-- Bar 3: x=304.0, y=333.33, width=37.33, height=357.33 -->
+<rect x="304.0" y="333.33" width="37.33" height="357.33" rx="14.00" fill="url(#cyan)"/>
+<!-- Bar 4: x=682.67, y=333.33, width=40.0, height=357.33 -->
+<rect x="682.67" y="333.33" width="40.0" height="357.33" rx="14.00" fill="url(#cyan)"/>
+<!-- Bar 5: x=738.67, y=389.33, width=40.0, height=245.33 -->
+<rect x="738.67" y="389.33" width="40.0" height="245.33" rx="14.00" fill="url(#cyan)"/>
+</svg>
