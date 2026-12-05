@@ -487,6 +487,6 @@ private fun navTransition(from: Dest, to: Dest, rtl: Boolean, still: Boolean): a
         to.depth < from.depth ->
             (androidx.compose.animation.slideInHorizontally(tween(ms, easing = ease)) { shift(it, -1f) } + androidx.compose.animation.fadeIn(tween(ms))) togetherWith
                 (androidx.compose.animation.slideOutHorizontally(tween(ms, easing = ease)) { shift(it, 1f) } + androidx.compose.animation.fadeOut(tween(ms / 2)))
-        else -> androidx.compose.animation.fadeIn(tween(220, delay = 60)) togetherWith androidx.compose.animation.fadeOut(tween(120))
+        else -> androidx.compose.animation.fadeIn(tween(220, delayMillis = 60)) togetherWith androidx.compose.animation.fadeOut(tween(120))
     }.also { if (to.depth < from.depth && from.sub != Sub.Now) it.targetContentZIndex = -1f }
 }
