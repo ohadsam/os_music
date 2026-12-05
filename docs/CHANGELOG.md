@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.25.0
+- Navigation (P4): real screen transitions. The arriving screen slides in while the leaving one slides out (deeper from the end side, back the reverse, mirrored in Hebrew); the player rises from the bottom and sinks back; tabs cross-fade. Built on `AnimatedContent` over the shared state: each screen reads the shared state and its own destination, never "the current screen", so the leaving copy cannot show another screen's data. No transitions when the phone has animations off.
+
 ## 0.24.0
 - Look (P4): going deeper into the app slides the new screen in from the end side, going back slides it in from the start side (mirrored in Hebrew); changing a tab still rises. Entrance only, so nothing is drawn twice.
 - Cleanups from the review: one `reduceMotion()` check, `AppChip` (no longer shadows the stock chip), sound bars no longer recompose every frame and stand still when paused, a song with no muxed video is remembered (no repeated fetch), the video surface is bound once.

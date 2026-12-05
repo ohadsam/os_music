@@ -141,32 +141,6 @@ fun Thumb(url: String, modifier: Modifier = Modifier) {
     if (url.isEmpty()) androidx.compose.foundation.layout.Box(box) else AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = box)
 }
 
-/** A short entrance for a newly opened screen (fade in and rise a little). Only the arriving screen animates, so nothing is ever drawn twice and no state is shared; it follows the phone's animation setting. */
-@Composable
-fun ScreenEnter(key: Any, fromBottom: Boolean = false, direction: Int = 0, content: @Composable () -> Unit) {
-    val still = reduceMotion()
-    if (still) { androidx.compose.runtime.key(key) { Box(Modifier.fillMaxSize()) { content() } }; return }
-    androidx.compose.runtime.key(key) {
-        val t = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
-        val dir = remember { direction } // fixed for this screen: a later recomposition (direction back to 0) must not change a running slide
-        androidx.compose.runtime.LaunchedEffect(Unit) { t.animateTo(1f, androidx.compose.animation.core.tween(if (fromBottom) 360 else 240, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
-        val rise = androidx.compose.ui.platform.LocalDensity.current.run { 20.dp.toPx() }
-        if (fromBottom) // the player grows up out of the mini player at the bottom: rises, widens and its top corners round off
-            Box(Modifier.fillMaxSize().graphicsLayer {
-                val k = t.value; alpha = (k * 2f).coerceAtMost(1f); translationY = (1f - k) * size.height * 0.4f
-                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f); scaleX = 0.92f + 0.08f * k; scaleY = 0.92f + 0.08f * k
-                shape = RoundedCornerShape(topStart = (32f * (1f - k)).dp, topEnd = (32f * (1f - k)).dp); clip = true
-            }) { content() }
-        else { // direction: +1 = going deeper (slides in from the end side), -1 = going back (from the start side), 0 = a tab change (rises)
-            val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
-            Box(Modifier.fillMaxSize().graphicsLayer {
-                alpha = t.value
-                if (dir == 0) translationY = (1f - t.value) * rise else translationX = (1f - t.value) * size.width * 0.12f * dir * (if (rtl) -1 else 1)
-            }) { content() }
-        }
-    }
-}
-
 /** The app's chip: a soft pill; the chosen one is filled with the brand gradient. */
 @Composable
 fun AppChip(selected: Boolean, onClick: () -> Unit, label: @Composable () -> Unit, modifier: Modifier = Modifier) {

@@ -9,6 +9,9 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -312,51 +315,51 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
           }
         },
     ) { pad ->
-        val depth = trail.crumbs.size
-        var lastDepth by remember { mutableIntStateOf(depth) }
-        val navDirection = (depth - lastDepth).coerceIn(-1, 1) // read while composing, before the effect below stores the new depth
-        SideEffect { lastDepth = depth }
+        val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+        val still = reduceMotion()
         Column(Modifier.padding(pad).statusBarsPadding()) {
           if (sub != null && sub != Sub.Driving) CrumbBar(listOf(stringResource(R.string.crumb_home)) + trail.crumbs.map { c -> if (c.screen == Sub.Playlist.name) library.lib.playlist(c.arg)?.name ?: c.label else c.label }.ifEmpty { listOf(label(sub!!, "")) }, ::goTo)
           Box(Modifier.weight(1f)) {
-            ScreenEnter("${tab.name}/${sub?.name}/${trail.crumbs.lastOrNull()?.arg}", fromBottom = sub == Sub.Now, direction = navDirection) {
+            val dest = Dest(tab, sub, if (sub == Sub.Playlist) playlistId.orEmpty() else trail.current?.arg.orEmpty(), trail.crumbs.size)
+            // Real navigation: the arriving screen slides in while the leaving one slides out. Every screen reads shared state (never `sub`), so the leaving copy never shows another screen's data.
+            AnimatedContent(dest, Modifier.fillMaxSize(), transitionSpec = { navTransition(initialState, targetState, rtl, still) }, label = "nav", contentKey = { it.key }) { d ->
             when {
-                sub == Sub.YouTube -> YouTubeScreen(ytQuery, { ytQuery = it; ytLocal = null }, ytResults, ytLoading, ytMessage, ui, savedIds = library.lib.songs.map { it.videoId }.toSet(),
+                d.sub == Sub.YouTube -> YouTubeScreen(ytQuery, { ytQuery = it; ytLocal = null }, ytResults, ytLoading, ytMessage, ui, savedIds = library.lib.songs.map { it.videoId }.toSet(),
                     sort = SearchSort.valueOf(ytSort), onSort = { ytSort = it.name }, narrow = ytNarrow, onNarrow = { ytNarrow = it }, onSearch = search,
                     onPlay = { list, i -> playFromSearch(list, i) }, onMenu = { trackMenu = it }, onBack = { back() },
                     sel = ytSel, onSel = { ytSel = it }, onBulk = ::bulkYt,
                     recent = history.recent("yt"), often = history.frequent("yt"), suggest = history.suggest(ytQuery, "yt"),
                     onPickHistory = { q -> ytQuery = q; ytLocal = null; runSearch(false) }, onRemoveHistory = { q -> setHistory(history.remove(q, "yt")) }, onClearHistory = { clearHistoryAsk = true },
                     local = ytLocal, onPlayLocal = { song -> player.playTracks(listOf(song.toTrack()), 0); open(Sub.Now) }, onSearchAnyway = { runSearch(true) }, versionsOf = versionsOf)
-                sub == Sub.Storage -> StorageScreen(library.lib, now(), saveLabels, StorageActions(
+                d.sub == Sub.Storage -> StorageScreen(library.lib, now(), saveLabels, StorageActions(
                     onDeleteFile = { id -> Saves.delete(library.lib.song(id)?.file); library.update { Cleanup.deleteFile(it, id) } },
                     onArchive = { id -> Saves.delete(library.lib.song(id)?.file); library.update { Cleanup.archive(it, id) } },
                     onDeleteAll = { id -> removeSongs(listOf(id)) }, onShare = { id -> shareAsk = library.lib.song(id)?.file },
                     onOpenArchive = { libView = "archive"; libQuery = ""; libTags = ""; open(Sub.Library) }, onBack = { back() }), budgetMb = budgetMb, onBudget = { budgetMb = it; prefs.storageBudgetMb = it })
-                sub == Sub.Library -> LibraryScreen(library.lib, LibraryFilter(libView, libQuery, libTags.split(',').filter { it.isNotEmpty() }.toSet(), libMatchAll), System.currentTimeMillis(), ui.songId, prefs.lang,
+                d.sub == Sub.Library -> LibraryScreen(library.lib, LibraryFilter(libView, libQuery, libTags.split(',').filter { it.isNotEmpty() }.toSet(), libMatchAll), System.currentTimeMillis(), ui.songId, prefs.lang,
                     LibraryActions(
                         onFilter = { f -> libView = f.viewKey; libQuery = f.query; libTags = f.tags.joinToString(","); libMatchAll = f.matchAll },
                         onPlay = { list, i -> player.playTracks(list.map { it.toTrack() }, i); open(Sub.Now) },
                         onFavorite = { s -> library.update { it.toggleFavorite(s.videoId) } }, onMenu = { songDialog = it.videoId }, sel = libSel, onSel = { libSel = it }, onBulk = ::bulkLib,
                         onFolders = { foldersDialog = true }, onTags = { tagsDialog = true }, onImport = onPickFiles, onBack = { back() }), labels = saveLabels)
-                sub == Sub.Now -> NowPlayingScreen(ui, pos.first, pos.second, player.volume, saved = ui.songId?.let { library.lib.contains(it) } == true,
+                d.sub == Sub.Now -> NowPlayingScreen(ui, pos.first, pos.second, player.volume, saved = ui.songId?.let { library.lib.contains(it) } == true,
                     PlayerActions(player::toggle, player::next, player::previous, { player.seekBy(-PlaybackRules.BACK_MS) }, { player.seekBy(PlaybackRules.FORWARD_MS) },
                         player::seekTo, { player.cycleSpeed(); persistPlayback() }, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); back() }, saveCurrent, volumeDone = { persistPlayback() }, driving = { open(Sub.Driving) }, video = player::setVideo, videoSurface = player::setVideoSurface, sleepStart = player::startSleep, sleepCancel = player::cancelSleep), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(),
                     stage = { PlayerStage(if (prefs.dancer == "auto") Dancers.forSong(ui.mediaId) else prefs.dancer, prefs.visualizer, ui.state == PlayState.PLAYING) })
-                sub == Sub.Driving -> DrivingScreen(ui, player.volume, PlayerActions(toggle = player::toggle, next = player::next, previous = player::previous, volume = { player.volume = it }, volumeDone = { persistPlayback() }), onExit = { back() })
-                sub == Sub.Smart -> SmartScreen(prefs.lang == "he", trail.current?.arg == "wizard", ::makeSmart, library.lib.playlists, ::addSmart,
+                d.sub == Sub.Driving -> DrivingScreen(ui, player.volume, PlayerActions(toggle = player::toggle, next = player::next, previous = player::previous, volume = { player.volume = it }, volumeDone = { persistPlayback() }), onExit = { back() })
+                d.sub == Sub.Smart -> SmartScreen(prefs.lang == "he", d.arg == "wizard", ::makeSmart, library.lib.playlists, ::addSmart,
                     { list, i -> player.playTracks(list, i); open(Sub.Now) }, { open(Sub.Smart, "wizard") }, { back() })
-                sub == Sub.Schedule -> {
+                d.sub == Sub.Schedule -> {
                     val sources = stations.map { ScheduleSource("radio:" + it.id, "📻 " + it.name(prefs.lang)) } +
                         listOf(ScheduleSource("mix:all", ctx.getString(R.string.sched_mix_all)), ScheduleSource("mix:fav", ctx.getString(R.string.sched_mix_fav)), ScheduleSource("mix:top", ctx.getString(R.string.sched_mix_top))) +
                         library.lib.playlists.map { ScheduleSource("list:" + it.id, "🎵 " + it.name) }
                     ScheduleScreen(schedules, sources, java.util.Locale(prefs.lang), ScheduleActions(onChange = { list, removed -> schedules = list; ScheduleStore.save(ctx, list, removed) }, onBack = { back() }))
                 }
-                sub == Sub.Playlists -> PlaylistsScreen(library.lib, PlaylistsActions(onOpen = { open(Sub.Playlist, it) }, onNew = { newListDialog = true }, onSurprise = ::surprise,
+                d.sub == Sub.Playlists -> PlaylistsScreen(library.lib, PlaylistsActions(onOpen = { open(Sub.Playlist, it) }, onNew = { newListDialog = true }, onSurprise = ::surprise,
                     onFromTags = { tagListDialog = true }, onFromSearches = ::fromSearches, onSmart = { open(Sub.Smart) }, onWizard = { open(Sub.Smart, "wizard") }, onBack = { back() }))
-                sub == Sub.Playlist -> {
-                    val p = playlistId?.let { library.lib.playlist(it) }
-                    if (p == null) LaunchedEffect(Unit) { back() } else PlaylistScreen(library.lib, p, ui.songId, plSel, { plSel = it }, PlaylistActions(
+                d.sub == Sub.Playlist -> {
+                    val p = d.arg.takeIf { it.isNotEmpty() }?.let { library.lib.playlist(it) }
+                    if (p == null) { if (sub == Sub.Playlist) LaunchedEffect(Unit) { back() } } else PlaylistScreen(library.lib, p, ui.songId, plSel, { plSel = it }, PlaylistActions(
                         onPlay = { shuffle, start -> playList(p.id, shuffle, start) }, onRename = { n -> library.update { Playlists.rename(it, p.id, n) } },
                         onDuplicate = { val nid = library.newFolderId(); library.update { Playlists.duplicate(it, p.id, nid, now()) }; say(R.string.pl_duplicated) },
                         onDelete = { library.update { Playlists.delete(it, p.id) }; back() }, onKeep = { library.update { Playlists.keep(it, p.id) } },
@@ -366,17 +369,17 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         onAddToOther = { ids -> bulk = Bulk.PLAYLIST to ids.toList() }, onTag = { ids -> bulk = Bulk.TAG to ids.toList() },
                         onShare = { shareChooser(ctx, p.name + "\n" + library.lib.playlistSongs(p.id).joinToString("\n") { "• " + it.title + if (it.device) "" else " " + YouTubeLink.watchUrl(it.videoId) }) }, onBack = { back() }))
                 }
-                sub == Sub.Search -> GlobalSearchScreen(gQuery, { gQuery = it }, remember(gQuery, library.lib, history, prefs.lang) { GlobalSearch.run(library.lib, history, gActions, gQuery, prefs.lang) },
+                d.sub == Sub.Search -> GlobalSearchScreen(gQuery, { gQuery = it }, remember(gQuery, library.lib, history, prefs.lang) { GlobalSearch.run(library.lib, history, gActions, gQuery, prefs.lang) },
                     history.recent("yt", 6), onHit = ::onHit, onBack = { back() })
-                sub == Sub.Radio -> RadioScreen(stations, prefs.lang, ui, onPlay = player::playStation, onBack = { back() })
-                sub == Sub.Logs -> {
+                d.sub == Sub.Radio -> RadioScreen(stations, prefs.lang, ui, onPlay = player::playStation, onBack = { back() })
+                d.sub == Sub.Logs -> {
                     val entries = remember(logLevel, logQuery, logTick) { AppLog.snapshot(logLevel, logQuery) }
                     LogsScreen(entries, logLevel, logQuery, { logLevel = it }, { logQuery = it },
                         onCopy = { copyText(ctx, AppLog.exportText()) },
                         onShare = { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, AppLog.exportText()), null)) },
                         onClear = { AppLog.clear(); logTick++ }, onBack = { back() })
                 }
-                else -> when (tab) {
+                else -> when (d.tab) {
                 Tab.Home -> HomeScreen(pending?.let { ctx.getString(R.string.update_banner, it.version) }, onUpdate = { tab = Tab.Settings },
                     resumeLabel = resumeLabel,
                     onResume = {
@@ -457,4 +460,33 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
             confirmButton = { TextButton(onClick = { showWhatsNew = false; prefs.lastSeenVersion = BuildConfig.VERSION_NAME }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.whatsnew_ok)) } },
         )
     }
+}
+
+/** Where the person is: the tab (or the opened screen with its argument) and how deep the trail is. Two places are the same screen when [key] matches (the depth alone never restarts a transition). */
+private data class Dest(val tab: Tab, val sub: Sub?, val arg: String, val depth: Int) {
+    val key: Any get() = if (sub != null) sub to arg else tab
+}
+
+/**
+ * The transition between two places. Deeper: the new screen slides in from the end side while the old one drifts away; back: the reverse (the old one on top);
+ * the player rises from the bottom and sinks back; a tab change cross-fades. Mirrored for right-to-left; none at all when the phone has animations off.
+ */
+private fun navTransition(from: Dest, to: Dest, rtl: Boolean, still: Boolean): androidx.compose.animation.ContentTransform {
+    val none = androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None
+    if (still) return none
+    val ms = 300; val ease = androidx.compose.animation.core.FastOutSlowInEasing; val k = if (rtl) -1 else 1
+    fun shift(w: Int, f: Float) = (w * 0.25f * f).toInt() * k
+    return when {
+        to.sub == Sub.Now && from.sub != Sub.Now ->
+            (androidx.compose.animation.slideInVertically(tween(ms + 60, easing = ease)) { it } + androidx.compose.animation.fadeIn(tween(ms))) togetherWith androidx.compose.animation.fadeOut(tween(ms))
+        from.sub == Sub.Now && to.sub != Sub.Now ->
+            (androidx.compose.animation.fadeIn(tween(ms)) togetherWith (androidx.compose.animation.slideOutVertically(tween(ms + 60, easing = ease)) { it } + androidx.compose.animation.fadeOut(tween(ms)))).apply { targetContentZIndex = -1f }
+        to.depth > from.depth ->
+            (androidx.compose.animation.slideInHorizontally(tween(ms, easing = ease)) { shift(it, 1f) } + androidx.compose.animation.fadeIn(tween(ms))) togetherWith
+                (androidx.compose.animation.slideOutHorizontally(tween(ms, easing = ease)) { shift(it, -1f) } + androidx.compose.animation.fadeOut(tween(ms / 2)))
+        to.depth < from.depth ->
+            (androidx.compose.animation.slideInHorizontally(tween(ms, easing = ease)) { shift(it, -1f) } + androidx.compose.animation.fadeIn(tween(ms))) togetherWith
+                (androidx.compose.animation.slideOutHorizontally(tween(ms, easing = ease)) { shift(it, 1f) } + androidx.compose.animation.fadeOut(tween(ms / 2)))
+        else -> androidx.compose.animation.fadeIn(tween(220, delay = 60)) togetherWith androidx.compose.animation.fadeOut(tween(120))
+    }.also { if (to.depth < from.depth && from.sub != Sub.Now) it.targetContentZIndex = -1f }
 }
