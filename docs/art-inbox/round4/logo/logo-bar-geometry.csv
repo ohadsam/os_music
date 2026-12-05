@@ -1,0 +1,7 @@
+bar,x,y,width,height,note
+1,186,383,52,261,"alpha bounding box, not asserted SVG rectangle"
+2,242,327,52,317,"alpha bounding box, not asserted SVG rectangle"
+3,298,327,52,373,"alpha bounding box, not asserted SVG rectangle"
+4,676,327,56,373,"alpha bounding box, not asserted SVG rectangle"
+5,732,383,56,261,"alpha bounding box, not asserted SVG rectangle"
+6,788,439,56,151,"alpha bounding box, not asserted SVG rectangle"

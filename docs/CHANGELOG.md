@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.37.0
+- Art (P12): the SoundLikeIt wordmark above the Home title (dark and light versions); six holiday symbols replaced by the independently drawn ones (Rosh Hashanah, Yom Kippur, Sukkot, Simchat Torah, Hanukkah, Tu BiShvat); a playlist whose name has a holiday in it shows that holiday's symbol as its cover (`ArtRes.forPlaylist`).
+- Known: the wordmark is plain outlined lettering (a stock bold font), usable but not a designed logo; five holiday symbols, 16 covers (soft) and six dance sheets (Mochi sway/hype, Cloudy idle/celebrate/singing/poses) still wait for the round 5 art. Raw files: `docs/art-inbox/round4/`.
+
 ## 0.36.0
 - Name: the app is now called SoundLikeIt (launcher, titles, guide, widgets, share texts, report text, docs). It was "OS Music". On purpose NOT changed: the repository name `os_music`, the package `com.ohadsam.osmusic`, the APK file `os-music.apk` and the store id `os-music`, so existing installs update over the old one and nothing is lost.
 - The logo symbol carries no text, so it is unchanged; a SoundLikeIt wordmark is requested in the round 4 ChatGPT prompt.

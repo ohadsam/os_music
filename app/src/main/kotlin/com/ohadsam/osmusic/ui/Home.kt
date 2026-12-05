@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -36,6 +37,8 @@ fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String?
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Image(painterResource(R.drawable.logo_symbol), contentDescription = null, modifier = Modifier.size(60.dp).clip(RoundedCornerShape(18.dp)))
             Column(Modifier.weight(1f)) {
+                val darkLook = MaterialTheme.colorScheme.background.luminance() < 0.5f
+                Image(painterResource(if (darkLook) R.drawable.wordmark_dark else R.drawable.wordmark_light), contentDescription = stringResource(R.string.app_name), modifier = Modifier.height(22.dp), alignment = androidx.compose.ui.Alignment.CenterStart)
                 Text(stringResource(R.string.home_title), style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.home_sub), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

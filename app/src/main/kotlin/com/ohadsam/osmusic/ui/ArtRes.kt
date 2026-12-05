@@ -18,6 +18,11 @@ object ArtRes {
         Holiday.LAG_BAOMER -> R.drawable.holiday_lag_baomer
         Holiday.SHAVUOT -> R.drawable.holiday_shavuot
     }
+    /** The art for a playlist name: a holiday symbol when the name has a holiday in it, else one of the 16 covers, else null. */
+    fun forPlaylist(name: String): Int? {
+        val h = Holiday.values().firstOrNull { name.contains(it.he) || name.contains(it.en, ignoreCase = true) }
+        return if (h != null) holiday(h) else com.ohadsam.osmusic.core.library.CoverArt.forName(name)?.let { cover(it) }
+    }
     fun cover(id: String): Int? = when (id) {
         "kids" -> R.drawable.cover_kids
         "driving" -> R.drawable.cover_driving
