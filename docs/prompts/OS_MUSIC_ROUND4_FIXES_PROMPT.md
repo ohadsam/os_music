@@ -1,0 +1,37 @@
+# ChatGPT prompt - OS Music round 4: fixes and missing art
+
+Use in a brand-new chat. Attach these reference images (from `docs/art-inbox/round7-compact/`): `dancers/mochi/char-mochi-groove.png`, `dancers/mochi/char-mochi-bounce.png`, `dancers/cloudy/char-cloudy-hype.png`, `dancers/cloudy/char-cloudy-bounce.png`, `logo/logo-reconstructed-six.png`, and any three of `holidays/` (for the style).
+Work in stages: paste the whole prompt, then answer "continue" after each stage.
+
+---
+
+You are the art director and illustrator for "OS Music", a personal Android music app (Hebrew first, right-to-left). I attached our approved characters MOCHI (coral cat-like blob with headphones, yellow bell collar, cream belly, curly tail, purple sneakers) and CLOUDY (white-and-pale-violet cloud with headphones, rainbow scarf, blue-white sneakers), plus the logo. Match their style exactly: premium flat-vector illustration, soft two-tone shading, rounded shapes, thick friendly dark outlines, light from the top-left, cute, no text or letters in the art, original work only.
+
+PALETTE families: night #0B0A1F, surface #17153A, violet #7C3AED, cyan #22D3EE, amber #FBBF24, coral #FB7185, mint #34D399, white #F4F1FF. NEVER use magenta (#FF00FF) inside any art: it is the chroma-key background of character sheets.
+
+WHY THIS ROUND: the first delivery was integrated into the app and the checks found real defects. Fix exactly these, nothing else changes. Every image must be a whole generated picture, drawn at its NATIVE size (never an upscaled crop of a smaller picture, never assembled with code except for the check numbers). After each stage show the images and the numbers asked for, then STOP until I write "continue".
+
+## STAGE 1 - DANCE SHEETS TO REDO (6 sheets)
+Redo these sheets, each a single image, 2048 x 1024 px, 8 cells in a 4 x 2 grid (cell 512 x 512), exact flat #FF00FF everywhere that is not the character:
+1. `char-mochi-sway.png` - defect: frames came in different sizes and floated above the floor (sole at about y=415, frame 1 much smaller).
+2. `char-mochi-hype.png` - defect: the character was drawn too small (about 255 px tall) and every cell had a thin dark rectangle drawn around it.
+3. `char-cloudy-idle.png`, 4. `char-cloudy-celebrate.png`, 5. `char-cloudy-singing.png`, 6. `char-cloudy-poses.png` - defect: they were low-resolution (cut from one small composite image and enlarged), soft and jagged. Draw each at true full quality like `char-cloudy-hype.png`. In poses, the sleeping-on-cushion frame was cut off at the left edge: keep the whole cushion and cloud inside the cell with at least 24 px margin.
+Rules for ALL six sheets (these are what failed):
+- Registration in every cell: the lowest sole at y = 470 (only jump frames may be higher), body centre x = 256, no drift, the SAME scale in every frame: standing height sole-to-top of head = 360 px for Mochi and 400 px for Cloudy (+-3 %). Crouches and jumps keep that same scale.
+- No rectangle, border, guide line, frame, shadow, glow, gradient, dust, speck or stray pixel anywhere. Background is exactly #FF00FF, nothing else. Effects (notes, sparkles, "z" marks) are solid opaque shapes, never magenta, at least 30 px big.
+- Seamless loops: frame 8 flows into frame 1. For 8-frame dances (sway, idle) frames 5-8 are the exact left/right mirror of frames 1-4. Poses is one still sheet with 8 different poses (wave, thumbs-up, listening eyes closed, pointing right, finger on lips, sitting hugging knees, sleeping on a small cushion with solid "z" marks, taking a bow); celebrate is a one-shot (crouch, take-off, apex with a big laugh, descent, landing squash, victory pose held on frames 7-8); singing sings into an imaginary microphone with changing mouth shapes.
+- Before sending each sheet, run a check with your code tool on the REAL pixels and report per frame: lowest-sole y, body-centre x, standing height, bounding box of the character only; list of any non-#FF00FF connected shape smaller than 250 px (must be none); confirm the background is exactly #FF00FF. Limits: sole +-4 px, centre +-6 px, height +-3 %. Show a check strip (8 frames side by side at 25 %). Do not claim a check you did not run.
+Send them one sheet per message and wait for "continue".
+
+## STAGE 2 - 16 COVERS AT TRUE QUALITY
+Square covers, 512 x 512 px PNG, opaque, each drawn as its OWN picture at 512 px (the first set was cut from one small image and enlarged, so it was soft). Keep important content 48 px from the edges. One bold simple scene, one clear symbol, a violet/cyan/coral/amber/mint gradient background, same friendly outlined style, no text:
+kids (a teddy bear with headphones), driving (a road with a car and music notes), party (a disco ball and confetti), calm (a moon over still water), workout (a dumbbell with a flame), sleep (a crescent moon with a sleeping cloud), family (a house with a heart), road-trip (a mountain road at sunset), morning (a sunrise over a coffee cup), evening (a city skyline at dusk), love (two hearts with a note), dance (dancing shoes with sparkles), classic (a violin), rock (an electric guitar), hebrew-songs (a drum with an olive branch), favorites (a big glowing heart). Files `cover-<name>.png`. Contact sheet at 96 px on dark and light. Report each file's size in pixels. Stop.
+
+## STAGE 3 - 11 HOLIDAY SYMBOLS, EACH ITS OWN PICTURE
+512 x 512 PNG, TRANSPARENT background, symbol centred with a 40 px margin, readable at 56 px, no text. Five of the first set were cut out of a composite picture; redraw all eleven the same way as the first six (each independently, with a darker outline so they work on dark and light backgrounds): rosh-hashana (apple and honey jar, coral), yom-kippur (a calm white dove, soft grey-blue), sukkot (a sukkah with a palm branch and etrog, mint), simchat-torah (a Torah scroll with a ribbon, violet), hanukkah (nine-branch menorah with glowing flames, cyan), tu-bishvat (a young tree with fruit, mint), purim (a masquerade mask with a small rattle, violet and amber), pesach (a matzah with a wine cup, coral), independence-day (a waving blue-and-white flag, no emblem, cyan), lag-baomer (a small bonfire with a bow and arrow, amber), shavuot (wheat stalks with a milk-and-fruit basket, amber). Files `holiday-<name>.png`. Contact sheet at 56 px on dark #0B0A1F and light #F7F5FF. Confirm every PNG really has alpha (corner pixel alpha = 0). Stop.
+
+## STAGE 4 - LOGO CHECK AND SPLASH PREVIEW
+The attached logo has SIX sound bars (three left, three right of the play triangle); I received six bar layers and `logo-base.png` and they stack correctly. Please deliver only what is missing: (a) `logo-splash-preview.gif`, 1.5 s, 480 x 480: the symbol fades and grows in (0.4 s), the six bars bounce up and down out of phase to a calm beat for one second, then settle at their resting heights; never flash faster than 3 times a second; (b) a table with the exact x, y, width, height of each of the six bars at 1024 x 1024; (c) the exact hex colours used for the bars, the ring and the glow (the source has a gradient on the bars: say so, do not call it a single colour). Stop.
+
+## DELIVERY
+When everything is approved, give me one zip with ONLY the changed files, same names, in folders (dancers/mochi, dancers/cloudy, covers, holidays, logo), and a `MANIFEST.md` that lists each file with its size in pixels and bytes and says honestly which checks were run on real pixels and which were not.

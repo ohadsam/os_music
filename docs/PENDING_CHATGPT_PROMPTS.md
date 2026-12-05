@@ -18,3 +18,6 @@ Weak spots to ask ChatGPT to improve (correction round, only when the screens th
 
 ## Round 2 (written 2026-12-03): `prompts/OS_MUSIC_ROUND2_ILLUSTRATED_PROMPT.md`
 Fixes the weak spots above: StepUp-quality illustrated dancers (4 characters, 8 loops each, registered, flat #FF00FF), illustrated empty states, wordmark + 4 icons redo, glow/gradient on the symbol. Blocks P4/P5 dancers and the empty-state screens. Status: written, waiting for the owner to run. Style source: StepUp ROUND10/ROUND11 prompts (`ohadsam/distance_analyzer`).
+
+## Round 4 (written 2026-12-05): `prompts/OS_MUSIC_ROUND4_FIXES_PROMPT.md`
+Fixes found when integrating round 3/7: redo Mochi sway + hype (scale, floating, frame lines), Cloudy idle/celebrate/singing/poses (low-res, cut-off pose), 16 covers at true 512 px, 11 holiday symbols each independent, logo splash preview GIF + exact bar table. Status: written, waiting for the owner to run.
