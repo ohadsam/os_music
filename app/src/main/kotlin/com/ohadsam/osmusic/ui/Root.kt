@@ -31,6 +31,7 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.ohadsam.osmusic.core.library.Cleanup
 import com.ohadsam.osmusic.core.dance.Crew
+import com.ohadsam.osmusic.core.library.Mixes
 import com.ohadsam.osmusic.core.library.Discover
 import com.ohadsam.osmusic.core.playlist.PlaylistShare
 import com.ohadsam.osmusic.files.Saves
@@ -63,7 +64,7 @@ import kotlinx.coroutines.withContext
 import com.ohadsam.osmusic.player.PlayerController
 import com.ohadsam.osmusic.update.Updater
 
-private enum class Sub { Stats, Radio, Logs, YouTube, Now, Library, Playlists, Playlist, Search, Storage, Smart, Schedule, Driving }
+private enum class Sub { Stats, Radio, Logs, YouTube, Now, Library, Playlists, Playlist, Search, Storage, Smart, Schedule, Driving, Kids }
 
 /** A song from search that we already have in another form: ask which one to play. */
 private class DupAsk(val list: List<Track>, val index: Int, val have: SongEntry)
@@ -155,6 +156,9 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     val search = { runSearch(false) }
     var pending by remember { mutableStateOf<Updater.Check.Available?>(null) }
     var showWelcome by remember { mutableStateOf(prefs.lastSeenVersion.isEmpty() && !prefs.welcomed) } // read before the effect below marks the install as seen
+    val holidayNow = if (prefs.holidayLook) com.ohadsam.osmusic.core.calendar.Holidays.current(java.time.LocalDateTime.now()) else null
+    val holidayMix = remember(library.lib, holidayNow) { holidayNow?.let { Mixes.forHoliday(library.lib.songs, it) } }
+    val dayMix = remember(library.lib) { val part = Mixes.Daypart.of(java.time.LocalTime.now().hour); Mixes.forDaypart(library.lib.songs, part).takeIf { it.isNotEmpty() }?.let { it to ctx.getString(when (part) { Mixes.Daypart.MORNING -> R.string.mix_morning; Mixes.Daypart.AFTERNOON -> R.string.mix_afternoon; Mixes.Daypart.EVENING -> R.string.mix_evening; Mixes.Daypart.NIGHT -> R.string.mix_night }) } }
     val songOfDay = remember(library.lib) { Discover.songOfTheDay(library.lib.songs, java.time.LocalDate.now().toEpochDay()) }
     var showWhatsNew by remember { mutableStateOf(prefs.lastSeenVersion.isNotEmpty() && prefs.lastSeenVersion != BuildConfig.VERSION_NAME) }
 
@@ -163,7 +167,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         Sub.YouTube -> ctx.getString(if (arg.startsWith("v:")) R.string.crumb_versions else R.string.src_youtube)
         Sub.Now -> ctx.getString(R.string.crumb_now); Sub.Library -> ctx.getString(R.string.src_library)
         Sub.Playlists -> ctx.getString(R.string.playlists_title); Sub.Playlist -> library.lib.playlist(arg)?.name ?: ctx.getString(R.string.playlists_title)
-        Sub.Search -> ctx.getString(R.string.crumb_search); Sub.Storage -> ctx.getString(R.string.crumb_storage); Sub.Smart -> ctx.getString(R.string.smart_title); Sub.Schedule -> ctx.getString(R.string.sched_title); Sub.Driving -> ctx.getString(R.string.drive_title); Sub.Logs -> ctx.getString(R.string.crumb_logs); Sub.Stats -> ctx.getString(R.string.stats_title)
+        Sub.Search -> ctx.getString(R.string.crumb_search); Sub.Storage -> ctx.getString(R.string.crumb_storage); Sub.Smart -> ctx.getString(R.string.smart_title); Sub.Schedule -> ctx.getString(R.string.sched_title); Sub.Driving -> ctx.getString(R.string.drive_title); Sub.Kids -> ctx.getString(R.string.kids_title); Sub.Logs -> ctx.getString(R.string.crumb_logs); Sub.Stats -> ctx.getString(R.string.stats_title)
     }
     fun applyTrail() { val c = trail.current; sub = c?.let { Sub.valueOf(it.screen) }; if (c != null && c.screen == Sub.Playlist.name) playlistId = c.arg }
     var budgetMb by remember { mutableStateOf(prefs.storageBudgetMb) }
@@ -203,6 +207,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         }
     }
     BackHandler(enabled = sub != null || tab != Tab.Home) { if (sub != null) back() else tab = Tab.Home }
+    BackHandler(enabled = sub == Sub.Kids) { } // kids mode: Back does nothing; the lock needs a long press
     BackHandler(enabled = ytSel.active || libSel.active || plSel.active) { ytSel = ytSel.exit(); libSel = libSel.exit(); plSel = plSel.exit() }
     // Optional: keep the screen on only while something plays.
     val view = LocalView.current
@@ -325,13 +330,13 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         bottomBar = {
           Column {
             // The mini player and the player's card share one shape: opening the player grows the card out of the bar (and back). Hidden on the player itself, where the same controls are big.
-            androidx.compose.animation.AnimatedVisibility(ui.active && sub != Sub.Driving && sub != Sub.Now,
+            androidx.compose.animation.AnimatedVisibility(ui.active && sub != Sub.Driving && sub != Sub.Kids && sub != Sub.Now,
                 enter = if (stillTop) androidx.compose.animation.EnterTransition.None else androidx.compose.animation.fadeIn() + androidx.compose.animation.expandVertically(),
                 exit = if (stillTop) androidx.compose.animation.ExitTransition.None else androidx.compose.animation.fadeOut() + androidx.compose.animation.shrinkVertically()) {
                 val share = if (stillTop) Modifier else with(sts) { Modifier.sharedBounds(rememberSharedContentState("player-card"), this@AnimatedVisibility, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut(), resizeMode = androidx.compose.animation.SharedTransitionScope.ResizeMode.ScaleToBounds()) }
                 MiniPlayer(ui, onToggle = player::toggle, onStop = player::stop, onOpen = { open(Sub.Now) }, modifier = share)
             }
-            if (sub != Sub.Driving) NavigationBar(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)) {
+            if (sub != Sub.Driving && sub != Sub.Kids) NavigationBar(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)) {
                 Tab.entries.forEach { t ->
                     NavigationBarItem(selected = tab == t, onClick = { tab = t; sub = null; trail = Trail() }, icon = { Text(t.glyph) }, label = { Text(stringResource(t.label)) })
                 }
@@ -342,7 +347,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
         val still = reduceMotion()
         Column(Modifier.padding(pad).statusBarsPadding()) {
-          if (sub != null && sub != Sub.Driving) CrumbBar(listOf(stringResource(R.string.crumb_home)) + trail.crumbs.map { c -> if (c.screen == Sub.Playlist.name) library.lib.playlist(c.arg)?.name ?: c.label else c.label }.ifEmpty { listOf(label(sub!!, "")) }, ::goTo)
+          if (sub != null && sub != Sub.Driving && sub != Sub.Kids) CrumbBar(listOf(stringResource(R.string.crumb_home)) + trail.crumbs.map { c -> if (c.screen == Sub.Playlist.name) library.lib.playlist(c.arg)?.name ?: c.label else c.label }.ifEmpty { listOf(label(sub!!, "")) }, ::goTo)
           Box(Modifier.weight(1f)) {
             val dest = Dest(tab, sub, if (sub == Sub.Playlist) playlistId.orEmpty() else trail.current?.arg.orEmpty(), trail.crumbs.size)
             // Real navigation: the arriving screen slides in while the leaving one slides out. Every screen reads shared state (never `sub`), so the leaving copy never shows another screen's data.
@@ -369,10 +374,11 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         onFolders = { foldersDialog = true }, onTags = { tagsDialog = true }, onImport = onPickFiles, onBack = { back() }), labels = saveLabels)
                 d.sub == Sub.Now -> NowPlayingScreen(ui, pos.first, pos.second, player.volume, saved = ui.songId?.let { library.lib.contains(it) } == true,
                     PlayerActions(player::toggle, player::next, player::previous, { player.seekBy(-PlaybackRules.BACK_MS) }, { player.seekBy(PlaybackRules.FORWARD_MS) },
-                        player::seekTo, { player.cycleSpeed(); persistPlayback() }, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); back() }, saveCurrent, volumeDone = { persistPlayback() }, driving = { open(Sub.Driving) }, video = player::setVideo, videoSurface = player::setVideoSurface, queue = player::queue, queueMove = player::moveInQueue, queueRemove = player::removeFromQueue, queueJump = player::jumpInQueue, sleepStart = player::startSleep, sleepAtEnd = player::sleepAtEnd, sleepCancel = player::cancelSleep), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(), sleepMode = player.sleepMode,
+                        player::seekTo, { player.cycleSpeed(); persistPlayback() }, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); back() }, saveCurrent, volumeDone = { persistPlayback() }, driving = { open(Sub.Driving) }, video = player::setVideo, videoSurface = player::setVideoSurface, queue = player::queue, queueMove = player::moveInQueue, queueRemove = player::removeFromQueue, queueJump = player::jumpInQueue, similar = { library.lib.song(ui.songId.orEmpty())?.let { seed -> Mixes.similar(library.lib.songs, seed).let { l -> if (l.isEmpty()) say(R.string.similar_none) else { player.playTracks(listOf(seed.toTrack()) + l.map { it.toTrack() }, 0) } } } }, sleepStart = player::startSleep, sleepAtEnd = player::sleepAtEnd, sleepCancel = player::cancelSleep), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(), sleepMode = player.sleepMode,
                     showArt = prefs.songBackground,
                     cardModifier = if (still) Modifier else with(sts) { Modifier.sharedBounds(rememberSharedContentState("player-card"), this@AnimatedContent, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut(), resizeMode = androidx.compose.animation.SharedTransitionScope.ResizeMode.ScaleToBounds()) },
                     stage = { PlayerStage(Crew.pick(prefs.dancer, prefs.dancerCount, prefs.dancerMix, ui.mediaId), prefs.visualizer, ui.state == PlayState.PLAYING, prefs.eqMode) })
+                d.sub == Sub.Kids -> KidsScreen(remember(library.lib) { Mixes.forKids(library.lib.songs) }, ui.songId, ui.isPlaying, onPlay = { s -> player.playTracks(listOf(s.toTrack()), 0) }, onToggle = player::toggle, onExit = { player.stop(); back() })
                 d.sub == Sub.Driving -> DrivingScreen(ui, player.volume, PlayerActions(toggle = player::toggle, next = player::next, previous = player::previous, volume = { player.volume = it }, volumeDone = { persistPlayback() }), onExit = { back() })
                 d.sub == Sub.Smart -> SmartScreen(prefs.lang == "he", d.arg == "wizard", ::makeSmart, library.lib.playlists, ::addSmart,
                     { list, i -> player.playTracks(list, i); open(Sub.Now) }, { open(Sub.Smart, "wizard") }, { back() })
@@ -409,6 +415,8 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                 }
                 else -> when (d.tab) {
                 Tab.Home -> HomeScreen(pending?.let { ctx.getString(R.string.update_banner, it.version) }, onUpdate = { tab = Tab.Settings },
+                    dayMix = dayMix?.second, onDayMix = { dayMix?.first?.let { player.playTracks(it.map { s -> s.toTrack() }, 0); open(Sub.Now) } }, onKids = { open(Sub.Kids) },
+                    onHoliday = holidayMix?.takeIf { it.isNotEmpty() }?.let { l -> { player.playTracks(l.map { s -> s.toTrack() }, 0); open(Sub.Now) } },
                     holiday = if (prefs.holidayLook) remember(d.tab, d.sub) { com.ohadsam.osmusic.core.calendar.Holidays.current(java.time.LocalDateTime.now()) } else null, hebrew = prefs.lang == "he",
                     resumeLabel = resumeLabel,
                     dayLabel = songOfDay?.title, onDay = { songOfDay?.let { player.playTracks(listOf(it.toTrack()), 0); open(Sub.Now) } },

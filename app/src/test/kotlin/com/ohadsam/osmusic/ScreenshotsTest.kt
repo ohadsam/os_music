@@ -102,7 +102,8 @@ class ScreenshotsTest {
     @Test fun home() = shoot("home", stress = true) { HomeScreen(updateBanner = null, onUpdate = {}) }
     @Test fun homeWithUpdate() = shoot("home-update") { HomeScreen(updateBanner = "0.2.0", onUpdate = {}) }
     @Test fun guide() = shoot("guide") { GuideScreen() }
-    @Test fun homeHoliday() = shoot("home-holiday") { HomeScreen(updateBanner = null, onUpdate = {}, holiday = com.ohadsam.osmusic.core.calendar.Holiday.HANUKKAH, hebrew = store.lang == "he") }
+    @Test fun homeHoliday() = shoot("home-holiday") { HomeScreen(updateBanner = null, onUpdate = {}, holiday = com.ohadsam.osmusic.core.calendar.Holiday.HANUKKAH, hebrew = store.lang == "he", onHoliday = {}, dayMix = if (store.lang == "he") "שירי הערב שלך" else "Your evening songs") }
+    @Test fun kids() = shoot("kids", stress = true) { com.ohadsam.osmusic.ui.KidsScreen(sampleLibrary().songs, sampleLibrary().songs.firstOrNull()?.videoId, true, {}, {}, {}) }
     @Test fun dancerCrew() = shoot("dancer-crew") {
         Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             for (n in 1..3) com.ohadsam.osmusic.ui.PlayerStage(com.ohadsam.osmusic.core.dance.Crew.pick("beanie", n, true, "k"), visualizer = true, playing = false)

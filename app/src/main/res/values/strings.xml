@@ -43,7 +43,7 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• Fade between songs, even loudness, sleep until the song or list ends, and swipe the player card for the next song.\n• Holiday greeting banner on Home (Hebrew calendar), the mini player grows into the player, and a choice of equalizer bars from the music or our animation.\n• Up to three dancers on the player (different characters or the same), and a switch to hide the blurred song picture.\n• Share a YouTube link or a playlist to OS Music, My listening, a play queue you can reorder, and a theme by the hour.\n• Song of the day, duplicate finder, Shabbat-eve schedule shortcut, Play next, a welcome for new installs, and a blurred picture behind the player.\n• Real screen transitions: screens slide in and out in the direction you are going, the player rises from the bottom.\n• A livelier player: it glows in the colours of the song, grows up out of the mini player, and has dancing sound bars.\n• Show the video of a YouTube song (off by default), and a Play / pause tile for the notification shade.\n• Screen-reader names for the selection boxes.</string>
+    <string name="whatsnew_body">• A mix for this time of day, holiday song mixes, More like this, Kids mode, and smarter duplicate finding.\n• Fade between songs, even loudness, sleep until the song or list ends, and swipe the player card for the next song.\n• Holiday greeting banner on Home (Hebrew calendar), the mini player grows into the player, and a choice of equalizer bars from the music or our animation.\n• Up to three dancers on the player (different characters or the same), and a switch to hide the blurred song picture.\n• Share a YouTube link or a playlist to OS Music, My listening, a play queue you can reorder, and a theme by the hour.\n• Song of the day, duplicate finder, Shabbat-eve schedule shortcut, Play next, a welcome for new installs, and a blurred picture behind the player.\n• Real screen transitions: screens slide in and out in the direction you are going, the player rises from the bottom.\n• A livelier player: it glows in the colours of the song, grows up out of the mini player, and has dancing sound bars.\n• Show the video of a YouTube song (off by default), and a Play / pause tile for the notification shade.\n• Screen-reader names for the selection boxes.</string>
     <string name="whatsnew_ok">Got it</string>
     <string name="guide_title">How to use OS Music</string>
     <string name="guide_1_title">Getting started</string>
@@ -567,4 +567,19 @@
     <string name="fade_sec">%d s</string>
     <string name="level_on">Even out the loudness</string>
     <string name="level_hint">Loud songs are turned down a little so they are not much louder than the others. Quiet songs are left as they are.</string>
+    <string name="kids_title">Kids mode</string>
+    <string name="kids_exit_cd">Leave kids mode (hold)</string>
+    <string name="kids_exit_hint">To leave, hold the lock for a moment.</string>
+    <string name="kids_empty">Save some songs first, then tag them Kids or mark them as favorites.</string>
+    <string name="mix_for_you">A mix for this time of day</string>
+    <string name="mix_morning">Your morning songs</string>
+    <string name="mix_afternoon">Your afternoon songs</string>
+    <string name="mix_evening">Your evening songs</string>
+    <string name="mix_night">Your night songs</string>
+    <string name="mix_holiday">Songs for %s</string>
+    <string name="similar_btn">More like this</string>
+    <string name="similar_none">No similar songs in your library yet. Tags and artists help.</string>
+    <string name="versions_title">%d songs also exist in other versions (live, remix...)</string>
+    <string name="versions_count">%d versions</string>
+    <string name="versions_hint">These are different recordings, so nothing is removed for you. Open a song to remove one.</string>
 </resources>

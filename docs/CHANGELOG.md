@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.31.0
+- Mixes (P10): Home shows "A mix for this time of day" (the songs you tend to play in the morning, afternoon, evening or night, worked out on the phone) and, on a holiday, the holiday banner plays "Songs for Hanukkah" from the songs tagged for it. The player has "More like this" (same artist, shared tags, same folder).
+- Kids mode (P10): a new Home button opens big colourful song tiles (the songs tagged Kids, else favorites) and one big play button. No menus, no bottom bar, Back does nothing; leaving needs a long press on the lock. It is a simple screen, not a lock on the phone.
+- Duplicates (P10): uploads of the same recording ("Official Video", "Lyrics", "[HD]") now count as duplicates. The same song as a live show, acoustic or remix is listed separately as "other versions" and nothing is removed for you.
+
 ## 0.30.0
 - Smooth playback (P9): Settings, Playback: a fade between songs (off, 2, 4, 6 or 8 seconds) and "Even out the loudness" (loud songs are turned down a little, never turned up; off by default). The next song is also looked up and buffered early, so gaps are shorter.
 - Sleep (P9): the bedtime dialog has two quick choices, "Until this song ends" and "Until the list ends", with no minutes to pick.

@@ -35,6 +35,7 @@ fun StorageScreen(lib: Library, nowMs: Long, labels: Map<String, String>, a: Sto
     var confirmAll by remember { mutableStateOf<String?>(null) }
     var confirmExtras by remember { mutableStateOf(false) }
     val dupGroups = remember(lib) { Discover.duplicateGroups(lib.songs) }
+    val versionGroups = remember(lib) { Discover.versionGroups(lib.songs) }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             BackPill(a.onBack)
@@ -57,6 +58,11 @@ fun StorageScreen(lib: Library, nowMs: Long, labels: Map<String, String>, a: Sto
                 if (dupGroups.isNotEmpty()) {
                     Text(stringResource(R.string.dupl_title, dupGroups.size), style = MaterialTheme.typography.titleSmall)
                     OutlinedBtn(stringResource(R.string.dup_remove), { confirmExtras = true }, Modifier.fillMaxWidth())
+                }
+                if (versionGroups.isNotEmpty()) {
+                    Text(stringResource(R.string.versions_title, versionGroups.size), style = MaterialTheme.typography.titleSmall)
+                    versionGroups.take(5).forEach { g -> Text("• " + g.first().title + "  (" + stringResource(R.string.versions_count, g.size) + ")", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
+                    Text(stringResource(R.string.versions_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (archived > 0) OutlinedBtn(stringResource(R.string.storage_archive, archived) + "  ›", a.onOpenArchive, Modifier.fillMaxWidth())
             }

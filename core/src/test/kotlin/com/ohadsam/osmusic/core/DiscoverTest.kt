@@ -42,4 +42,15 @@ class DiscoverTest {
         assertEquals(3, extra.size)
         assertTrue("b" !in extra)
     }
+
+    @Test fun sameRecordingUploadsAreDuplicatesEvenWithOfficialVideoWords() {
+        val g = Discover.duplicateGroups(listOf(song("a", "Hatikva (Official Video)", "Choir"), song("b", "Hatikva - Lyrics [HD]", "Choir", added = 1), song("c", "Hatikva (Live)", "Choir", added = 2)))
+        assertEquals(1, g.size); assertEquals(listOf("a", "b"), g[0].map { it.id }) // the live show is a different recording
+    }
+
+    @Test fun liveAndStudioAreVersionsOfTheSameSong() {
+        val g = Discover.versionGroups(listOf(song("a", "Hatikva", "Choir"), song("b", "Hatikva (Live)", "Choir", added = 1), song("c", "Other", "Choir")))
+        assertEquals(1, g.size); assertEquals(listOf("a", "b"), g[0].map { it.id })
+        assertTrue(Discover.versionGroups(listOf(song("a", "t"), song("b", "t", added = 1))).isEmpty()) // plain duplicates are not versions
+    }
 }
