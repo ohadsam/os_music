@@ -16,6 +16,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 
 // Tokens from docs/DESIGN_LANGUAGE.md. Dark is the default theme.
@@ -41,7 +46,9 @@ private val Light = lightColorScheme(
 /** [mode] is "dark" | "light" | "system". */
 @Composable
 fun OsMusicTheme(mode: String, content: @Composable () -> Unit) {
-    val dark = when (mode) { "light" -> false; "system" -> isSystemInDarkTheme(); else -> true }
+    var hour by remember { mutableIntStateOf(java.time.LocalTime.now().hour) }
+    if (mode == "time") LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); hour = java.time.LocalTime.now().hour } } // the look follows the clock while the app is open
+    val dark = com.ohadsam.osmusic.core.theme.ThemeRule.isDark(mode, hour, isSystemInDarkTheme())
     MaterialTheme(colorScheme = if (dark) Dark else Light, shapes = AppShapes, typography = AppType, content = content)
 }
 

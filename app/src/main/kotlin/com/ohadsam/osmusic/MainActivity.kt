@@ -34,6 +34,10 @@ class MainActivity : ComponentActivity() {
     private lateinit var prefs: Prefs
     private var player: PlayerController? = null
     private val resumeTick = mutableIntStateOf(0)
+    /** Text another app shared to us (a YouTube link or a shared playlist); the screen takes it and clears it. */
+    private var incoming by mutableStateOf<String?>(null)
+    private fun sharedText(i: Intent?): String? = if (i?.action == Intent.ACTION_SEND) i.getStringExtra(Intent.EXTRA_TEXT)?.take(60_000) else null
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); incoming = sharedText(intent) }
 
     private lateinit var library: LibraryStore
     private val filePicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
@@ -67,6 +71,7 @@ class MainActivity : ComponentActivity() {
         val stations = RadioStations.load(this)
         library = LibraryStore(this)
         val controller = PlayerController(this, prefs, stations).also { player = it }
+        incoming = sharedText(intent)
         setContent {
             var theme by remember { mutableStateOf(prefs.theme) }
             OsMusicTheme(theme) { com.ohadsam.osmusic.ui.AppBackdrop {
@@ -76,6 +81,7 @@ class MainActivity : ComponentActivity() {
                     onThemeChange = { theme = it; prefs.theme = it },
                     onLanguageChange = { prefs.lang = it; recreate() },
                     onBackup = { backupSaver.launch(com.ohadsam.osmusic.backup.BackupIo.suggestedName()) }, onRestore = { backupPicker.launch(arrayOf("text/plain", "application/octet-stream", "*/*")) },
+                    incoming = incoming, onIncomingHandled = { incoming = null },
                 )
                 pendingRestore?.let { d ->
                     com.ohadsam.osmusic.ui.RestoreDialog(com.ohadsam.osmusic.core.backup.BackupCodec.summary(d), java.text.DateFormat.getDateInstance().format(java.util.Date(d.createdAt)),

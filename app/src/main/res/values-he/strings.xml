@@ -43,7 +43,7 @@
     <string name="about_problems">נתקלת בבעיה? ספר לנו כאן:</string>
     <string name="about_report">דווח על בעיה</string>
     <string name="whatsnew_title">מה חדש בגרסה %1$s</string>
-    <string name="whatsnew_body">• השיר של היום, איתור כפילויות, קיצור ערב שבת בהשמעות מתוזמנות, נגן אחר כך, ברוכים הבאים למתקינים חדשים ותמונה מטושטשת מאחורי הנגן.\n• מעברי מסכים אמיתיים: מסכים נכנסים ויוצאים לפי הכיוון שבו אתם הולכים, והנגן עולה מלמטה.\n• שמות לקורא מסך בתיבות הבחירה, ותיקונים קטנים.\n• נגן חי יותר: הוא זוהר בצבעי השיר, גדל מתוך המיני-נגן ויש בו עמודי קול מרקדים.\n• הצגת הווידאו של שיר מיוטיוב (כבוי כברירת מחדל), וכפתור ניגון/השהיה בלוח ההתראות.\n• מצב נהיגה עם כפתורים ענקיים, למידת תגיות לפי אמן, הסרת תג לכמה שירים, ומגבלת מקום לשירים שנשמרו.</string>
+    <string name="whatsnew_body">• שיתוף קישור יוטיוב או רשימת השמעה אל OS Music, ההאזנה שלי, תור השמעה שאפשר לסדר, וערכת נושא לפי השעה.\n• השיר של היום, איתור כפילויות, קיצור ערב שבת בהשמעות מתוזמנות, נגן אחר כך, ברוכים הבאים למתקינים חדשים ותמונה מטושטשת מאחורי הנגן.\n• מעברי מסכים אמיתיים: מסכים נכנסים ויוצאים לפי הכיוון שבו אתם הולכים, והנגן עולה מלמטה.\n• שמות לקורא מסך בתיבות הבחירה, ותיקונים קטנים.\n• נגן חי יותר: הוא זוהר בצבעי השיר, גדל מתוך המיני-נגן ויש בו עמודי קול מרקדים.\n• הצגת הווידאו של שיר מיוטיוב (כבוי כברירת מחדל), וכפתור ניגון/השהיה בלוח ההתראות.\n• מצב נהיגה עם כפתורים ענקיים, למידת תגיות לפי אמן, הסרת תג לכמה שירים, ומגבלת מקום לשירים שנשמרו.</string>
     <string name="whatsnew_ok">הבנתי</string>
     <string name="guide_title">איך משתמשים ב-OS Music</string>
     <string name="guide_1_title">מתחילים</string>
@@ -533,4 +533,20 @@
     <string name="welcome_ok">בואו נתחיל</string>
     <string name="play_next">נגן אחר כך</string>
     <string name="play_next_done">השיר ינוגן אחרי השיר הנוכחי</string>
+    <string name="theme_time">לפי השעה (כהה מ-19:00 עד 06:00)</string>
+    <string name="stats_title">ההאזנה שלי</string>
+    <string name="stats_empty">עוד אין כאן כלום. נגנו כמה שירים והשירים הכי מושמעים יופיעו. הכול נשאר בטלפון.</string>
+    <string name="stats_plays">השמעות</string>
+    <string name="stats_songs">שירים שונים</string>
+    <string name="stats_week">שירים השבוע</string>
+    <string name="stats_top_songs">השירים הכי מושמעים</string>
+    <string name="stats_top_artists">האמנים הכי מושמעים</string>
+    <string name="stats_times">%1$d פעמים</string>
+    <string name="share_pl_head">🎵 רשימת השמעה %1$s ל-OS Music. שתפו את כל ההודעה הזו לאפליקציית OS Music כדי לפתוח אותה:</string>
+    <string name="share_in_playlist">הרשימה נוספה</string>
+    <string name="share_in_unknown">OS Music פותחת קישורי יוטיוב ורשימות שמעה ששותפו מ-OS Music</string>
+    <string name="queue_title">תור ההשמעה</string>
+    <string name="queue_up">הזז למעלה</string>
+    <string name="queue_down">הזז למטה</string>
+    <string name="queue_remove">הסר מהתור</string>
 </resources>

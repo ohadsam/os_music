@@ -33,7 +33,7 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 27 | Sleep timer | P6 | done |
 | 28 | Backup/restore library to JSON | P7 | done |
 | 29 | Driving mode (huge buttons) | P7 | done |
-| 30 | Share song / receive YouTube share | P2 | done |
+| 30 | Share song / receive YouTube share | P2 | share-out done earlier; receive (Share to OS Music) done 0.27.0 |
 | 31 | "What takes space" cleanup screen | P3 | done |
 | 32 | Quick Settings tile | P7 | done 0.22.0 (phone check pending) |
 | 33 | Automatic tagging of YouTube songs (events, birthdays, holidays, kids, adults...) usable in search | P3 | done (rule-based on device, PLAN 3.10) |
@@ -82,5 +82,6 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 76 | Storage budget UI | P7 | done in 0.21.0 |
 | 77 | (owner, 2026-12-05) Real navigation transitions | P4 | done 0.25.0 |
 | 78 | (owner, 2026-12-05) Proposed extras: song of the day, duplicates, Shabbat-eve, play next, welcome, blurred art, driving haptics | P8 | done 0.26.0 (phone check pending) |
-| 79 | Queue reorder by drag, share a playlist as a file, time-based dark mode, seasonal themes, listening stats | P8 | todo |
+| 79 | Queue reorder, share a playlist between phones, time-based dark mode, listening stats | P8 | done 0.27.0 (queue uses up/down buttons, not dragging, so it works with TalkBack; phone check pending) |
+| 81 | Seasonal / holiday colour themes | P8 | declined for now: holidays need the Hebrew calendar (ClockWise has one, this app does not); revisit with a calendar library |
 | 80 | Shared-element mini player expansion; real-audio waveform; Bluetooth auto-start | P8 | declined for now: shared element needs a bigger navigation rewrite; the waveform needs the microphone permission; auto-start needs a receiver for car Bluetooth (security review first) |

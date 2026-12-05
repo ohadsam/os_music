@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.27.0
+- Share to OS Music (P8): the app now appears in the phone's Share list. A YouTube link opens the search with it; a playlist message sent from another OS Music becomes a playlist. A playlist's Share button now sends the playlist in a form OS Music can open (no server; ids checked, text cleaned, 300 songs at most).
+- Listening (P8): a new "My listening" tile: plays, different songs, songs this week, the most played songs (tap to play) and artists. Computed on the phone from the play counts; nothing is sent.
+- Play queue (P8): the player's "Play queue" lists the songs, tap to jump, up / down arrows to reorder, remove (the playing one stays).
+- Look (P8): a theme "by the hour" (dark from 19:00 to 06:00) in Settings.
+
 ## 0.26.0
 - Home (P8): "Song of the day": one song from your library, the same all day (favourites twice as likely), tap to play. Shown only when the library has songs.
 - Storage (P8): "Possible duplicates" finds songs with the same name and artist (case, spaces and punctuation ignored) and removes the extra copies after a confirmation; the best copy stays (saved file, then favourite, then most played, then oldest).

@@ -34,7 +34,7 @@ fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater
             ChoiceRow(listOf("he" to stringResource(R.string.lang_he), "en" to stringResource(R.string.lang_en)), prefs.lang, onLanguage)
         }
         SectionCard(stringResource(R.string.settings_theme)) {
-            ChoiceRow(listOf("dark" to stringResource(R.string.theme_dark), "light" to stringResource(R.string.theme_light), "system" to stringResource(R.string.theme_system)), theme) { theme = it; onTheme(it) }
+            ChoiceRow(listOf("dark" to stringResource(R.string.theme_dark), "light" to stringResource(R.string.theme_light), "system" to stringResource(R.string.theme_system), "time" to stringResource(R.string.theme_time)), theme) { theme = it; onTheme(it) }
         }
         SectionCard(stringResource(R.string.settings_playback)) {
             var keepOn by remember { mutableStateOf(prefs.keepScreenOn) }

@@ -91,6 +91,17 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
 
     // ---- songs
     /** Plays [tracks] as the queue, starting at [start]. */
+    class QueueItem(val index: Int, val title: String, val current: Boolean)
+
+    /** The songs in the play queue, in order (read from the media session; call again after every change). */
+    fun queue(): List<QueueItem> {
+        val c = controller ?: return emptyList()
+        return (0 until c.mediaItemCount).map { QueueItem(it, c.getMediaItemAt(it).mediaMetadata.title?.toString().orEmpty(), it == c.currentMediaItemIndex) }
+    }
+    fun moveInQueue(index: Int, delta: Int) { val c = controller ?: return; com.ohadsam.osmusic.core.queue.QueueRules.moveTarget(index, delta, c.mediaItemCount)?.let { c.moveMediaItem(index, it) } }
+    fun removeFromQueue(index: Int) { controller?.let { if (it.mediaItemCount > 1 && index != it.currentMediaItemIndex) it.removeMediaItem(index) } }
+    fun jumpInQueue(index: Int) { controller?.let { it.seekTo(index, 0); it.play() } }
+
     /** "Play next": the song goes right after the one playing (or starts, when nothing is playing). */
     fun playNext(t: Track) {
         withController { c ->

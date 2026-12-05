@@ -26,7 +26,7 @@ class Prefs(context: Context) : SettingsStore {
 
     /** "dark" (default) | "light" | "system" */
     override var theme: String
-        get() = sp.getString("theme", "dark").let { if (it == "light" || it == "system") it else "dark" }
+        get() = com.ohadsam.osmusic.core.theme.ThemeRule.clean(sp.getString("theme", "dark"))
         set(v) { sp.edit().putString("theme", v).apply() }
 
     override var autoUpdateCheck: Boolean

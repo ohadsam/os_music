@@ -43,7 +43,7 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• Song of the day, duplicate finder, Shabbat-eve schedule shortcut, Play next, a welcome for new installs, and a blurred picture behind the player.\n• Real screen transitions: screens slide in and out in the direction you are going, the player rises from the bottom.\n• A livelier player: it glows in the colours of the song, grows up out of the mini player, and has dancing sound bars.\n• Show the video of a YouTube song (off by default), and a Play / pause tile for the notification shade.\n• Screen-reader names for the selection boxes.</string>
+    <string name="whatsnew_body">• Share a YouTube link or a playlist to OS Music, My listening, a play queue you can reorder, and a theme by the hour.\n• Song of the day, duplicate finder, Shabbat-eve schedule shortcut, Play next, a welcome for new installs, and a blurred picture behind the player.\n• Real screen transitions: screens slide in and out in the direction you are going, the player rises from the bottom.\n• A livelier player: it glows in the colours of the song, grows up out of the mini player, and has dancing sound bars.\n• Show the video of a YouTube song (off by default), and a Play / pause tile for the notification shade.\n• Screen-reader names for the selection boxes.</string>
     <string name="whatsnew_ok">Got it</string>
     <string name="guide_title">How to use OS Music</string>
     <string name="guide_1_title">Getting started</string>
@@ -533,4 +533,20 @@
     <string name="welcome_ok">Let\'s start</string>
     <string name="play_next">Play next</string>
     <string name="play_next_done">It will play after the current song</string>
+    <string name="theme_time">By the hour (dark from 19:00 to 06:00)</string>
+    <string name="stats_title">My listening</string>
+    <string name="stats_empty">Nothing here yet. Play some songs and your most played ones will show up. This stays on your phone.</string>
+    <string name="stats_plays">plays</string>
+    <string name="stats_songs">different songs</string>
+    <string name="stats_week">songs this week</string>
+    <string name="stats_top_songs">Most played songs</string>
+    <string name="stats_top_artists">Most played artists</string>
+    <string name="stats_times">%1$d times</string>
+    <string name="share_pl_head">🎵 Playlist %1$s for OS Music. Send this whole message to the OS Music app (Share) to open it:</string>
+    <string name="share_in_playlist">The playlist was added</string>
+    <string name="share_in_unknown">OS Music opens YouTube links and playlists shared from OS Music</string>
+    <string name="queue_title">Play queue</string>
+    <string name="queue_up">Move up</string>
+    <string name="queue_down">Move down</string>
+    <string name="queue_remove">Remove from the queue</string>
 </resources>
