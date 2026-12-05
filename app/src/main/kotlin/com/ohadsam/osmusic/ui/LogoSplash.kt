@@ -35,7 +35,8 @@ private val BarRes = listOf(R.drawable.logo_bar_1, R.drawable.logo_bar_2, R.draw
  */
 @Composable
 fun LogoSplash() {
-    val play = remember { val s = !SplashState.done && !reduceMotion(); SplashState.done = true; s }
+    val still = reduceMotion()
+    val play = remember { val s = !SplashState.done && !still; SplashState.done = true; s }
     var show by remember { mutableStateOf(play) }
     if (!show) return
     val t = remember { Animatable(0f) }
