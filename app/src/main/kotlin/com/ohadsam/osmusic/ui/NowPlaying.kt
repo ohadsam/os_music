@@ -146,8 +146,8 @@ private fun VideoSection(actions: PlayerActions) {
     OutlinedBtn("🎬 " + stringResource(if (on) R.string.video_hide else R.string.video_show), { on = !on }, Modifier.fillMaxWidth())
     if (on) {
         androidx.compose.ui.viewinterop.AndroidView(
-            factory = { android.view.SurfaceView(it) }, modifier = Modifier.fillMaxWidth().aspectRatio(if (big) 1f else 16f / 9f).clip(RoundedCornerShape(20.dp)),
-            update = { actions.videoSurface(it) }, onRelease = { actions.videoSurface(null) },
+            factory = { android.view.SurfaceView(it).also { v -> actions.videoSurface(v) } }, modifier = Modifier.fillMaxWidth().aspectRatio(if (big) 1f else 16f / 9f).clip(RoundedCornerShape(20.dp)),
+            onRelease = { actions.videoSurface(null) },
         )
         OutlinedBtn(stringResource(if (big) R.string.video_smaller else R.string.video_bigger), { big = !big }, Modifier.fillMaxWidth())
         Text(stringResource(R.string.video_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

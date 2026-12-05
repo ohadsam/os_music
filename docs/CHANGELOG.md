@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.24.0
+- Look (P4): going deeper into the app slides the new screen in from the end side, going back slides it in from the start side (mirrored in Hebrew); changing a tab still rises. Entrance only, so nothing is drawn twice.
+- Cleanups from the review: one `reduceMotion()` check, `AppChip` (no longer shadows the stock chip), sound bars no longer recompose every frame and stand still when paused, a song with no muxed video is remembered (no repeated fetch), the video surface is bound once.
+
 ## 0.23.2
 - Review fixes (P4): chips are 48 dp tall again; no colour flash between songs and the picture colour is computed off the main thread; the screen entrance is skipped when the phone has animations off; the home tiles read their name once to TalkBack; the English What's New matches the Hebrew.
 

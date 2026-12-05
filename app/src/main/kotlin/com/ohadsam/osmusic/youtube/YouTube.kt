@@ -83,12 +83,12 @@ object YouTube {
     /** A playable progressive video that already contains sound, at most 480p (to spare data), or null when YouTube offers none (then the song plays as audio). */
     fun videoUrl(id: String): String? {
         val now = System.currentTimeMillis()
-        videos[id]?.takeIf { now - it.at < URL_TTL_MS }?.let { return it.url }
+        videos[id]?.takeIf { now - it.at < URL_TTL_MS }?.let { return it.url.ifEmpty { null } } // "" = YouTube has no muxed video for this song (remembered, so it is not fetched again)
         init()
         val info = StreamInfo.getInfo(ServiceList.YouTube, YouTubeLink.watchUrl(id))
         remember(id, info) // keeps the audio link warm too
         val pick = info.videoStreams.filter { !it.isVideoOnly && it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP && it.content.isNotEmpty() && it.height in 1..480 }.maxByOrNull { it.height }
-        if (pick == null) { AppLog.i("youtube", "no muxed video for $id"); return null }
+        if (pick == null) { AppLog.i("youtube", "no muxed video for $id"); videos[id] = Cached("", System.currentTimeMillis()); return null }
         videos[id] = Cached(pick.content, System.currentTimeMillis())
         AppLog.d("youtube", "video $id: ${pick.height}p")
         return pick.content

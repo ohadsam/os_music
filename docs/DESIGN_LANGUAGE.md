@@ -42,6 +42,7 @@ Motion: calm by default, beat-reactive only while playing; every loop >= 800 ms;
 - `accentOf(key)` gives one of six gradient pairs, stable per key: playlist covers and the player card tint.
 - Rows: `rowColors` / `rowBorder` (translucent card, 24 dp). Secondary buttons: soft tonal pill (`OutlinedBtn` keeps its name but is no longer outlined).
 
+- Motion: `ScreenEnter(direction)`: +1 deeper (slides from the end side), -1 back, 0 tab (rises); the player uses `fromBottom`. No exit animation on purpose (state is shared, so a second copy of the old screen would show new data).
 - Ambient: the player glow and play button use `rememberAmbient` (picture colour, else `accentOf`). `SoundBars` = playing indicator. The player enters with `ScreenEnter(fromBottom = true)`.
-- Chips: `FilterChip` in `ui/Common.kt` shadows the stock one - soft pill, chosen = brand gradient with white text.
+- Chips: `AppChip` in `ui/Common.kt` (replaces the stock FilterChip) - soft pill, chosen = brand gradient with white text.
 - Home tiles: gradient + giant faint corner symbol + frosted badge + glow + press-in scale.

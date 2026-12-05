@@ -82,7 +82,7 @@ fun YouTubeScreen(
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 items(SearchSort.entries.size) { i ->
                     val s = SearchSort.entries[i]
-                    FilterChip(selected = sort == s, onClick = { onSort(s) }, label = { Text(stringResource(s.label())) })
+                    AppChip(selected = sort == s, onClick = { onSort(s) }, label = { Text(stringResource(s.label())) })
                 }
             }
             Text(if (shown.size == results.size) stringResource(R.string.yt_count, results.size) else stringResource(R.string.yt_count_of, shown.size, results.size), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)

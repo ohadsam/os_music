@@ -312,10 +312,14 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
           }
         },
     ) { pad ->
+        val depth = trail.crumbs.size
+        var lastDepth by remember { mutableIntStateOf(depth) }
+        val navDirection = (depth - lastDepth).coerceIn(-1, 1) // read while composing, before the effect below stores the new depth
+        SideEffect { lastDepth = depth }
         Column(Modifier.padding(pad).statusBarsPadding()) {
           if (sub != null && sub != Sub.Driving) CrumbBar(listOf(stringResource(R.string.crumb_home)) + trail.crumbs.map { c -> if (c.screen == Sub.Playlist.name) library.lib.playlist(c.arg)?.name ?: c.label else c.label }.ifEmpty { listOf(label(sub!!, "")) }, ::goTo)
           Box(Modifier.weight(1f)) {
-            ScreenEnter("${tab.name}/${sub?.name}/${trail.crumbs.lastOrNull()?.arg}", fromBottom = sub == Sub.Now) {
+            ScreenEnter("${tab.name}/${sub?.name}/${trail.crumbs.lastOrNull()?.arg}", fromBottom = sub == Sub.Now, direction = navDirection) {
             when {
                 sub == Sub.YouTube -> YouTubeScreen(ytQuery, { ytQuery = it; ytLocal = null }, ytResults, ytLoading, ytMessage, ui, savedIds = library.lib.songs.map { it.videoId }.toSet(),
                     sort = SearchSort.valueOf(ytSort), onSort = { ytSort = it.name }, narrow = ytNarrow, onNarrow = { ytNarrow = it }, onSearch = search,

@@ -138,7 +138,7 @@ fun TagPlaylistDialog(tagDefs: List<TagDef>, lang: String, count: (Set<String>, 
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    tagDefs.filter { !it.hidden }.forEach { t -> FilterChip(selected = t.id in tags, onClick = { tags = if (t.id in tags) tags - t.id else tags + t.id }, label = { Text(t.name(lang)) }) }
+                    tagDefs.filter { !it.hidden }.forEach { t -> AppChip(selected = t.id in tags, onClick = { tags = if (t.id in tags) tags - t.id else tags + t.id }, label = { Text(t.name(lang)) }) }
                 }
                 if (tags.size > 1) OutlinedBtn(stringResource(if (all) R.string.tags_all else R.string.tags_any), { all = !all })
                 Text(if (tags.isEmpty()) "" else if (n == 0) stringResource(R.string.pl_from_tags_none) else stringResource(R.string.pl_from_tags_n, n), color = MaterialTheme.colorScheme.secondary)

@@ -102,20 +102,20 @@ private fun ScheduleDialog(initial: Schedule, isNew: Boolean, sources: List<Sche
                 }
                 Text(stringResource(R.string.sched_days), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    DAY_ORDER.forEach { d -> FilterChip(s.days and Schedule.dayBit(d) != 0, { s = s.copy(days = s.days xor Schedule.dayBit(d)) }, { Text(d.getDisplayName(TextStyle.SHORT, locale)) }, Modifier.heightIn(min = 48.dp)) }
+                    DAY_ORDER.forEach { d -> AppChip(s.days and Schedule.dayBit(d) != 0, { s = s.copy(days = s.days xor Schedule.dayBit(d)) }, { Text(d.getDisplayName(TextStyle.SHORT, locale)) }, Modifier.heightIn(min = 48.dp)) }
                 }
                 Text(daysText(s.days, locale), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(stringResource(R.string.sched_source), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    sources.forEach { src -> FilterChip(s.source == src.key, { s = s.copy(source = src.key) }, { Text(src.label, maxLines = 1, overflow = TextOverflow.Ellipsis) }, Modifier.heightIn(min = 48.dp)) }
+                    sources.forEach { src -> AppChip(s.source == src.key, { s = s.copy(source = src.key) }, { Text(src.label, maxLines = 1, overflow = TextOverflow.Ellipsis) }, Modifier.heightIn(min = 48.dp)) }
                 }
                 Text(stringResource(R.string.sched_fade), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Schedule.FADES.forEach { m -> FilterChip(s.fadeInMin == m, { s = s.copy(fadeInMin = m) }, { Text(if (m == 0) stringResource(R.string.sched_none) else min.format(m)) }, Modifier.heightIn(min = 48.dp)) }
+                    Schedule.FADES.forEach { m -> AppChip(s.fadeInMin == m, { s = s.copy(fadeInMin = m) }, { Text(if (m == 0) stringResource(R.string.sched_none) else min.format(m)) }, Modifier.heightIn(min = 48.dp)) }
                 }
                 Text(stringResource(R.string.sched_stop), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Schedule.STOPS.forEach { m -> FilterChip(s.stopAfterMin == m, { s = s.copy(stopAfterMin = m) }, { Text(if (m == 0) stringResource(R.string.sched_never) else min.format(m)) }, Modifier.heightIn(min = 48.dp)) }
+                    Schedule.STOPS.forEach { m -> AppChip(s.stopAfterMin == m, { s = s.copy(stopAfterMin = m) }, { Text(if (m == 0) stringResource(R.string.sched_never) else min.format(m)) }, Modifier.heightIn(min = 48.dp)) }
                 }
                 Text(stringResource(R.string.sched_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

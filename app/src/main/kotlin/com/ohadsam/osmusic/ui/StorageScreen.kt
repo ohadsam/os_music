@@ -49,7 +49,7 @@ fun StorageScreen(lib: Library, nowMs: Long, labels: Map<String, String>, a: Sto
                 }
                 Text(stringResource(R.string.budget_title), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(0, 500, 1000, 2000, 5000).forEach { mb -> FilterChip(budgetMb == mb, { onBudget(mb) }, { Text(if (mb == 0) stringResource(R.string.budget_none) else Bytes.display(mb * 1_048_576L)) }, Modifier.heightIn(min = 48.dp)) }
+                    listOf(0, 500, 1000, 2000, 5000).forEach { mb -> AppChip(budgetMb == mb, { onBudget(mb) }, { Text(if (mb == 0) stringResource(R.string.budget_none) else Bytes.display(mb * 1_048_576L)) }, Modifier.heightIn(min = 48.dp)) }
                 }
                 if (archived > 0) OutlinedBtn(stringResource(R.string.storage_archive, archived) + "  ›", a.onOpenArchive, Modifier.fillMaxWidth())
             }

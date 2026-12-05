@@ -67,13 +67,13 @@ fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideo
         OutlinedTextField(filter.query, { actions.onFilter(filter.copy(query = it)) }, Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(28.dp), leadingIcon = { Text("🔍") }, label = { Text(stringResource(R.string.lib_search)) })
         OutlinedBtn(stringResource(R.string.lib_add_files), actions.onImport, Modifier.fillMaxWidth())
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(SMART) { (v, label) -> FilterChip(selected = filter.viewKey == viewKey(v), onClick = { actions.onFilter(filter.copy(viewKey = viewKey(v))) }, label = { Text(stringResource(label)) }) }
-            if (lib.songs.any { it.archived }) item { FilterChip(selected = filter.viewKey == "archive", onClick = { actions.onFilter(filter.copy(viewKey = "archive")) }, label = { Text("🗄 " + stringResource(R.string.view_archive)) }) }
-            items(lib.folders) { f -> FilterChip(selected = filter.viewKey == "f:" + f.id, onClick = { actions.onFilter(filter.copy(viewKey = "f:" + f.id)) }, label = { Text("📁 " + f.name) }) }
+            items(SMART) { (v, label) -> AppChip(selected = filter.viewKey == viewKey(v), onClick = { actions.onFilter(filter.copy(viewKey = viewKey(v))) }, label = { Text(stringResource(label)) }) }
+            if (lib.songs.any { it.archived }) item { AppChip(selected = filter.viewKey == "archive", onClick = { actions.onFilter(filter.copy(viewKey = "archive")) }, label = { Text("🗄 " + stringResource(R.string.view_archive)) }) }
+            items(lib.folders) { f -> AppChip(selected = filter.viewKey == "f:" + f.id, onClick = { actions.onFilter(filter.copy(viewKey = "f:" + f.id)) }, label = { Text("📁 " + f.name) }) }
         }
         if (used.isNotEmpty()) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             items(used, key = { it.id }) { t ->
-                FilterChip(selected = t.id in filter.tags, onClick = { actions.onFilter(filter.copy(tags = if (t.id in filter.tags) filter.tags - t.id else filter.tags + t.id)) }, label = { Text("🏷 " + t.name(lang)) })
+                AppChip(selected = t.id in filter.tags, onClick = { actions.onFilter(filter.copy(tags = if (t.id in filter.tags) filter.tags - t.id else filter.tags + t.id)) }, label = { Text("🏷 " + t.name(lang)) })
             }
             if (filter.tags.size > 1) item {
                 OutlinedBtn(stringResource(if (filter.matchAll) R.string.tags_all else R.string.tags_any), { actions.onFilter(filter.copy(matchAll = !filter.matchAll)) })
@@ -145,7 +145,7 @@ fun SongDialog(
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     tagDefs.filter { !it.hidden || it.id in song.tags }.forEach { t ->
                         val on = t.id in song.tags
-                        FilterChip(selected = on, onClick = { onTagToggle(t.id, !on) },
+                        AppChip(selected = on, onClick = { onTagToggle(t.id, !on) },
                             label = { Text(t.name(lang) + if (on && t.id in song.autoTags && t.id !in song.manualTags) " ⚙" else "") })
                     }
                 }
