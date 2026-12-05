@@ -4,7 +4,10 @@ import android.graphics.Bitmap
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -21,9 +24,9 @@ fun rememberAmbient(player: PlayerUi): Pair<Color, Color> {
     val ctx = LocalContext.current
     val base = accentOf(player.mediaId.orEmpty())
     val vid = player.videoId
-    val picked by produceState<Color?>(null, vid) {
-        value = null
-        value = vid?.let { id ->
+    var picked by remember(vid) { mutableStateOf<Color?>(null) }
+    LaunchedEffect(vid) {
+        picked = vid?.let { id ->
             val req = ImageRequest.Builder(ctx).data("https://i.ytimg.com/vi/$id/mqdefault.jpg").size(24, 24).allowHardware(false).build()
             (ctx.imageLoader.execute(req).drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.let { averageColor(it) }
         }
