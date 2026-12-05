@@ -60,12 +60,6 @@ fun StorageScreen(lib: Library, nowMs: Long, labels: Map<String, String>, a: Sto
                     Text(stringResource(R.string.dupl_title, dupGroups.size), style = MaterialTheme.typography.titleSmall)
                     OutlinedBtn(stringResource(R.string.dup_remove), { confirmExtras = true }, Modifier.fillMaxWidth())
                 }
-                HealthCheck(lib) { ids -> a.onRemoveExtras(ids) }
-                if (versionGroups.isNotEmpty()) {
-                    Text(stringResource(R.string.versions_title, versionGroups.size), style = MaterialTheme.typography.titleSmall)
-                    versionGroups.take(5).forEach { g -> Text("• " + g.first().title + "  (" + stringResource(R.string.versions_count, g.size) + ")", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
-                    Text(stringResource(R.string.versions_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
                 if (archived > 0) OutlinedBtn(stringResource(R.string.storage_archive, archived) + "  ›", a.onOpenArchive, Modifier.fillMaxWidth())
             }
         }
@@ -88,6 +82,18 @@ fun StorageScreen(lib: Library, nowMs: Long, labels: Map<String, String>, a: Sto
                             TextButton(onClick = { a.onShare(s.videoId) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.share_short)) }
                             TextButton(onClick = { a.onDeleteFile(s.videoId) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.delete_short)) }
                         }
+                    }
+                }
+            }
+            item { // tools at the end of the list, so the suggestions stay first
+                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    HealthCheck(lib) { ids -> a.onRemoveExtras(ids) }
+                    if (versionGroups.isNotEmpty()) {
+                        Text(stringResource(R.string.versions_title, versionGroups.size), style = MaterialTheme.typography.titleSmall)
+                        versionGroups.take(5).forEach { g -> Text("• " + g.first().title + "  (" + stringResource(R.string.versions_count, g.size) + ")", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
+                        Text(stringResource(R.string.versions_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     }
                 }
             }
