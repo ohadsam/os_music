@@ -262,7 +262,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         if (id != null) library.update { if (it.contains(id)) it.remove(id) else it.add(Track(id, ui.title, ui.artist, pos.second / 1000), System.currentTimeMillis()) }
     }
     val openYt = { ui.videoId?.let { openOnYouTube(ctx, it) }; Unit }
-    val shareCard = {
+    val shareCard: () -> Unit = {
         val dancer = Crew.pick(prefs.dancer, 1, false, ui.mediaId).firstOrNull() ?: "mochi"
         val link = ui.videoId?.let { YouTubeLink.watchUrl(it) } ?: ""
         scope.launch {
