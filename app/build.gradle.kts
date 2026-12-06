@@ -45,6 +45,8 @@ android {
     lint { warningsAsErrors = false; abortOnError = true; checkReleaseBuilds = false }
 }
 
+tasks.withType<Test>().configureEach { testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL; events("failed") } }
+
 dependencies {
     implementation(project(":core"))
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))

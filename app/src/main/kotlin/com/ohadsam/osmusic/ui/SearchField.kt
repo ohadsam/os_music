@@ -38,10 +38,12 @@ fun SearchTextField(
     onSearch: (() -> Unit)? = null, shape: Shape = MaterialTheme.shapes.small, leading: (@Composable () -> Unit)? = null,
 ) {
     val ctx = LocalContext.current
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+    // Screenshot previews have no activity to host the voice screen: the microphone is simply left out there.
+    val canVoice = onVoice != null && androidx.activity.compose.LocalActivityResultRegistryOwner.current != null
+    val launcher = if (canVoice) rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         val said = if (r.resultCode == Activity.RESULT_OK) r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim().orEmpty() else ""
         if (said.isNotEmpty()) onVoice?.invoke(said)
-    }
+    } else null
     val clearCd = stringResource(R.string.search_clear_cd)
     val micCd = stringResource(R.string.search_voice_cd)
     val noVoice = stringResource(R.string.search_voice_none)
@@ -51,7 +53,7 @@ fun SearchTextField(
         trailingIcon = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (value.isNotEmpty()) Box(Modifier.size(48.dp).clickable(role = Role.Button) { onValue("") }.semantics { contentDescription = clearCd }, contentAlignment = Alignment.Center) { Text("✕", style = MaterialTheme.typography.titleMedium) }
-                if (onVoice != null) Box(Modifier.size(48.dp).clickable(role = Role.Button) {
+                if (launcher != null) Box(Modifier.size(48.dp).clickable(role = Role.Button) {
                     val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                         .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                         .putExtra(RecognizerIntent.EXTRA_LANGUAGE, ctx.resources.configuration.locales[0].toLanguageTag())
