@@ -106,6 +106,9 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     var playlistId by rememberSaveable { mutableStateOf<String?>(null) }
     var history by remember { mutableStateOf(SearchHistory.decode(prefs.searchHistory)) }
     val setHistory = { h: SearchHistory -> history = h; prefs.searchHistory = h.encode() }
+    var lyricsOn by remember { mutableStateOf(prefs.syncedLyrics) }
+    var lrc by remember { mutableStateOf<List<com.ohadsam.osmusic.core.lyrics.LrcLine>?>(null) }
+    var lrcLoading by remember { mutableStateOf(false) }
     var playLog by remember { mutableStateOf(com.ohadsam.osmusic.core.history.PlayLog.decode(prefs.playLog)) }
     val setPlayLog = { l: com.ohadsam.osmusic.core.history.PlayLog -> playLog = l; prefs.playLog = l.encode() }
     var ytSel by remember { mutableStateOf(Selection()) }
@@ -241,6 +244,11 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         else -> null
     }
     var pos by remember { mutableStateOf(0L to 0L) }
+    LaunchedEffect(ui.songId, lyricsOn) {
+        lrc = null
+        val id = ui.songId
+        if (lyricsOn && id != null) { lrcLoading = true; lrc = com.ohadsam.osmusic.lyrics.SyncedLyrics.load(ctx, id, ui.title, ui.artist, player.durationMs() / 1000); lrcLoading = false }
+    }
     LaunchedEffect(sub, ui.mediaId) { while (sub == Sub.Now) { pos = player.positionMs() to player.durationMs(); delay(500) } }
     // A play counts once per song start (not on every pause/resume).
     var counted by remember { mutableStateOf<String?>(null) }
@@ -420,7 +428,8 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         player::seekTo, { player.cycleSpeed(); persistPlayback() }, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); back() }, saveCurrent, volumeDone = { persistPlayback() }, driving = { open(Sub.Driving) }, video = player::setVideo, videoSurface = player::setVideoSurface, queue = player::queue, queueMove = player::moveInQueue, queueRemove = player::removeFromQueue, queueJump = player::jumpInQueue, lyrics = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.ohadsam.osmusic.core.share.LyricsLink.url(ui.title, ui.artist, prefs.lang == "he")))) } }, dark = { open(Sub.Dark) }, similar = { library.lib.song(ui.songId.orEmpty())?.let { seed -> Mixes.similar(library.lib.songs, seed).let { l -> if (l.isEmpty()) say(R.string.similar_none) else { player.playTracks(listOf(seed.toTrack()) + l.map { it.toTrack() }, 0) } } } }, sleepStart = player::startSleep, sleepAtEnd = player::sleepAtEnd, sleepCancel = player::cancelSleep), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(), sleepMode = player.sleepMode,
                     showArt = prefs.songBackground, liveGlow = prefs.liveBackdrop,
                     cardModifier = if (still) Modifier else with(sts) { Modifier.sharedBounds(rememberSharedContentState("player-card"), this@AnimatedContent, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut(), resizeMode = androidx.compose.animation.SharedTransitionScope.ResizeMode.ScaleToBounds()) },
-                    stage = { PlayerStage(Crew.pick(prefs.dancer, prefs.dancerCount, prefs.dancerMix, ui.mediaId), prefs.visualizer, ui.state == PlayState.PLAYING, prefs.eqMode, DanceStyle.of(library.lib.songs.firstOrNull { it.videoId == ui.mediaId }?.tags.orEmpty())) })
+                    stage = { PlayerStage(Crew.pick(prefs.dancer, prefs.dancerCount, prefs.dancerMix, ui.mediaId), prefs.visualizer, ui.state == PlayState.PLAYING, prefs.eqMode, DanceStyle.of(library.lib.songs.firstOrNull { it.videoId == ui.mediaId }?.tags.orEmpty())) },
+                    lyricsSlot = { p -> LiveLyricsCard(lyricsOn, { prefs.syncedLyrics = true; lyricsOn = true }, lrcLoading, lrc, p) })
                 d.sub == Sub.Dark -> DarkScreen(ui, PlayerActions(toggle = player::toggle, next = player::next, previous = player::previous), onExit = { back() })
                 d.sub == Sub.Kids -> KidsScreen(remember(library.lib) { Mixes.forKids(library.lib.songs) }, ui.songId, ui.isPlaying, onPlay = { s -> player.playTracks(listOf(s.toTrack()), 0) }, onToggle = player::toggle, onExit = { player.stop(); back() })
                 d.sub == Sub.Driving -> DrivingScreen(ui, player.volume, PlayerActions(toggle = player::toggle, next = player::next, previous = player::previous, volume = { player.volume = it }, volumeDone = { persistPlayback() }), onExit = { back() })

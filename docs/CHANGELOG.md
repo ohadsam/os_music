@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.43.0
+- Upgrade batch, step 3/13: live (karaoke) lyrics on the player. A card under the Lyrics button shows the line being sung big and the lines before and after dim, following the song's position (`core/.../lyrics/Lrc.kt`: LRC parser, `indexAt`, request address, JSON reader; `ui/LiveLyrics.kt`; `lyrics/SyncedLyrics.kt` fetch + cache).
+- Source: the free lrclib.net service, looked up by title, artist and length. OPT-IN: the card first asks, in plain words, that the song name and artist will be sent to lrclib.net; only the person's tap on "Show live lyrics" switches it on (`Prefs.syncedLyrics`, off by default). Answers are cached on the phone (an empty cache file means none found) so each song is asked about once. This is the only new outbound host; nothing else is sent, no account, no identifiers (generic User-Agent).
+- Tests: `LrcTest` (parsing, line lookup, URL encoding, JSON escapes). NOT verified here: the live call to lrclib.net (the sandbox cannot reach it) and how well its lyrics match a given YouTube version of a song; many Hebrew songs may have none. The phone shows that.
+
 ## 0.42.0
 - Upgrade batch, step 2/13: a song as a wake-up call. In Schedule, "Wake me with a song" (Sunday-Thursday 07:00, the volume rises from silence over 5 minutes, stops itself after 30) and "A Shabbat song on Friday" (Friday 15:00, rises over a minute, stops after 15; the time is editable). The schedule's source list now also offers single library songs (`song:<id>`; Shabbat-tagged first for the Shabbat song, then favourites and most played). A song source repeats until it stops itself (`ScheduleReceiver`, repeat-one). The existing alarm machinery is reused (exact alarms, plays with the screen off, not late after the phone was off).
 - Tests: `ScheduleTest` (presets, song keys, picks, codec round trip).

@@ -46,3 +46,6 @@ On Home, "History" shows everything you played (newest first, by day; tap one to
 
 ## A song as a wake-up call
 In Schedule, "Wake me with a song" picks one of your songs; it starts quietly and rises over 5 minutes, repeats, and stops itself after 30 minutes. "A Shabbat song on Friday" does the same on Friday afternoon (set the time you like). Allow alarms for the app in the phone settings if it asks.
+
+## Live lyrics
+On the player, under the Lyrics button, tap "Show live lyrics". The app then asks the free lrclib.net service for the song (it sends the song name and artist, nothing else) and shows the line being sung. Not every song has synced words.

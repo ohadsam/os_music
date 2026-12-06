@@ -125,6 +125,11 @@ class Prefs(context: Context) : SettingsStore {
         get() = sp.getString("resume_artist", "") ?: ""
         set(v) { sp.edit().putString("resume_artist", v.take(60)).apply() }
 
+    /** Live lyrics from lrclib.net: off until the person switches it on from the player (the lookup sends the song's name). */
+    var syncedLyrics: Boolean
+        get() = sp.getBoolean("synced_lyrics", false)
+        set(v) { sp.edit().putBoolean("synced_lyrics", v).apply() }
+
     /** What was played and when (rules in :core PlayLog), one encoded text. */
     var playLog: String
         get() = sp.getString("play_log", "") ?: ""

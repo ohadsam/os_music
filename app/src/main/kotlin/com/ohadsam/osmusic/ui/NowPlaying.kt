@@ -50,6 +50,7 @@ class PlayerActions(
 fun NowPlayingScreen(
     player: PlayerUi, positionMs: Long, durationMs: Long, volume: Float, saved: Boolean, actions: PlayerActions, onBack: () -> Unit, sleepEndAt: Long = 0L, sleepPlan: SleepPlan = SleepPlan(), sleepMode: String = "", showArt: Boolean = true, liveGlow: Boolean = true, cardModifier: Modifier = Modifier,
     stage: @Composable () -> Unit = { Image(painterResource(R.drawable.logo_symbol), contentDescription = null, modifier = Modifier.size(140.dp)) },
+    lyricsSlot: @Composable (Long) -> Unit = {},
 ) {
     val ambient = rememberAmbient(player)
     val stageCd = stringResource(R.string.stage_cd)
@@ -114,6 +115,7 @@ fun NowPlayingScreen(
         if (player.isSong) OutlinedBtn("☰ " + stringResource(R.string.queue_title), { showQueue = true }, Modifier.fillMaxWidth())
         if (showQueue) QueueDialog(actions) { showQueue = false }
         if (player.isSong) OutlinedBtn("📝 " + stringResource(R.string.lyrics_btn), actions.lyrics, Modifier.fillMaxWidth())
+        if (player.isSong) lyricsSlot(positionMs)
         if (player.isSong && saved) OutlinedBtn("✨ " + stringResource(R.string.similar_btn), actions.similar, Modifier.fillMaxWidth())
         if (player.isSong) OutlinedBtn(stringResource(R.string.speed_label, "%.2f".format(player.speed).trimEnd('0').trimEnd('.')), actions.speed, Modifier.fillMaxWidth())
         OutlinedBtn("🚗 " + stringResource(R.string.drive_title), actions.driving, Modifier.fillMaxWidth())
