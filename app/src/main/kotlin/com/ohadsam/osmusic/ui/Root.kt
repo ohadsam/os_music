@@ -262,6 +262,23 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         if (id != null) library.update { if (it.contains(id)) it.remove(id) else it.add(Track(id, ui.title, ui.artist, pos.second / 1000), System.currentTimeMillis()) }
     }
     val openYt = { ui.videoId?.let { openOnYouTube(ctx, it) }; Unit }
+    // "More like this": from your library when the song is saved there, else a search for the artist (or the title) on YouTube.
+    val moreLikeThis: () -> Unit = {
+        val seed = library.lib.song(ui.songId.orEmpty())
+        if (seed != null) Mixes.similar(library.lib.songs, seed).let { l -> if (l.isEmpty()) say(R.string.similar_none) else player.playTracks(listOf(seed.toTrack()) + l.map { it.toTrack() }, 0) }
+        else { val q = ui.artist.ifBlank { ui.title }.trim(); if (q.isEmpty()) say(R.string.similar_none) else { tab = Tab.Home; ytQuery = q; ytLocal = null; open(Sub.YouTube); runSearch(false) } }
+    }
+    var spoken by remember { mutableStateOf<String?>(null) }
+    val listen = rememberVoiceListener { said ->
+        when (com.ohadsam.osmusic.core.playback.VoiceCommand.parse(said)) {
+            com.ohadsam.osmusic.core.playback.VoiceCommand.Kind.NEXT -> player.next()
+            com.ohadsam.osmusic.core.playback.VoiceCommand.Kind.PREVIOUS -> player.previous()
+            com.ohadsam.osmusic.core.playback.VoiceCommand.Kind.PAUSE -> if (ui.state == PlayState.PLAYING) player.toggle()
+            com.ohadsam.osmusic.core.playback.VoiceCommand.Kind.RESUME -> if (ui.state != PlayState.PLAYING) player.toggle()
+            com.ohadsam.osmusic.core.playback.VoiceCommand.Kind.MORE_LIKE_THIS -> moreLikeThis()
+            null -> spoken = "osm:voice:$said"
+        }
+    }
     val shareCard: () -> Unit = {
         val dancer = Crew.pick(prefs.dancer, 1, false, ui.mediaId).firstOrNull() ?: "mochi"
         val link = ui.videoId?.let { YouTubeLink.watchUrl(it) } ?: ""
@@ -294,9 +311,9 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         madeList(id, name)
     }
     /** Text shared to the app: a playlist from another phone becomes a playlist here; a YouTube link opens the search with it; anything else is politely ignored. */
-    LaunchedEffect(incoming) {
-        val text = incoming ?: return@LaunchedEffect
-        onIncomingHandled()
+    LaunchedEffect(incoming, spoken) {
+        val text = incoming ?: spoken ?: return@LaunchedEffect
+        if (incoming != null) onIncomingHandled() else spoken = null
         if (text.startsWith("osm:go:")) {
             when (text.removePrefix("osm:go:")) {
                 "radio" -> if (resumeStation != null) player.playStation(resumeStation) else open(Sub.Radio)
@@ -440,7 +457,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         player::seekTo, { player.cycleSpeed(); persistPlayback() }, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); back() }, saveCurrent, volumeDone = { persistPlayback() }, shareCard = shareCard, queueFill = { k ->
                         val tracks = com.ohadsam.osmusic.core.queue.ContextQueue.pick(library.lib.songs, com.ohadsam.osmusic.core.queue.ContextQueue.Kind.valueOf(k), System.nanoTime()).map { s -> s.toTrack() }
                         if (tracks.isEmpty()) say(R.string.queue_fill_none) else { tracks.forEach { t -> player.addToQueue(t) }; say(R.string.queue_fill_done) }
-                    }, driving = { open(Sub.Driving) }, video = player::setVideo, videoSurface = player::setVideoSurface, queue = player::queue, queueMove = player::moveInQueue, queueRemove = player::removeFromQueue, queueJump = player::jumpInQueue, lyrics = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.ohadsam.osmusic.core.share.LyricsLink.url(ui.title, ui.artist, prefs.lang == "he")))) } }, dark = { open(Sub.Dark) }, similar = { library.lib.song(ui.songId.orEmpty())?.let { seed -> Mixes.similar(library.lib.songs, seed).let { l -> if (l.isEmpty()) say(R.string.similar_none) else { player.playTracks(listOf(seed.toTrack()) + l.map { it.toTrack() }, 0) } } } }, sleepStart = player::startSleep, sleepAtEnd = player::sleepAtEnd, sleepCancel = player::cancelSleep), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(), sleepMode = player.sleepMode,
+                    }, driving = { open(Sub.Driving) }, video = player::setVideo, videoSurface = player::setVideoSurface, queue = player::queue, queueMove = player::moveInQueue, queueRemove = player::removeFromQueue, queueJump = player::jumpInQueue, lyrics = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.ohadsam.osmusic.core.share.LyricsLink.url(ui.title, ui.artist, prefs.lang == "he")))) } }, dark = { open(Sub.Dark) }, similar = moreLikeThis, voice = listen, sleepStart = player::startSleep, sleepAtEnd = player::sleepAtEnd, sleepCancel = player::cancelSleep), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(), sleepMode = player.sleepMode,
                     showArt = prefs.songBackground, liveGlow = prefs.liveBackdrop,
                     cardModifier = if (still) Modifier else with(sts) { Modifier.sharedBounds(rememberSharedContentState("player-card"), this@AnimatedContent, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut(), resizeMode = androidx.compose.animation.SharedTransitionScope.ResizeMode.ScaleToBounds()) },
                     stage = { PlayerStage(Crew.pick(prefs.dancer, prefs.dancerCount, prefs.dancerMix, ui.mediaId), prefs.visualizer, ui.state == PlayState.PLAYING, prefs.eqMode, DanceStyle.of(library.lib.songs.firstOrNull { it.videoId == ui.mediaId }?.tags.orEmpty())) },

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.47.0
+- Upgrade batch, step 7/13: "More like this" is now one button on the player for every song (before, only for saved songs): for a saved song it plays similar songs from your library, otherwise it searches YouTube for the artist (or the title). Next to it, "Say a song" (microphone): the phone's speech screen listens until a short silence, then Hebrew or English commands act at once (next / skip / back / pause / play / more like this: `core/.../playback/VoiceCommand.kt` + `VoiceCommandTest.kt`) and anything else plays that song or artist from your library or searches for it (the same logic as voice play from the assistant). `rememberVoiceListener` in `ui/SearchField.kt` is shared with the search boxes. No new permission.
+- Not done on purpose: continuous hands-free listening while a song plays (it would need the microphone permission and a listening service; the tap-to-speak button is the safe version).
+
 ## 0.46.0
 - Upgrade batch, step 6/13: a queue that fits the moment. In the play queue, "Add songs that fit": Sleep (songs tagged Sleep, then Calm), Driving (Dance, Party, Run, Workout) and Shabbat (Shabbat); the one that suits the clock is highlighted (Shabbat from Friday 14:00 to Saturday 20:00, Sleep from 22:00 to 05:00). The songs are added after the queue, best fit first, lightly shuffled. `core/.../queue/ContextQueue.kt` (+`ContextQueueTest.kt`), `ui/Queue.kt`, `PlayerActions.queueFill`.
 - Limits: it works from the song tags (the app has no tempo or mood analysis of whole songs); with no tagged songs it says so. Sleep still uses the existing bedtime timer for the quiet fade; this does not start it by itself.

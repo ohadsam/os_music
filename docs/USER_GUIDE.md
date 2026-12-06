@@ -58,3 +58,6 @@ In "My listening" the top card shows your year: songs heard and added, your kind
 
 ## A queue that fits the moment
 Open the play queue and tap Sleep, Driving or Shabbat to add songs tagged for that. The one that suits the time of day is highlighted.
+
+## More like this and Say a song
+The player has a More like this button for any song, and a microphone button: say next, back, pause, play, or a song or artist name.

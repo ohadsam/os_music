@@ -27,6 +27,27 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.ohadsam.osmusic.R
 
+/** Opens the phone's speech recogniser and hands the words to [onWords]; returns the function that starts it (a no-op where there is no activity to host the voice screen, e.g. screenshot previews). */
+@Composable
+fun rememberVoiceListener(onWords: (String) -> Unit): () -> Unit {
+    val ctx = LocalContext.current
+    if (androidx.activity.compose.LocalActivityResultRegistryOwner.current == null) return {}
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val said = if (r.resultCode == Activity.RESULT_OK) r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim().orEmpty() else ""
+        if (said.isNotEmpty()) onWords(said)
+    }
+    val noVoice = stringResource(R.string.search_voice_none)
+    val prompt = stringResource(R.string.search_voice_prompt)
+    return {
+        val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, ctx.resources.configuration.locales[0].toLanguageTag())
+            .putExtra(RecognizerIntent.EXTRA_PROMPT, prompt)
+            .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L)
+        runCatching { launcher.launch(i) }.onFailure { android.widget.Toast.makeText(ctx, noVoice, android.widget.Toast.LENGTH_LONG).show() }
+    }
+}
+
 /**
  * A search box with an X that clears the text (shown only when there is text) and, when [onVoice] is given, a microphone: it opens the phone's own speech
  * recogniser (it listens until a short silence, then returns the words) and passes the words to [onVoice], which runs the search. No microphone permission is needed
