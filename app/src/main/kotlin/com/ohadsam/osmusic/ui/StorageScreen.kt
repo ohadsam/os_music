@@ -23,7 +23,7 @@ import com.ohadsam.osmusic.core.youtube.SearchRules
 
 class StorageActions(
     val onDeleteFile: (String) -> Unit = {}, val onArchive: (String) -> Unit = {}, val onDeleteAll: (String) -> Unit = {}, val onShare: (String) -> Unit = {},
-    val onOpenArchive: () -> Unit = {}, val onBack: () -> Unit = {}, val onRemoveExtras: (List<String>) -> Unit = {},
+    val onOpenArchive: () -> Unit = {}, val onBack: () -> Unit = {}, val onRemoveExtras: (List<String>) -> Unit = {}, val onReplace: (List<Pair<String, com.ohadsam.osmusic.core.youtube.Track>>) -> Unit = {},
 )
 
 /** How much the saved songs take, what the app suggests cleaning (and why), and every saved song with its size. Nothing happens unless a button is pressed. */
@@ -96,7 +96,7 @@ fun StorageScreen(lib: Library, nowMs: Long, labels: Map<String, String>, a: Sto
             item { // tools at the end of the list, so the suggestions stay first
                 Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    HealthCheck(lib) { ids -> a.onRemoveExtras(ids) }
+                    HealthCheck(lib, { ids -> a.onRemoveExtras(ids) }, a.onReplace)
                     if (versionGroups.isNotEmpty()) {
                         Text(stringResource(R.string.versions_title, versionGroups.size), style = MaterialTheme.typography.titleSmall)
                         versionGroups.take(5).forEach { g -> Text("• " + g.first().title + "  (" + stringResource(R.string.versions_count, g.size) + ")", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
@@ -129,7 +129,7 @@ private fun SuggestionCard(lib: Library, s: Suggestion, a: StorageActions, onDel
 
 /** "Are my songs still there?": asks YouTube about each library song one by one (at most 100, slowly, cancelable), then offers to remove the ones that are gone. Nothing is removed without a tap on the confirmation. */
 @Composable
-private fun HealthCheck(lib: Library, onRemove: (List<String>) -> Unit) {
+private fun HealthCheck(lib: Library, onRemove: (List<String>) -> Unit, onReplace: (List<Pair<String, com.ohadsam.osmusic.core.youtube.Track>>) -> Unit) {
     val scope = rememberCoroutineScope()
     var running by remember { mutableStateOf(false) }
     var done by remember { mutableIntStateOf(0) }
@@ -137,6 +137,9 @@ private fun HealthCheck(lib: Library, onRemove: (List<String>) -> Unit) {
     var gone by remember { mutableStateOf<List<String>?>(null) }
     var job by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     var confirm by remember { mutableStateOf(false) }
+    var finding by remember { mutableStateOf(false) }
+    var fixes by remember { mutableStateOf<List<Pair<String, com.ohadsam.osmusic.core.youtube.Track>>?>(null) }
+    var confirmFix by remember { mutableStateOf(false) }
     Text(stringResource(R.string.health_title), style = MaterialTheme.typography.titleSmall)
     if (running) {
         LinearProgressIndicator(progress = { if (total == 0) 0f else done.toFloat() / total }, Modifier.fillMaxWidth())
@@ -160,7 +163,32 @@ private fun HealthCheck(lib: Library, onRemove: (List<String>) -> Unit) {
     }
     gone?.let { g ->
         if (g.isEmpty()) Text(stringResource(R.string.health_ok), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        else { Text(stringResource(R.string.health_found, g.size), style = MaterialTheme.typography.bodyMedium); OutlinedBtn(stringResource(R.string.health_remove), { confirm = true }, Modifier.fillMaxWidth()) }
+        else {
+            Text(stringResource(R.string.health_found, g.size), style = MaterialTheme.typography.bodyMedium)
+            if (finding) Text(stringResource(R.string.health_finding), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            else OutlinedBtn("🔁 " + stringResource(R.string.health_replace_find), {
+                job = scope.launch {
+                    finding = true
+                    try {
+                        val have = lib.songs.map { it.videoId }.toSet(); val out = mutableListOf<Pair<String, com.ohadsam.osmusic.core.youtube.Track>>()
+                        for (id in g) {
+                            val s = lib.song(id) ?: continue
+                            val c = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { com.ohadsam.osmusic.youtube.YouTube.search(com.ohadsam.osmusic.core.library.Replacement.query(s)) }.getOrDefault(emptyList()) }
+                            com.ohadsam.osmusic.core.library.Replacement.pick(s, c, have + out.map { it.second.id })?.let { out += id to it }
+                            kotlinx.coroutines.delay(400)
+                        }
+                        fixes = out
+                    } finally { finding = false }
+                }
+            }, Modifier.fillMaxWidth())
+            fixes?.let { f ->
+                Text(stringResource(R.string.health_replace_found, f.size, g.size), style = MaterialTheme.typography.bodyMedium)
+                f.take(4).forEach { (id, t) -> Text("• " + (lib.song(id)?.title.orEmpty()) + "  →  " + t.title, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2) }
+                if (f.isNotEmpty()) OutlinedBtn(stringResource(R.string.health_replace_do), { confirmFix = true }, Modifier.fillMaxWidth())
+            }
+            OutlinedBtn(stringResource(R.string.health_remove), { confirm = true }, Modifier.fillMaxWidth())
+            if (confirmFix) ConfirmDialog(stringResource(R.string.health_replace_confirm, fixes?.size ?: 0), stringResource(R.string.health_replace_do), { fixes?.let(onReplace); gone = null; fixes = null; confirmFix = false }, { confirmFix = false })
+        }
         if (confirm) ConfirmDialog(stringResource(R.string.health_confirm, g.size), stringResource(R.string.health_remove), { onRemove(g); gone = null; confirm = false }, { confirm = false })
     }
 }

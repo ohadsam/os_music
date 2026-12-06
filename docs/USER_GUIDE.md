@@ -70,3 +70,6 @@ In Storage, the app lists songs nobody played for over a year (never favourites 
 
 ## Weekly automatic backup
 In Settings, Weekly automatic backup, choose a folder once. A backup file is saved there every week (the newest four stay). To use one, Restore it from that folder.
+
+## Songs that disappeared
+In Storage, "Are my songs still there?" finds songs that YouTube removed. Tap "Find another version of each", look at what it found, and "Replace them": the song keeps its tags, heart and playlists.

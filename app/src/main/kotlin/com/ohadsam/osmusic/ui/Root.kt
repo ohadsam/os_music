@@ -441,7 +441,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     onPickHistory = { q -> ytQuery = q; ytLocal = null; runSearch(false) }, onRemoveHistory = { q -> setHistory(history.remove(q, "yt")) }, onClearHistory = { clearHistoryAsk = true },
                     local = ytLocal, onPlayLocal = { song -> player.playTracks(listOf(song.toTrack()), 0); open(Sub.Now) }, onSearchAnyway = { runSearch(true) }, versionsOf = versionsOf)
                 d.sub == Sub.Storage -> StorageScreen(library.lib, now(), saveLabels, StorageActions(
-                    onRemoveExtras = { ids -> removeSongs(ids) },
+                    onRemoveExtras = { ids -> removeSongs(ids) }, onReplace = { pairs -> library.update { l -> pairs.fold(l) { a, (o, t) -> a.replaceVideo(o, t) } } },
                     onDeleteFile = { id -> Saves.delete(library.lib.song(id)?.file); library.update { Cleanup.deleteFile(it, id) } },
                     onArchive = { id -> Saves.delete(library.lib.song(id)?.file); library.update { Cleanup.archive(it, id) } },
                     onDeleteAll = { id -> removeSongs(listOf(id)) }, onShare = { id -> shareAsk = library.lib.song(id)?.file },

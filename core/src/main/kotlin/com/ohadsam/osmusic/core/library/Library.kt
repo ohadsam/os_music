@@ -80,6 +80,13 @@ data class Library(val songs: List<SongEntry> = emptyList(), val folders: List<F
     fun tagDef(id: String) = tagDefs.firstOrNull { it.id == id }
 
     fun remove(videoId: String) = copy(songs = songs.filter { it.videoId != videoId }, playlists = playlists.map { p -> if (videoId in p.videoIds) p.copy(videoIds = p.videoIds - videoId) else p })
+    /** Puts another video in place of one that is gone: tags, favourite, folder, play count, names and playlist places all stay; only what belongs to the video changes. */
+    fun replaceVideo(oldId: String, t: com.ohadsam.osmusic.core.youtube.Track): Library =
+        if (songs.any { it.videoId == t.id }) this else copy(
+            songs = songs.map { if (it.videoId == oldId) it.copy(videoId = t.id, durationSec = t.durationSec.takeIf { d -> d > 0 } ?: it.durationSec, thumb = t.thumb.ifEmpty { it.thumb }, uploadedMs = t.uploadedMs) else it },
+            playlists = playlists.map { p -> if (oldId in p.videoIds) p.copy(videoIds = p.videoIds.map { v -> if (v == oldId) t.id else v }) else p },
+        )
+
     private fun edit(videoId: String, f: (SongEntry) -> SongEntry) = copy(songs = songs.map { if (it.videoId == videoId) f(it) else it })
 
     /** Blank or equal-to-original clears the custom name. */
