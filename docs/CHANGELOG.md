@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.39.2
+- The 16 playlist covers (kids, driving, party, calm, workout, sleep, family, road-trip, morning, evening, love, dance, classic, rock, hebrew-songs, favorites) are replaced by new round-5 covers, each drawn as its own 512 px picture (the old set was cut from one small image and was soft). Same names, same sizes in the app.
+- Still missing from round 5: the designed wordmark.
+
 ## 0.39.1
 - Five holiday symbols redrawn from new round-5 icons (512 px transparent PNGs, real alpha, 40 px margins; stored at 256 px): Purim (mask and rattle), Pesach (matzah and wine cup), Independence Day (waving flag), Lag BaOmer (bonfire), Shavuot (wheat and a milk-and-fruit basket). Two small differences from the brief: the Lag BaOmer bonfire has no bow and arrow, and the flag carries the Star of David (it is the national flag).
 - Still missing from round 5: 16 covers, the designed wordmark.

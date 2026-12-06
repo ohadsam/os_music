@@ -1,6 +1,6 @@
 {
   "name": "os-music",
-  "version": "0.39.1",
+  "version": "0.39.2",
   "private": true,
   "type": "module",
   "description": "Dev tooling only (static checks, docs/version tests, bump). The app itself is Kotlin; see docs/CONTEXT.md.",
