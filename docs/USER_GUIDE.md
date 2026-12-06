@@ -34,3 +34,6 @@ Home shows a "Song of the day" from your library. In Storage, "Possible duplicat
 
 ## Sharing, listening and the queue
 Share a YouTube link to SoundLikeIt from any app and it opens the search. A playlist's Share button sends a message that another SoundLikeIt turns back into a playlist when shared to it. "My listening" on the home screen shows what you played most (it stays on the phone). In the player, "Play queue" lets you jump, reorder and remove songs. Settings, theme, "By the hour" switches to dark in the evening.
+
+## The dancers listen to the song
+Calm and lullaby songs make the dancer sway; party, dance and workout songs make it groove or go wild; kids songs stay bouncy (it follows the song's tags). When the music goes quiet for a moment the dancer stands and waits. On Home, the "mix for this time of day" card also appears for new users, built from the tags that suit the hour.

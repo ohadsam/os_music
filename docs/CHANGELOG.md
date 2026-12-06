@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.41.0
+- Upgrade batch, step 1/13: the dancers react to the song. `DanceStyle.of(tags)`: calm and sleep songs keep the dancer swaying, kids songs at most bouncing, party/dance/workout songs at least grooving. When the music is nearly silent for 2.5 seconds (a quiet intro, a gap) the dancer stops and waits, and starts again at once when the sound returns (`Choreography.pick(..., style, silentMs)`, new defaults keep old callers unchanged).
+- The Home "mix for this time of day" card (`MoodCard`) now also works with little history: it first uses what you play at this hour, otherwise songs whose tags suit it (morning lively, evening calm, night calm and lullabies), favourites first; needs at least three songs. New texts "A lively morning mix for you" etc.
+- Tests: `MoodTest` (style from tags, loop limits, silence, mood card). Only the phone shows the dancer reacting.
+
 ## 0.40.0
 - The designed SoundLikeIt wordmark replaces the stock-font one on Home (dark and light versions, trimmed and stored at 768 px wide; shown 36 dp high instead of 22 dp because the new lettering is taller): rounded lettering, "Like" in coral, sound bars either side and a small play button under the name.
 - Known differences from the brief: the capital I has no serifs (it reads close to a lowercase l in "It"), and the stacked version (symbol above the name) was delivered but is not used in the app yet.

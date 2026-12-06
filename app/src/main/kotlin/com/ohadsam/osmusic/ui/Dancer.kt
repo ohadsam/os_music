@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.ohadsam.osmusic.core.dance.Anim
 import com.ohadsam.osmusic.core.dance.Choreography
 import com.ohadsam.osmusic.core.dance.DanceClock
+import com.ohadsam.osmusic.core.dance.DanceStyle
 import com.ohadsam.osmusic.core.dance.Dancers
 import com.ohadsam.osmusic.player.BeatBus
 
@@ -84,16 +85,18 @@ private fun BeatLoop(playingNow: Boolean, still: Boolean, onFrame: (com.ohadsam.
 
 /** The dancer on the player screen: picks a loop that fits the music's tempo and lands its steps on the beat. */
 @Composable
-fun LiveDancer(dancer: String, playing: Boolean, size: Dp, modifier: Modifier = Modifier) {
+fun LiveDancer(dancer: String, playing: Boolean, size: Dp, modifier: Modifier = Modifier, style: DanceStyle = DanceStyle.NEUTRAL) {
     val still = reduceMotion()
     val clock = remember { DanceClock() }
     var anim by remember { mutableStateOf(Anim.IDLE) }
     var frame by remember { mutableIntStateOf(0) }
     var sinceChange by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(playing) { if (!playing) { anim = Anim.IDLE; clock.reset(); frame = 0 } }
+    var silentMs by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(playing) { if (!playing) { anim = Anim.IDLE; clock.reset(); frame = 0; silentMs = 0 } }
     BeatLoop(playing, still) { f, beat, dt ->
         sinceChange += dt
-        val next = Choreography.pick(anim, true, f.bpm, f.level, sinceChange)
+        silentMs = if (f.level < Choreography.SILENCE_LEVEL) silentMs + dt else 0L
+        val next = Choreography.pick(anim, true, f.bpm, f.level, sinceChange, style, silentMs)
         if (next != anim) { anim = next; sinceChange = 0; clock.reset() }
         val fr = clock.tick(dt, beat, f.bpm)
         if (fr != frame) frame = fr
@@ -141,11 +144,11 @@ fun LiveEqualizer(playing: Boolean, modifier: Modifier = Modifier, mode: String 
 
 /** Dancer on top, equalizer underneath; either can be off. */
 @Composable
-fun PlayerStage(dancers: List<String>, visualizer: Boolean, playing: Boolean, eqMode: String = "real") {
+fun PlayerStage(dancers: List<String>, visualizer: Boolean, playing: Boolean, eqMode: String = "real", style: DanceStyle = DanceStyle.NEUTRAL) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (dancers.isNotEmpty()) { // one big dancer, or a crew side by side (smaller so they always fit, even on a narrow phone)
             val size = when (dancers.size) { 1 -> 200.dp; 2 -> 130.dp; else -> 96.dp }
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) { dancers.forEach { LiveDancer(it, playing, size) } }
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) { dancers.forEach { LiveDancer(it, playing, size, style = style) } }
         }
         if (visualizer) LiveEqualizer(playing, Modifier.size(width = 280.dp, height = 56.dp), eqMode)
     }

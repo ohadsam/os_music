@@ -33,6 +33,8 @@ import androidx.work.WorkManager
 import com.ohadsam.osmusic.core.library.Cleanup
 import com.ohadsam.osmusic.core.dance.Crew
 import com.ohadsam.osmusic.core.library.Mixes
+import com.ohadsam.osmusic.core.library.MoodCard
+import com.ohadsam.osmusic.core.dance.DanceStyle
 import com.ohadsam.osmusic.core.library.Discover
 import com.ohadsam.osmusic.core.playlist.PlaylistShare
 import com.ohadsam.osmusic.files.Saves
@@ -159,7 +161,16 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     var showWelcome by remember { mutableStateOf(prefs.lastSeenVersion.isEmpty() && !prefs.welcomed) } // read before the effect below marks the install as seen
     val holidayNow = if (prefs.holidayLook) com.ohadsam.osmusic.core.calendar.Holidays.current(java.time.LocalDateTime.now()) else null
     val holidayMix = remember(library.lib, holidayNow) { holidayNow?.let { Mixes.forHoliday(library.lib.songs, it) } }
-    val dayMix = remember(library.lib) { val part = Mixes.Daypart.of(java.time.LocalTime.now().hour); Mixes.forDaypart(library.lib.songs, part).takeIf { it.isNotEmpty() }?.let { it to ctx.getString(when (part) { Mixes.Daypart.MORNING -> R.string.mix_morning; Mixes.Daypart.AFTERNOON -> R.string.mix_afternoon; Mixes.Daypart.EVENING -> R.string.mix_evening; Mixes.Daypart.NIGHT -> R.string.mix_night }) } }
+    val dayMix = remember(library.lib) {
+        MoodCard.of(library.lib.songs, java.time.LocalTime.now().hour)?.let { c ->
+            c.songs to ctx.getString(when (c.part) {
+                Mixes.Daypart.MORNING -> if (c.fromHistory) R.string.mix_morning else R.string.mood_morning
+                Mixes.Daypart.AFTERNOON -> if (c.fromHistory) R.string.mix_afternoon else R.string.mood_afternoon
+                Mixes.Daypart.EVENING -> if (c.fromHistory) R.string.mix_evening else R.string.mood_evening
+                Mixes.Daypart.NIGHT -> if (c.fromHistory) R.string.mix_night else R.string.mood_night
+            })
+        }
+    }
     val songOfDay = remember(library.lib) { Discover.songOfTheDay(library.lib.songs, java.time.LocalDate.now().toEpochDay()) }
     var showWhatsNew by remember { mutableStateOf(prefs.lastSeenVersion.isNotEmpty() && prefs.lastSeenVersion != BuildConfig.VERSION_NAME) }
 
@@ -406,7 +417,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         player::seekTo, { player.cycleSpeed(); persistPlayback() }, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); back() }, saveCurrent, volumeDone = { persistPlayback() }, driving = { open(Sub.Driving) }, video = player::setVideo, videoSurface = player::setVideoSurface, queue = player::queue, queueMove = player::moveInQueue, queueRemove = player::removeFromQueue, queueJump = player::jumpInQueue, lyrics = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.ohadsam.osmusic.core.share.LyricsLink.url(ui.title, ui.artist, prefs.lang == "he")))) } }, dark = { open(Sub.Dark) }, similar = { library.lib.song(ui.songId.orEmpty())?.let { seed -> Mixes.similar(library.lib.songs, seed).let { l -> if (l.isEmpty()) say(R.string.similar_none) else { player.playTracks(listOf(seed.toTrack()) + l.map { it.toTrack() }, 0) } } } }, sleepStart = player::startSleep, sleepAtEnd = player::sleepAtEnd, sleepCancel = player::cancelSleep), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(), sleepMode = player.sleepMode,
                     showArt = prefs.songBackground, liveGlow = prefs.liveBackdrop,
                     cardModifier = if (still) Modifier else with(sts) { Modifier.sharedBounds(rememberSharedContentState("player-card"), this@AnimatedContent, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut(), resizeMode = androidx.compose.animation.SharedTransitionScope.ResizeMode.ScaleToBounds()) },
-                    stage = { PlayerStage(Crew.pick(prefs.dancer, prefs.dancerCount, prefs.dancerMix, ui.mediaId), prefs.visualizer, ui.state == PlayState.PLAYING, prefs.eqMode) })
+                    stage = { PlayerStage(Crew.pick(prefs.dancer, prefs.dancerCount, prefs.dancerMix, ui.mediaId), prefs.visualizer, ui.state == PlayState.PLAYING, prefs.eqMode, DanceStyle.of(library.lib.songs.firstOrNull { it.videoId == ui.mediaId }?.tags.orEmpty())) })
                 d.sub == Sub.Dark -> DarkScreen(ui, PlayerActions(toggle = player::toggle, next = player::next, previous = player::previous), onExit = { back() })
                 d.sub == Sub.Kids -> KidsScreen(remember(library.lib) { Mixes.forKids(library.lib.songs) }, ui.songId, ui.isPlaying, onPlay = { s -> player.playTracks(listOf(s.toTrack()), 0) }, onToggle = player::toggle, onExit = { player.stop(); back() })
                 d.sub == Sub.Driving -> DrivingScreen(ui, player.volume, PlayerActions(toggle = player::toggle, next = player::next, previous = player::previous, volume = { player.volume = it }, volumeDone = { persistPlayback() }), onExit = { back() })
