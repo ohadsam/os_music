@@ -453,7 +453,9 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     onSearch = { e -> ytQuery = e.query; ytLocal = null; open(Sub.YouTube); runSearch(false) },
                     onRemovePlay = { setPlayLog(playLog.remove(it)) }, onRemoveSearch = { setHistory(history.remove(it.query, it.scope)) },
                     onClearPlays = { setPlayLog(playLog.clear()); say(R.string.history_cleared) }, onClearSearches = { setHistory(history.clear()); say(R.string.hist_cleared) }, onBack = { back() })
-                d.sub == Sub.Stats -> ListeningScreen(library.lib.songs, now(), onPlay = { s -> player.playTracks(listOf(s.toTrack()), 0); open(Sub.Now) }, onBack = { back() })
+                d.sub == Sub.Stats -> ListeningScreen(library.lib.songs, now(), onPlay = { s -> player.playTracks(listOf(s.toTrack()), 0); open(Sub.Now) }, onBack = { back() },
+                    year = remember(library.lib, playLog) { com.ohadsam.osmusic.core.library.YearSummary.of(library.lib.songs, playLog, java.time.LocalDate.now().year, dancerSetting = prefs.dancer) },
+                    tagName = { id -> library.lib.tagDefs.firstOrNull { it.id == id }?.let { if (prefs.lang == "he") it.he else it.en } ?: id }, onShareYear = { shareChooser(ctx, it) })
                 d.sub == Sub.Schedule -> {
                     val sources = stations.map { ScheduleSource("radio:" + it.id, "📻 " + it.name(prefs.lang)) } +
                         listOf(ScheduleSource("mix:all", ctx.getString(R.string.sched_mix_all)), ScheduleSource("mix:fav", ctx.getString(R.string.sched_mix_fav)), ScheduleSource("mix:top", ctx.getString(R.string.sched_mix_top))) +

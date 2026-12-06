@@ -110,7 +110,7 @@ class ScreenshotsTest {
             for (n in 1..3) com.ohadsam.osmusic.ui.PlayerStage(com.ohadsam.osmusic.core.dance.Crew.pick("beanie", n, true, "k"), visualizer = true, playing = false)
         }
     }
-    @Test fun listening() = shoot("listening", stress = true) { com.ohadsam.osmusic.ui.ListeningScreen(sampleLibrary().songs, 1_767_000_000_000L, onPlay = {}, onBack = {}) }
+    @Test fun listening() = shoot("listening", stress = true) { com.ohadsam.osmusic.ui.ListeningScreen(sampleLibrary().songs, 1_767_000_000_000L, onPlay = {}, onBack = {}, year = com.ohadsam.osmusic.core.library.YearSummary.of(sampleLibrary().songs, com.ohadsam.osmusic.core.history.PlayLog(), 2025, java.time.ZoneId.of("UTC"), "mochi").let { if (it.isEmpty) com.ohadsam.osmusic.core.library.YearSummary(2025, 12, 40, 80, sampleLibrary().songs.take(1), listOf("calm" to 5, "dance" to 3), "mochi") else it }) }
     @Test fun history() = shoot("history", stress = true) {
         val now = 1_767_000_000_000L
         val log = com.ohadsam.osmusic.core.history.PlayLog().record(com.ohadsam.osmusic.core.history.PlayEntry("a", if (store.lang == "he") "שיר ראשון" else "First song", "Artist", now - 90_000_000L)).record(com.ohadsam.osmusic.core.history.PlayEntry("b", if (store.lang == "he") "שיר שני" else "Second song", "Artist", now))

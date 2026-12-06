@@ -52,3 +52,6 @@ On the player, under the Lyrics button, tap "Show live lyrics". The app then ask
 
 ## Share a song as a picture
 On the player tap "Share as a picture": a nice card with the song, its picture and a dancer is made, and the share sheet opens so you can send it to WhatsApp or anyone.
+
+## Your year
+In "My listening" the top card shows your year: songs heard and added, your kinds of music, your favourite dancer and your most played song. Share sends it as text.

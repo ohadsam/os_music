@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.45.0
+- Upgrade batch, step 5/13: "Your year". A colourful card at the top of My listening: songs heard and added this year, your three kinds of music (tags), your favourite dancer (the chosen one, else the one the most-heard songs get), your most played song, and Share (text). `core/.../library/YearSummary.kt` (+`YearSummaryTest.kt`).
+- Honest limits: a song's play count is for all time, so "most played" means most played among the songs heard this year; "songs heard" combines each song's last-played date with the play log (kept since 0.41.1), so the card gets more accurate as the year goes on. Everything is computed on the phone.
+
 ## 0.44.0
 - Upgrade batch, step 4/13: a share card. On the player, "Share as a picture" draws a 1080x1350 picture (a gradient that is the same for the same song, the song's own picture, its name and artist, a dancing character, "My song of the day", the app name) and opens the share sheet (WhatsApp and others) with the picture plus a short text and the song link. The picture is saved only in the app's cache (`share/`, FileProvider) and replaced on the next share. `core/.../share/ShareCard.kt` (+`ShareCardTest.kt`: fit, colours, caption), `share/ShareCardRender.kt` (+`ShareCardRenderTest.kt`: size, gradient, no network).
 - No new permission. The song picture comes from YouTube's image host like the player background; if it cannot be fetched the card is drawn without it. How the card looks on a real screen/WhatsApp is not proven here (no phone).
