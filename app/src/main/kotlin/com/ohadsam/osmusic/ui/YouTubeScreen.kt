@@ -1,6 +1,11 @@
 package com.ohadsam.osmusic.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -10,8 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -54,16 +58,27 @@ fun YouTubeScreen(
     local: List<SongEntry>? = null, onPlayLocal: (SongEntry) -> Unit = {}, onSearchAnyway: () -> Unit = {}, versionsOf: Track? = null, onVoice: (String) -> Unit = {},
 ) {
     val shown = remember(results, narrow, sort) { SearchRules.apply(results, narrow, sort) }
+    // More room for the results: the search part folds away (with an animation) by itself when you scroll down the results, comes back at the top, and can be folded or opened with the arrow.
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    var manual by remember(results) { mutableStateOf<Boolean?>(null) }
+    val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
+    val collapsed = results.isNotEmpty() && !sel.active && (manual ?: scrolled)
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (sel.active) SelectionBar(sel.keepVisible(shown.map { it.id }), shown.map { it.id }, listOf(Bulk.PLAYLIST to stringResource(R.string.bulk_playlist), Bulk.TAG to stringResource(R.string.bulk_tag), Bulk.FOLDER to stringResource(R.string.bulk_folder), Bulk.QUEUE to stringResource(R.string.bulk_queue)), onSel) { k -> onBulk(k, sel.keepVisible(shown.map { it.id }).ids) }
         else Row(verticalAlignment = Alignment.CenterVertically) {
             BackPill(onBack)
-            Text(stringResource(R.string.src_youtube), style = MaterialTheme.typography.headlineSmall)
+            Text(if (collapsed && query.isNotBlank()) query else stringResource(R.string.src_youtube), style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            if (results.isNotEmpty()) {
+                val cd = stringResource(if (collapsed) R.string.search_open_cd else R.string.search_fold_cd)
+                IconButton(onClick = { manual = !collapsed }, Modifier.size(52.dp).semantics { contentDescription = cd }) { Text(if (collapsed) "⌄" else "⌃", style = MaterialTheme.typography.headlineSmall) }
+            }
         }
+        AnimatedVisibility(!collapsed, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (versionsOf != null) Text(stringResource(R.string.ver_banner, versionsOf.title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.secondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         SearchTextField(query, onQuery, stringResource(R.string.yt_search_hint), Modifier.fillMaxWidth(), onVoice = onVoice, onSearch = { onSearch() })
         BigButton(stringResource(R.string.yt_search), onSearch, Modifier.fillMaxWidth(), enabled = !loading && query.isNotBlank())
         if (suggest.isNotEmpty() && !loading) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(suggest.size) { i -> AssistChip(onClick = { onPickHistory(suggest[i].query) }, label = { Text(suggest[i].query) }) } }
+        } }
         if (local != null) LocalMatches(local, onPlayLocal, onSearchAnyway)
         else if (results.isEmpty() && !loading && message == null && sel.count == 0) HistoryBlock(recent, often, onPickHistory, onRemoveHistory, onClearHistory)
         when {
@@ -74,7 +89,7 @@ fun YouTubeScreen(
             message != null -> EmptyState(if (message == R.string.yt_failed) Scene.Offline else Scene.Search, stringResource(message))
             results.isEmpty() -> Text(stringResource(R.string.yt_intro), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (results.size > 1) {
+        if (results.size > 1) AnimatedVisibility(!collapsed, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedTextField(narrow, onNarrow, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.yt_narrow_hint)) })
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 items(SearchSort.entries.size) { i ->
@@ -83,8 +98,8 @@ fun YouTubeScreen(
                 }
             }
             Text(if (shown.size == results.size) stringResource(R.string.yt_count, results.size) else stringResource(R.string.yt_count_of, shown.size, results.size), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        } }
+        LazyColumn(Modifier.weight(1f), state = listState, contentPadding = PaddingValues(bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             itemsIndexed(shown, key = { _, t -> t.id }) { i, t ->
                 val mine = player.mediaId == t.mediaId
                 val on = t.id in sel.ids

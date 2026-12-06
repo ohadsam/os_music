@@ -584,6 +584,8 @@
     <string name="search_voice_cd">Say the song name</string>
     <string name="search_voice_prompt">Speak the song name</string>
     <string name="search_voice_none">This phone has no speech recognition</string>
+    <string name="search_fold_cd">Fold the search</string>
+    <string name="search_open_cd">Open the search</string>
     <string name="mix_holiday">Songs for %s</string>
     <string name="similar_btn">More like this</string>
     <string name="similar_none">No similar songs in your library yet. Tags and artists help.</string>

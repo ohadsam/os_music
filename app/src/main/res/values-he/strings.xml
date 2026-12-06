@@ -584,6 +584,8 @@
     <string name="search_voice_cd">אמור את שם השיר</string>
     <string name="search_voice_prompt">אמרו את שם השיר</string>
     <string name="search_voice_none">בטלפון הזה אין זיהוי דיבור</string>
+    <string name="search_fold_cd">צמצם את החיפוש</string>
+    <string name="search_open_cd">פתח את החיפוש</string>
     <string name="mix_holiday">שירי %s</string>
     <string name="similar_btn">עוד כמו זה</string>
     <string name="similar_none">עוד אין בספרייה שירים דומים. תגיות ואמנים עוזרים.</string>
