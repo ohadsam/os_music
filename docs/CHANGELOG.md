@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.46.0
+- Upgrade batch, step 6/13: a queue that fits the moment. In the play queue, "Add songs that fit": Sleep (songs tagged Sleep, then Calm), Driving (Dance, Party, Run, Workout) and Shabbat (Shabbat); the one that suits the clock is highlighted (Shabbat from Friday 14:00 to Saturday 20:00, Sleep from 22:00 to 05:00). The songs are added after the queue, best fit first, lightly shuffled. `core/.../queue/ContextQueue.kt` (+`ContextQueueTest.kt`), `ui/Queue.kt`, `PlayerActions.queueFill`.
+- Limits: it works from the song tags (the app has no tempo or mood analysis of whole songs); with no tagged songs it says so. Sleep still uses the existing bedtime timer for the quiet fade; this does not start it by itself.
+
 ## 0.45.0
 - Upgrade batch, step 5/13: "Your year". A colourful card at the top of My listening: songs heard and added this year, your three kinds of music (tags), your favourite dancer (the chosen one, else the one the most-heard songs get), your most played song, and Share (text). `core/.../library/YearSummary.kt` (+`YearSummaryTest.kt`).
 - Honest limits: a song's play count is for all time, so "most played" means most played among the songs heard this year; "songs heard" combines each song's last-played date with the play log (kept since 0.41.1), so the card gets more accurate as the year goes on. Everything is computed on the phone.

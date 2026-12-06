@@ -55,3 +55,6 @@ On the player tap "Share as a picture": a nice card with the song, its picture a
 
 ## Your year
 In "My listening" the top card shows your year: songs heard and added, your kinds of music, your favourite dancer and your most played song. Share sends it as text.
+
+## A queue that fits the moment
+Open the play queue and tap Sleep, Driving or Shabbat to add songs tagged for that. The one that suits the time of day is highlighted.

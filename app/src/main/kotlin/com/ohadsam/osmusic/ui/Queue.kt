@@ -23,8 +23,15 @@ fun QueueDialog(actions: PlayerActions, onClose: () -> Unit) {
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(stringResource(R.string.queue_title)) },
-        text = {
-            LazyColumn(Modifier.heightIn(max = 420.dp)) {
+        text = { Column {
+            val suggested = remember { com.ohadsam.osmusic.core.queue.ContextQueue.suggest(java.time.LocalDateTime.now()) }
+            Text(stringResource(R.string.queue_fill), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(com.ohadsam.osmusic.core.queue.ContextQueue.Kind.SLEEP to "😴 " + stringResource(R.string.queue_fill_sleep), com.ohadsam.osmusic.core.queue.ContextQueue.Kind.DRIVING to "🚗 " + stringResource(R.string.queue_fill_driving), com.ohadsam.osmusic.core.queue.ContextQueue.Kind.SHABBAT to "🕯 " + stringResource(R.string.queue_fill_shabbat)).forEach { (k, label) ->
+                    AppChip(suggested == k, { actions.queueFill(k.name); tick++ }, { Text(label, maxLines = 1) })
+                }
+            }
+            LazyColumn(Modifier.heightIn(max = 380.dp)) {
                 items(items, key = { it.index }) { q ->
                     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                         TextButton({ actions.queueJump(q.index); tick++ }, Modifier.weight(1f).heightIn(min = 48.dp)) {
@@ -36,7 +43,7 @@ fun QueueDialog(actions: PlayerActions, onClose: () -> Unit) {
                     }
                 }
             }
-        },
+        } },
         confirmButton = { TextButton(onClick = onClose, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.whatsnew_ok)) } },
     )
 }
