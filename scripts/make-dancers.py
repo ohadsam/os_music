@@ -55,7 +55,7 @@ def align(img, still):
 # Sheets whose frames come at different scales and float above the line (found by the checks): scale every frame to the median body height and stand it on y=470.
 NORMALISE = set()
 # Sheets drawn too small (character ~255 px of 512 instead of ~360): one scale for the whole sheet (keeps crouch and jump heights), the lowest sole on y=470.
-NORMALISE_SHEET = {"mochi-hype": 360, "mochi-sway": 360}
+NORMALISE_SHEET = {"mochi-hype": 360, "mochi-sway": 360, "cloudy-idle": 400, "cloudy-celebrate": 400, "cloudy-singing": 400, "cloudy-poses": 400}
 
 def normalise(img):
     m = img[..., 3] > 128
@@ -97,7 +97,7 @@ def main(src, dst):
         if not mt or "transparent" in f: continue
         im = Image.open(f)
         # round-5 sheets came out of the generator at 1774x887 (same 4x2 layout): bring them to the 2048x1024 grid first (the sprites end up at 256 px cells, so nothing is lost)
-        if im.size == (1774, 887): im = im.convert("RGB").resize((2048, 1024), Image.LANCZOS)
+        if im.size in ((1774, 887), (1536, 768)): im = im.convert("RGB").resize((2048, 1024), Image.LANCZOS)
         if im.size != (2048, 1024): continue
         who, anim = mt.groups()
         sheet = Image.new("RGBA", (OUT * 4, OUT * 2))

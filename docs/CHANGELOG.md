@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.39.0
+- Cloudy redrawn: idle, celebrate, singing and poses come from new round-5 sheets (native 1774x887, poses 1536x768, brought to the 2048x1024 grid by `scripts/make-dancers.py`, one scale for the whole sheet: 400 px standing, soles on one line). Crisper than the old low-resolution Cloudy sheets.
+- `make-dancers.py` accepts 1536x768 sheets too.
+- Known limits (from the chat's own report and our check): the background of the sheets is not perfectly flat magenta, so the key may leave a faint violet fringe on edges (not visible on the dark player); the finger snap on idle frame 5 is approximate; the celebrate sheet was drawn with tight margins in one frame (the sprite is still whole).
+- Still missing from round 5: 16 covers, 5 holiday symbols, the designed wordmark.
+
 ## 0.38.1
 - Mochi sway and Mochi hype redrawn from new round-5 sheets (native 1774x887, resized to the 2048x1024 grid by `scripts/make-dancers.py`, then to 256 px cells): crisper, one scale (360 px standing), soles on one line, no frame lines. The new "hype" sheet is a lively arms-up dance with a kick, not a jump with flight frames.
 - `make-dancers.py`: accepts 1774x887 sheets; a sheet drawn too big is now scaled down (it only handled too small before); both Mochi sheets use the one-scale rule.
