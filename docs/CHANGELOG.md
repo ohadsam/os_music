@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.50.0
+- Upgrade batch, step 10/13: weekly automatic backup. Settings, "Weekly automatic backup": pick one folder once (the system folder picker; the app gets access to that folder only, no storage permission). The first backup is written at once, then every week (WorkManager periodic job, plus a catch-up at app start when one is overdue); the newest four automatic files are kept (`os-music-auto-backup-YYYY-MM-DD.txt`), the person's own files in that folder are never touched. It is the same backup format as the manual one, so Restore reads it. `core/.../backup/AutoBackup.kt` (+`AutoBackupTest.kt`: due, file name, rotation), `backup/AutoBackupRunner.kt` (folder access via DocumentsContract, worker), `Prefs.autoBackupUri/lastAutoBackup`, Settings card.
+- Honest limits: it works with any folder the system picker offers (a cloud-drive app's folder works only if that app offers its storage there). The weekly job runs when the system allows (battery rules); the app-start catch-up covers late runs. Needs a real phone to prove; the folder choice and writing cannot be tested in the sandbox.
+
 ## 0.49.0
 - Upgrade batch, step 9/13: smart library cleanup. The Storage screen already finds duplicates and saved copies not played for 60 days; it now also lists the SONGS in the library nobody played for over a year (or never, and added over a year ago): count, the first four, and "Remove them from the library" with a confirmation. Never included: favourites, songs inside a playlist, archived songs. `Cleanup.forgotten` in `core/.../library/Storage.kt` (+ test in `StorageTest.kt`), card in `ui/StorageScreen.kt` (removes through the same path as the duplicate cleanup: the saved file goes too).
 - Nothing is removed without the person's confirmation.

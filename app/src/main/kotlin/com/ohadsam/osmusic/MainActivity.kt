@@ -70,6 +70,16 @@ class MainActivity : ComponentActivity() {
     private val backupSaver = registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
         if (uri != null) android.widget.Toast.makeText(this, if (com.ohadsam.osmusic.backup.BackupIo.write(this, uri, library)) R.string.backup_saved else R.string.backup_failed, android.widget.Toast.LENGTH_LONG).show()
     }
+    /** The weekly automatic backup: the person picks one folder once (access to that folder only), the first copy is written at once and then every week. */
+    private var autoBackupTick by mutableIntStateOf(0)
+    private val backupFolderPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            prefs.autoBackupUri = uri.toString()
+            com.ohadsam.osmusic.backup.AutoBackupRunner.schedule(this)
+            Thread { val ok = com.ohadsam.osmusic.backup.AutoBackupRunner.runNow(this); runOnUiThread { autoBackupTick++; android.widget.Toast.makeText(this, if (ok) R.string.auto_backup_done else R.string.backup_failed, android.widget.Toast.LENGTH_LONG).show() } }.start()
+        }
+    }
     private val backupPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) { val d = com.ohadsam.osmusic.backup.BackupIo.read(this, uri); if (d == null) android.widget.Toast.makeText(this, R.string.restore_bad, android.widget.Toast.LENGTH_LONG).show() else pendingRestore = d }
     }
@@ -102,6 +112,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
+        if (prefs.autoBackupUri.isNotEmpty() && com.ohadsam.osmusic.core.backup.AutoBackup.due(prefs.lastAutoBackup, System.currentTimeMillis())) Thread { com.ohadsam.osmusic.backup.AutoBackupRunner.runNow(this) }.start() // catch up when the weekly job was late
         val stations = RadioStations.load(this)
         library = LibraryStore(this)
         val controller = PlayerController(this, prefs, stations).also { player = it }
@@ -116,6 +127,8 @@ class MainActivity : ComponentActivity() {
                     onThemeChange = { theme = it; prefs.theme = it },
                     onLanguageChange = { prefs.lang = it; recreate() },
                     onBackup = { backupSaver.launch(com.ohadsam.osmusic.backup.BackupIo.suggestedName()) }, onRestore = { backupPicker.launch(arrayOf("text/plain", "application/octet-stream", "*/*")) }, onMigrate = { migrateSend() },
+                    autoBackupLabel = autoBackupTick.let { prefs.autoBackupUri.takeIf { u -> u.isNotEmpty() }?.let { u -> com.ohadsam.osmusic.backup.AutoBackupRunner.folderLabel(u) }.orEmpty() }, autoBackupLast = autoBackupTick.let { prefs.lastAutoBackup },
+                    onAutoBackupPick = { backupFolderPicker.launch(null) }, onAutoBackupOff = { prefs.autoBackupUri = ""; com.ohadsam.osmusic.backup.AutoBackupRunner.cancel(this); autoBackupTick++ },
                     incoming = incoming, onIncomingHandled = { incoming = null },
                 )
                 com.ohadsam.osmusic.ui.LogoSplash()

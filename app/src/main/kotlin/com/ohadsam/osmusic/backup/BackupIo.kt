@@ -20,6 +20,8 @@ object BackupIo {
 
     fun suggestedName(now: Long = System.currentTimeMillis()) = "os-music-backup-" + java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date(now)) + ".txt"
 
+    fun encodeAll(ctx: Context, library: LibraryStore): ByteArray = encode(ctx, library)
+
     private fun encode(ctx: Context, library: LibraryStore): ByteArray {
         val sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val settings = BackupCodec.SETTING_KEYS.mapNotNull { k -> sp.all[k]?.let { k to it.toString() } }.toMap()

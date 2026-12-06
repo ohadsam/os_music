@@ -67,3 +67,6 @@ Long-press the home screen, Widgets, SoundLikeIt big player: a big dancer, the s
 
 ## Songs you forgot
 In Storage, the app lists songs nobody played for over a year (never favourites or songs in playlists) and offers to remove them after you confirm.
+
+## Weekly automatic backup
+In Settings, Weekly automatic backup, choose a folder once. A backup file is saved there every week (the newest four stay). To use one, Restore it from that folder.

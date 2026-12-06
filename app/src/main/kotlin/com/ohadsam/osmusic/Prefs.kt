@@ -125,6 +125,14 @@ class Prefs(context: Context) : SettingsStore {
         get() = sp.getString("resume_artist", "") ?: ""
         set(v) { sp.edit().putString("resume_artist", v.take(60)).apply() }
 
+    /** The folder (system folder-picker address) for the weekly automatic backup, empty = off, and when the last one was written. */
+    var autoBackupUri: String
+        get() = sp.getString("auto_backup_uri", "") ?: ""
+        set(v) { sp.edit().putString("auto_backup_uri", v).apply() }
+    var lastAutoBackup: Long
+        get() = sp.getLong("auto_backup_last", 0L)
+        set(v) { sp.edit().putLong("auto_backup_last", v).apply() }
+
     /** Live lyrics from lrclib.net: off until the person switches it on from the player (the lookup sends the song's name). */
     var syncedLyrics: Boolean
         get() = sp.getBoolean("synced_lyrics", false)

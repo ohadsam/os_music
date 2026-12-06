@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
 
 /** Settings: language, appearance, playback, permissions, updates (check + install + automatic daily check), share the app. */
 @Composable
-fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater.Check.Available?, permissions: List<PermRow>, onLanguage: (String) -> Unit, onTheme: (String) -> Unit, onOpenLogs: () -> Unit, onClearHistory: () -> Unit = {}, onOpenStorage: () -> Unit = {}, onBackup: () -> Unit = {}, onMigrate: () -> Unit = {}, onRestore: () -> Unit = {}) {
+fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater.Check.Available?, permissions: List<PermRow>, onLanguage: (String) -> Unit, onTheme: (String) -> Unit, onOpenLogs: () -> Unit, onClearHistory: () -> Unit = {}, onOpenStorage: () -> Unit = {}, onBackup: () -> Unit = {}, onMigrate: () -> Unit = {}, onRestore: () -> Unit = {}, autoBackupLabel: String = "", autoBackupLast: Long = 0, onAutoBackupPick: () -> Unit = {}, onAutoBackupOff: () -> Unit = {}) {
     val ctx = LocalContext.current
     var theme by remember { mutableStateOf(prefs.theme) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -76,6 +76,15 @@ fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater
             OutlinedBtn("📲 " + stringResource(R.string.migrate_send), onMigrate, Modifier.fillMaxWidth())
             Text("2. " + stringResource(R.string.migrate_step2), style = MaterialTheme.typography.titleSmall)
             OutlinedBtn("📥 " + stringResource(R.string.migrate_receive), onRestore, Modifier.fillMaxWidth())
+        }
+        SectionCard(stringResource(R.string.auto_backup_title)) {
+            Text(stringResource(R.string.auto_backup_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (autoBackupLabel.isNotEmpty()) {
+                Text(stringResource(R.string.auto_backup_on, autoBackupLabel), style = MaterialTheme.typography.titleSmall)
+                if (autoBackupLast > 0) Text(stringResource(R.string.auto_backup_last, java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(java.util.Date(autoBackupLast))), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedBtn(stringResource(R.string.auto_backup_change), onAutoBackupPick, Modifier.fillMaxWidth())
+                OutlinedBtn(stringResource(R.string.auto_backup_off), onAutoBackupOff, Modifier.fillMaxWidth())
+            } else OutlinedBtn("🗓 " + stringResource(R.string.auto_backup_pick), onAutoBackupPick, Modifier.fillMaxWidth())
         }
         SectionCard(stringResource(R.string.backup_title)) {
             Text(stringResource(R.string.backup_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
