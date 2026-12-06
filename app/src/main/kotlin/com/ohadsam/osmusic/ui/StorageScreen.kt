@@ -35,6 +35,8 @@ fun StorageScreen(lib: Library, nowMs: Long, labels: Map<String, String>, a: Sto
     val archived = lib.songs.count { it.archived }
     var confirmAll by remember { mutableStateOf<String?>(null) }
     var confirmExtras by remember { mutableStateOf(false) }
+    var confirmForgotten by remember { mutableStateOf(false) }
+    val forgotten = remember(lib, nowMs / 3_600_000) { Cleanup.forgotten(lib, nowMs) }
     val dupGroups = remember(lib) { Discover.duplicateGroups(lib.songs) }
     val versionGroups = remember(lib) { Discover.versionGroups(lib.songs) }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -59,6 +61,12 @@ fun StorageScreen(lib: Library, nowMs: Long, labels: Map<String, String>, a: Sto
                 if (dupGroups.isNotEmpty()) {
                     Text(stringResource(R.string.dupl_title, dupGroups.size), style = MaterialTheme.typography.titleSmall)
                     OutlinedBtn(stringResource(R.string.dup_remove), { confirmExtras = true }, Modifier.fillMaxWidth())
+                }
+                if (forgotten.isNotEmpty()) {
+                    Text(stringResource(R.string.forgotten_title, forgotten.size), style = MaterialTheme.typography.titleSmall)
+                    forgotten.take(4).forEach { Text("• " + it.title, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    if (forgotten.size > 4) Text(stringResource(R.string.forgotten_more, forgotten.size - 4), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    OutlinedBtn(stringResource(R.string.forgotten_remove), { confirmForgotten = true }, Modifier.fillMaxWidth())
                 }
                 if (archived > 0) OutlinedBtn(stringResource(R.string.storage_archive, archived) + "  ›", a.onOpenArchive, Modifier.fillMaxWidth())
             }
@@ -99,6 +107,7 @@ fun StorageScreen(lib: Library, nowMs: Long, labels: Map<String, String>, a: Sto
             }
         }
     }
+    if (confirmForgotten) ConfirmDialog(stringResource(R.string.forgotten_confirm, forgotten.size), stringResource(R.string.dup_remove_short), { a.onRemoveExtras(forgotten.map { it.videoId }) }) { confirmForgotten = false }
     if (confirmExtras) { val extra = Discover.extras(dupGroups); ConfirmDialog(stringResource(R.string.dup_confirm, extra.size), stringResource(R.string.dup_remove_short), { a.onRemoveExtras(extra) }) { confirmExtras = false } }
     confirmAll?.let { id -> ConfirmDialog(stringResource(R.string.act_delete_all_confirm), stringResource(R.string.act_delete_all), { a.onDeleteAll(id) }) { confirmAll = null } }
 }

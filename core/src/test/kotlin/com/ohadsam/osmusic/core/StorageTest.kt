@@ -55,4 +55,12 @@ class StorageTest {
         assertEquals("file:///data/a|b.m4a", back.song("aaaaaaaaaaa")!!.file); assertEquals(123, back.song("aaaaaaaaaaa")!!.fileBytes); assertEquals(77, back.song("aaaaaaaaaaa")!!.savedAt)
         assertTrue(back.song("ccccccccccc")!!.archived)
     }
+
+    @Test fun forgottenSongsAreOldUnplayedNonFavouritesOutsidePlaylists() {
+        val day = Cleanup.DAY; val now = 1_000 * day
+        fun s(id: String, added: Long, last: Long = 0, fav: Boolean = false, archived: Boolean = false) = SongEntry(id, id, "t", "", 1, added * day, lastPlayedAt = last * day, favorite = fav, archived = archived)
+        val l = Library(songs = listOf(s("old", 100), s("oldPlayedLongAgo", 100, 300), s("recentlyPlayed", 100, 900), s("new", 900), s("fav", 100, fav = true), s("arch", 100, archived = true), s("inList", 100)),
+            playlists = listOf(com.ohadsam.osmusic.core.playlist.Playlist("p", "P", listOf("inList"))))
+        assertEquals(listOf("old", "oldPlayedLongAgo"), Cleanup.forgotten(l, now).map { it.id })
+    }
 }

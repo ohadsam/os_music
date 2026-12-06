@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.49.0
+- Upgrade batch, step 9/13: smart library cleanup. The Storage screen already finds duplicates and saved copies not played for 60 days; it now also lists the SONGS in the library nobody played for over a year (or never, and added over a year ago): count, the first four, and "Remove them from the library" with a confirmation. Never included: favourites, songs inside a playlist, archived songs. `Cleanup.forgotten` in `core/.../library/Storage.kt` (+ test in `StorageTest.kt`), card in `ui/StorageScreen.kt` (removes through the same path as the duplicate cleanup: the saved file goes too).
+- Nothing is removed without the person's confirmation.
+
 ## 0.48.0
 - Upgrade batch, step 8/13: a bigger widget, "SoundLikeIt big player" (4x2, resizable): a large dancer (the same slow calm dance as the small widget), the song, the artist, the NEXT song, and previous / play-pause / next. It is a new Glance widget (`BigPlayerWidget` in `widget/Widgets.kt`, `res/xml/big_player_widget_info.xml`, manifest receiver) fed by the same stored snapshot; the snapshot now also carries the next song's title (`WidgetSnapshot.next`, `PlaybackService.pushWidget`; old stored lines still read). Test: `WidgetSnapshotTest`.
 - Add it from the home screen's widget list; how it looks on a given launcher is only visible on a phone.

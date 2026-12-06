@@ -26,6 +26,19 @@ object Cleanup {
     const val STALE_DAYS = 60
     const val DAY = 86_400_000L
 
+    const val FORGOTTEN_DAYS = 365
+
+    /**
+     * Songs in the library nobody has played for [days] days (or never, and added longer ago than that): never favourites, never songs that sit in a playlist, never archived.
+     * Oldest forgotten first. A suggestion only: the person confirms before anything is removed.
+     */
+    fun forgotten(l: Library, now: Long, days: Int = FORGOTTEN_DAYS): List<SongEntry> {
+        val inLists = l.playlists.flatMap { it.videoIds }.toSet()
+        return l.songs.filter { s ->
+            !s.favorite && !s.archived && s.videoId !in inLists && now - maxOf(s.lastPlayedAt, s.addedAt) > days * DAY
+        }.sortedBy { maxOf(it.lastPlayedAt, it.addedAt) }
+    }
+
     fun used(l: Library): Long = l.songs.filter { it.file != null }.sumOf { it.fileBytes }
     fun count(l: Library): Int = l.songs.count { it.file != null }
 

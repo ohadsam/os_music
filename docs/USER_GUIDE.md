@@ -64,3 +64,6 @@ The player has a More like this button for any song, and a microphone button: sa
 
 ## The big widget
 Long-press the home screen, Widgets, SoundLikeIt big player: a big dancer, the song, the next song and the buttons.
+
+## Songs you forgot
+In Storage, the app lists songs nobody played for over a year (never favourites or songs in playlists) and offers to remove them after you confirm.
