@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.48.0
+- Upgrade batch, step 8/13: a bigger widget, "SoundLikeIt big player" (4x2, resizable): a large dancer (the same slow calm dance as the small widget), the song, the artist, the NEXT song, and previous / play-pause / next. It is a new Glance widget (`BigPlayerWidget` in `widget/Widgets.kt`, `res/xml/big_player_widget_info.xml`, manifest receiver) fed by the same stored snapshot; the snapshot now also carries the next song's title (`WidgetSnapshot.next`, `PlaybackService.pushWidget`; old stored lines still read). Test: `WidgetSnapshotTest`.
+- Add it from the home screen's widget list; how it looks on a given launcher is only visible on a phone.
+
 ## 0.47.0
 - Upgrade batch, step 7/13: "More like this" is now one button on the player for every song (before, only for saved songs): for a saved song it plays similar songs from your library, otherwise it searches YouTube for the artist (or the title). Next to it, "Say a song" (microphone): the phone's speech screen listens until a short silence, then Hebrew or English commands act at once (next / skip / back / pause / play / more like this: `core/.../playback/VoiceCommand.kt` + `VoiceCommandTest.kt`) and anything else plays that song or artist from your library or searches for it (the same logic as voice play from the assistant). `rememberVoiceListener` in `ui/SearchField.kt` is shared with the search boxes. No new permission.
 - Not done on purpose: continuous hands-free listening while a song plays (it would need the microphone permission and a listening service; the tap-to-speak button is the safe version).

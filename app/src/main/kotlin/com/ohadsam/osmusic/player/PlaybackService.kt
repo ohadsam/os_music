@@ -61,7 +61,8 @@ class PlaybackService : MediaSessionService() {
         val title = if (radio) item?.mediaMetadata?.title?.toString().orEmpty() else live
         val sub = if (radio) live.takeIf { it != title }.orEmpty() else p.mediaMetadata.artist?.toString().orEmpty()
         val playing = !forceStopped && (p.isPlaying || (p.playWhenReady && p.playbackState == Player.STATE_BUFFERING))
-        val line = WidgetSnapshot(item?.mediaId.orEmpty(), title, sub, playing).encode()
+        val nextTitle = if (radio || !p.hasNextMediaItem()) "" else p.getMediaItemAt(p.nextMediaItemIndex).mediaMetadata.title?.toString().orEmpty()
+        val line = WidgetSnapshot(item?.mediaId.orEmpty(), title, sub, playing, nextTitle).encode()
         val prefs = Prefs(this)
         if (prefs.widgetSnap != line) { prefs.widgetSnap = line; scope.launch { runCatching { updateWidgets(applicationContext) }.onFailure { AppLog.w("widget", "redraw failed: ${it.message}") } } }
     }

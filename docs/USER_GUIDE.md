@@ -61,3 +61,6 @@ Open the play queue and tap Sleep, Driving or Shabbat to add songs tagged for th
 
 ## More like this and Say a song
 The player has a More like this button for any song, and a microphone button: say next, back, pause, play, or a song or artist name.
+
+## The big widget
+Long-press the home screen, Widgets, SoundLikeIt big player: a big dancer, the song, the next song and the buttons.

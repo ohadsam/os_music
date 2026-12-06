@@ -36,6 +36,7 @@ No Android SDK in the sandbox. Pure logic: `./gradlew :core:test --no-daemon --m
 - P4b2 (0.10.0): `core/.../playlist/Playlists.kt` (playlist rules), `Surprise.kt` (the mix), `Selection.kt` (ticked songs); `core/.../search/SearchHistory.kt`, `Finders.kt` (duplicates, versions, global search, quick list from searches); `core/.../nav/Crumbs.kt` (trail); tests `core/src/test/.../PlaylistTest.kt`, `FindersTest.kt`; `app/.../ui/Plus.kt` (trail bar, selection bar, playlist screens, global search screen, dialogs). Library file v5 adds `P` lines.
 - `app/src/test/.../UiBehaviorTest.kt` (Robolectric + Compose behaviour tests of the reusable UI pieces); `docs/LESSONS.md` (the project memory: process lessons and decisions).
 - P11 (0.32.0): `Shortcuts` in `res/xml/shortcuts.xml`; `MainActivity.sharedText` also reads voice ("osm:voice:") and shortcut ("osm:go:") intents; `YouTube.available`; `HealthCheck` in `StorageScreen.kt`; `AppBackdrop(tint)`; artwork on `trackItem`.
+- P14h (0.48.0): `BigPlayerWidget` / `BigPlayerWidgetReceiver` in `widget/Widgets.kt`, `res/xml/big_player_widget_info.xml`, `WidgetSnapshot.next`.
 - P14g (0.47.0): `core/.../playback/VoiceCommand.kt` (+ `VoiceCommandTest.kt`), `rememberVoiceListener` (`ui/SearchField.kt`), player buttons More like this + Say a song.
 - P14f (0.46.0): `core/.../queue/ContextQueue.kt` (+ `ContextQueueTest.kt`), fill chips in `ui/Queue.kt`.
 - P14e (0.45.0): `core/.../library/YearSummary.kt` (+ `YearSummaryTest.kt`), `YearCard` in `ui/Listening.kt`.

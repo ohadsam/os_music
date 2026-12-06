@@ -63,10 +63,10 @@ private val Night = Color(0xFF0B0A1F); private val Surface = Color(0xFF17153A); 
 private val Cyan = Color(0xFF22D3EE); private val Ink = Color(0xFFF4F1FF); private val Muted = Color(0xFFD9D4F5)
 
 /** Redraws both widgets (called by the playback service when the player changes). */
-suspend fun updateWidgets(ctx: Context) { RadioWidget().updateAll(ctx); PlayerWidget().updateAll(ctx); LibraryWidget().updateAll(ctx) }
+suspend fun updateWidgets(ctx: Context) { RadioWidget().updateAll(ctx); PlayerWidget().updateAll(ctx); BigPlayerWidget().updateAll(ctx); LibraryWidget().updateAll(ctx) }
 
 /** Only the player widget (its dancer steps to the next frame); the radio widget has nothing that moves. */
-suspend fun updatePlayerWidget(ctx: Context) = PlayerWidget().updateAll(ctx)
+suspend fun updatePlayerWidget(ctx: Context) { PlayerWidget().updateAll(ctx); BigPlayerWidget().updateAll(ctx) }
 
 // ---- actions (run when a widget is tapped; they talk to the playback service through a short-lived MediaController)
 private val STATION = ActionParameters.Key<String>("station")
@@ -157,12 +157,12 @@ class PlayerWidget : GlanceAppWidget() {
 /** The last decoded sprite sheets (a dance is redrawn every 1.5 s, so decoding the sheet each time would waste battery). */
 private val sheets = android.util.LruCache<String, Bitmap>(3)
 
-private fun poseBitmap(ctx: Context, dancer: String, snap: WidgetSnapshot): Bitmap? = runCatching {
+private fun poseBitmap(ctx: Context, dancer: String, snap: WidgetSnapshot, px: Int = 160): Bitmap? = runCatching {
     val (anim, frame) = WidgetSnapshot.pose(snap.playing, System.currentTimeMillis())
     val path = Dancers.sprite(dancer, anim)
     val sheet = sheets.get(path) ?: ctx.assets.open(path).use { BitmapFactory.decodeStream(it) }.also { sheets.put(path, it) }
     val cell = Bitmap.createBitmap(sheet, (frame % 4) * 256, (frame / 4) * 256, 256, 256)
-    Bitmap.createScaledBitmap(cell, 160, 160, true).also { if (it !== cell) cell.recycle() }
+    Bitmap.createScaledBitmap(cell, px, px, true).also { if (it !== cell) cell.recycle() }
 }.onFailure { AppLog.w("widget", "pose not loaded: ${it.message}") }.getOrNull()
 
 @Composable
@@ -233,4 +233,33 @@ private fun LibraryContent(picks: List<LibraryPick>, names: Map<String, String>,
 
 class LibraryWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = LibraryWidget() }
 class RadioWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = RadioWidget() }
+/** The big player widget (4x2): a large dancer, the song, the next song and the transport buttons. */
+class BigPlayerWidget : GlanceAppWidget() {
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val prefs = Prefs(context)
+        val snap = WidgetSnapshot.decode(prefs.widgetSnap)
+        val dancer = if (!prefs.visualizer || prefs.dancer == "off") null else if (prefs.dancer == "auto") Dancers.forSong(snap.mediaId.ifEmpty { null }) else prefs.dancer
+        val pose = dancer?.let { poseBitmap(context, it, snap, 240) }
+        val t = LocaleHelper.wrap(context)
+        provideContent { BigPlayerContent(snap, pose, t.getString(R.string.widget_player_idle), t.getString(R.string.widget_next_label)) }
+    }
+}
+
+@Composable
+private fun BigPlayerContent(snap: WidgetSnapshot, pose: Bitmap?, idleText: String, nextLabel: String) {
+    Row(GlanceModifier.fillMaxSize().background(Night).cornerRadius(24.dp).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (pose != null) { Image(ImageProvider(pose), contentDescription = null, modifier = GlanceModifier.size(110.dp)); Spacer(GlanceModifier.width(8.dp)) }
+        Column(GlanceModifier.defaultWeight()) {
+            Text(if (snap.active) snap.title else idleText, style = TextStyle(color = ColorProvider(Ink), fontSize = 16.sp, fontWeight = FontWeight.Bold), maxLines = 2)
+            if (snap.subtitle.isNotEmpty()) Text(snap.subtitle, style = TextStyle(color = ColorProvider(Muted), fontSize = 13.sp), maxLines = 1)
+            if (snap.next.isNotEmpty()) { Spacer(GlanceModifier.height(2.dp)); Text("$nextLabel ${snap.next}", style = TextStyle(color = ColorProvider(Cyan), fontSize = 12.sp), maxLines = 1) }
+            Spacer(GlanceModifier.height(6.dp))
+            Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Btn("⏮", "prev"); Btn(if (snap.playing) "❚❚" else "▶", "toggle", big = true); Btn("⏭", "next")
+            }
+        }
+    }
+}
+
 class PlayerWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = PlayerWidget() }
+class BigPlayerWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = BigPlayerWidget() }

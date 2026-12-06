@@ -29,4 +29,10 @@ class WidgetSnapshotTest {
         for (t in 0L..60_000L step 500) { val (a, f) = WidgetSnapshot.pose(true, t); seen += a; frames += f; assertTrue(f in 0..7) }
         assertEquals(setOf(Anim.BOUNCE, Anim.SWAY, Anim.GROOVE), seen); assertEquals(8, frames.size)
     }
+
+    @Test fun nextSongTravelsAndOldLinesStillRead() {
+        val s = WidgetSnapshot("yt:a", "Now", "Artist", true, "Up | next")
+        val back = WidgetSnapshot.decode(s.encode()); assertEquals("Up  next", back.next); assertEquals("Artist", back.subtitle)
+        assertEquals("", WidgetSnapshot.decode("OSMW|1|1|yt:a|Now|Artist").next); assertEquals(6, WidgetSnapshot("a", "b", "c", true).encode().split("|").size)
+    }
 }
