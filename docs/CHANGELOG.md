@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.39.1
+- Five holiday symbols redrawn from new round-5 icons (512 px transparent PNGs, real alpha, 40 px margins; stored at 256 px): Purim (mask and rattle), Pesach (matzah and wine cup), Independence Day (waving flag), Lag BaOmer (bonfire), Shavuot (wheat and a milk-and-fruit basket). Two small differences from the brief: the Lag BaOmer bonfire has no bow and arrow, and the flag carries the Star of David (it is the national flag).
+- Still missing from round 5: 16 covers, the designed wordmark.
+
 ## 0.39.0
 - Cloudy redrawn: idle, celebrate, singing and poses come from new round-5 sheets (native 1774x887, poses 1536x768, brought to the 2048x1024 grid by `scripts/make-dancers.py`, one scale for the whole sheet: 400 px standing, soles on one line). Crisper than the old low-resolution Cloudy sheets.
 - `make-dancers.py` accepts 1536x768 sheets too.
