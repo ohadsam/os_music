@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.40.0
+- The designed SoundLikeIt wordmark replaces the stock-font one on Home (dark and light versions, trimmed and stored at 768 px wide; shown 36 dp high instead of 22 dp because the new lettering is taller): rounded lettering, "Like" in coral, sound bars either side and a small play button under the name.
+- Known differences from the brief: the capital I has no serifs (it reads close to a lowercase l in "It"), and the stacked version (symbol above the name) was delivered but is not used in the app yet.
+- Round 5 art is now complete: Mochi (0.38.1), Cloudy (0.39.0), holiday symbols (0.39.1), covers (0.39.2), wordmark (0.40.0).
+
 ## 0.39.2
 - The 16 playlist covers (kids, driving, party, calm, workout, sleep, family, road-trip, morning, evening, love, dance, classic, rock, hebrew-songs, favorites) are replaced by new round-5 covers, each drawn as its own 512 px picture (the old set was cut from one small image and was soft). Same names, same sizes in the app.
 - Still missing from round 5: the designed wordmark.

@@ -38,7 +38,7 @@ fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String?
             Image(painterResource(R.drawable.logo_symbol), contentDescription = null, modifier = Modifier.size(60.dp).clip(RoundedCornerShape(18.dp)))
             Column(Modifier.weight(1f)) {
                 val darkLook = MaterialTheme.colorScheme.background.luminance() < 0.5f
-                Image(painterResource(if (darkLook) R.drawable.wordmark_dark else R.drawable.wordmark_light), contentDescription = stringResource(R.string.app_name), modifier = Modifier.height(22.dp), alignment = androidx.compose.ui.Alignment.CenterStart)
+                Image(painterResource(if (darkLook) R.drawable.wordmark_dark else R.drawable.wordmark_light), contentDescription = stringResource(R.string.app_name), modifier = Modifier.height(36.dp), alignment = androidx.compose.ui.Alignment.CenterStart)
                 Text(stringResource(R.string.home_title), style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.home_sub), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
