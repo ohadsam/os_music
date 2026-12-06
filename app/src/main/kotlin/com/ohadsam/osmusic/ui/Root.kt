@@ -262,6 +262,18 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         if (id != null) library.update { if (it.contains(id)) it.remove(id) else it.add(Track(id, ui.title, ui.artist, pos.second / 1000), System.currentTimeMillis()) }
     }
     val openYt = { ui.videoId?.let { openOnYouTube(ctx, it) }; Unit }
+    val shareCard = {
+        val dancer = Crew.pick(prefs.dancer, 1, false, ui.mediaId).firstOrNull() ?: "mochi"
+        val link = ui.videoId?.let { YouTubeLink.watchUrl(it) } ?: ""
+        scope.launch {
+            val f = com.ohadsam.osmusic.share.ShareCardRender.render(ctx, ui.videoId, ui.title, ui.artist, dancer)
+            if (f == null) say(R.string.share_card_failed) else {
+                val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
+                ctx.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND).setType("image/png").putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                    .putExtra(android.content.Intent.EXTRA_TEXT, com.ohadsam.osmusic.core.share.ShareCard.caption(ui.title, link, prefs.lang == "he")).addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION), null).addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION))
+            }
+        }
+    }
     val shareSong = { shareChooser(ctx, ShareText.song(1, ui.title, ui.videoId?.let { YouTubeLink.watchUrl(it) } ?: "")) }
 
     val now = { System.currentTimeMillis() }
@@ -425,7 +437,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         onFolders = { foldersDialog = true }, onTags = { tagsDialog = true }, onImport = onPickFiles, onBack = { back() }), labels = saveLabels)
                 d.sub == Sub.Now -> NowPlayingScreen(ui, pos.first, pos.second, player.volume, saved = ui.songId?.let { library.lib.contains(it) } == true,
                     PlayerActions(player::toggle, player::next, player::previous, { player.seekBy(-PlaybackRules.BACK_MS) }, { player.seekBy(PlaybackRules.FORWARD_MS) },
-                        player::seekTo, { player.cycleSpeed(); persistPlayback() }, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); back() }, saveCurrent, volumeDone = { persistPlayback() }, driving = { open(Sub.Driving) }, video = player::setVideo, videoSurface = player::setVideoSurface, queue = player::queue, queueMove = player::moveInQueue, queueRemove = player::removeFromQueue, queueJump = player::jumpInQueue, lyrics = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.ohadsam.osmusic.core.share.LyricsLink.url(ui.title, ui.artist, prefs.lang == "he")))) } }, dark = { open(Sub.Dark) }, similar = { library.lib.song(ui.songId.orEmpty())?.let { seed -> Mixes.similar(library.lib.songs, seed).let { l -> if (l.isEmpty()) say(R.string.similar_none) else { player.playTracks(listOf(seed.toTrack()) + l.map { it.toTrack() }, 0) } } } }, sleepStart = player::startSleep, sleepAtEnd = player::sleepAtEnd, sleepCancel = player::cancelSleep), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(), sleepMode = player.sleepMode,
+                        player::seekTo, { player.cycleSpeed(); persistPlayback() }, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); back() }, saveCurrent, volumeDone = { persistPlayback() }, shareCard = shareCard, driving = { open(Sub.Driving) }, video = player::setVideo, videoSurface = player::setVideoSurface, queue = player::queue, queueMove = player::moveInQueue, queueRemove = player::removeFromQueue, queueJump = player::jumpInQueue, lyrics = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.ohadsam.osmusic.core.share.LyricsLink.url(ui.title, ui.artist, prefs.lang == "he")))) } }, dark = { open(Sub.Dark) }, similar = { library.lib.song(ui.songId.orEmpty())?.let { seed -> Mixes.similar(library.lib.songs, seed).let { l -> if (l.isEmpty()) say(R.string.similar_none) else { player.playTracks(listOf(seed.toTrack()) + l.map { it.toTrack() }, 0) } } } }, sleepStart = player::startSleep, sleepAtEnd = player::sleepAtEnd, sleepCancel = player::cancelSleep), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(), sleepMode = player.sleepMode,
                     showArt = prefs.songBackground, liveGlow = prefs.liveBackdrop,
                     cardModifier = if (still) Modifier else with(sts) { Modifier.sharedBounds(rememberSharedContentState("player-card"), this@AnimatedContent, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut(), resizeMode = androidx.compose.animation.SharedTransitionScope.ResizeMode.ScaleToBounds()) },
                     stage = { PlayerStage(Crew.pick(prefs.dancer, prefs.dancerCount, prefs.dancerMix, ui.mediaId), prefs.visualizer, ui.state == PlayState.PLAYING, prefs.eqMode, DanceStyle.of(library.lib.songs.firstOrNull { it.videoId == ui.mediaId }?.tags.orEmpty())) },

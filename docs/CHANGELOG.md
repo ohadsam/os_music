@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.44.0
+- Upgrade batch, step 4/13: a share card. On the player, "Share as a picture" draws a 1080x1350 picture (a gradient that is the same for the same song, the song's own picture, its name and artist, a dancing character, "My song of the day", the app name) and opens the share sheet (WhatsApp and others) with the picture plus a short text and the song link. The picture is saved only in the app's cache (`share/`, FileProvider) and replaced on the next share. `core/.../share/ShareCard.kt` (+`ShareCardTest.kt`: fit, colours, caption), `share/ShareCardRender.kt` (+`ShareCardRenderTest.kt`: size, gradient, no network).
+- No new permission. The song picture comes from YouTube's image host like the player background; if it cannot be fetched the card is drawn without it. How the card looks on a real screen/WhatsApp is not proven here (no phone).
+
 ## 0.43.0
 - Upgrade batch, step 3/13: live (karaoke) lyrics on the player. A card under the Lyrics button shows the line being sung big and the lines before and after dim, following the song's position (`core/.../lyrics/Lrc.kt`: LRC parser, `indexAt`, request address, JSON reader; `ui/LiveLyrics.kt`; `lyrics/SyncedLyrics.kt` fetch + cache).
 - Source: the free lrclib.net service, looked up by title, artist and length. OPT-IN: the card first asks, in plain words, that the song name and artist will be sent to lrclib.net; only the person's tap on "Show live lyrics" switches it on (`Prefs.syncedLyrics`, off by default). Answers are cached on the phone (an empty cache file means none found) so each song is asked about once. This is the only new outbound host; nothing else is sent, no account, no identifiers (generic User-Agent).

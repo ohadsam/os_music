@@ -1,2 +1,2 @@
 <?xml version="1.0" encoding="utf-8"?>
-<paths><files-path name="songs" path="songs/" /><cache-path name="migrate" path="migrate/" /></paths>
+<paths><files-path name="songs" path="songs/" /><cache-path name="migrate" path="migrate/" /><cache-path name="share" path="share/" /></paths>

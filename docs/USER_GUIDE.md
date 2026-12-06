@@ -49,3 +49,6 @@ In Schedule, "Wake me with a song" picks one of your songs; it starts quietly an
 
 ## Live lyrics
 On the player, under the Lyrics button, tap "Show live lyrics". The app then asks the free lrclib.net service for the song (it sends the song name and artist, nothing else) and shows the line being sung. Not every song has synced words.
+
+## Share a song as a picture
+On the player tap "Share as a picture": a nice card with the song, its picture and a dancer is made, and the share sheet opens so you can send it to WhatsApp or anyone.
