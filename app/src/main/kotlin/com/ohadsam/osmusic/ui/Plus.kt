@@ -299,8 +299,7 @@ fun GlobalSearchScreen(query: String, onQuery: (String) -> Unit, hits: List<Hit>
             BackPill(onBack)
             Text(stringResource(R.string.gs_title), style = MaterialTheme.typography.headlineSmall)
         }
-        OutlinedTextField(query, onQuery, Modifier.fillMaxWidth().focusRequester(focus), singleLine = true, label = { Text(stringResource(R.string.gs_hint)) },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { hits.firstOrNull()?.let(onHit) }))
+        SearchTextField(query, onQuery, stringResource(R.string.gs_hint), Modifier.fillMaxWidth().focusRequester(focus), onVoice = onQuery, onSearch = { hits.firstOrNull()?.let(onHit) })
         when {
             query.isBlank() -> {
                 Text(stringResource(R.string.gs_intro), color = MaterialTheme.colorScheme.onSurfaceVariant)

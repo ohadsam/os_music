@@ -37,3 +37,6 @@ Share a YouTube link to SoundLikeIt from any app and it opens the search. A play
 
 ## The dancers listen to the song
 Calm and lullaby songs make the dancer sway; party, dance and workout songs make it groove or go wild; kids songs stay bouncy (it follows the song's tags). When the music goes quiet for a moment the dancer stands and waits. On Home, the "mix for this time of day" card also appears for new users, built from the tags that suit the hour.
+
+## Clear and speak in the search boxes
+Every search box has an X on its end that clears the text. The microphone next to it opens the phone's voice screen: say the song name, stop for a moment, and the search runs by itself. The voice screen is the phone's own, so the app needs no microphone permission.

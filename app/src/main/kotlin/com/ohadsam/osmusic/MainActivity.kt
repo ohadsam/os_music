@@ -93,6 +93,12 @@ class MainActivity : ComponentActivity() {
 
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(LocaleHelper.wrap(newBase))
 
+    /** The system hands the activity its own configuration (with the phone's language) at times; our language always wins over it, so Hebrew stays Hebrew in the strings too. */
+    override fun applyOverrideConfiguration(overrideConfiguration: android.content.res.Configuration?) {
+        if (overrideConfiguration != null) runCatching { LocaleHelper.apply(overrideConfiguration, LocaleHelper.locale(baseContext)) }
+        super.applyOverrideConfiguration(overrideConfiguration)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)

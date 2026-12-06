@@ -47,7 +47,7 @@ private fun verLabel(k: String) = when (k) {
 fun YouTubeScreen(
     query: String, onQuery: (String) -> Unit, results: List<Track>, loading: Boolean, message: Int?, player: PlayerUi,
     savedIds: Set<String>, sort: SearchSort, onSort: (SearchSort) -> Unit, narrow: String, onNarrow: (String) -> Unit,
-    onSearch: () -> Unit, onPlay: (List<Track>, Int) -> Unit, onMenu: (Track) -> Unit, onBack: () -> Unit,
+    onSearch: () -> Unit, onVoice: (String) -> Unit = {}, onPlay: (List<Track>, Int) -> Unit, onMenu: (Track) -> Unit, onBack: () -> Unit,
     sel: Selection = Selection(), onSel: (Selection) -> Unit = {}, onBulk: (String, Set<String>) -> Unit = { _, _ -> },
     recent: List<SearchEntry> = emptyList(), often: List<SearchEntry> = emptyList(), suggest: List<SearchEntry> = emptyList(),
     onPickHistory: (String) -> Unit = {}, onRemoveHistory: (String) -> Unit = {}, onClearHistory: () -> Unit = {},
@@ -61,10 +61,7 @@ fun YouTubeScreen(
             Text(stringResource(R.string.src_youtube), style = MaterialTheme.typography.headlineSmall)
         }
         if (versionsOf != null) Text(stringResource(R.string.ver_banner, versionsOf.title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.secondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        OutlinedTextField(
-            query, onQuery, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.yt_search_hint)) },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { onSearch() }),
-        )
+        SearchTextField(query, onQuery, stringResource(R.string.yt_search_hint), Modifier.fillMaxWidth(), onVoice = onVoice, onSearch = { onSearch() })
         BigButton(stringResource(R.string.yt_search), onSearch, Modifier.fillMaxWidth(), enabled = !loading && query.isNotBlank())
         if (suggest.isNotEmpty() && !loading) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(suggest.size) { i -> AssistChip(onClick = { onPickHistory(suggest[i].query) }, label = { Text(suggest[i].query) }) } }
         if (local != null) LocalMatches(local, onPlayLocal, onSearchAnyway)

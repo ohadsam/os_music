@@ -3,6 +3,7 @@ package com.ohadsam.osmusic
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -17,6 +18,7 @@ import com.ohadsam.osmusic.core.search.SearchEntry
 import com.ohadsam.osmusic.ui.CrumbBar
 import com.ohadsam.osmusic.ui.HistoryBlock
 import com.ohadsam.osmusic.ui.NameDialog
+import com.ohadsam.osmusic.ui.SearchTextField
 import com.ohadsam.osmusic.ui.SelectionBar
 import com.ohadsam.osmusic.core.library.Cleanup
 import com.ohadsam.osmusic.core.library.Library
@@ -163,5 +165,15 @@ class UiBehaviorTest {
         rule.onNodeWithText("🔇 Mute").performClick(); assertEquals(0f, v)
         rule.onNodeWithText("🔇 Unmute").performClick(); assertEquals(0.8f, v)
         rule.onNodeWithText("50%").performClick(); assertEquals(0.5f, v)
+    }
+
+    @Test fun searchBoxShowsAnXOnlyWithTextAndClearsIt() {
+        var text by mutableStateOf("")
+        rule.setContent { SearchTextField(text, { text = it }, "Search", onVoice = { text = it }) }
+        rule.onAllNodesWithContentDescription("Clear the text").assertCountEquals(0)
+        rule.onNodeWithText("Search").performTextInput("abc")
+        rule.onNodeWithContentDescription("Clear the text").performClick()
+        assertEquals("", text)
+        rule.onNodeWithContentDescription("Say the song name").assertExists()
     }
 }

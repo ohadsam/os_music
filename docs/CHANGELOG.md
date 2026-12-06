@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.41.1
+- Fix (owner report with screenshot): Hebrew chosen in Settings but the texts stayed English while the layout turned right-to-left. The language is now applied as a full locale list (`LocaleHelper.apply`: `setLocales` + layout direction) and the activity re-applies it whenever the system hands it its own configuration (`MainActivity.applyOverrideConfiguration`), so the system's language can no longer win over ours. New Robolectric test `LanguageTest` (English phone + Hebrew choice gives Hebrew strings and the other way round). The exact cause on the owner's phone could not be reproduced in the sandbox; the phone check is: choose Hebrew, everything must be Hebrew after the app restarts itself.
+- Search boxes (YouTube search, Library, global search) get an X that clears the text and a microphone: it opens the phone's own speech recogniser (no new permission), which listens until about 2.5 seconds of silence, then the words are searched (`ui/SearchField.kt`, `SearchTextField`). A phone without speech recognition shows a short message.
+- Also folded in: 0.41.0 (dancers react to the song) had one Robolectric Maven download flake in CI.
+
 ## 0.41.0
 - Upgrade batch, step 1/13: the dancers react to the song. `DanceStyle.of(tags)`: calm and sleep songs keep the dancer swaying, kids songs at most bouncing, party/dance/workout songs at least grooving. When the music is nearly silent for 2.5 seconds (a quiet intro, a gap) the dancer stops and waits, and starts again at once when the sound returns (`Choreography.pick(..., style, silentMs)`, new defaults keep old callers unchanged).
 - The Home "mix for this time of day" card (`MoodCard`) now also works with little history: it first uses what you play at this hour, otherwise songs whose tags suit it (morning lively, evening calm, night calm and lullabies), favourites first; needs at least three songs. New texts "A lively morning mix for you" etc.

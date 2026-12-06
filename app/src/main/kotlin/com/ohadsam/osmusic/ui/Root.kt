@@ -132,8 +132,9 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     var ytResults by remember { mutableStateOf<List<Track>>(emptyList()) }
     var ytLoading by remember { mutableStateOf(false) }
     var ytMessage by remember { mutableStateOf<Int?>(null) }
-    fun runSearch(force: Boolean, vOf: Track? = null) {
-        val q = ytQuery.trim()
+    fun runSearch(force: Boolean, vOf: Track? = null, said: String? = null) {
+        if (said != null) ytQuery = said
+        val q = (said ?: ytQuery).trim()
         if (q.isEmpty() || ytLoading) return
         versionsOf = vOf
         // Before asking YouTube: do we already have it? (a typed search, not a pasted link)
@@ -394,7 +395,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
             AnimatedContent(dest, Modifier.fillMaxSize(), transitionSpec = { navTransition(initialState, targetState, rtl, still) }, label = "nav", contentKey = { it.key }) { d ->
             when {
                 d.sub == Sub.YouTube -> YouTubeScreen(ytQuery, { ytQuery = it; ytLocal = null }, ytResults, ytLoading, ytMessage, ui, savedIds = library.lib.songs.map { it.videoId }.toSet(),
-                    sort = SearchSort.valueOf(ytSort), onSort = { ytSort = it.name }, narrow = ytNarrow, onNarrow = { ytNarrow = it }, onSearch = search,
+                    sort = SearchSort.valueOf(ytSort), onSort = { ytSort = it.name }, narrow = ytNarrow, onNarrow = { ytNarrow = it }, onSearch = search, onVoice = { runSearch(false, null, it) },
                     onPlay = { list, i -> playFromSearch(list, i) }, onMenu = { trackMenu = it }, onBack = { back() },
                     sel = ytSel, onSel = { ytSel = it }, onBulk = ::bulkYt,
                     recent = history.recent("yt"), often = history.frequent("yt"), suggest = history.suggest(ytQuery, "yt"),
