@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.38.1
+- Mochi sway and Mochi hype redrawn from new round-5 sheets (native 1774x887, resized to the 2048x1024 grid by `scripts/make-dancers.py`, then to 256 px cells): crisper, one scale (360 px standing), soles on one line, no frame lines. The new "hype" sheet is a lively arms-up dance with a kick, not a jump with flight frames.
+- `make-dancers.py`: accepts 1774x887 sheets; a sheet drawn too big is now scaled down (it only handled too small before); both Mochi sheets use the one-scale rule.
+- Still missing from round 5: Cloudy sheets, 16 covers, 5 holiday symbols, the designed wordmark (the chat delivered only concept boards for those, not used).
+
 ## 0.38.0
 - Move to a new phone (P13): Settings, "Move to a new phone". Old phone: "Send to my new phone" writes the backup file to the private cache and opens the system share sheet (Bluetooth, Quick Share, WhatsApp, Drive...). New phone: "Receive from the old phone" (file picker), or share the file straight to SoundLikeIt (it opens the restore question). Same file format and rules as the existing backup (the library is first copied aside; saved audio and phone files do not travel).
 - Needs a phone to prove: the share sheet and Bluetooth hand-off between two real devices.

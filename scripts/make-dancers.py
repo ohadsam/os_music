@@ -53,9 +53,9 @@ def align(img, still):
     return shift(img, dx, dy)
 
 # Sheets whose frames come at different scales and float above the line (found by the checks): scale every frame to the median body height and stand it on y=470.
-NORMALISE = {"mochi-sway"}
+NORMALISE = set()
 # Sheets drawn too small (character ~255 px of 512 instead of ~360): one scale for the whole sheet (keeps crouch and jump heights), the lowest sole on y=470.
-NORMALISE_SHEET = {"mochi-hype": 360}
+NORMALISE_SHEET = {"mochi-hype": 360, "mochi-sway": 360}
 
 def normalise(img):
     m = img[..., 3] > 128
@@ -83,7 +83,8 @@ def rescale_sheet(frames, target):
     for f in frames:
         n = int(round(512 * k)); big = np.asarray(Image.fromarray(f.astype(np.uint8), "RGBA").resize((n, n), Image.LANCZOS), float)
         canvas = np.zeros_like(f); o = (n - 512) // 2
-        canvas[:, :] = big[o:o + 512, o:o + 512] if o >= 0 else 0
+        if o >= 0: canvas[:, :] = big[o:o + 512, o:o + 512]   # drawn too small: scale up and crop the empty margin
+        else: canvas[-o:-o + n, -o:-o + n] = big            # drawn too big: scale down and centre
         out.append(canvas)
     low = max(np.where(c[..., 3] > 128)[0].max() for c in out)
     return [shift(c, 0, 470 - low) for c in out]
@@ -95,6 +96,8 @@ def main(src, dst):
         mt = re.match(r"char-(\w+?)-(\w+)\.png$", os.path.basename(f))
         if not mt or "transparent" in f: continue
         im = Image.open(f)
+        # round-5 sheets came out of the generator at 1774x887 (same 4x2 layout): bring them to the 2048x1024 grid first (the sprites end up at 256 px cells, so nothing is lost)
+        if im.size == (1774, 887): im = im.convert("RGB").resize((2048, 1024), Image.LANCZOS)
         if im.size != (2048, 1024): continue
         who, anim = mt.groups()
         sheet = Image.new("RGBA", (OUT * 4, OUT * 2))
