@@ -47,11 +47,11 @@ private fun verLabel(k: String) = when (k) {
 fun YouTubeScreen(
     query: String, onQuery: (String) -> Unit, results: List<Track>, loading: Boolean, message: Int?, player: PlayerUi,
     savedIds: Set<String>, sort: SearchSort, onSort: (SearchSort) -> Unit, narrow: String, onNarrow: (String) -> Unit,
-    onSearch: () -> Unit, onVoice: (String) -> Unit = {}, onPlay: (List<Track>, Int) -> Unit, onMenu: (Track) -> Unit, onBack: () -> Unit,
+    onSearch: () -> Unit, onPlay: (List<Track>, Int) -> Unit, onMenu: (Track) -> Unit, onBack: () -> Unit,
     sel: Selection = Selection(), onSel: (Selection) -> Unit = {}, onBulk: (String, Set<String>) -> Unit = { _, _ -> },
     recent: List<SearchEntry> = emptyList(), often: List<SearchEntry> = emptyList(), suggest: List<SearchEntry> = emptyList(),
     onPickHistory: (String) -> Unit = {}, onRemoveHistory: (String) -> Unit = {}, onClearHistory: () -> Unit = {},
-    local: List<SongEntry>? = null, onPlayLocal: (SongEntry) -> Unit = {}, onSearchAnyway: () -> Unit = {}, versionsOf: Track? = null,
+    local: List<SongEntry>? = null, onPlayLocal: (SongEntry) -> Unit = {}, onSearchAnyway: () -> Unit = {}, versionsOf: Track? = null, onVoice: (String) -> Unit = {},
 ) {
     val shown = remember(results, narrow, sort) { SearchRules.apply(results, narrow, sort) }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
