@@ -125,6 +125,11 @@ class Prefs(context: Context) : SettingsStore {
         get() = sp.getString("resume_artist", "") ?: ""
         set(v) { sp.edit().putString("resume_artist", v.take(60)).apply() }
 
+    /** What was played and when (rules in :core PlayLog), one encoded text. */
+    var playLog: String
+        get() = sp.getString("play_log", "") ?: ""
+        set(v) { sp.edit().putString("play_log", v).apply() }
+
     /** What was searched (rules in :core SearchHistory), one encoded text. */
     var searchHistory: String
         get() = sp.getString("search_history", "") ?: ""

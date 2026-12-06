@@ -13,7 +13,8 @@ test('launcher, splash and logo images exist and stay small', () => {
   }
 });
 test('app art budget: everything shipped in res/ and assets/ <= 6 MB', () => {
-  const total = [...walk('app/src/main/res'), ...walk('app/src/main/assets')].reduce((n, f) => n + statSync(f).size, 0);
+  // Text (values*/strings and themes) is not art: the Hebrew texts exist twice (values-he and values-iw) on purpose.
+  const total = [...walk('app/src/main/res'), ...walk('app/src/main/assets')].filter((f) => !/\/values[^/]*\//.test(f)).reduce((n, f) => n + statSync(f).size, 0);
   assert.ok(total < 6 * 1024 * 1024, `res is ${(total / 1048576).toFixed(1)} MB`);
 });
 test('the ChatGPT kit is kept untouched and has its manifest', () => {

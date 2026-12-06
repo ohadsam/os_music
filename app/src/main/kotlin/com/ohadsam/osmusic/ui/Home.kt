@@ -32,7 +32,7 @@ import com.ohadsam.osmusic.R
 
 /** Home: "continue where I was" (when there is something), then the three sources. Radio opens since P1; the others are still "coming soon". */
 @Composable
-fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String? = null, onResume: () -> Unit = {}, dayLabel: String? = null, onDay: () -> Unit = {}, onRadio: () -> Unit = {}, onYouTube: () -> Unit = {}, onLibrary: () -> Unit = {}, onPlaylists: () -> Unit = {}, onSchedule: () -> Unit = {}, onStats: () -> Unit = {}, onSearch: () -> Unit = {}, holiday: com.ohadsam.osmusic.core.calendar.Holiday? = null, hebrew: Boolean = true, onHoliday: (() -> Unit)? = null, dayMix: String? = null, onDayMix: () -> Unit = {}, onKids: () -> Unit = {}) {
+fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String? = null, onResume: () -> Unit = {}, dayLabel: String? = null, onDay: () -> Unit = {}, onRadio: () -> Unit = {}, onYouTube: () -> Unit = {}, onLibrary: () -> Unit = {}, onPlaylists: () -> Unit = {}, onSchedule: () -> Unit = {}, onStats: () -> Unit = {}, onSearch: () -> Unit = {}, holiday: com.ohadsam.osmusic.core.calendar.Holiday? = null, hebrew: Boolean = true, onHoliday: (() -> Unit)? = null, dayMix: String? = null, onDayMix: () -> Unit = {}, onKids: () -> Unit = {}, onHistory: () -> Unit = {}) {
     Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Image(painterResource(R.drawable.logo_symbol), contentDescription = null, modifier = Modifier.size(60.dp).clip(RoundedCornerShape(18.dp)))
@@ -112,6 +112,10 @@ fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String?
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onKids).padding(horizontal = 18.dp, vertical = 12.dp).heightIn(min = 56.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("🧸", style = MaterialTheme.typography.headlineSmall)
             Text(stringResource(R.string.kids_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        }
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onHistory).padding(horizontal = 18.dp, vertical = 12.dp).heightIn(min = 56.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("🕘", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.history_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
         }
     }
 }

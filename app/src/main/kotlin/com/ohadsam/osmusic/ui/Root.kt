@@ -67,7 +67,7 @@ import kotlinx.coroutines.withContext
 import com.ohadsam.osmusic.player.PlayerController
 import com.ohadsam.osmusic.update.Updater
 
-private enum class Sub { Stats, Radio, Logs, YouTube, Now, Library, Playlists, Playlist, Search, Storage, Smart, Schedule, Driving, Kids, Dark }
+private enum class Sub { History, Stats, Radio, Logs, YouTube, Now, Library, Playlists, Playlist, Search, Storage, Smart, Schedule, Driving, Kids, Dark }
 
 /** A song from search that we already have in another form: ask which one to play. */
 private class DupAsk(val list: List<Track>, val index: Int, val have: SongEntry)
@@ -106,6 +106,8 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     var playlistId by rememberSaveable { mutableStateOf<String?>(null) }
     var history by remember { mutableStateOf(SearchHistory.decode(prefs.searchHistory)) }
     val setHistory = { h: SearchHistory -> history = h; prefs.searchHistory = h.encode() }
+    var playLog by remember { mutableStateOf(com.ohadsam.osmusic.core.history.PlayLog.decode(prefs.playLog)) }
+    val setPlayLog = { l: com.ohadsam.osmusic.core.history.PlayLog -> playLog = l; prefs.playLog = l.encode() }
     var ytSel by remember { mutableStateOf(Selection()) }
     var libSel by remember { mutableStateOf(Selection()) }
     var plSel by remember { mutableStateOf(Selection()) }
@@ -180,7 +182,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         Sub.YouTube -> ctx.getString(if (arg.startsWith("v:")) R.string.crumb_versions else R.string.src_youtube)
         Sub.Now -> ctx.getString(R.string.crumb_now); Sub.Library -> ctx.getString(R.string.src_library)
         Sub.Playlists -> ctx.getString(R.string.playlists_title); Sub.Playlist -> library.lib.playlist(arg)?.name ?: ctx.getString(R.string.playlists_title)
-        Sub.Search -> ctx.getString(R.string.crumb_search); Sub.Storage -> ctx.getString(R.string.crumb_storage); Sub.Smart -> ctx.getString(R.string.smart_title); Sub.Schedule -> ctx.getString(R.string.sched_title); Sub.Driving -> ctx.getString(R.string.drive_title); Sub.Kids -> ctx.getString(R.string.kids_title); Sub.Dark -> ctx.getString(R.string.dark_title); Sub.Logs -> ctx.getString(R.string.crumb_logs); Sub.Stats -> ctx.getString(R.string.stats_title)
+        Sub.Search -> ctx.getString(R.string.crumb_search); Sub.Storage -> ctx.getString(R.string.crumb_storage); Sub.Smart -> ctx.getString(R.string.smart_title); Sub.Schedule -> ctx.getString(R.string.sched_title); Sub.Driving -> ctx.getString(R.string.drive_title); Sub.Kids -> ctx.getString(R.string.kids_title); Sub.Dark -> ctx.getString(R.string.dark_title); Sub.Logs -> ctx.getString(R.string.crumb_logs); Sub.Stats -> ctx.getString(R.string.stats_title); Sub.History -> ctx.getString(R.string.history_title)
     }
     fun applyTrail() { val c = trail.current; sub = c?.let { Sub.valueOf(it.screen) }; if (c != null && c.screen == Sub.Playlist.name) playlistId = c.arg }
     var budgetMb by remember { mutableStateOf(prefs.storageBudgetMb) }
@@ -244,7 +246,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     var counted by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(ui.songId, ui.state) {
         val id = ui.songId
-        if (id != null && ui.state == PlayState.PLAYING && id != counted) { counted = id; library.update { it.recordPlay(id, System.currentTimeMillis()) } }
+        if (id != null && ui.state == PlayState.PLAYING && id != counted) { counted = id; library.update { it.recordPlay(id, System.currentTimeMillis()) }; setPlayLog(playLog.record(com.ohadsam.osmusic.core.history.PlayEntry(id, ui.title.ifBlank { library.lib.songs.firstOrNull { it.videoId == id }?.title.orEmpty() }, ui.artist, System.currentTimeMillis()))) }
         if (id == null) counted = null
     }
     val saveCurrent = {
@@ -424,6 +426,12 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                 d.sub == Sub.Driving -> DrivingScreen(ui, player.volume, PlayerActions(toggle = player::toggle, next = player::next, previous = player::previous, volume = { player.volume = it }, volumeDone = { persistPlayback() }), onExit = { back() })
                 d.sub == Sub.Smart -> SmartScreen(prefs.lang == "he", d.arg == "wizard", ::makeSmart, library.lib.playlists, ::addSmart,
                     { list, i -> player.playTracks(list, i); open(Sub.Now) }, { open(Sub.Smart, "wizard") }, { back() })
+                d.sub == Sub.History -> HistoryScreen(
+                    playLog, history.entries.sortedByDescending { it.lastMs },
+                    onPlay = { e -> val s = library.lib.songs.firstOrNull { it.videoId == e.videoId }; player.playTracks(listOf(s?.toTrack() ?: Track(e.videoId, e.title, e.artist, 0)), 0); open(Sub.Now) },
+                    onSearch = { e -> ytQuery = e.query; ytLocal = null; open(Sub.YouTube); runSearch(false) },
+                    onRemovePlay = { setPlayLog(playLog.remove(it)) }, onRemoveSearch = { setHistory(history.remove(it.query, it.scope)) },
+                    onClearPlays = { setPlayLog(playLog.clear()); say(R.string.history_cleared) }, onClearSearches = { setHistory(history.clear()); say(R.string.hist_cleared) }, onBack = { back() })
                 d.sub == Sub.Stats -> ListeningScreen(library.lib.songs, now(), onPlay = { s -> player.playTracks(listOf(s.toTrack()), 0); open(Sub.Now) }, onBack = { back() })
                 d.sub == Sub.Schedule -> {
                     val sources = stations.map { ScheduleSource("radio:" + it.id, "📻 " + it.name(prefs.lang)) } +
@@ -458,7 +466,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                 }
                 else -> when (d.tab) {
                 Tab.Home -> HomeScreen(pending?.let { ctx.getString(R.string.update_banner, it.version) }, onUpdate = { tab = Tab.Settings },
-                    dayMix = dayMix?.second, onDayMix = { dayMix?.first?.let { player.playTracks(it.map { s -> s.toTrack() }, 0); open(Sub.Now) } }, onKids = { open(Sub.Kids) },
+                    dayMix = dayMix?.second, onDayMix = { dayMix?.first?.let { player.playTracks(it.map { s -> s.toTrack() }, 0); open(Sub.Now) } }, onKids = { open(Sub.Kids) }, onHistory = { open(Sub.History) },
                     onHoliday = holidayMix?.takeIf { it.isNotEmpty() }?.let { l -> { player.playTracks(l.map { s -> s.toTrack() }, 0); open(Sub.Now) } },
                     holiday = if (prefs.holidayLook) remember(d.tab, d.sub) { com.ohadsam.osmusic.core.calendar.Holidays.current(java.time.LocalDateTime.now()) } else null, hebrew = prefs.lang == "he",
                     resumeLabel = resumeLabel,

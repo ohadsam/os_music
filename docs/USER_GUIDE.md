@@ -40,3 +40,6 @@ Calm and lullaby songs make the dancer sway; party, dance and workout songs make
 
 ## Clear and speak in the search boxes
 Every search box has an X on its end that clears the text. The microphone next to it opens the phone's voice screen: say the song name, stop for a moment, and the search runs by itself. The voice screen is the phone's own, so the app needs no microphone permission.
+
+## History
+On Home, "History" shows everything you played (newest first, by day; tap one to play it again) and every search you ran (tap to run it again). The ✕ on a line removes it; "Clear" empties the list.

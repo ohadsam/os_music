@@ -13,6 +13,8 @@ const parse = (file) => { const out = {}; for (const m of readFileSync(file, 'ut
 for (const f of ['app/src/main/res/values/strings.xml', 'app/src/main/res/values-he/strings.xml']) { const seen = new Set(); for (const m of readFileSync(f, 'utf8').matchAll(/<string name="([^"]+)"/g)) { if (seen.has(m[1])) fail(`strings: "${m[1]}" defined twice in ${f}`); seen.add(m[1]); } }
 const en = parse('app/src/main/res/values/strings.xml'); const he = parse('app/src/main/res/values-he/strings.xml');
 for (const k of Object.keys(en)) { if (!(k in he)) fail(`strings: "${k}" missing in values-he`); else if (en[k] !== he[k]) fail(`strings: "${k}" placeholders differ (${en[k]} vs ${he[k]})`); }
+// Hebrew lives in values-he AND an identical values-iw (Android's older language code for Hebrew): without the copy the chosen Hebrew did not reach the texts (owner report 2026-12-06).
+if (readFileSync('app/src/main/res/values-iw/strings.xml', 'utf8') !== readFileSync('app/src/main/res/values-he/strings.xml', 'utf8')) fail('strings: values-iw must be an exact copy of values-he (cp app/src/main/res/values-he/strings.xml app/src/main/res/values-iw/strings.xml)');
 for (const k of Object.keys(he)) if (!(k in en)) fail(`strings: "${k}" only in values-he`);
 
 // 2b. Android string rules: an apostrophe or a double quote inside a string must be escaped (aapt fails or silently drops it).

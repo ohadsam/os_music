@@ -111,6 +111,11 @@ class ScreenshotsTest {
         }
     }
     @Test fun listening() = shoot("listening", stress = true) { com.ohadsam.osmusic.ui.ListeningScreen(sampleLibrary().songs, 1_767_000_000_000L, onPlay = {}, onBack = {}) }
+    @Test fun history() = shoot("history", stress = true) {
+        val now = 1_767_000_000_000L
+        val log = com.ohadsam.osmusic.core.history.PlayLog().record(com.ohadsam.osmusic.core.history.PlayEntry("a", if (store.lang == "he") "שיר ראשון" else "First song", "Artist", now - 90_000_000L)).record(com.ohadsam.osmusic.core.history.PlayEntry("b", if (store.lang == "he") "שיר שני" else "Second song", "Artist", now))
+        com.ohadsam.osmusic.ui.HistoryScreen(log, SearchHistory().record("queen", now, "yt").entries, {}, {}, {}, {}, {}, {}, {})
+    }
     @Test fun about() = shoot("about") { AboutScreen() }
     @Test fun homeResume() = shoot("home-resume") { HomeScreen(updateBanner = null, onUpdate = {}, resumeLabel = if (store.lang == "he") "גלגלצ" else "Galgalatz") }
     @Test fun settings() = shoot("settings", stress = true) { SettingsScreen(store, updater, null, perms, {}, {}, {}) }
