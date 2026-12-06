@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.42.0
+- Upgrade batch, step 2/13: a song as a wake-up call. In Schedule, "Wake me with a song" (Sunday-Thursday 07:00, the volume rises from silence over 5 minutes, stops itself after 30) and "A Shabbat song on Friday" (Friday 15:00, rises over a minute, stops after 15; the time is editable). The schedule's source list now also offers single library songs (`song:<id>`; Shabbat-tagged first for the Shabbat song, then favourites and most played). A song source repeats until it stops itself (`ScheduleReceiver`, repeat-one). The existing alarm machinery is reused (exact alarms, plays with the screen off, not late after the phone was off).
+- Tests: `ScheduleTest` (presets, song keys, picks, codec round trip).
+- Honest limits: the Shabbat song fires at a fixed clock time, not at the exact candle-lighting time (that needs the person's location, which the app does not use). The dancer appears when the player is opened; the app does not force the screen on at alarm time (that would need the full-screen-intent permission, not requested). Whether the alarm rings on a given phone depends on its battery rules for the app; only a real phone proves that.
+
 ## 0.41.1
 - Hebrew root cause (found with a test that failed in CI, then confirmed in the built APK, whose resource table holds both a `he` and an `iw` configuration): Android names Hebrew `iw` internally and the Hebrew texts lived only in `values-he`, so choosing Hebrew gave the right-to-left layout but the English texts. The Hebrew strings are now also shipped as `values-iw` (an exact copy, kept equal by a static check: after editing `values-he/strings.xml` run `cp` to `values-iw`).
 - History: one screen (Home, "History") with every play (newest first, by day; tap to play again) and every search (tap to search again); each line can be removed and each list cleared. `core/.../history/PlayLog.kt`, `ui/History.kt`, `Prefs.playLog`.

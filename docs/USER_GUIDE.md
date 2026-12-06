@@ -43,3 +43,6 @@ Every search box has an X on its end that clears the text. The microphone next t
 
 ## History
 On Home, "History" shows everything you played (newest first, by day; tap one to play it again) and every search you ran (tap to run it again). The ✕ on a line removes it; "Clear" empties the list.
+
+## A song as a wake-up call
+In Schedule, "Wake me with a song" picks one of your songs; it starts quietly and rises over 5 minutes, repeats, and stops itself after 30 minutes. "A Shabbat song on Friday" does the same on Friday afternoon (set the time you like). Allow alarms for the app in the phone settings if it asks.

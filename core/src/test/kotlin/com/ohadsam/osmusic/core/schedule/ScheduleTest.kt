@@ -77,4 +77,21 @@ class ScheduleTest {
         assertTrue(p.runsOn(java.time.DayOfWeek.FRIDAY)); assertFalse(p.runsOn(java.time.DayOfWeek.SATURDAY)); assertFalse(p.runsOn(java.time.DayOfWeek.MONDAY))
         assertEquals(15, p.hour); assertEquals(p, p.sane())
     }
+
+    @Test fun songAlarmAndShabbatSongPresets() {
+        val a = Schedule.alarm("a", "n", ScheduleSongs.key("v1"))
+        assertEquals(7, a.hour); assertEquals(5, a.fadeInMin); assertEquals(30, a.stopAfterMin); assertTrue(a.runsOn(java.time.DayOfWeek.SUNDAY)); assertFalse(a.runsOn(java.time.DayOfWeek.FRIDAY)); assertEquals(a, a.sane())
+        val s = Schedule.shabbatSong("s", "n", "song:v2")
+        assertTrue(s.runsOn(java.time.DayOfWeek.FRIDAY)); assertFalse(s.runsOn(java.time.DayOfWeek.SATURDAY)); assertEquals(s, s.sane())
+        assertEquals(a, ScheduleCodec.decode(ScheduleCodec.encode(listOf(a))).single())
+    }
+
+    @Test fun songSourceKeysAndPicks() {
+        assertEquals("v1", ScheduleSongs.videoId("song:v1")); assertEquals(null, ScheduleSongs.videoId("radio:x")); assertEquals(null, ScheduleSongs.videoId("song:"))
+        fun song(id: String, tags: Set<String> = emptySet(), fav: Boolean = false, plays: Int = 0, archived: Boolean = false) =
+            com.ohadsam.osmusic.core.library.SongEntry(id, id, "t", "", 1, 0, playCount = plays, favorite = fav, manualTags = tags, archived = archived)
+        val l = listOf(song("a", plays = 9), song("b", fav = true), song("c", setOf("shabbat")), song("d", archived = true, fav = true))
+        assertEquals(listOf("c", "b", "a"), ScheduleSongs.picks(l, true).map { it.id })
+        assertEquals(listOf("b", "a", "c"), ScheduleSongs.picks(l, false).map { it.id })
+    }
 }

@@ -27,6 +27,10 @@ data class Schedule(
         fun dayBit(d: DayOfWeek) = 1 shl (d.value % 7)
         /** Shabbat-eve preset: Friday 15:00, fading in over 5 minutes, stopping after two hours. */
         fun shabbatEve(id: String, name: String, source: String) = Schedule(id, name, 15, 0, dayBit(DayOfWeek.FRIDAY), source, 5, 120)
+        /** Wake-up preset: a song from the library, Sunday to Thursday 07:00, rising from silence over 5 minutes, stops itself after 30. */
+        fun alarm(id: String, name: String, source: String) = Schedule(id, name, 7, 0, WEEKDAYS, source, 5, 30)
+        /** Shabbat song preset: Friday 15:00 (change the time in the dialog), rising over a minute, stops after 15 minutes. */
+        fun shabbatSong(id: String, name: String, source: String) = Schedule(id, name, 15, 0, dayBit(DayOfWeek.FRIDAY), source, 1, 15)
         const val EVERY_DAY = 0x7F
         const val WEEKDAYS = 0b0011111 // Sunday..Thursday (the Israeli working week)
     }
@@ -52,6 +56,18 @@ object ScheduleMath {
         if (fadeInMin <= 0) return 1f
         return SleepTimer.smooth((elapsedMs / (fadeInMin * 60_000f)).coerceIn(0f, 1f))
     }
+}
+
+/** A single library song as the source of a schedule (`song:<videoId>`): it plays on repeat until it stops itself, so it works as a wake-up call. */
+object ScheduleSongs {
+    fun key(videoId: String) = "song:$videoId"
+    fun videoId(source: String): String? = source.takeIf { it.startsWith("song:") }?.substringAfter(':')?.takeIf { it.isNotBlank() }
+
+    /** The songs offered in the schedule picker: with [shabbat] the ones tagged Shabbat first; then favourites, then most played. Archived never. */
+    fun picks(songs: List<com.ohadsam.osmusic.core.library.SongEntry>, shabbat: Boolean, limit: Int = 12): List<com.ohadsam.osmusic.core.library.SongEntry> =
+        songs.filter { !it.archived && !it.device }.sortedWith(
+            compareByDescending<com.ohadsam.osmusic.core.library.SongEntry> { shabbat && "shabbat" in it.tags }.thenByDescending { it.favorite }.thenByDescending { it.playCount }.thenBy { it.id },
+        ).take(limit)
 }
 
 /** Plain text storage: `OSMSCH|1` then one line per schedule. */

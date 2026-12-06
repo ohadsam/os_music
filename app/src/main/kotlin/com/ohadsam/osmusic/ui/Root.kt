@@ -436,8 +436,9 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                 d.sub == Sub.Schedule -> {
                     val sources = stations.map { ScheduleSource("radio:" + it.id, "📻 " + it.name(prefs.lang)) } +
                         listOf(ScheduleSource("mix:all", ctx.getString(R.string.sched_mix_all)), ScheduleSource("mix:fav", ctx.getString(R.string.sched_mix_fav)), ScheduleSource("mix:top", ctx.getString(R.string.sched_mix_top))) +
-                        library.lib.playlists.map { ScheduleSource("list:" + it.id, "🎵 " + it.name) }
-                    ScheduleScreen(schedules, sources, java.util.Locale(prefs.lang), ScheduleActions(onChange = { list, removed -> schedules = list; ScheduleStore.save(ctx, list, removed) }, onBack = { back() }))
+                        library.lib.playlists.map { ScheduleSource("list:" + it.id, "🎵 " + it.name) } +
+                        (com.ohadsam.osmusic.core.schedule.ScheduleSongs.picks(library.lib.songs, true, 6) + com.ohadsam.osmusic.core.schedule.ScheduleSongs.picks(library.lib.songs, false)).distinctBy { it.videoId }.map { ScheduleSource(com.ohadsam.osmusic.core.schedule.ScheduleSongs.key(it.videoId), "🎶 " + it.title) }
+                    ScheduleScreen(schedules, sources, java.util.Locale(prefs.lang), ScheduleActions(onChange = { list, removed -> schedules = list; ScheduleStore.save(ctx, list, removed) }, onBack = { back() }), shabbatSongKey = com.ohadsam.osmusic.core.schedule.ScheduleSongs.picks(library.lib.songs, true, 1).firstOrNull()?.let { com.ohadsam.osmusic.core.schedule.ScheduleSongs.key(it.videoId) })
                 }
                 d.sub == Sub.Playlists -> PlaylistsScreen(library.lib, PlaylistsActions(onOpen = { open(Sub.Playlist, it) }, onNew = { newListDialog = true }, onSurprise = ::surprise,
                     onFromTags = { tagListDialog = true }, onFromSearches = ::fromSearches, onSmart = { open(Sub.Smart) }, onWizard = { open(Sub.Smart, "wizard") }, onBack = { back() }))

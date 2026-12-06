@@ -44,8 +44,9 @@ class ScheduleReceiver : BroadcastReceiver() {
         AppLog.i("scheduler", "fire ${s.id} (${s.source})")
         val items = itemsFor(ctx, s)
         if (items.isEmpty()) { AppLog.w("scheduler", "nothing to play for ${s.id}"); ScheduleStore.save(ctx, all.map { if (it.id == id) ScheduleMath.afterFire(it) else it }); return }
+        val oneSong = kind(s) == "song" // a wake-up song keeps repeating until it stops itself (the stop-after setting) or you stop it
         withController(ctx) { c ->
-            c.setMediaItems(items, 0, 0L); c.prepare(); c.play()
+            c.setMediaItems(items, 0, 0L); c.repeatMode = if (oneSong) androidx.media3.common.Player.REPEAT_MODE_ONE else androidx.media3.common.Player.REPEAT_MODE_OFF; c.prepare(); c.play()
             c.sendCustomCommand(SessionCommand(NotifCommands.SCHEDULED, Bundle.EMPTY), Bundle().apply { putInt("fade", s.fadeInMin); putInt("stop", s.stopAfterMin) }).await()
         }
         ScheduleStore.save(ctx, all.map { if (it.id == id) ScheduleMath.afterFire(it) else it })
@@ -60,9 +61,14 @@ class ScheduleReceiver : BroadcastReceiver() {
                 .setMediaMetadata(MediaMetadata.Builder().setTitle(st.name(prefs.lang)).setArtist(LocaleHelper.wrap(ctx).getString(R.string.radio_artist)).setIsPlayable(true).build()).build())
         }
         val lib = LibraryCodec.decode(runCatching { File(ctx.filesDir, "library.txt").takeIf { it.exists() }?.readText() }.getOrNull())
-        val songs = when (kind) { "list" -> lib.playlistSongs(arg).filter { !it.archived }; "mix" -> LibraryPicks.queue(lib, arg, System.nanoTime()); else -> emptyList() }
+        val songs = when (kind) {
+            "list" -> lib.playlistSongs(arg).filter { !it.archived }; "mix" -> LibraryPicks.queue(lib, arg, System.nanoTime())
+            "song" -> listOfNotNull(lib.songs.firstOrNull { it.videoId == arg && !it.archived }); else -> emptyList()
+        }
         return songs.map { trackItem(it.toTrack()) }
     }
+
+    private fun kind(s: Schedule) = s.source.substringBefore(':')
 
     companion object { const val FIRE = "com.ohadsam.osmusic.SCHEDULE_FIRE" }
 }

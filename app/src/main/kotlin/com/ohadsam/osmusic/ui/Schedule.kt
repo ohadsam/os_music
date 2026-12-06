@@ -47,10 +47,12 @@ private fun two(n: Int) = n.toString().padStart(2, '0')
 /** The list of scheduled plays: a time, what plays, when, and an on/off switch. Tap a row to edit. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ScheduleScreen(items: List<Schedule>, sources: List<ScheduleSource>, locale: Locale, a: ScheduleActions, now: Long = System.currentTimeMillis()) {
+fun ScheduleScreen(items: List<Schedule>, sources: List<ScheduleSource>, locale: Locale, a: ScheduleActions, now: Long = System.currentTimeMillis(), shabbatSongKey: String? = null) {
     var edit by remember { mutableStateOf<Schedule?>(null) }
     var creating by remember { mutableStateOf(false) }
     var shabbat by remember { mutableStateOf(false) }
+    var songKind by remember { mutableStateOf("") } // "alarm" or "shabbat": the two song presets
+    val firstSong = sources.firstOrNull { it.key.startsWith("song:") }?.key
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             BackPill(a.onBack)
@@ -58,6 +60,10 @@ fun ScheduleScreen(items: List<Schedule>, sources: List<ScheduleSource>, locale:
         }
         BigButton("＋ " + stringResource(R.string.sched_new), { creating = true }, Modifier.fillMaxWidth())
         OutlinedBtn("🕯 " + stringResource(R.string.sched_shabbat), { shabbat = true; creating = true }, Modifier.fillMaxWidth())
+        if (firstSong != null) {
+            OutlinedBtn("⏰ " + stringResource(R.string.sched_song_alarm), { songKind = "alarm"; creating = true }, Modifier.fillMaxWidth())
+            OutlinedBtn("🎶 " + stringResource(R.string.sched_shabbat_song), { songKind = "shabbat"; creating = true }, Modifier.fillMaxWidth())
+        }
         if (items.isEmpty()) EmptyState(Scene.Schedule, stringResource(R.string.sched_empty))
         else LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(items.sortedWith(compareBy({ it.hour }, { it.minute })), key = { it.id }) { s ->
@@ -79,11 +85,12 @@ fun ScheduleScreen(items: List<Schedule>, sources: List<ScheduleSource>, locale:
         }
     }
     val shabbatName = stringResource(R.string.sched_shabbat)
-    val target = edit ?: if (creating) { if (shabbat) Schedule.shabbatEve(a.newId(), shabbatName, sources.firstOrNull()?.key.orEmpty()) else Schedule(a.newId(), source = sources.firstOrNull()?.key.orEmpty(), days = Schedule.WEEKDAYS) } else null
+    val alarmName = stringResource(R.string.sched_song_alarm); val shabbatSongName = stringResource(R.string.sched_shabbat_song)
+    val target = edit ?: if (creating) { if (songKind == "alarm") Schedule.alarm(a.newId(), alarmName, firstSong.orEmpty()) else if (songKind == "shabbat") Schedule.shabbatSong(a.newId(), shabbatSongName, shabbatSongKey ?: firstSong.orEmpty()) else if (shabbat) Schedule.shabbatEve(a.newId(), shabbatName, sources.firstOrNull()?.key.orEmpty()) else Schedule(a.newId(), source = sources.firstOrNull()?.key.orEmpty(), days = Schedule.WEEKDAYS) } else null
     if (target != null) ScheduleDialog(target, isNew = edit == null, sources, locale,
-        onSave = { s -> a.onChange(if (items.any { it.id == s.id }) items.map { if (it.id == s.id) s else it } else items + s, emptyList()); edit = null; creating = false; shabbat = false },
-        onDelete = { a.onChange(items.filter { it.id != target.id }, listOf(target.id)); edit = null; creating = false; shabbat = false },
-        onClose = { edit = null; creating = false; shabbat = false })
+        onSave = { s -> a.onChange(if (items.any { it.id == s.id }) items.map { if (it.id == s.id) s else it } else items + s, emptyList()); edit = null; creating = false; shabbat = false; songKind = "" },
+        onDelete = { a.onChange(items.filter { it.id != target.id }, listOf(target.id)); edit = null; creating = false; shabbat = false; songKind = "" },
+        onClose = { edit = null; creating = false; shabbat = false; songKind = "" })
 }
 
 @OptIn(ExperimentalLayoutApi::class)
