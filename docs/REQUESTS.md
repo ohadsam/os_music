@@ -28,7 +28,7 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 22 | Token-efficient, modular, planned in parts | all | rule |
 | 23 | Play with screen off; optional keep-screen-on | P1 | done |
 | 24 | Button to open the song on YouTube | P2 | done |
-| 25 | Embedded video view, off by default, expandable | P7 | deviation: done in 0.22.0 with the extractor stream in the native player, NOT the official IFrame player that PLAN 3 and 5 name; owner to confirm or ask for the IFrame version |
+| 25 | Embedded video view, off by default, expandable | P7 | done in 0.22.0 with the extractor stream in the native player (not the official IFrame player named in PLAN 3 and 5); owner confirmed this approach on 2026-12-07 |
 | 26 | Release checklist adapted like other repos (incl. store step) | P0 | done (draft: `release-checklist.SKILL.md`) |
 | 27 | Sleep timer | P6 | done |
 | 28 | Backup/restore library to JSON | P7 | done |
