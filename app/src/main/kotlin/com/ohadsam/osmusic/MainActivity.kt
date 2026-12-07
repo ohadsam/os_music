@@ -46,7 +46,7 @@ class MainActivity : ComponentActivity() {
             Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)?.take(60_000) ?: streamOf(intent)?.let { readOsmList(it) }
             Intent.ACTION_VIEW -> intent.data?.let { readOsmList(it) }
             "android.media.action.MEDIA_PLAY_FROM_SEARCH" -> "osm:voice:" + intent.getStringExtra("query").orEmpty().trim().take(200)
-            "com.ohadsam.osmusic.SHORTCUT" -> intent.getStringExtra("to")?.takeIf { it in setOf("radio", "stats", "driving", "kids") }?.let { "osm:go:$it" }
+            "com.ohadsam.osmusic.SHORTCUT" -> intent.getStringExtra("to")?.takeIf { it in setOf("radio", "stats", "driving", "kids", "playlists") }?.let { "osm:go:$it" }
             else -> null
         }
     }

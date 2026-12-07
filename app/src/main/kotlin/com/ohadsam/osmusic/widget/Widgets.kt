@@ -2,6 +2,7 @@ package com.ohadsam.osmusic.widget
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.runtime.Composable
@@ -19,6 +20,9 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.appwidget.action.actionStartActivity
+import androidx.glance.LocalContext
+import com.ohadsam.osmusic.MainActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.updateAll
@@ -121,7 +125,7 @@ class RadioWidget : GlanceAppWidget() {
 
 @Composable
 private fun RadioContent(stations: List<RadioStation>, lang: String, snap: WidgetSnapshot, emptyText: String, nowLabel: String) {
-    Column(GlanceModifier.fillMaxSize().background(Night).cornerRadius(20.dp).padding(8.dp)) {
+    Column(GlanceModifier.fillMaxSize().background(Night).cornerRadius(20.dp).padding(8.dp).clickable(openApp(LocalContext.current))) {
         if (stations.isEmpty()) Text(emptyText, style = TextStyle(color = ColorProvider(Ink), fontSize = 14.sp))
         else {
             if (snap.isRadio && snap.playing) Text("$nowLabel ${snap.title}", GlanceModifier.fillMaxWidth().padding(bottom = 4.dp), style = TextStyle(color = ColorProvider(Cyan), fontSize = 12.sp), maxLines = 1)
@@ -167,7 +171,7 @@ private fun poseBitmap(ctx: Context, dancer: String, snap: WidgetSnapshot, px: I
 
 @Composable
 private fun PlayerContent(snap: WidgetSnapshot, pose: Bitmap?, idleText: String) {
-    Row(GlanceModifier.fillMaxSize().background(Night).cornerRadius(20.dp).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(GlanceModifier.fillMaxSize().background(Night).cornerRadius(20.dp).padding(8.dp).clickable(openApp(LocalContext.current)), verticalAlignment = Alignment.CenterVertically) {
         if (pose != null) { Image(ImageProvider(pose), contentDescription = null, modifier = GlanceModifier.size(64.dp)); Spacer(GlanceModifier.width(6.dp)) }
         Column(GlanceModifier.defaultWeight()) {
             Text(if (snap.active) snap.title else idleText, style = TextStyle(color = ColorProvider(Ink), fontSize = 14.sp, fontWeight = FontWeight.Bold), maxLines = 1)
@@ -179,6 +183,11 @@ private fun PlayerContent(snap: WidgetSnapshot, pose: Bitmap?, idleText: String)
         }
     }
 }
+
+/** A tap on the widget opens the app (on the playlists list when [to] is "playlists"). */
+private fun openApp(ctx: Context, to: String? = null) = actionStartActivity(Intent(ctx, MainActivity::class.java).apply {
+    if (to != null) { action = "com.ohadsam.osmusic.SHORTCUT"; putExtra("to", to) }
+})
 
 @Composable
 private fun Btn(glyph: String, cmd: String, big: Boolean = false) {
@@ -212,7 +221,7 @@ class LibraryWidget : GlanceAppWidget() {
 
 @Composable
 private fun LibraryContent(picks: List<LibraryPick>, names: Map<String, String>, emptyText: String) {
-    Column(GlanceModifier.fillMaxSize().background(Night).cornerRadius(20.dp).padding(8.dp)) {
+    Column(GlanceModifier.fillMaxSize().background(Night).cornerRadius(20.dp).padding(8.dp).clickable(openApp(LocalContext.current))) {
         if (picks.isEmpty()) Text(emptyText, style = TextStyle(color = ColorProvider(Ink), fontSize = 14.sp))
         else picks.chunked(2).forEach { row ->
             Row(GlanceModifier.fillMaxWidth().defaultWeight()) {
@@ -247,7 +256,7 @@ class BigPlayerWidget : GlanceAppWidget() {
 
 @Composable
 private fun BigPlayerContent(snap: WidgetSnapshot, pose: Bitmap?, idleText: String, nextLabel: String) {
-    Row(GlanceModifier.fillMaxSize().background(Night).cornerRadius(24.dp).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(GlanceModifier.fillMaxSize().background(Night).cornerRadius(24.dp).padding(12.dp).clickable(openApp(LocalContext.current)), verticalAlignment = Alignment.CenterVertically) {
         if (pose != null) { Image(ImageProvider(pose), contentDescription = null, modifier = GlanceModifier.size(110.dp)); Spacer(GlanceModifier.width(8.dp)) }
         Column(GlanceModifier.defaultWeight()) {
             Text(if (snap.active) snap.title else idleText, style = TextStyle(color = ColorProvider(Ink), fontSize = 16.sp, fontWeight = FontWeight.Bold), maxLines = 2)
@@ -256,6 +265,9 @@ private fun BigPlayerContent(snap: WidgetSnapshot, pose: Bitmap?, idleText: Stri
             Spacer(GlanceModifier.height(6.dp))
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Btn("⏮", "prev"); Btn(if (snap.playing) "❚❚" else "▶", "toggle", big = true); Btn("⏭", "next")
+                Box(GlanceModifier.size(36.dp).padding(2.dp).background(Surface).cornerRadius(16.dp).clickable(openApp(LocalContext.current, "playlists")), contentAlignment = Alignment.Center) {
+                    Text("🎵", style = TextStyle(color = ColorProvider(Ink), fontSize = 15.sp, textAlign = TextAlign.Center))
+                }
             }
         }
     }

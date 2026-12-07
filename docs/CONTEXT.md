@@ -39,6 +39,7 @@ No Android SDK in the sandbox. Pure logic: `./gradlew :core:test --no-daemon --m
 - P16e (0.60.0): `FeedCard.moreQueries` in `core/.../suggest/SuggestFeed.kt` (+ test), `FeedReview` + injectable `find` in `ui/SuggestFeed.kt`, `PlaylistsActions.onShuffle` (`ui/Plus.kt`), shuffle buttons in `ui/SmartSearch.kt`.
 - P16f (0.61.0): `ui/UpdatePrompt.kt` (auto offer to install a found update; Install now / Later), `Prefs.updateLater`, re-check on every return to the app in `Root.kt` (`LifecycleEventObserver`, still once a day via `UpdateMath.checkDue`); test `updatePromptOffersInstallOrLater` in `UiBehaviorTest`.
 - P16g (0.61.1): fold-away action buttons in `FeedReview` (`ui/SuggestFeed.kt`, strings `feed_hide_actions` / `feed_show_actions`).
+- P16h (0.62.0): widget taps open the app, `openApp()` in `widget/Widgets.kt`; big widget 🎵 button -> shortcut `playlists`.
 - P16d (0.59.0): `QueueRules.dragDelta`, `core/.../queue/ResumeList.kt` (+ `ResumeListTest.kt`), drag handle in `ui/Queue.kt`, `Prefs.resumeList`, continue-playlist in `ui/Root.kt`.
 - P16c (0.58.0): `ui/SingAlong.kt` (`SingAlongScreen`, `Sub.Sing`), easy mode (`Prefs.easyMode`, `LiveLook.easy`, `HomeScreen.easy/onDriving`), `SuggestKind.VERSION` karaoke / instrumental chips in `core/.../suggest/Suggestions.kt`.
 - P16b (0.57.0): `undoable` + snackbar in `ui/Root.kt`, `QueueItem.mediaId/artist`, `PlayerActions.queueSave` + save button in `ui/Queue.kt`, YouTube row + chips in `GlobalSearchScreen` (`ui/Plus.kt`), resume time in the Home card.

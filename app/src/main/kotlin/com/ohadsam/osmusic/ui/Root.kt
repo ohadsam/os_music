@@ -340,7 +340,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         if (text.startsWith("osm:go:")) {
             when (text.removePrefix("osm:go:")) {
                 "radio" -> if (resumeStation != null) player.playStation(resumeStation) else open(Sub.Radio)
-                "stats" -> open(Sub.Stats); "driving" -> open(Sub.Driving); "kids" -> open(Sub.Kids)
+                "stats" -> open(Sub.Stats); "driving" -> open(Sub.Driving); "kids" -> open(Sub.Kids); "playlists" -> open(Sub.Playlists)
             }
             return@LaunchedEffect
         }

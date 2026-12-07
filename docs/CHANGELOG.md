@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.62.0
+- Request 104 (owner): (a) tapping any of the four widgets (player, big player, library, radio) now opens the app; before, only the buttons worked. (b) The big player widget has a 🎵 button that opens the app on the Playlists list, where each playlist has play and shuffle. This reuses the shortcut route (`com.ohadsam.osmusic.SHORTCUT`, `to=playlists`, added to the allowed places in `MainActivity` and handled in `Root.kt`).
+- Request 103 follow-up: adding the chosen songs to an existing playlist was already in "View and choose songs" ("Add N chosen to a playlist", opens the playlist picker) and in smart search; with the buttons folded away (0.61.1) it is one tap on "Show the buttons".
+- Limits: a Glance widget cannot show a dropdown, so the playlist pick happens inside the app. Not verified on a real phone.
 ## 0.61.1
 - Request 103 (owner screenshot): in "View and choose songs" the buttons under the list took too much of the screen. A "Hide the buttons" / "Show the buttons (N chosen)" toggle folds them away so the song list gets the whole screen (state survives rotation). Test extended in `UiBehaviorTest`.
 ## 0.61.0

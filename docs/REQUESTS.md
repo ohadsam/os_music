@@ -107,3 +107,4 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 101 | (owner, 2026-12-07) Suggested playlists: view the songs before adding/saving, choose which songs (or all), ask for more songs in the same style; random play in every playlist | P16 | done in code 0.60.0; phone check pending |
 | 102 | (owner, 2026-12-07) The app detects a new version automatically and offers to install it | P16 | done in code 0.61.0; phone check pending |
 | 103 | (owner, 2026-12-07, screenshot) The song-choosing area is too small; allow collapsing the area below it | P16 | done in code 0.61.1; phone check pending |
+| 104 | (owner, 2026-12-07) Big widget did not open the app on tap; wants to choose an existing playlist from it and play; add chosen songs to an existing playlist | P16 | done in code 0.62.0; phone check pending |
