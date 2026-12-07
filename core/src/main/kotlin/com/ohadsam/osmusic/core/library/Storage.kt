@@ -39,8 +39,9 @@ object Cleanup {
         }.sortedBy { maxOf(it.lastPlayedAt, it.addedAt) }
     }
 
-    fun used(l: Library): Long = l.songs.filter { it.file != null }.sumOf { it.fileBytes }
-    fun count(l: Library): Int = l.songs.count { it.file != null }
+    /** Space and number of files on the phone: songs that share one file (the smart repository) count it once. */
+    fun used(l: Library): Long = l.songs.filter { it.file != null }.distinctBy { it.file }.sumOf { it.fileBytes }
+    fun count(l: Library): Int = l.songs.filter { it.file != null }.distinctBy { it.file }.size
 
     private fun lastUse(s: SongEntry) = maxOf(s.lastPlayedAt, s.savedAt, s.addedAt)
 

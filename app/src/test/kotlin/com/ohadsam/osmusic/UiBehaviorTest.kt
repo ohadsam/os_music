@@ -55,6 +55,19 @@ class UiBehaviorTest {
         assertEquals("9.9.9", installed); assertEquals(1, done)
     }
 
+    @Test fun playlistOffersSavingAllAndDeletingItsSongs() {
+        var l = com.ohadsam.osmusic.core.library.Library().add(Track("aaaaaaaaaaa", "One", "A", 100), 0).add(Track("bbbbbbbbbbb", "Two", "B", 100), 0)
+        l = com.ohadsam.osmusic.core.playlist.Playlists.create(l, "p1", "Mine", listOf("aaaaaaaaaaa", "bbbbbbbbbbb"), 0)
+        var saved = 0; var withSongs = 0
+        rule.setContent { com.ohadsam.osmusic.ui.PlaylistScreen(l, l.playlist("p1")!!, null, Selection(), {}, com.ohadsam.osmusic.ui.PlaylistActions(onDownloadAll = { saved++ }, onDeleteWithSongs = { withSongs++ })) }
+        val click = androidx.compose.ui.semantics.SemanticsActions.OnClick
+        rule.onNodeWithText("⬇ Save all 2 missing songs to the phone").performSemanticsAction(click); assertEquals(1, saved)
+        rule.onNodeWithContentDescription("Playlist actions").performSemanticsAction(click)
+        rule.onNodeWithText("Delete playlist").performSemanticsAction(click)
+        rule.onNodeWithText("Delete the list only").assertExists()
+        rule.onNodeWithText("Delete the list and those 2 songs").performSemanticsAction(click); assertEquals(1, withSongs)
+    }
+
     @Test fun selectionBarSelectsAndClearsAll() {
         val ids = listOf("a", "b", "c")
         var sel by mutableStateOf(Selection().start("a"))

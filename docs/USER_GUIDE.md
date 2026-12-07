@@ -100,3 +100,5 @@ In the queue, hold the ☰ handle of a song and drag it up or down. The Home **C
 
 ## Look inside a suggestion, and shuffle
 On a Suggestions card press **View and choose songs**: untick songs you do not want (or select all), press **Find more songs in the same style** for more, then play, add or save only the ticked songs. The 🔀 button next to a playlist (and on suggestion and wizard results) plays it in random order.
+
+**Saving a whole playlist and deleting one** - Open a playlist: "Save all N missing songs" saves every song once (a song already on the phone is only linked, so nothing is stored twice). When you delete a playlist the app asks whether to also delete its songs that are in no other playlist.

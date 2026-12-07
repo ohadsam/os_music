@@ -34,6 +34,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ohadsam.osmusic.R
+import com.ohadsam.osmusic.core.library.SongRepo
 import com.ohadsam.osmusic.core.library.Library
 import com.ohadsam.osmusic.core.library.SongEntry
 import com.ohadsam.osmusic.core.library.TagDef
@@ -202,6 +203,7 @@ class PlaylistActions(
     val onSort: (PlaylistSort) -> Unit = {}, val onReverse: () -> Unit = {}, val onRemove: (Set<String>) -> Unit = {}, val onMove: (Int, Int) -> Unit = { _, _ -> },
     val onExtract: (Set<String>, String) -> Unit = { _, _ -> }, val onAddToOther: (Set<String>) -> Unit = {}, val onTag: (Set<String>) -> Unit = {}, val onShare: () -> Unit = {}, val onBack: () -> Unit = {},
     val onSuggest: (com.ohadsam.osmusic.core.suggest.Suggestion) -> Unit = {}, val onNearby: () -> Unit = {},
+    val onDownloadAll: () -> Unit = {}, val onDeleteWithSongs: () -> Unit = {},
 )
 
 private fun PlaylistSort.label() = when (this) {
@@ -255,6 +257,11 @@ fun PlaylistScreen(lib: Library, p: Playlist, playingId: String?, sel: Selection
             BigButton("▶ " + stringResource(R.string.pl_play), { a.onPlay(false, null) }, Modifier.weight(1f), enabled = songs.isNotEmpty())
             OutlinedBtn("🔀 " + stringResource(R.string.pl_shuffle), { a.onPlay(true, null) }, Modifier.weight(1f))
         }
+        val missing = remember(lib) { SongRepo.missing(lib, p.id).size }
+        if (songs.isNotEmpty() && !sel.active) {
+            if (missing > 0) OutlinedBtn("⬇ " + stringResource(R.string.pl_download_all, missing), a.onDownloadAll, Modifier.fillMaxWidth())
+            else Text("✓ " + stringResource(R.string.pl_all_saved), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         if (!sel.active) SuggestRow(remember(songs.map { it.videoId }, hebrew) { com.ohadsam.osmusic.core.suggest.Suggestions.forPlaylist(songs.map { it.title to it.artist }, hebrew, 6) }, hebrew, a.onSuggest)
         if (songs.size > 5) OutlinedTextField(inner, { inner = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.pl_inner_search)) })
         val shown = if (inner.isBlank()) songs else songs.filter { s -> inner.trim().lowercase().split(' ').all { w -> w in (s.title + " " + s.artist).lowercase() } }
@@ -292,7 +299,19 @@ fun PlaylistScreen(lib: Library, p: Playlist, playingId: String?, sel: Selection
     }
     if (rename) NameDialog(stringResource(R.string.pl_rename), stringResource(R.string.pl_new_name_hint), p.name, stringResource(R.string.song_save_name), a.onRename) { rename = false }
     if (extract) NameDialog(stringResource(R.string.pl_extract), stringResource(R.string.pl_extract_name), p.name, stringResource(R.string.pl_create), { n -> a.onExtract(chosen, n); onSel(sel.exit()) }) { extract = false }
-    if (confirmDelete) ConfirmDialog(stringResource(R.string.pl_delete_confirm, p.name), stringResource(R.string.pl_delete), a.onDelete) { confirmDelete = false }
+    if (confirmDelete) {
+        val excl = remember(lib, p.id) { SongRepo.exclusive(lib, p.id) }
+        if (excl.isEmpty()) ConfirmDialog(stringResource(R.string.pl_delete_confirm, p.name), stringResource(R.string.pl_delete), a.onDelete) { confirmDelete = false }
+        else AlertDialog(onDismissRequest = { confirmDelete = false },
+            text = { Text(stringResource(R.string.pl_delete_ask, p.name, excl.size, excl.count { it.file != null })) },
+            confirmButton = {
+                Column(horizontalAlignment = Alignment.End) {
+                    TextButton(onClick = { confirmDelete = false; a.onDeleteWithSongs() }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.pl_delete_with_songs, excl.size)) }
+                    TextButton(onClick = { confirmDelete = false; a.onDelete() }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.pl_delete_only)) }
+                    TextButton(onClick = { confirmDelete = false }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.close)) }
+                }
+            })
+    }
 }
 
 // ---------------------------------------------------------------- global search

@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.ohadsam.osmusic.BuildConfig
 import com.ohadsam.osmusic.Prefs
 import com.ohadsam.osmusic.R
+import com.ohadsam.osmusic.core.library.SongRepo
 import com.ohadsam.osmusic.schedule.ScheduleStore
 import com.ohadsam.osmusic.core.dance.Dancers
 import com.ohadsam.osmusic.core.log.Level
@@ -211,9 +212,23 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     }
     val doneCount = infos.count { it.state == WorkInfo.State.SUCCEEDED }
     LaunchedEffect(doneCount) { val disk = Saves.scan(ctx, library.lib.songs.map { it.videoId }.toSet()); library.update { Cleanup.reconcile(it, disk, System.currentTimeMillis()) } }
-    fun saveToPhone(id: String) {
+    fun rescan() { scope.launch { val disk = Saves.scan(ctx, library.lib.songs.map { it.videoId }.toSet()); library.update { Cleanup.reconcile(it, disk, System.currentTimeMillis()) } } }
+    /** The smart repository: a song whose recording is already on the phone (same file, or the same title, artist and length under another link) is only linked; everything else downloads once. */
+    fun saveToPhone(id: String, quiet: Boolean = false) {
         if (library.lib.song(id)?.device == true) return
-        Saves.enqueue(ctx, id, prefs.saveWifiOnly); say(if (prefs.saveWifiOnly) R.string.save_started_wifi else R.string.save_started)
+        when (val plan = SongRepo.plan(library.lib, id)) {
+            SongRepo.Plan.Have -> {}
+            is SongRepo.Plan.Link -> { Saves.link(ctx, id, plan.ownerId); rescan(); if (!quiet) say(R.string.save_linked) }
+            SongRepo.Plan.Download -> { Saves.enqueue(ctx, id, prefs.saveWifiOnly); if (!quiet) say(if (prefs.saveWifiOnly) R.string.save_started_wifi else R.string.save_started) }
+        }
+    }
+    /** Saves every missing song of a playlist, then tags and files them (the list itself keeps them as members). */
+    fun downloadList(listId: String) {
+        val miss = SongRepo.missing(library.lib, listId).map { it.videoId }
+        if (miss.isEmpty()) return
+        miss.forEach { saveToPhone(it, quiet = true) }
+        library.update { SongRepo.classify(it, miss) }
+        Toast.makeText(ctx, ctx.getString(R.string.save_list_started, miss.size), Toast.LENGTH_LONG).show()
     }
     val snack = remember { SnackbarHostState() }
     /** Does [op] now and offers "Undo" for a few seconds (puts the whole library back as it was; a saved copy already deleted from the phone stays deleted). */
@@ -221,7 +236,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         val before = library.lib; op()
         scope.launch { snack.currentSnackbarData?.dismiss(); if (snack.showSnackbar(ctx.getString(msg), ctx.getString(R.string.undo), duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) library.update { before } }
     }
-    fun removeSongs(ids: Collection<String>) = undoable(R.string.undo_removed) { ids.forEach { Saves.delete(library.lib.song(it)?.file) }; library.update { l -> ids.fold(l) { a, v -> a.remove(v) } } }
+    fun removeSongs(ids: Collection<String>) = undoable(R.string.undo_removed) { ids.forEach { Saves.release(ctx, it) }; library.update { l -> ids.fold(l) { a, v -> a.remove(v) } }; rescan() }
 
     var promptUpdate by remember { mutableStateOf(false) }
     val resumes = remember { mutableStateOf(0) }
@@ -466,8 +481,8 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     suggestions = remember(ytQuery, ytResults.isEmpty(), prefs.lang) { com.ohadsam.osmusic.core.suggest.Suggestions.forQuery(ytQuery, prefs.lang == "he", 6) }, hebrew = prefs.lang == "he", onSuggest = runSuggest)
                 d.sub == Sub.Storage -> StorageScreen(library.lib, now(), saveLabels, StorageActions(
                     onRemoveExtras = { ids -> removeSongs(ids) }, onReplace = { pairs -> library.update { l -> pairs.fold(l) { a, (o, t) -> a.replaceVideo(o, t) } } },
-                    onDeleteFile = { id -> Saves.delete(library.lib.song(id)?.file); library.update { Cleanup.deleteFile(it, id) } },
-                    onArchive = { id -> Saves.delete(library.lib.song(id)?.file); library.update { Cleanup.archive(it, id) } },
+                    onDeleteFile = { id -> Saves.release(ctx, id); library.update { Cleanup.deleteFile(it, id) }; rescan() },
+                    onArchive = { id -> Saves.release(ctx, id); library.update { Cleanup.archive(it, id) }; rescan() },
                     onDeleteAll = { id -> removeSongs(listOf(id)) }, onShare = { id -> shareAsk = library.lib.song(id)?.file },
                     onOpenArchive = { libView = "archive"; libQuery = ""; libTags = ""; open(Sub.Library) }, onBack = { back() }), budgetMb = budgetMb, onBudget = { budgetMb = it; prefs.storageBudgetMb = it })
                 d.sub == Sub.Library -> LibraryScreen(library.lib, LibraryFilter(libView, libQuery, libTags.split(',').filter { it.isNotEmpty() }.toSet(), libMatchAll), System.currentTimeMillis(), ui.songId, prefs.lang,
@@ -522,7 +537,9 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     if (p == null) { if (sub == Sub.Playlist) LaunchedEffect(Unit) { back() } } else PlaylistScreen(library.lib, p, ui.songId, plSel, { plSel = it }, PlaylistActions(
                         onPlay = { shuffle, start -> playList(p.id, shuffle, start) }, onRename = { n -> library.update { Playlists.rename(it, p.id, n) } },
                         onDuplicate = { val nid = library.newFolderId(); library.update { Playlists.duplicate(it, p.id, nid, now()) }; say(R.string.pl_duplicated) },
-                        onDelete = { undoable(R.string.undo_deleted) { library.update { Playlists.delete(it, p.id) } }; back() }, onKeep = { library.update { Playlists.keep(it, p.id) } },
+                        onDelete = { undoable(R.string.undo_deleted) { library.update { Playlists.delete(it, p.id) } }; back() },
+                        onDownloadAll = { downloadList(p.id) },
+                        onDeleteWithSongs = { val gone = SongRepo.exclusive(library.lib, p.id).map { it.videoId }; library.update { Playlists.delete(it, p.id) }; removeSongs(gone); back() }, onKeep = { library.update { Playlists.keep(it, p.id) } },
                         onSort = { by -> library.update { Playlists.sorted(it, p.id, by) } }, onReverse = { library.update { Playlists.reversed(it, p.id) } },
                         onRemove = { ids -> undoable(R.string.undo_removed) { library.update { Playlists.remove(it, p.id, ids) } } }, onMove = { f, t -> library.update { Playlists.move(it, p.id, f, t) } },
                         onExtract = { ids, n -> val nid = library.newFolderId(); library.update { Playlists.extractChosen(it, p.id, nid, n, ids, now()) }; madeList(nid, n) },
@@ -586,7 +603,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
             onPlaylist = { bulk = Bulk.PLAYLIST to listOf(vid); songDialog = null },
             onPlayNext = { player.playNext(song.toTrack()); say(R.string.play_next_done); songDialog = null },
             onSaveFile = { saveToPhone(vid) }, onShareFile = { shareAsk = song.file ?: song.fileUri },
-            onDeleteFile = { Saves.delete(song.file); library.update { Cleanup.deleteFile(it, vid) } }, onUnarchive = { library.update { Cleanup.unarchive(it, vid) } })
+            onDeleteFile = { Saves.release(ctx, vid); library.update { Cleanup.deleteFile(it, vid) }; rescan() }, onUnarchive = { library.update { Cleanup.unarchive(it, vid) } })
     }
     if (tagsDialog) TagsDialog(library.lib, prefs.lang,
         onAdd = { he, en -> library.update { it.addTag(library.newFolderId(), he, en) } }, onEdit = { id, he, en -> library.update { it.editTag(id, he, en) } },

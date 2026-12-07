@@ -20,7 +20,7 @@ class StorageTest {
     }
     @Test fun suggestsStaleNeverFavoritesBiggestFirst() {
         var l = lib()
-        l = Cleanup.markSaved(l, "aaaaaaaaaaa", "f", 1_000, 0); l = Cleanup.markSaved(l, "bbbbbbbbbbb", "f", 9_000, 0); l = Cleanup.markSaved(l, "ccccccccccc", "f", 5_000, 0)
+        l = Cleanup.markSaved(l, "aaaaaaaaaaa", "f1", 1_000, 0); l = Cleanup.markSaved(l, "bbbbbbbbbbb", "f2", 9_000, 0); l = Cleanup.markSaved(l, "ccccccccccc", "f3", 5_000, 0)
         l = l.toggleFavorite("ccccccccccc").recordPlay("aaaaaaaaaaa", 30 * D)
         val s = Cleanup.suggest(l, 100 * D)
         assertEquals(listOf("bbbbbbbbbbb", "aaaaaaaaaaa"), s.map { it.videoId })          // favourite is never suggested; biggest first
@@ -29,7 +29,7 @@ class StorageTest {
     }
     @Test fun budgetAddsLeastRecentlyUsed() {
         var l = lib()
-        listOf("aaaaaaaaaaa", "bbbbbbbbbbb", "ccccccccccc").forEachIndexed { i, id -> l = Cleanup.markSaved(l, id, "f", 10_000, i * D) }
+        listOf("aaaaaaaaaaa", "bbbbbbbbbbb", "ccccccccccc").forEachIndexed { i, id -> l = Cleanup.markSaved(l, id, "f$id", 10_000, i * D) }
         l = l.recordPlay("aaaaaaaaaaa", 5 * D)
         val s = Cleanup.suggest(l, 6 * D, budgetBytes = 15_000)   // 30k used, none stale, must free 15k
         assertEquals(listOf("bbbbbbbbbbb", "ccccccccccc"), s.map { it.videoId }); assertTrue(s.all { it.why == Why.OVER_BUDGET })

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.core.content.FileProvider
 import androidx.work.*
+import com.ohadsam.osmusic.core.library.SongRepo
 import com.ohadsam.osmusic.log.AppLog
 import com.ohadsam.osmusic.youtube.YouTube
 import kotlinx.coroutines.CancellationException
@@ -31,18 +32,61 @@ object Saves {
         WorkManager.getInstance(ctx).enqueueUniqueWork(tagOf(id), ExistingWorkPolicy.KEEP, req)
     }
 
-    fun delete(file: String?) { runCatching { file?.let { Uri.parse(it).path?.let { p -> File(p).delete() } } } }
+    /** Holder id -> id of the song whose real file it uses ("<holder>.alias" holds the owner's id): the smart repository keeps one file per recording. */
+    fun aliases(ctx: Context): Map<String, String> = dir(ctx).listFiles { f -> f.name.endsWith(".alias") }.orEmpty().mapNotNull { f ->
+        val owner = runCatching { f.readText().trim() }.getOrNull().orEmpty()
+        if (owner.matches(ID)) f.name.removeSuffix(".alias") to owner else null
+    }.toMap()
+    private val ID = Regex("[A-Za-z0-9_-]{1,40}")
 
-    /** What is on disk: video id to (address, size). Files of songs the library no longer knows are removed to free the space. */
-    suspend fun scan(ctx: Context, known: Set<String>): Map<String, Pair<String, Long>> = withContext(Dispatchers.IO) {
-        val out = HashMap<String, Pair<String, Long>>()
-        dir(ctx).listFiles()?.forEach { f ->
-            if (f.name.endsWith(".m4a")) {
-                val id = f.name.removeSuffix(".m4a")
-                if (id in known && f.length() > 0) out[id] = Uri.fromFile(f).toString() to f.length() else if (id !in known) f.delete()
+    /** [id] now uses the file of [owner] (no download, no second copy). */
+    fun link(ctx: Context, id: String, owner: String) {
+        if (id.matches(ID) && owner.matches(ID) && fileOf(ctx, owner).length() > 0) runCatching { File(dir(ctx), "$id.alias").writeText(owner) }
+    }
+
+    /**
+     * [id] gives up its saved copy. The file itself goes only when no other song uses it; if others do, it is handed to one of them
+     * (renamed) and the rest are pointed at the new owner. Call before the library forgets the copy, then rescan.
+     */
+    fun release(ctx: Context, id: String) {
+        val r = SongRepo.release(aliases(ctx), id)
+        val own = fileOf(ctx, id)
+        when {
+            r.dropAlias -> File(dir(ctx), "$id.alias").delete()
+            r.deleteOwn -> own.delete()
+            r.promoteTo != null -> {
+                val to = r.promoteTo
+                if (own.renameTo(fileOf(ctx, to))) { File(dir(ctx), "$to.alias").delete(); r.repoint.forEach { link(ctx, it, to) } }
             }
         }
+    }
+
+    /** What is on disk: video id to (address of the file it uses, size). Real files of songs the library does not know (and nobody points at) are removed to free the space. */
+    suspend fun scan(ctx: Context, known: Set<String>): Map<String, Pair<String, Long>> = withContext(Dispatchers.IO) {
+        val out = HashMap<String, Pair<String, Long>>()
+        val files = dir(ctx).listFiles().orEmpty()
+        val real = files.filter { it.name.endsWith(".m4a") }.associateBy { it.name.removeSuffix(".m4a") }
+        val al = aliases(ctx)
+        val used = al.filterKeys { it in known }.values.toSet()
+        real.forEach { (id, f) -> if (id in known && f.length() > 0) out[id] = Uri.fromFile(f).toString() to f.length() else if (id !in known && id !in used) f.delete() }
+        files.filter { it.name.endsWith(".alias") }.forEach { f ->
+            val id = f.name.removeSuffix(".alias"); val target = al[id]?.let { real[it] }
+            if (id in known && id !in out && target != null && target.length() > 0) out[id] = Uri.fromFile(target).toString() to target.length() else f.delete()
+        }
         out
+    }
+
+    /** Another saved file with exactly the same bytes (same size, then same SHA-256), or null: the same recording downloaded under two links is kept once. */
+    fun sameBytes(ctx: Context, file: File): String? {
+        val others = dir(ctx).listFiles { f -> f.name.endsWith(".m4a") && f.path != file.path && f.length() == file.length() }.orEmpty()
+        if (others.isEmpty()) return null
+        val mine = sha256(file)
+        return others.firstOrNull { sha256(it) == mine }?.name?.removeSuffix(".m4a")
+    }
+    private fun sha256(f: File): String {
+        val md = java.security.MessageDigest.getInstance("SHA-256"); val buf = ByteArray(64 * 1024)
+        f.inputStream().use { i -> while (true) { val n = i.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
+        return md.digest().joinToString("") { "%02x".format(it) }
     }
 
     /** The system share sheet with the audio file (a saved copy through the app's FileProvider, a phone file through its own address). */
@@ -92,6 +136,9 @@ class DownloadWorker(ctx: Context, p: WorkerParameters) : CoroutineWorker(ctx, p
             }
             if (start == 0L) throw IOException("nothing received")
             if (!tmp.renameTo(out)) { tmp.copyTo(out, true); tmp.delete() }
+            Saves.sameBytes(applicationContext, out)?.let { twin -> // the same bytes are already on the phone under another link: keep one file, point this song at it
+                out.delete(); Saves.link(applicationContext, id, twin); AppLog.i("save", "saved $id as a link to $twin (identical file)"); return@withContext Result.success()
+            }
             AppLog.i("save", "saved $id, $start bytes")
             Result.success()
         } catch (e: CancellationException) { tmp.delete(); throw e }
