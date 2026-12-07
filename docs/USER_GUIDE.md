@@ -73,3 +73,6 @@ In Settings, Weekly automatic backup, choose a folder once. A backup file is sav
 
 ## Songs that disappeared
 In Storage, "Are my songs still there?" finds songs that YouTube removed. Tap "Find another version of each", look at what it found, and "Replace them": the song keeps its tags, heart and playlists.
+
+## Similar things
+Under the player, in the menu of a search result, inside a playlist and while you type in the search box you will see small chips: more by the same artist, similar artists, the style, the mood, the topic and the language. Tap one to search for it.

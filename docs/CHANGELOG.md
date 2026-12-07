@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.52.0
+- Upgrade batch 2, step 1/4 (owner request 98, item 2): "Similar things" suggestions. A row of chips (same artist, similar artists, style, mood, topic, language) now appears under the player, in the menu of a search result, inside every playlist and under the YouTube search box while typing. Tapping a chip runs that YouTube search. The ideas come from the song title and artist only, through the existing automatic tagger (`core/.../suggest/Suggestions.kt`, tested); nothing is sent until a chip is tapped.
+- Limits: style, mood and topic chips appear only when the tagger recognises words in the title or artist; the artist comes from the YouTube channel name ("- Topic" / VEVO decorations are removed).
+
 ## 0.51.0
 - Upgrade batch, step 11/13: the library health check can now REPLACE songs that are gone from YouTube. After "Are my songs still there?" finds gone songs, "Find another version of each" searches YouTube (artist + title without the brackets), picks a result that is clearly the same song (`core/.../library/Replacement.kt`: length within 15%, at least 60% of the title words, not already in the library, most viewed first), shows what it found, and "Replace them" (after a confirmation) swaps the video while tags, favourite, folder, play count, names and playlist places stay (`Library.replaceVideo`). Songs with no convincing match stay listed and can still be removed. Tests: `ReplacementTest`.
 - Limits: the match is by title words and length only; the person sees the first four pairs before confirming. The YouTube calls are only provable on a phone.

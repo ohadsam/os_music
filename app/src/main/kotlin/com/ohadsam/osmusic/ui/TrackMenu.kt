@@ -18,6 +18,7 @@ fun TrackMenuDialog(
     track: Track, inLibrary: Boolean, folders: List<Folder>,
     onPlay: () -> Unit, onQueue: () -> Unit, onSave: (String?) -> Unit, onMore: () -> Unit, onShare: () -> Unit, onOpenYt: () -> Unit, onClose: () -> Unit,
     onSaveFile: () -> Unit = {}, onPlaylist: () -> Unit = {}, onVersions: () -> Unit = {}, onSelect: () -> Unit = {}, onLater: () -> Unit = {},
+    suggestions: List<com.ohadsam.osmusic.core.suggest.Suggestion> = emptyList(), hebrew: Boolean = true, onSuggest: (com.ohadsam.osmusic.core.suggest.Suggestion) -> Unit = {},
 ) {
     var pickFolder by remember { mutableStateOf(false) }
     AlertDialog(
@@ -26,6 +27,7 @@ fun TrackMenuDialog(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!pickFolder) {
+                    SuggestRow(suggestions, hebrew, { onSuggest(it); onClose() })
                     BigButton(stringResource(R.string.menu_play), { onPlay(); onClose() }, Modifier.fillMaxWidth())
                     OutlinedBtn(stringResource(R.string.menu_queue), { onQueue(); onClose() }, Modifier.fillMaxWidth())
                     OutlinedBtn("🕒 " + stringResource(R.string.later_btn), { onLater(); onClose() }, Modifier.fillMaxWidth())

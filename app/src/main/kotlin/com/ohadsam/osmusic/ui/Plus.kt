@@ -197,6 +197,7 @@ class PlaylistActions(
     val onPlay: (Boolean, String?) -> Unit = { _, _ -> }, val onRename: (String) -> Unit = {}, val onDuplicate: () -> Unit = {}, val onDelete: () -> Unit = {}, val onKeep: () -> Unit = {},
     val onSort: (PlaylistSort) -> Unit = {}, val onReverse: () -> Unit = {}, val onRemove: (Set<String>) -> Unit = {}, val onMove: (Int, Int) -> Unit = { _, _ -> },
     val onExtract: (Set<String>, String) -> Unit = { _, _ -> }, val onAddToOther: (Set<String>) -> Unit = {}, val onTag: (Set<String>) -> Unit = {}, val onShare: () -> Unit = {}, val onBack: () -> Unit = {},
+    val onSuggest: (com.ohadsam.osmusic.core.suggest.Suggestion) -> Unit = {},
 )
 
 private fun PlaylistSort.label() = when (this) {
@@ -205,7 +206,7 @@ private fun PlaylistSort.label() = when (this) {
 }
 
 @Composable
-fun PlaylistScreen(lib: Library, p: Playlist, playingId: String?, sel: Selection, onSel: (Selection) -> Unit, a: PlaylistActions) {
+fun PlaylistScreen(lib: Library, p: Playlist, playingId: String?, sel: Selection, onSel: (Selection) -> Unit, a: PlaylistActions, hebrew: Boolean = true) {
     val songs = lib.playlistSongs(p.id)
     val visible = songs.map { it.videoId }
     val chosen = sel.keepVisible(visible).ids
@@ -249,6 +250,7 @@ fun PlaylistScreen(lib: Library, p: Playlist, playingId: String?, sel: Selection
             BigButton("▶ " + stringResource(R.string.pl_play), { a.onPlay(false, null) }, Modifier.weight(1f), enabled = songs.isNotEmpty())
             OutlinedBtn("🔀 " + stringResource(R.string.pl_shuffle), { a.onPlay(true, null) }, Modifier.weight(1f))
         }
+        if (!sel.active) SuggestRow(remember(songs.map { it.videoId }, hebrew) { com.ohadsam.osmusic.core.suggest.Suggestions.forPlaylist(songs.map { it.title to it.artist }, hebrew, 6) }, hebrew, a.onSuggest)
         if (songs.size > 5) OutlinedTextField(inner, { inner = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.pl_inner_search)) })
         val shown = if (inner.isBlank()) songs else songs.filter { s -> inner.trim().lowercase().split(' ').all { w -> w in (s.title + " " + s.artist).lowercase() } }
         if (songs.isEmpty()) EmptyState(Scene.Library, stringResource(R.string.pl_empty_list))

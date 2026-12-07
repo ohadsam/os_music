@@ -268,6 +268,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         if (seed != null) Mixes.similar(library.lib.songs, seed).let { l -> if (l.isEmpty()) say(R.string.similar_none) else player.playTracks(listOf(seed.toTrack()) + l.map { it.toTrack() }, 0) }
         else { val q = ui.artist.ifBlank { ui.title }.trim(); if (q.isEmpty()) say(R.string.similar_none) else { tab = Tab.Home; ytQuery = q; ytLocal = null; open(Sub.YouTube); runSearch(false) } }
     }
+    val runSuggest: (com.ohadsam.osmusic.core.suggest.Suggestion) -> Unit = { s -> tab = Tab.Home; ytQuery = s.query; ytLocal = null; open(Sub.YouTube); runSearch(false) }
     var spoken by remember { mutableStateOf<String?>(null) }
     val listen = rememberVoiceListener { said ->
         when (com.ohadsam.osmusic.core.playback.VoiceCommand.parse(said)) {
@@ -439,7 +440,8 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     sel = ytSel, onSel = { ytSel = it }, onBulk = ::bulkYt,
                     recent = history.recent("yt"), often = history.frequent("yt"), suggest = history.suggest(ytQuery, "yt"),
                     onPickHistory = { q -> ytQuery = q; ytLocal = null; runSearch(false) }, onRemoveHistory = { q -> setHistory(history.remove(q, "yt")) }, onClearHistory = { clearHistoryAsk = true },
-                    local = ytLocal, onPlayLocal = { song -> player.playTracks(listOf(song.toTrack()), 0); open(Sub.Now) }, onSearchAnyway = { runSearch(true) }, versionsOf = versionsOf)
+                    local = ytLocal, onPlayLocal = { song -> player.playTracks(listOf(song.toTrack()), 0); open(Sub.Now) }, onSearchAnyway = { runSearch(true) }, versionsOf = versionsOf,
+                    suggestions = remember(ytQuery, ytResults.isEmpty(), prefs.lang) { com.ohadsam.osmusic.core.suggest.Suggestions.forQuery(ytQuery, prefs.lang == "he", 6) }, hebrew = prefs.lang == "he", onSuggest = runSuggest)
                 d.sub == Sub.Storage -> StorageScreen(library.lib, now(), saveLabels, StorageActions(
                     onRemoveExtras = { ids -> removeSongs(ids) }, onReplace = { pairs -> library.update { l -> pairs.fold(l) { a, (o, t) -> a.replaceVideo(o, t) } } },
                     onDeleteFile = { id -> Saves.delete(library.lib.song(id)?.file); library.update { Cleanup.deleteFile(it, id) } },
@@ -461,6 +463,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     showArt = prefs.songBackground, liveGlow = prefs.liveBackdrop,
                     cardModifier = if (still) Modifier else with(sts) { Modifier.sharedBounds(rememberSharedContentState("player-card"), this@AnimatedContent, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut(), resizeMode = androidx.compose.animation.SharedTransitionScope.ResizeMode.ScaleToBounds()) },
                     stage = { PlayerStage(Crew.pick(prefs.dancer, prefs.dancerCount, prefs.dancerMix, ui.mediaId), prefs.visualizer, ui.state == PlayState.PLAYING, prefs.eqMode, DanceStyle.of(library.lib.songs.firstOrNull { it.videoId == ui.mediaId }?.tags.orEmpty())) },
+                    suggestSlot = { SuggestRow(remember(ui.title, ui.artist, prefs.lang) { com.ohadsam.osmusic.core.suggest.Suggestions.forSong(ui.title, ui.artist, prefs.lang == "he") }, prefs.lang == "he", runSuggest) },
                     lyricsSlot = { p -> LiveLyricsCard(lyricsOn, { prefs.syncedLyrics = true; lyricsOn = true }, lrcLoading, lrc, p) })
                 d.sub == Sub.Dark -> DarkScreen(ui, PlayerActions(toggle = player::toggle, next = player::next, previous = player::previous), onExit = { back() })
                 d.sub == Sub.Kids -> KidsScreen(remember(library.lib) { Mixes.forKids(library.lib.songs) }, ui.songId, ui.isPlaying, onPlay = { s -> player.playTracks(listOf(s.toTrack()), 0) }, onToggle = player::toggle, onExit = { player.stop(); back() })
@@ -495,7 +498,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         onRemove = { ids -> library.update { Playlists.remove(it, p.id, ids) } }, onMove = { f, t -> library.update { Playlists.move(it, p.id, f, t) } },
                         onExtract = { ids, n -> val nid = library.newFolderId(); library.update { Playlists.extractChosen(it, p.id, nid, n, ids, now()) }; madeList(nid, n) },
                         onAddToOther = { ids -> bulk = Bulk.PLAYLIST to ids.toList() }, onTag = { ids -> bulk = Bulk.TAG to ids.toList() },
-                        onShare = { shareChooser(ctx, ctx.getString(R.string.share_pl_head, p.name) + "\n" + PlaylistShare.encode(p.name, library.lib.playlistSongs(p.id).map { it.toTrack() })) }, onBack = { back() }))
+                        onShare = { shareChooser(ctx, ctx.getString(R.string.share_pl_head, p.name) + "\n" + PlaylistShare.encode(p.name, library.lib.playlistSongs(p.id).map { it.toTrack() })) }, onBack = { back() }, onSuggest = runSuggest), hebrew = prefs.lang == "he")
                 }
                 d.sub == Sub.Search -> GlobalSearchScreen(gQuery, { gQuery = it }, remember(gQuery, library.lib, history, prefs.lang) { GlobalSearch.run(library.lib, history, gActions, gQuery, prefs.lang) },
                     history.recent("yt", 6), onHit = ::onHit, onBack = { back() })
@@ -538,7 +541,8 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
             onShare = { shareChooser(ctx, ShareText.song(1, t.title, YouTubeLink.watchUrl(t.id))) }, onOpenYt = { openOnYouTube(ctx, t.id) }, onClose = { trackMenu = null },
             onSaveFile = { library.update { it.add(t, now()) }; saveToPhone(t.id) },
             onPlaylist = { library.update { it.add(t, now()) }; bulk = Bulk.PLAYLIST to listOf(t.id) }, onLater = { listenLater(t) },
-            onVersions = { ytQuery = Versions.query(t); ytLocal = null; open(Sub.YouTube, "v:" + t.id); runSearch(true, t) }, onSelect = { ytSel = Selection().start(t.id) })
+            onVersions = { ytQuery = Versions.query(t); ytLocal = null; open(Sub.YouTube, "v:" + t.id); runSearch(true, t) }, onSelect = { ytSel = Selection().start(t.id) },
+            suggestions = remember(t.id, prefs.lang) { com.ohadsam.osmusic.core.suggest.Suggestions.forSong(t.title, t.artist, prefs.lang == "he", 5) }, hebrew = prefs.lang == "he", onSuggest = runSuggest)
     }
     songDialog?.let { vid ->
         val song = library.lib.song(vid)
