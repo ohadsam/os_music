@@ -8,6 +8,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -20,7 +27,7 @@ fun QueueDialog(actions: PlayerActions, onClose: () -> Unit) {
     var tick by remember { mutableIntStateOf(0) }
     val items = remember(tick) { actions.queue() }
     var saveAs by remember { mutableStateOf(false) }
-    val up = stringResource(R.string.queue_up); val down = stringResource(R.string.queue_down); val remove = stringResource(R.string.queue_remove)
+    val up = stringResource(R.string.queue_up); val down = stringResource(R.string.queue_down); val remove = stringResource(R.string.queue_remove); val dragCd = stringResource(R.string.queue_drag)
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(stringResource(R.string.queue_title)) },
@@ -35,12 +42,20 @@ fun QueueDialog(actions: PlayerActions, onClose: () -> Unit) {
             OutlinedBtn("💾 " + stringResource(R.string.queue_save), { saveAs = true }, Modifier.fillMaxWidth())
             LazyColumn(Modifier.heightIn(max = 380.dp)) {
                 items(items, key = { it.index }) { q ->
-                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                    var dy by remember(q.index) { mutableFloatStateOf(0f) }; var rowPx by remember { mutableFloatStateOf(1f) }
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).onSizeChanged { rowPx = it.height.toFloat() }.graphicsLayer { translationY = dy; shadowElevation = if (dy != 0f) 16f else 0f }
+                        .semantics { customActions = listOf( // TalkBack: move without dragging
+                            CustomAccessibilityAction(up) { actions.queueMove(q.index, -1); tick++; true }, CustomAccessibilityAction(down) { actions.queueMove(q.index, 1); tick++; true }) },
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(44.dp).pointerInput(q.index, items.size) {
+                            detectDragGestures(onDragCancel = { dy = 0f }, onDragEnd = {
+                                val d = com.ohadsam.osmusic.core.queue.QueueRules.dragDelta(dy, rowPx, q.index, items.size); dy = 0f
+                                if (d != 0) { actions.queueMove(q.index, d); tick++ }
+                            }) { change, drag -> change.consume(); dy += drag.y }
+                        }.semantics { contentDescription = dragCd }, contentAlignment = Alignment.Center) { Text("☰") }
                         TextButton({ actions.queueJump(q.index); tick++ }, Modifier.weight(1f).heightIn(min = 48.dp)) {
                             Text((if (q.current) "▶ " else "") + q.title.ifEmpty { "-" }, maxLines = 2, fontWeight = if (q.current) FontWeight.Bold else FontWeight.Normal)
                         }
-                        TextButton({ actions.queueMove(q.index, -1); tick++ }, Modifier.size(48.dp).semantics { contentDescription = up }, contentPadding = PaddingValues(0.dp)) { Text("▲") }
-                        TextButton({ actions.queueMove(q.index, 1); tick++ }, Modifier.size(48.dp).semantics { contentDescription = down }, contentPadding = PaddingValues(0.dp)) { Text("▼") }
                         TextButton({ actions.queueRemove(q.index); tick++ }, Modifier.size(48.dp).semantics { contentDescription = remove }, enabled = !q.current && items.size > 1, contentPadding = PaddingValues(0.dp)) { Text("✕") }
                     }
                 }

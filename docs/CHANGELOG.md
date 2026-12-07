@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.59.0
+- Batch 3 follow-up (request 100): (5) drag in the play queue: each row has a ☰ handle; drag it up or down and the song moves by the number of rows you passed (`QueueRules.dragDelta`, tested). The old up / down buttons became TalkBack custom actions on the row ("Move up" / "Move down"), so nothing is lost for screen-reader users. (4) Continue the whole playlist: when you play a playlist the app remembers it; the Home "Continue" card then shows the playlist's name and, if the song you stopped on belongs to it, brings back the whole list (songs still in the library) from that song and second (`core/.../queue/ResumeList.kt`, tested).
+- Limits: a shuffled playlist continues in its saved order, not the shuffled one; the dragged row moves when you lift the finger, not live.
+
 ## 0.58.0
 - Batch 3, step 3 (request 99): (7) Easy mode: Settings > Easy mode makes Home show only six big buttons (Radio, My songs, Playlists, Suggestions, YouTube, Driving) and hides the rest; the resume and holiday cards stay. (17) Sing along: the player has a new "Sing along (big lyrics)" button that opens the synced lyrics full screen - the sung line huge (five sizes with A- / A+), the next line dim, the screen stays on; without synced lyrics it offers a karaoke-version search. The similar-things chips now include "Karaoke version" and "Without vocals" for the song that plays.
 - Limits: synced lyrics come from lrclib.net and exist for popular songs only (opt-in, unverified live from the build machine); karaoke / instrumental searches are plain YouTube searches, so the result quality varies.

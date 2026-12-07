@@ -94,3 +94,6 @@ After you remove songs or delete a playlist, press **Undo** in the bar at the bo
 
 ## Easy mode and sing along
 Settings > **Easy mode** makes Home simple: six big buttons only. In the player, **Sing along** shows the lyrics full screen in huge letters (A+ / A- change the size). If the song has no synced words, it offers to search a karaoke version.
+
+## Drag the queue, continue a playlist
+In the queue, hold the ☰ handle of a song and drag it up or down. The Home **Continue** card brings back the whole playlist you were playing, from where you stopped.

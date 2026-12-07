@@ -243,11 +243,12 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     SideEffect { view.keepScreenOn = prefs.keepScreenOn && ui.isPlaying }
     val resume = remember(prefs.resume, ui.active) { ResumeSnapshot.decode(prefs.resume)?.takeIf { it.shouldOffer(System.currentTimeMillis()) && it.source in setOf("radio", "youtube", "library") } }
     val resumeStation = resume?.takeIf { it.source == "radio" }?.let { r -> stations.firstOrNull { it.id == r.id } }
+    val resumeListPlan = resume?.takeIf { it.source != "radio" }?.let { r -> prefs.resumeList.takeIf { it.isNotEmpty() }?.let { library.lib.playlist(it) }?.let { pl -> com.ohadsam.osmusic.core.queue.ResumeList.plan(pl.videoIds, { library.lib.contains(it) }, r.id)?.let { plan -> Triple(pl, plan.first, plan.second) } } }
     fun at(ms: Long) = if (ms >= 10_000) "  ·  " + TrackText.duration(ms / 1000) else ""
     val resumeLabel = when {
         ui.active -> null
         resumeStation != null -> resumeStation.name(prefs.lang)
-        resume != null && resume.source != "radio" && library.lib.song(resume.id) != null -> library.lib.song(resume.id)!!.title + at(resume.positionMs)
+        resume != null && resume.source != "radio" && library.lib.song(resume.id) != null -> library.lib.song(resume.id)!!.title + at(resume.positionMs) + (resumeListPlan?.let { "  ·  🗂 " + it.first.name } ?: "")
         resume?.source == "youtube" && prefs.resumeTitle.isNotEmpty() -> prefs.resumeTitle + at(resume.positionMs)
         else -> null
     }
@@ -311,6 +312,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         val tracks = order.mapNotNull { l.song(it)?.toTrack() }
         if (tracks.isEmpty()) return
         val idx = if (!shuffle && start != null) tracks.indexOfFirst { it.id == start }.coerceAtLeast(0) else 0
+        prefs.resumeList = id
         player.playTracks(tracks, idx); open(Sub.Now)
     }
     fun madeList(id: String, name: String) { Toast.makeText(ctx, ctx.getString(R.string.pl_made, name), Toast.LENGTH_SHORT).show(); open(Sub.Playlist, id) }
@@ -539,6 +541,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     dayLabel = songOfDay?.title, onDay = { songOfDay?.let { player.playTracks(listOf(it.toTrack()), 0); open(Sub.Now) } },
                     onResume = {
                         if (resumeStation != null) player.playStation(resumeStation)
+                        else if (resume != null && resumeListPlan != null) { val l = library.lib; player.playTracks(resumeListPlan.second.mapNotNull { l.song(it)?.toTrack() ?: if (it == resume.id) Track(resume.id, prefs.resumeTitle, prefs.resumeArtist, 0) else null }, resumeListPlan.third, resume.positionMs) }
                         else if (resume != null) player.playTracks(listOf(library.lib.song(resume.id)?.toTrack() ?: Track(resume.id, prefs.resumeTitle, prefs.resumeArtist, 0)), 0, resume.positionMs)
                     }, onRadio = { open(Sub.Radio) }, onYouTube = { open(Sub.YouTube) }, onLibrary = { open(Sub.Library) }, onPlaylists = { open(Sub.Playlists) }, onSchedule = { open(Sub.Schedule) }, onStats = { open(Sub.Stats) }, onSearch = { gQuery = ""; open(Sub.Search) })
                 Tab.Settings -> SettingsScreen(prefs, updater, pending, permissions, onLanguageChange, onThemeChange, onOpenLogs = { open(Sub.Logs) }, onClearHistory = { clearHistoryAsk = true }, onOpenStorage = { open(Sub.Storage) }, onBackup = onBackup, onRestore = onRestore, onMigrate = onMigrate, autoBackupLabel = autoBackupLabel, autoBackupLast = autoBackupLast, onAutoBackupPick = onAutoBackupPick, onAutoBackupOff = onAutoBackupOff)

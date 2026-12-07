@@ -143,6 +143,10 @@ class Prefs(context: Context) : SettingsStore {
         set(v) { sp.edit().putString("resume", v).apply() }
 
     /** Title and artist of the song in [resume] (a song's id alone cannot be shown on Home). */
+    /** The playlist that was playing when the app last played one (to continue the whole list). */
+    var resumeList: String
+        get() = sp.getString("resume_list", "") ?: ""
+        set(v) { sp.edit().putString("resume_list", v.take(60)).apply() }
     var resumeTitle: String
         get() = sp.getString("resume_title", "") ?: ""
         set(v) { sp.edit().putString("resume_title", v.take(120)).apply() }
