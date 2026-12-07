@@ -37,4 +37,11 @@ class SuggestFeedTest {
         assertEquals(SuggestFeed.seedFor(10 * h), SuggestFeed.seedFor(11 * h)); assertNotEquals(SuggestFeed.seedFor(5 * h), SuggestFeed.seedFor(7 * h))
         assertNotEquals(SuggestFeed.seedFor(5 * h, 0), SuggestFeed.seedFor(5 * h, 1))
     }
+    @Test fun moreQueriesChangeEveryRoundAndKeepTheStyle() {
+        val c = FeedCard("t:rock", FeedKind.PLAYLIST, "רוק", "Rock", listOf("Israeli rock", "Israeli rock best"))
+        val a = c.moreQueries(false, 1); val b = c.moreQueries(false, 2)
+        assertTrue(a.isNotEmpty() && a.all { it.startsWith("Israeli rock") }); assertTrue(a.any { it.endsWith("similar style") })
+        assertNotEquals(a, b)
+        assertTrue(FeedCard("x", FeedKind.SONGS, "", "", emptyList()).moreQueries(false, 1).isEmpty())
+    }
 }

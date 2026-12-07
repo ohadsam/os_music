@@ -15,6 +15,13 @@ enum class FeedKind { SONGS, PLAYLIST }
 /** One card of the Suggestions menu: a title in both languages, what it is, and the YouTube searches that fill it. */
 data class FeedCard(val id: String, val kind: FeedKind, val he: String, val en: String, val queries: List<String>) {
     fun title(hebrew: Boolean) = if (hebrew) he else en
+
+    /** Searches for MORE songs in the same style: other helper words on every [round] (1, 2, 3...), plus a "similar style" search; never empty. */
+    fun moreQueries(hebrewUi: Boolean, round: Int): List<String> {
+        val base = queries.firstOrNull().orEmpty().ifBlank { return emptyList() }
+        val more = com.ohadsam.osmusic.core.smart.SmartQuery.more(com.ohadsam.osmusic.core.smart.SmartCriteria(topic = base), hebrewUi, round)
+        return (more + (base + if (hebrewUi) " בסגנון דומה" else " similar style")).distinct()
+    }
 }
 
 /**

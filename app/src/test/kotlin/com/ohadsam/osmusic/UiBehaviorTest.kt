@@ -197,6 +197,24 @@ class UiBehaviorTest {
         rule.onNodeWithText("Scheduled plays").assertDoesNotExist()
     }
 
+    @Test fun suggestionCanBeReviewedChosenAndExtended() {
+        val songs = listOf(Track("aaaaaaaaaaa", "One", "A", 100), Track("bbbbbbbbbbb", "Two", "B", 100))
+        var added: List<Track>? = null; var asked = 0
+        val card = com.ohadsam.osmusic.core.suggest.FeedCard("t:x", com.ohadsam.osmusic.core.suggest.FeedKind.PLAYLIST, "x", "Rock", listOf("rock"))
+        rule.setContent { com.ohadsam.osmusic.ui.SuggestFeedScreen(listOf(card), false, listOf(com.ohadsam.osmusic.core.playlist.Playlist("p1", "Mine", emptyList())), {}, {}, { _, l -> added = l }, { _, _ -> }, {},
+            find = { _, _ -> asked++; if (asked == 1) songs else listOf(Track("ccccccccccc", "Three", "C", 100)) }) }
+        rule.waitForIdle()
+        rule.onNodeWithText("👁 View and choose songs").performClick()
+        rule.onNodeWithText("2 of 2 chosen").assertExists()
+        rule.onNodeWithContentDescription("Two").performClick()          // untick one
+        rule.onNodeWithText("1 of 2 chosen").assertExists()
+        rule.onNodeWithText("✨ Find more songs in the same style").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("2 of 3 chosen").assertExists()               // the new song arrives ticked
+        rule.onNodeWithText("Add 2 chosen to a playlist").performClick()
+        rule.onNodeWithText("🎵 Mine (0)").performClick()
+        assertEquals(listOf("One", "Three"), added?.map { it.title })
+    }
+
     @Test fun bedtimeCancelOnlyWhenRunning() {
         rule.setContent { com.ohadsam.osmusic.ui.BedtimeDialog(com.ohadsam.osmusic.core.sleep.SleepPlan(), false, {}, {}, {}) }
         rule.onNodeWithText("Cancel timer").assertDoesNotExist()

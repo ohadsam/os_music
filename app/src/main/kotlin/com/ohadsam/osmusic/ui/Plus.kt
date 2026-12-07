@@ -153,7 +153,7 @@ fun TagPlaylistDialog(tagDefs: List<TagDef>, lang: String, count: (Set<String>, 
 
 class PlaylistsActions(
     val onOpen: (String) -> Unit = {}, val onNew: () -> Unit = {}, val onSurprise: () -> Unit = {}, val onFromTags: () -> Unit = {}, val onFromSearches: () -> Unit = {}, val onSmart: () -> Unit = {}, val onWizard: () -> Unit = {}, val onBack: () -> Unit = {},
-    val onReceive: () -> Unit = {},
+    val onReceive: () -> Unit = {}, val onShuffle: (String) -> Unit = {},
 )
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -189,6 +189,8 @@ fun PlaylistsScreen(lib: Library, a: PlaylistsActions) {
                         Text(p.name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Text(stringResource(R.string.pl_count, lib.playlistSongs(p.id).size, (sec / 60).toInt()) + if (p.temp) "  ·  " + stringResource(R.string.pl_temp) else "", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                    val shuf = stringResource(R.string.pl_shuffle)
+                    IconButton(onClick = { a.onShuffle(p.id) }, Modifier.size(52.dp).semantics { contentDescription = shuf }) { Text("🔀", style = MaterialTheme.typography.titleLarge) }
                 }
             }
         }

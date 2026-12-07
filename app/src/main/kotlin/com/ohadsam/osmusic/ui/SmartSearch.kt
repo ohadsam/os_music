@@ -129,6 +129,7 @@ fun SmartScreen(hebrew: Boolean, wizard: Boolean, onMake: (String, List<Track>) 
                     OutlinedBtn("▶ " + stringResource(R.string.smart_play_now), { onPlay(chosen.ifEmpty { res }, 0) }, Modifier.weight(1f))
                     OutlinedBtn(if (loadingMore) stringResource(R.string.yt_searching) else stringResource(R.string.smart_more), { more() }, Modifier.weight(1f))
                 }
+                OutlinedBtn("🔀 " + stringResource(R.string.pl_shuffle), { onPlay(chosen.ifEmpty { res }.shuffled(), 0) }, Modifier.fillMaxWidth())
                 if (lists.isNotEmpty()) TextButton(onClick = { addFor = chosen.ifEmpty { res } }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.smart_add_to)) }
             }
             wizard -> WizardForm(hebrew, crit, ::run)

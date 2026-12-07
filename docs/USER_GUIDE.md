@@ -97,3 +97,6 @@ Settings > **Easy mode** makes Home simple: six big buttons only. In the player,
 
 ## Drag the queue, continue a playlist
 In the queue, hold the ☰ handle of a song and drag it up or down. The Home **Continue** card brings back the whole playlist you were playing, from where you stopped.
+
+## Look inside a suggestion, and shuffle
+On a Suggestions card press **View and choose songs**: untick songs you do not want (or select all), press **Find more songs in the same style** for more, then play, add or save only the ticked songs. The 🔀 button next to a playlist (and on suggestion and wizard results) plays it in random order.

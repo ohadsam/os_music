@@ -489,7 +489,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                 d.sub == Sub.Sing -> SingAlongScreen(ui.title, ui.artist, lyricsOn, lrcLoading, lrc, pos.first, { prefs.syncedLyrics = true; lyricsOn = true },
                     { val q = (if (prefs.lang == "he") "קריוקי " else "") + ui.title + (if (prefs.lang == "he") "" else " karaoke"); tab = Tab.Home; ytQuery = q; ytLocal = null; open(Sub.YouTube); runSearch(false) }, { back() })
                 d.sub == Sub.Feed -> SuggestFeedScreen(remember(feedRefresh, prefs.lang, library.lib.songs.size) { com.ohadsam.osmusic.core.suggest.SuggestFeed.build(library.lib.songs, java.time.LocalDateTime.now(), com.ohadsam.osmusic.core.suggest.SuggestFeed.seedFor(System.currentTimeMillis(), feedRefresh), prefs.lang == "he") },
-                    prefs.lang == "he", library.lib.playlists, { feedRefresh++ }, { list -> player.playTracks(list, 0); open(Sub.Now) }, ::addSmart, ::makeSmart, { back() })
+                    prefs.lang == "he", library.lib.playlists, { feedRefresh++ }, { list -> player.playTracks(list, 0); open(Sub.Now) }, ::addSmart, ::makeSmart, { back() }, onPlayFrom = { l, i -> player.playTracks(l, i); open(Sub.Now) })
                 d.sub == Sub.History -> HistoryScreen(
                     playLog, history.entries.sortedByDescending { it.lastMs },
                     onPlay = { e -> val s = library.lib.songs.firstOrNull { it.videoId == e.videoId }; player.playTracks(listOf(s?.toTrack() ?: Track(e.videoId, e.title, e.artist, 0)), 0); open(Sub.Now) },
@@ -507,7 +507,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     ScheduleScreen(schedules, sources, java.util.Locale(prefs.lang), ScheduleActions(onChange = { list, removed -> schedules = list; ScheduleStore.save(ctx, list, removed) }, onBack = { back() }), shabbatSongKey = com.ohadsam.osmusic.core.schedule.ScheduleSongs.picks(library.lib.songs, true, 1).firstOrNull()?.let { com.ohadsam.osmusic.core.schedule.ScheduleSongs.key(it.videoId) })
                 }
                 d.sub == Sub.Playlists -> PlaylistsScreen(library.lib, PlaylistsActions(onOpen = { open(Sub.Playlist, it) }, onNew = { newListDialog = true }, onSurprise = ::surprise,
-                    onFromTags = { tagListDialog = true }, onFromSearches = ::fromSearches, onSmart = { open(Sub.Smart) }, onWizard = { open(Sub.Smart, "wizard") }, onBack = { back() }, onReceive = onReceive))
+                    onFromTags = { tagListDialog = true }, onFromSearches = ::fromSearches, onSmart = { open(Sub.Smart) }, onWizard = { open(Sub.Smart, "wizard") }, onBack = { back() }, onReceive = onReceive, onShuffle = { id -> playList(id, true, null) }))
                 d.sub == Sub.Playlist -> {
                     val p = d.arg.takeIf { it.isNotEmpty() }?.let { library.lib.playlist(it) }
                     if (p == null) { if (sub == Sub.Playlist) LaunchedEffect(Unit) { back() } } else PlaylistScreen(library.lib, p, ui.songId, plSel, { plSel = it }, PlaylistActions(

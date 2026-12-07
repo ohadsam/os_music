@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.60.0
+- Request 101: (a) Suggested playlists / songs (Home > Suggestions) now have "View and choose songs": the songs of the card with a tick box each (all ticked at first), select all / none, play from any row, "Find more songs in the same style" (other search words on every press plus a similar-style search; new songs arrive ticked), and play, add to a playlist or save as a new playlist with ONLY the chosen songs (`FeedCard.moreQueries`, tested). (b) Random play everywhere a list shows: a Shuffle button on every row of the Playlists screen, on each suggestion card, in its song review, and in the smart-search / wizard result list (the playlist screen already had one).
+- Limits: "more songs" are ordinary YouTube searches; shuffle of a suggestion plays this shuffled order once (it is not remembered for "Continue").
+
 ## 0.59.0
 - Batch 3 follow-up (request 100): (5) drag in the play queue: each row has a ☰ handle; drag it up or down and the song moves by the number of rows you passed (`QueueRules.dragDelta`, tested). The old up / down buttons became TalkBack custom actions on the row ("Move up" / "Move down"), so nothing is lost for screen-reader users. (4) Continue the whole playlist: when you play a playlist the app remembers it; the Home "Continue" card then shows the playlist's name and, if the song you stopped on belongs to it, brings back the whole list (songs still in the library) from that song and second (`core/.../queue/ResumeList.kt`, tested).
 - Limits: a shuffled playlist continues in its saved order, not the shuffled one; the dragged row moves when you lift the finger, not live.
