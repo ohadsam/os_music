@@ -76,3 +76,6 @@ In Storage, "Are my songs still there?" finds songs that YouTube removed. Tap "F
 
 ## Similar things
 Under the player, in the menu of a search result, inside a playlist and while you type in the search box you will see small chips: more by the same artist, similar artists, the style, the mood, the topic and the language. Tap one to search for it.
+
+## Suggestions
+Home > **Suggestions** offers new songs and ready playlists chosen from what you listen to and the time of year. They change every few hours; **Find new suggestions** brings different ones. On each card: play, add to a playlist, or save as a new playlist.

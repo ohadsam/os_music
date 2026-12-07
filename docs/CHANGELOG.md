@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.53.0
+- Upgrade batch 2, step 2/4 (request 98, item 4): the Suggestions menu. Home has a new "Suggestions" card. It shows six cards, each a set of new songs or an automatic playlist: your most played artist (and artists like them), your favourite style or mood, the moment (a holiday, Shabbat, late night) and a few surprises from the ready-made topics. The cards are chosen by `core/.../suggest/SuggestFeed.kt` (tested) and change every 6 hours by themselves; "Find new suggestions" asks for different ones at once. Each card loads its songs from YouTube when it shows, and can be played, added to an existing playlist or saved as a new playlist.
+- Limits: the songs of a card come from ordinary YouTube searches, so quality depends on the search; the menu needs the internet. No screenshot test (it loads from the network).
+
 ## 0.52.0
 - Upgrade batch 2, step 1/4 (owner request 98, item 2): "Similar things" suggestions. A row of chips (same artist, similar artists, style, mood, topic, language) now appears under the player, in the menu of a search result, inside every playlist and under the YouTube search box while typing. Tapping a chip runs that YouTube search. The ideas come from the song title and artist only, through the existing automatic tagger (`core/.../suggest/Suggestions.kt`, tested); nothing is sent until a chip is tapped.
 - Limits: style, mood and topic chips appear only when the tagger recognises words in the title or artist; the artist comes from the YouTube channel name ("- Topic" / VEVO decorations are removed).
