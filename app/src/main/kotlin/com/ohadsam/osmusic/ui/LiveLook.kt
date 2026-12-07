@@ -9,4 +9,6 @@ object LiveLook {
     var backdrop by mutableStateOf("violet")
     var holidays by mutableStateOf(true)
     var timeGlow by mutableStateOf(false)
+    var textScale by mutableStateOf(1f)
+    var contrast by mutableStateOf(false)
 }

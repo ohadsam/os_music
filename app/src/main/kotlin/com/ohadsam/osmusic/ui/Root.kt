@@ -469,7 +469,10 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     lyricsSlot = { p -> LiveLyricsCard(lyricsOn, { prefs.syncedLyrics = true; lyricsOn = true }, lrcLoading, lrc, p) })
                 d.sub == Sub.Dark -> DarkScreen(ui, PlayerActions(toggle = player::toggle, next = player::next, previous = player::previous), onExit = { back() })
                 d.sub == Sub.Kids -> KidsScreen(remember(library.lib) { Mixes.forKids(library.lib.songs) }, ui.songId, ui.isPlaying, onPlay = { s -> player.playTracks(listOf(s.toTrack()), 0) }, onToggle = player::toggle, onExit = { player.stop(); back() })
-                d.sub == Sub.Driving -> DrivingScreen(ui, player.volume, PlayerActions(toggle = player::toggle, next = player::next, previous = player::previous, volume = { player.volume = it }, volumeDone = { persistPlayback() }), onExit = { back() })
+                d.sub == Sub.Driving -> { var awake by remember { mutableStateOf(prefs.driveAwake) }; var dim by remember { mutableStateOf(prefs.driveDim) }
+                    DrivingScreen(ui, player.volume, PlayerActions(toggle = player::toggle, next = player::next, previous = player::previous, volume = { player.volume = it }, volumeDone = { persistPlayback() },
+                        back10 = { player.seekBy(-PlaybackRules.BACK_MS) }, forward30 = { player.seekBy(PlaybackRules.FORWARD_MS) }, shuffle = player::toggleShuffle, save = saveCurrent), onExit = { back() },
+                        saved = ui.songId?.let { library.lib.contains(it) } == true, awake = awake, onAwake = { awake = it; prefs.driveAwake = it }, dim = dim, onDim = { dim = it; prefs.driveDim = it }) }
                 d.sub == Sub.Smart -> SmartScreen(prefs.lang == "he", d.arg == "wizard", ::makeSmart, library.lib.playlists, ::addSmart,
                     { list, i -> player.playTracks(list, i); open(Sub.Now) }, { open(Sub.Smart, "wizard") }, { back() })
                 d.sub == Sub.Feed -> SuggestFeedScreen(remember(feedRefresh, prefs.lang, library.lib.songs.size) { com.ohadsam.osmusic.core.suggest.SuggestFeed.build(library.lib.songs, java.time.LocalDateTime.now(), com.ohadsam.osmusic.core.suggest.SuggestFeed.seedFor(System.currentTimeMillis(), feedRefresh), prefs.lang == "he") },

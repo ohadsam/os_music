@@ -85,3 +85,6 @@ In the wizard you can type several subjects separated by commas. In the result l
 
 ## Send to a nearby phone
 In the player, in the menu of a search result, or in a playlist's menu choose **Send to a nearby phone**, then pick Bluetooth or Quick Share (on phones that support it, touching the two phones together starts Quick Share). On the other phone open the file with SoundLikeIt, or press **Receive from another phone** on the Playlists screen and pick the file from Downloads. Only YouTube songs can be sent.
+
+## Driving mode and text size
+Driving mode has big buttons: previous, play, next, back 10 s, forward 30 s, save, shuffle, quieter and louder. Swipe the song name sideways to skip. The sun button keeps the screen on, the moon button dims it for night driving. In Settings > Text size and contrast you can make the whole app's text bigger and switch on a strong black-and-white contrast.

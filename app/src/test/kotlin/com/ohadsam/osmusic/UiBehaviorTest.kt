@@ -154,6 +154,16 @@ class UiBehaviorTest {
         rule.onNodeWithText("‹ Exit").performClick(); assertEquals(true, exited)
     }
 
+    @Test fun drivingModeExtraButtonsAndSwitchesWork() {
+        var back = 0; var fwd = 0; var shuf = 0; var save = 0; var awake = true; var dim = false
+        rule.setContent { com.ohadsam.osmusic.ui.DrivingScreen(com.ohadsam.osmusic.player.PlayerUi("yt:aaaaaaaaaaa", "Song", "", com.ohadsam.osmusic.player.PlayState.PLAYING, artist = "Artist", hasNext = true), 0.5f,
+            com.ohadsam.osmusic.ui.PlayerActions(back10 = { back++ }, forward30 = { fwd++ }, shuffle = { shuf++ }, save = { save++ }), {}, awake = awake, onAwake = { awake = it }, dim = dim, onDim = { dim = it }) }
+        rule.onNodeWithText("⏪ 10").performClick(); rule.onNodeWithText("30 ⏩").performClick(); rule.onNodeWithContentDescription("Shuffle").performClick(); rule.onNodeWithContentDescription("Save to my library").performClick()
+        assertEquals(listOf(1, 1, 1, 1), listOf(back, fwd, shuf, save))
+        rule.onNodeWithContentDescription("Keep the screen on").performClick(); rule.onNodeWithContentDescription("Dim the screen").performClick()
+        assertEquals(false, awake); assertEquals(true, dim)
+    }
+
     @Test fun bedtimeCancelOnlyWhenRunning() {
         rule.setContent { com.ohadsam.osmusic.ui.BedtimeDialog(com.ohadsam.osmusic.core.sleep.SleepPlan(), false, {}, {}, {}) }
         rule.onNodeWithText("Cancel timer").assertDoesNotExist()

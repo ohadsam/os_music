@@ -43,13 +43,20 @@ private val Light = lightColorScheme(
     error = Color(0xFFE11D48),
 )
 
+// Stronger contrast: pure black / white grounds and text, brighter accents.
+private val DarkHigh = Dark.copy(background = Color.Black, surface = Color(0xFF101010), surfaceVariant = Color(0xFF1C1C1C), onBackground = Color.White, onSurface = Color.White, onSurfaceVariant = Color.White, primary = Color(0xFFA78BFA), secondary = Color(0xFF67E8F9))
+private val LightHigh = Light.copy(background = Color.White, surface = Color.White, surfaceVariant = Color(0xFFEFEFEF), onBackground = Color.Black, onSurface = Color.Black, onSurfaceVariant = Color.Black, primary = Color(0xFF4C1D95), secondary = Color(0xFF0E5E73))
+
 /** [mode] is "dark" | "light" | "system". */
 @Composable
 fun OsMusicTheme(mode: String, content: @Composable () -> Unit) {
     var hour by remember { mutableIntStateOf(java.time.LocalTime.now().hour) }
     if (mode == "time") LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); hour = java.time.LocalTime.now().hour } } // the look follows the clock while the app is open
     val dark = com.ohadsam.osmusic.core.theme.ThemeRule.isDark(mode, hour, isSystemInDarkTheme())
-    MaterialTheme(colorScheme = if (dark) Dark else Light, shapes = AppShapes, typography = AppType, content = content)
+    val scheme = if (LiveLook.contrast) (if (dark) DarkHigh else LightHigh) else if (dark) Dark else Light
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    val scaled = androidx.compose.ui.unit.Density(d.density, d.fontScale * LiveLook.textScale) // the person's own text size on top of the phone's
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides scaled) { MaterialTheme(colorScheme = scheme, shapes = AppShapes, typography = AppType, content = content) }
 }
 
 private val AppShapes = Shapes(small = RoundedCornerShape(14.dp), medium = RoundedCornerShape(20.dp), large = RoundedCornerShape(28.dp), extraLarge = RoundedCornerShape(32.dp))

@@ -28,6 +28,11 @@ interface SettingsStore {
     var eqMode: String
     /** Saving songs on the phone waits for Wi-Fi (default on: protects the mobile data). */
     var saveWifiOnly: Boolean
+    /** Bigger text (a step from `TextScale`), stronger contrast, and the driving screen's choices (stay awake, dimmed). Defaults let test fakes ignore them. */
+    var textScale: Float get() = 1f; set(_) {}
+    var highContrast: Boolean get() = false; set(_) {}
+    var driveAwake: Boolean get() = true; set(_) {}
+    var driveDim: Boolean get() = false; set(_) {}
 }
 
 /** Per-device preferences (language, theme, update bookkeeping). The only thing stored in P0; never leaves the phone. */
@@ -38,6 +43,8 @@ class Prefs(context: Context) : SettingsStore {
         com.ohadsam.osmusic.ui.LiveLook.backdrop = com.ohadsam.osmusic.core.theme.ThemeRule.cleanBackdrop(sp.getString("backdrop", "violet"))
         com.ohadsam.osmusic.ui.LiveLook.holidays = sp.getBoolean("holiday_look", true)
         com.ohadsam.osmusic.ui.LiveLook.timeGlow = sp.getString("theme", "dark") == "time"
+        com.ohadsam.osmusic.ui.LiveLook.textScale = com.ohadsam.osmusic.core.access.TextScale.clean(sp.getFloat("text_scale", 1f))
+        com.ohadsam.osmusic.ui.LiveLook.contrast = sp.getBoolean("high_contrast", false)
     }
 
     override var lang: String
@@ -84,6 +91,18 @@ class Prefs(context: Context) : SettingsStore {
     override var backdrop: String
         get() = com.ohadsam.osmusic.core.theme.ThemeRule.cleanBackdrop(sp.getString("backdrop", "violet"))
         set(v) { val c = com.ohadsam.osmusic.core.theme.ThemeRule.cleanBackdrop(v); sp.edit().putString("backdrop", c).apply(); com.ohadsam.osmusic.ui.LiveLook.backdrop = c }
+    override var textScale: Float
+        get() = com.ohadsam.osmusic.core.access.TextScale.clean(sp.getFloat("text_scale", 1f))
+        set(v) { val c = com.ohadsam.osmusic.core.access.TextScale.clean(v); sp.edit().putFloat("text_scale", c).apply(); com.ohadsam.osmusic.ui.LiveLook.textScale = c }
+    override var highContrast: Boolean
+        get() = sp.getBoolean("high_contrast", false)
+        set(v) { sp.edit().putBoolean("high_contrast", v).apply(); com.ohadsam.osmusic.ui.LiveLook.contrast = v }
+    override var driveAwake: Boolean
+        get() = sp.getBoolean("drive_awake", true)
+        set(v) { sp.edit().putBoolean("drive_awake", v).apply() }
+    override var driveDim: Boolean
+        get() = sp.getBoolean("drive_dim", false)
+        set(v) { sp.edit().putBoolean("drive_dim", v).apply() }
     override var liveBackdrop: Boolean
         get() = sp.getBoolean("live_backdrop", true)
         set(v) { sp.edit().putBoolean("live_backdrop", v).apply() }

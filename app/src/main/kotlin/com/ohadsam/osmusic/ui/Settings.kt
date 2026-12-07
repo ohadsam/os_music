@@ -125,6 +125,16 @@ fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater
             }
             Text(stringResource(R.string.dancer_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        SectionCard(stringResource(R.string.access_title)) {
+            var scale by remember { mutableStateOf(prefs.textScale) }
+            Text(stringResource(R.string.access_text_size), style = MaterialTheme.typography.titleSmall)
+            ChoiceRow(listOf("1.0" to "A", "1.15" to "A+", "1.3" to "A++", "1.5" to "A+++"), scale.toString()) { scale = it.toFloat(); prefs.textScale = scale }
+            var contrast by remember { mutableStateOf(prefs.highContrast) }
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.access_contrast), Modifier.weight(1f).padding(end = 12.dp))
+                Switch(checked = contrast, onCheckedChange = { contrast = it; prefs.highContrast = it })
+            }
+        }
         PermissionsSection(permissions)
         UpdateSection(prefs, updater, pending)
         SectionCard(stringResource(R.string.settings_help)) {
