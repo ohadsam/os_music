@@ -14,7 +14,9 @@ data class SmartCriteria(
 
 /** Turns criteria into a few YouTube search phrases (searching several phrases and merging gives better, more varied results than one). Pure. */
 object SmartQuery {
-    const val MAX_QUERIES = 4
+    const val MAX_QUERIES = 6
+    /** The topics typed in one box: separated by commas, plus, \"&\" or new lines (at most four). */
+    fun topics(raw: String): List<String> = raw.split(Regex("[,،;+\n]|\\s&\\s")).map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(4)
     val COUNTS = listOf(10, 20, 30, 50)
 
     private fun audienceWord(a: Audience, he: Boolean) = when (a) {
@@ -31,13 +33,24 @@ object SmartQuery {
     fun queries(c: SmartCriteria, hebrewUi: Boolean): List<String> {
         if (c.isEmpty()) return emptyList()
         fun join(vararg p: String) = p.filter { it.isNotBlank() }.joinToString(" ") { it.trim() }.replace(Regex("\\s+"), " ")
-        val base = join(c.topic, c.artist)
         val mods = join(audienceWord(c.audience, hebrewUi), moodWord(c.mood, hebrewUi), c.decade, langWord(c.lang, hebrewUi))
         val best = if (hebrewUi) "הכי טובים" else "best"
         val hits = if (hebrewUi) "להיטים" else "hits"
-        val out = linkedSetOf(join(base, mods), join(base, mods, best), join(base, mods, hits))
-        if (mods.isNotEmpty()) out += base
+        val topics = topics(c.topic).ifEmpty { listOf("") }
+        val out = linkedSetOf<String>()
+        if (topics.size == 1) { val base = join(topics[0], c.artist); out += join(base, mods); out += join(base, mods, best); out += join(base, mods, hits); if (mods.isNotEmpty()) out += base }
+        else topics.forEach { t -> val base = join(t, c.artist); out += join(base, mods); out += join(base, mods, best) } // several topics: each gets its own searches, merged later
         return out.filter { it.isNotBlank() }.take(MAX_QUERIES)
+    }
+
+    /** Different searches for the same wishes ("find more songs"): [round] 1, 2, 3... picks other helper words, so each press brings new songs. */
+    fun more(c: SmartCriteria, hebrewUi: Boolean, round: Int): List<String> {
+        if (c.isEmpty()) return emptyList()
+        val extras = if (hebrewUi) listOf("חדשים", "קלאסיקות", "מומלצים", "הופעה חיה", "רשימה", "פלייליסט") else listOf("new", "classics", "popular", "live", "playlist", "mix")
+        val pick = (0 until 2).map { extras[(round * 2 + it) % extras.size] }
+        val base = queries(c, hebrewUi).firstOrNull() ?: return emptyList()
+        val topics = topics(c.topic)
+        return (if (topics.size > 1) topics.map { t -> queries(c.copy(topic = t), hebrewUi).first() } else listOf(base)).flatMap { b -> pick.map { "$b $it" } }.distinct().take(MAX_QUERIES)
     }
 
     /** A short default name for the playlist ("Hanukkah", "Arik Einstein - kids"). */

@@ -58,6 +58,8 @@ fun SmartScreen(hebrew: Boolean, wizard: Boolean, onMake: (String, List<Track>) 
     var results by remember { mutableStateOf<List<Track>?>(null) }
     var loading by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
+    var round by remember { mutableIntStateOf(0) }
+    var loadingMore by remember { mutableStateOf(false) }
     var picked by remember { mutableStateOf(setOf<String>()) }
     var inner by remember { mutableStateOf("") }
     var nameFor by remember { mutableStateOf<List<Track>?>(null) }
@@ -65,10 +67,19 @@ fun SmartScreen(hebrew: Boolean, wizard: Boolean, onMake: (String, List<Track>) 
 
     fun run(c: SmartCriteria) {
         val qs = SmartQuery.queries(c, hebrew); if (qs.isEmpty() || loading) return
-        crit = c; loading = true; failed = false; inner = ""
+        crit = c; loading = true; failed = false; inner = ""; round = 0
         scope.launch {
             val r = smartFind(qs, maxOf(c.count, 20))
             loading = false; failed = r == null; results = r?.take(c.count.coerceAtLeast(10)); picked = r?.take(c.count)?.map { it.id }?.toSet().orEmpty()
+        }
+    }
+
+    fun more() {
+        val qs = SmartQuery.more(crit, hebrew, ++round); if (qs.isEmpty() || loadingMore) return
+        loadingMore = true
+        scope.launch {
+            val r = smartFind(qs, 30); loadingMore = false
+            if (r != null) { val have = results.orEmpty().map { it.id }.toSet(); val fresh = r.filter { it.id !in have }.take(crit.count.coerceAtLeast(10)); results = results.orEmpty() + fresh; picked = picked + fresh.map { it.id } }
         }
     }
 
@@ -113,6 +124,10 @@ fun SmartScreen(hebrew: Boolean, wizard: Boolean, onMake: (String, List<Track>) 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     BigButton(stringResource(R.string.smart_chosen, chosen.size), { nameFor = chosen }, Modifier.weight(1f), enabled = chosen.isNotEmpty())
                     OutlinedBtn(stringResource(R.string.smart_all, res.size), { nameFor = res }, Modifier.weight(1f))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedBtn("▶ " + stringResource(R.string.smart_play_now), { onPlay(chosen.ifEmpty { res }, 0) }, Modifier.weight(1f))
+                    OutlinedBtn(if (loadingMore) stringResource(R.string.yt_searching) else stringResource(R.string.smart_more), { more() }, Modifier.weight(1f))
                 }
                 if (lists.isNotEmpty()) TextButton(onClick = { addFor = chosen.ifEmpty { res } }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.smart_add_to)) }
             }

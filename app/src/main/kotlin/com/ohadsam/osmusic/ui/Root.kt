@@ -93,7 +93,7 @@ private enum class Tab(val label: Int, val glyph: String) {
 /** Bottom navigation (+ radio and logs sub-screens, the mini player, keep-screen-on) + the daily automatic update check + the one-time What's New after an update. */
 @OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
 @Composable
-fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stations: List<RadioStation>, onPickFiles: () -> Unit, permissions: List<PermRow>, onThemeChange: (String) -> Unit, onLanguageChange: (String) -> Unit, onBackup: () -> Unit = {}, onRestore: () -> Unit = {}, onMigrate: () -> Unit = {}, autoBackupLabel: String = "", autoBackupLast: Long = 0, onAutoBackupPick: () -> Unit = {}, onAutoBackupOff: () -> Unit = {}, incoming: String? = null, onIncomingHandled: () -> Unit = {}) {
+fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stations: List<RadioStation>, onPickFiles: () -> Unit, permissions: List<PermRow>, onThemeChange: (String) -> Unit, onLanguageChange: (String) -> Unit, onBackup: () -> Unit = {}, onRestore: () -> Unit = {}, onMigrate: () -> Unit = {}, autoBackupLabel: String = "", autoBackupLast: Long = 0, onAutoBackupPick: () -> Unit = {}, onAutoBackupOff: () -> Unit = {}, incoming: String? = null, onIncomingHandled: () -> Unit = {}, onReceive: () -> Unit = {}) {
     val ctx = LocalContext.current
     val updater = remember { Updater(ctx) }
     var tab by rememberSaveable { mutableStateOf(Tab.Home) }
@@ -293,6 +293,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
             }
         }
     }
+    val nearbySong = { if (ui.videoId == null || !com.ohadsam.osmusic.share.NearbyShare.send(ctx, ui.title, listOf(Track(ui.videoId!!, ui.title, ui.artist, pos.second / 1000)))) say(R.string.nearby_none) }
     val shareSong = { shareChooser(ctx, ShareText.song(1, ui.title, ui.videoId?.let { YouTubeLink.watchUrl(it) } ?: "")) }
 
     val now = { System.currentTimeMillis() }
@@ -460,7 +461,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         player::seekTo, { player.cycleSpeed(); persistPlayback() }, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); back() }, saveCurrent, volumeDone = { persistPlayback() }, shareCard = shareCard, queueFill = { k ->
                         val tracks = com.ohadsam.osmusic.core.queue.ContextQueue.pick(library.lib.songs, com.ohadsam.osmusic.core.queue.ContextQueue.Kind.valueOf(k), System.nanoTime()).map { s -> s.toTrack() }
                         if (tracks.isEmpty()) say(R.string.queue_fill_none) else { tracks.forEach { t -> player.addToQueue(t) }; say(R.string.queue_fill_done) }
-                    }, driving = { open(Sub.Driving) }, video = player::setVideo, videoSurface = player::setVideoSurface, queue = player::queue, queueMove = player::moveInQueue, queueRemove = player::removeFromQueue, queueJump = player::jumpInQueue, lyrics = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.ohadsam.osmusic.core.share.LyricsLink.url(ui.title, ui.artist, prefs.lang == "he")))) } }, dark = { open(Sub.Dark) }, similar = moreLikeThis, voice = listen, sleepStart = player::startSleep, sleepAtEnd = player::sleepAtEnd, sleepCancel = player::cancelSleep), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(), sleepMode = player.sleepMode,
+                    }, driving = { open(Sub.Driving) }, video = player::setVideo, videoSurface = player::setVideoSurface, queue = player::queue, queueMove = player::moveInQueue, queueRemove = player::removeFromQueue, queueJump = player::jumpInQueue, lyrics = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.ohadsam.osmusic.core.share.LyricsLink.url(ui.title, ui.artist, prefs.lang == "he")))) } }, dark = { open(Sub.Dark) }, similar = moreLikeThis, voice = listen, nearby = nearbySong, sleepStart = player::startSleep, sleepAtEnd = player::sleepAtEnd, sleepCancel = player::cancelSleep), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(), sleepMode = player.sleepMode,
                     showArt = prefs.songBackground, liveGlow = prefs.liveBackdrop,
                     cardModifier = if (still) Modifier else with(sts) { Modifier.sharedBounds(rememberSharedContentState("player-card"), this@AnimatedContent, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut(), resizeMode = androidx.compose.animation.SharedTransitionScope.ResizeMode.ScaleToBounds()) },
                     stage = { PlayerStage(Crew.pick(prefs.dancer, prefs.dancerCount, prefs.dancerMix, ui.mediaId), prefs.visualizer, ui.state == PlayState.PLAYING, prefs.eqMode, DanceStyle.of(library.lib.songs.firstOrNull { it.videoId == ui.mediaId }?.tags.orEmpty())) },
@@ -490,7 +491,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     ScheduleScreen(schedules, sources, java.util.Locale(prefs.lang), ScheduleActions(onChange = { list, removed -> schedules = list; ScheduleStore.save(ctx, list, removed) }, onBack = { back() }), shabbatSongKey = com.ohadsam.osmusic.core.schedule.ScheduleSongs.picks(library.lib.songs, true, 1).firstOrNull()?.let { com.ohadsam.osmusic.core.schedule.ScheduleSongs.key(it.videoId) })
                 }
                 d.sub == Sub.Playlists -> PlaylistsScreen(library.lib, PlaylistsActions(onOpen = { open(Sub.Playlist, it) }, onNew = { newListDialog = true }, onSurprise = ::surprise,
-                    onFromTags = { tagListDialog = true }, onFromSearches = ::fromSearches, onSmart = { open(Sub.Smart) }, onWizard = { open(Sub.Smart, "wizard") }, onBack = { back() }))
+                    onFromTags = { tagListDialog = true }, onFromSearches = ::fromSearches, onSmart = { open(Sub.Smart) }, onWizard = { open(Sub.Smart, "wizard") }, onBack = { back() }, onReceive = onReceive))
                 d.sub == Sub.Playlist -> {
                     val p = d.arg.takeIf { it.isNotEmpty() }?.let { library.lib.playlist(it) }
                     if (p == null) { if (sub == Sub.Playlist) LaunchedEffect(Unit) { back() } } else PlaylistScreen(library.lib, p, ui.songId, plSel, { plSel = it }, PlaylistActions(
@@ -501,7 +502,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         onRemove = { ids -> library.update { Playlists.remove(it, p.id, ids) } }, onMove = { f, t -> library.update { Playlists.move(it, p.id, f, t) } },
                         onExtract = { ids, n -> val nid = library.newFolderId(); library.update { Playlists.extractChosen(it, p.id, nid, n, ids, now()) }; madeList(nid, n) },
                         onAddToOther = { ids -> bulk = Bulk.PLAYLIST to ids.toList() }, onTag = { ids -> bulk = Bulk.TAG to ids.toList() },
-                        onShare = { shareChooser(ctx, ctx.getString(R.string.share_pl_head, p.name) + "\n" + PlaylistShare.encode(p.name, library.lib.playlistSongs(p.id).map { it.toTrack() })) }, onBack = { back() }, onSuggest = runSuggest), hebrew = prefs.lang == "he")
+                        onShare = { shareChooser(ctx, ctx.getString(R.string.share_pl_head, p.name) + "\n" + PlaylistShare.encode(p.name, library.lib.playlistSongs(p.id).map { it.toTrack() })) }, onBack = { back() }, onSuggest = runSuggest, onNearby = { if (!com.ohadsam.osmusic.share.NearbyShare.send(ctx, p.name, library.lib.playlistSongs(p.id).map { it.toTrack() })) say(R.string.nearby_none) }), hebrew = prefs.lang == "he")
                 }
                 d.sub == Sub.Search -> GlobalSearchScreen(gQuery, { gQuery = it }, remember(gQuery, library.lib, history, prefs.lang) { GlobalSearch.run(library.lib, history, gActions, gQuery, prefs.lang) },
                     history.recent("yt", 6), onHit = ::onHit, onBack = { back() })
@@ -541,7 +542,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
             onPlay = { player.playTracks(listOf(t), 0); open(Sub.Now) }, onQueue = { player.addToQueue(t) },
             onSave = { f -> library.update { l -> l.add(t, System.currentTimeMillis()).let { if (f != null) it.move(t.id, f) else it } } },
             onMore = { library.update { it.add(t, System.currentTimeMillis()) }; songDialog = t.id },
-            onShare = { shareChooser(ctx, ShareText.song(1, t.title, YouTubeLink.watchUrl(t.id))) }, onOpenYt = { openOnYouTube(ctx, t.id) }, onClose = { trackMenu = null },
+            onShare = { shareChooser(ctx, ShareText.song(1, t.title, YouTubeLink.watchUrl(t.id))) }, onNearby = { if (!com.ohadsam.osmusic.share.NearbyShare.send(ctx, t.title, listOf(t))) say(R.string.nearby_none) }, onOpenYt = { openOnYouTube(ctx, t.id) }, onClose = { trackMenu = null },
             onSaveFile = { library.update { it.add(t, now()) }; saveToPhone(t.id) },
             onPlaylist = { library.update { it.add(t, now()) }; bulk = Bulk.PLAYLIST to listOf(t.id) }, onLater = { listenLater(t) },
             onVersions = { ytQuery = Versions.query(t); ytLocal = null; open(Sub.YouTube, "v:" + t.id); runSearch(true, t) }, onSelect = { ytSel = Selection().start(t.id) },

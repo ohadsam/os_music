@@ -43,7 +43,8 @@ class MainActivity : ComponentActivity() {
     private fun sharedText(i: Intent?): String? {
         val intent = i ?: return null
         return when (intent.action) {
-            Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)?.take(60_000)
+            Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)?.take(60_000) ?: streamOf(intent)?.let { readOsmList(it) }
+            Intent.ACTION_VIEW -> intent.data?.let { readOsmList(it) }
             "android.media.action.MEDIA_PLAY_FROM_SEARCH" -> "osm:voice:" + intent.getStringExtra("query").orEmpty().trim().take(200)
             "com.ohadsam.osmusic.SHORTCUT" -> intent.getStringExtra("to")?.takeIf { it in setOf("radio", "stats", "driving", "kids") }?.let { "osm:go:$it" }
             else -> null
@@ -93,9 +94,24 @@ class MainActivity : ComponentActivity() {
     }
 
     /** A backup file that arrived through the share sheet (the old phone's "Send to my new phone"): read it and ask before restoring. */
+    private fun streamOf(i: Intent): Uri? = if (android.os.Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java) else @Suppress("DEPRECATION") i.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+
+    /** The text of a received `.osmlist` file (a song or playlist from another phone), only if it really is one; capped, never run. */
+    private fun readOsmList(uri: Uri): String? = runCatching {
+        contentResolver.openInputStream(uri)?.use { s -> String(s.readNBytes(200_000), Charsets.UTF_8) }
+    }.getOrNull()?.takeIf { com.ohadsam.osmusic.core.playlist.PlaylistShare.HEAD in it }
+
+    /** "Receive from another phone": the person picks a received `.osmlist` file (Bluetooth / Quick Share save it in Downloads). */
+    private val receivePicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        val t = readOsmList(uri)
+        if (t == null) android.widget.Toast.makeText(this, R.string.nearby_bad, android.widget.Toast.LENGTH_LONG).show() else incoming = t
+    }
+
     private fun backupFromIntent(i: Intent?) {
         if (i?.action != Intent.ACTION_SEND) return
-        val uri = (if (android.os.Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java) else @Suppress("DEPRECATION") i.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)) ?: return
+        val uri = streamOf(i) ?: return
+        if (i.getStringExtra(Intent.EXTRA_TEXT) != null || readOsmList(uri) != null) return // a song or playlist from another phone, handled as text
         val d = com.ohadsam.osmusic.backup.BackupIo.read(this, uri)
         if (d == null) android.widget.Toast.makeText(this, R.string.restore_bad, android.widget.Toast.LENGTH_LONG).show() else pendingRestore = d
     }
@@ -129,7 +145,7 @@ class MainActivity : ComponentActivity() {
                     onBackup = { backupSaver.launch(com.ohadsam.osmusic.backup.BackupIo.suggestedName()) }, onRestore = { backupPicker.launch(arrayOf("text/plain", "application/octet-stream", "*/*")) }, onMigrate = { migrateSend() },
                     autoBackupLabel = autoBackupTick.let { prefs.autoBackupUri.takeIf { u -> u.isNotEmpty() }?.let { u -> com.ohadsam.osmusic.backup.AutoBackupRunner.folderLabel(u) }.orEmpty() }, autoBackupLast = autoBackupTick.let { prefs.lastAutoBackup },
                     onAutoBackupPick = { backupFolderPicker.launch(null) }, onAutoBackupOff = { prefs.autoBackupUri = ""; com.ohadsam.osmusic.backup.AutoBackupRunner.cancel(this); autoBackupTick++ },
-                    incoming = incoming, onIncomingHandled = { incoming = null },
+                    incoming = incoming, onIncomingHandled = { incoming = null }, onReceive = { receivePicker.launch(arrayOf("*/*")) },
                 )
                 com.ohadsam.osmusic.ui.LogoSplash()
                 pendingRestore?.let { d ->

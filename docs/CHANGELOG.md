@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.55.0
+- Upgrade batch 2, step 4/4 (request 98, item 1): send a song or a playlist to a nearby phone that has the app. Buttons: the player ("Send to a nearby phone"), the menu of a search result, and the playlist menu. The song or playlist becomes a small `.osmlist` file (the same text format as the playlist message, cleaned and capped on arrival) and goes to the system share sheet, where the person picks Bluetooth or Quick Share (the successor of Android Beam; phones that support it start it with an NFC tap). On the receiving phone the file opens in SoundLikeIt (share sheet, or tapping the file), or use "Receive from another phone" on the Playlists screen; a playlist is added to the library and a single song arrives as a playlist of one.
+- Honest limits: Android Beam (direct NFC file push) was removed by Google in Android 10, so there is no app-controlled NFC send; the NFC tap works only through Quick Share when both phones have it on. Only YouTube songs can be sent (phone files are not). The receiving phone needs this version of the app and internet to play. Not testable without two phones.
+
+## 0.54.0 (released together with 0.55.0)
+- Upgrade batch 2, step 3/4 (request 98, item 3): the playlist wizard (Playlists > wizard) already asked for subject, artist, audience, language (Hebrew / foreign / any = mixed), mood, era and how many songs, then showed a review list where songs can be ticked, filtered and refined ("search deeper"), played, added to a playlist or saved as new. Now also: several subjects at once (comma, plus or new line; each gets its own searches), "Find more songs" (different search words on every press; new songs are added and ticked), and "Play now (once)" to hear the list without saving it. A saved playlist is edited in the normal playlist screen (add, remove, reorder).
+- Limits: all filters stay optional; the quality of the result is the quality of YouTube search.
+
 ## 0.53.0
 - Upgrade batch 2, step 2/4 (request 98, item 4): the Suggestions menu. Home has a new "Suggestions" card. It shows six cards, each a set of new songs or an automatic playlist: your most played artist (and artists like them), your favourite style or mood, the moment (a holiday, Shabbat, late night) and a few surprises from the ready-made topics. The cards are chosen by `core/.../suggest/SuggestFeed.kt` (tested) and change every 6 hours by themselves; "Find new suggestions" asks for different ones at once. Each card loads its songs from YouTube when it shows, and can be played, added to an existing playlist or saved as a new playlist.
 - Limits: the songs of a card come from ordinary YouTube searches, so quality depends on the search; the menu needs the internet. No screenshot test (it loads from the network).

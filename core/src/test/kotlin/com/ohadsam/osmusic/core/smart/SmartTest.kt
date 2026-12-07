@@ -68,4 +68,17 @@ class SmartTest {
         assertEquals(10, SmartRank.merge(listOf(many), 10).size)
         assertEquals(1, SmartRank.merge(listOf(listOf(t("u", "Unknown", -1))), 5).size)
     }
+
+    @Test fun severalTopicsEachGetTheirOwnSearches() {
+        assertEquals(listOf("חנוכה", "פורים"), SmartQuery.topics("חנוכה, פורים"))
+        assertEquals(listOf("rock", "love"), SmartQuery.topics("rock + love ; rock"))
+        val q = SmartQuery.queries(SmartCriteria(topic = "hanukkah, purim"), false)
+        assertTrue(q.any { it == "hanukkah" } && q.any { it == "purim" } && q.size <= SmartQuery.MAX_QUERIES)
+    }
+    @Test fun moreSongsUseOtherWordsEachRound() {
+        val c = SmartCriteria(topic = "love")
+        val r1 = SmartQuery.more(c, false, 1); val r2 = SmartQuery.more(c, false, 2)
+        assertTrue(r1.isNotEmpty() && r2.isNotEmpty()); assertTrue(r1.none { it in r2 })
+        assertTrue(SmartQuery.more(SmartCriteria(), false, 1).isEmpty())
+    }
 }

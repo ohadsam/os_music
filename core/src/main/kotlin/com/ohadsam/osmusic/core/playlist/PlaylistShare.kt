@@ -36,5 +36,8 @@ object PlaylistShare {
         return if (tracks.isEmpty()) null else Shared(name, tracks)
     }
 
+    /** A safe file name for the shared file (no folders, no odd characters), ending in `.osmlist`. */
+    fun fileName(name: String): String = name.replace(Regex("[^\\p{L}\\p{N} _-]"), "").trim().replace(Regex("\\s+"), "-").take(40).ifEmpty { "songs" } + ".osmlist"
+
     private fun clean(s: String) = s.filter { !it.isISOControl() && it !in "‪‫‬‭‮⁦⁧⁨⁩‎‏" }.replace('|', '/').trim().take(MAX_TEXT)
 }

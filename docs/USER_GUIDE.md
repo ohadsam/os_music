@@ -79,3 +79,9 @@ Under the player, in the menu of a search result, inside a playlist and while yo
 
 ## Suggestions
 Home > **Suggestions** offers new songs and ready playlists chosen from what you listen to and the time of year. They change every few hours; **Find new suggestions** brings different ones. On each card: play, add to a playlist, or save as a new playlist.
+
+## Playlist wizard, more options
+In the wizard you can type several subjects separated by commas. In the result list, **Find more songs** adds new songs each time you press it, and **Play now (once)** plays the list without saving. Save it as a playlist whenever you like and edit it later in the playlist screen.
+
+## Send to a nearby phone
+In the player, in the menu of a search result, or in a playlist's menu choose **Send to a nearby phone**, then pick Bluetooth or Quick Share (on phones that support it, touching the two phones together starts Quick Share). On the other phone open the file with SoundLikeIt, or press **Receive from another phone** on the Playlists screen and pick the file from Downloads. Only YouTube songs can be sent.

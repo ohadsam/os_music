@@ -45,4 +45,10 @@ class PlaylistShareTest {
         assertTrue(PlaylistShare.decode(PlaylistShare.encode("Big", many))!!.tracks.size <= PlaylistShare.MAX_SONGS)
         assertNotNull(PlaylistShare.decode(PlaylistShare.encode("Big", many)))
     }
+
+    @Test fun fileNameIsSafe() {
+        assertEquals("My-list.osmlist", PlaylistShare.fileName("My list"))
+        assertEquals("songs.osmlist", PlaylistShare.fileName("../../*?"))
+        assertEquals("שירי-חנוכה.osmlist", PlaylistShare.fileName("שירי חנוכה!"))
+    }
 }

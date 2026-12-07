@@ -153,6 +153,7 @@ fun TagPlaylistDialog(tagDefs: List<TagDef>, lang: String, count: (Set<String>, 
 
 class PlaylistsActions(
     val onOpen: (String) -> Unit = {}, val onNew: () -> Unit = {}, val onSurprise: () -> Unit = {}, val onFromTags: () -> Unit = {}, val onFromSearches: () -> Unit = {}, val onSmart: () -> Unit = {}, val onWizard: () -> Unit = {}, val onBack: () -> Unit = {},
+    val onReceive: () -> Unit = {},
 )
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -171,6 +172,7 @@ fun PlaylistsScreen(lib: Library, a: PlaylistsActions) {
             OutlinedBtn("🏷 " + stringResource(R.string.pl_from_tags), a.onFromTags, Modifier.weight(1f))
         }
         OutlinedBtn("🔎 " + stringResource(R.string.pl_from_searches), a.onFromSearches, Modifier.fillMaxWidth())
+        OutlinedBtn("📲 " + stringResource(R.string.nearby_receive), a.onReceive, Modifier.fillMaxWidth())
         if (lib.playlists.isEmpty()) EmptyState(Scene.Library, stringResource(R.string.pl_empty))
         else LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(lib.playlists.sortedByDescending { it.createdAt }, key = { it.id }) { p ->
@@ -197,7 +199,7 @@ class PlaylistActions(
     val onPlay: (Boolean, String?) -> Unit = { _, _ -> }, val onRename: (String) -> Unit = {}, val onDuplicate: () -> Unit = {}, val onDelete: () -> Unit = {}, val onKeep: () -> Unit = {},
     val onSort: (PlaylistSort) -> Unit = {}, val onReverse: () -> Unit = {}, val onRemove: (Set<String>) -> Unit = {}, val onMove: (Int, Int) -> Unit = { _, _ -> },
     val onExtract: (Set<String>, String) -> Unit = { _, _ -> }, val onAddToOther: (Set<String>) -> Unit = {}, val onTag: (Set<String>) -> Unit = {}, val onShare: () -> Unit = {}, val onBack: () -> Unit = {},
-    val onSuggest: (com.ohadsam.osmusic.core.suggest.Suggestion) -> Unit = {},
+    val onSuggest: (com.ohadsam.osmusic.core.suggest.Suggestion) -> Unit = {}, val onNearby: () -> Unit = {},
 )
 
 private fun PlaylistSort.label() = when (this) {
@@ -234,6 +236,7 @@ fun PlaylistScreen(lib: Library, p: Playlist, playingId: String?, sel: Selection
                     DropdownMenuItem({ Text(stringResource(R.string.pl_sort)) }, { menu = false; sortMenu = true })
                     DropdownMenuItem({ Text(stringResource(R.string.pl_reverse)) }, { menu = false; a.onReverse() })
                     DropdownMenuItem({ Text(stringResource(R.string.pl_share)) }, { menu = false; a.onShare() })
+                    DropdownMenuItem({ Text("📲 " + stringResource(R.string.nearby_send)) }, { menu = false; a.onNearby() })
                     DropdownMenuItem({ Text(stringResource(R.string.pl_delete)) }, { menu = false; confirmDelete = true })
                 }
                 DropdownMenu(sortMenu, { sortMenu = false }) { PlaylistSort.entries.forEach { s -> DropdownMenuItem({ Text(stringResource(s.label())) }, { sortMenu = false; a.onSort(s) }) } }
