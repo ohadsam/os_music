@@ -219,7 +219,7 @@ class UiBehaviorTest {
         rule.setContent { com.ohadsam.osmusic.ui.SuggestFeedScreen(listOf(card), false, listOf(com.ohadsam.osmusic.core.playlist.Playlist("p1", "Mine", emptyList())), {}, {}, { _, l -> added = l }, { _, _ -> }, {},
             find = { _, _ -> asked++; if (asked == 1) songs else listOf(Track("ccccccccccc", "Three", "C", 100)) }) }
         rule.waitForIdle()
-        rule.onNodeWithText("👁 View and choose songs").performClick()
+        rule.onNodeWithText("👁 View and choose songs").performScrollTo().performClick()
         rule.onNodeWithText("2 of 2 chosen").assertExists()
         rule.onNodeWithContentDescription("Two").performClick()          // untick one
         rule.onNodeWithText("1 of 2 chosen").assertExists()
