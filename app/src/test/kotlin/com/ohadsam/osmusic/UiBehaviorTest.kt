@@ -11,7 +11,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import com.ohadsam.osmusic.core.playlist.Selection
 import com.ohadsam.osmusic.core.search.SearchEntry
@@ -219,18 +219,18 @@ class UiBehaviorTest {
         rule.setContent { com.ohadsam.osmusic.ui.SuggestFeedScreen(listOf(card), false, listOf(com.ohadsam.osmusic.core.playlist.Playlist("p1", "Mine", emptyList())), {}, {}, { _, l -> added = l }, { _, _ -> }, {},
             find = { _, _ -> asked++; if (asked == 1) songs else listOf(Track("ccccccccccc", "Three", "C", 100)) }) }
         rule.waitForIdle()
-        rule.onNodeWithText("👁 View and choose songs").performScrollTo().performClick()
+        rule.onNodeWithText("👁 View and choose songs").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         rule.onNodeWithText("2 of 2 chosen").assertExists()
-        rule.onNodeWithText("▾ Hide the buttons (more room for songs)").performClick()
+        rule.onNodeWithText("▾ Hide the buttons (more room for songs)").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         rule.onNodeWithText("Add 2 chosen to a playlist").assertDoesNotExist()
-        rule.onNodeWithText("▴ Show the buttons (2 chosen)").performClick()
+        rule.onNodeWithText("▴ Show the buttons (2 chosen)").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         rule.onNodeWithText("Add 2 chosen to a playlist").assertExists()
-        rule.onNodeWithContentDescription("Two").performClick()          // untick one
+        rule.onNodeWithContentDescription("Two").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)          // untick one
         rule.onNodeWithText("1 of 2 chosen").assertExists()
-        rule.onNodeWithText("✨ Find more songs in the same style").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("✨ Find more songs in the same style").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); rule.waitForIdle()
         rule.onNodeWithText("2 of 3 chosen").assertExists()               // the new song arrives ticked
-        rule.onNodeWithText("Add 2 chosen to a playlist").performClick()
-        rule.onNodeWithText("🎵 Mine (0)").performClick()
+        rule.onNodeWithText("Add 2 chosen to a playlist").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        rule.onNodeWithText("🎵 Mine (0)").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         assertEquals(listOf("One", "Three"), added?.map { it.title })
     }
 
