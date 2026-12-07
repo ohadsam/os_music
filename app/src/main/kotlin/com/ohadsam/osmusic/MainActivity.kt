@@ -98,7 +98,7 @@ class MainActivity : ComponentActivity() {
 
     /** The text of a received `.osmlist` file (a song or playlist from another phone), only if it really is one; capped, never run. */
     private fun readOsmList(uri: Uri): String? = runCatching {
-        contentResolver.openInputStream(uri)?.use { s -> String(s.readNBytes(200_000), Charsets.UTF_8) }
+        contentResolver.openInputStream(uri)?.use { s -> String(java.io.ByteArrayOutputStream().also { out -> val buf = ByteArray(8192); var left = 200_000; while (left > 0) { val n = s.read(buf, 0, minOf(buf.size, left)); if (n < 0) break; out.write(buf, 0, n); left -= n } }.toByteArray(), Charsets.UTF_8) }
     }.getOrNull()?.takeIf { com.ohadsam.osmusic.core.playlist.PlaylistShare.HEAD in it }
 
     /** "Receive from another phone": the person picks a received `.osmlist` file (Bluetooth / Quick Share save it in Downloads). */
