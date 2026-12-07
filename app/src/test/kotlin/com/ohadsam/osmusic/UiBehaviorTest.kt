@@ -226,13 +226,13 @@ class UiBehaviorTest {
         rule.onNodeWithText("Add 2 chosen to a playlist").assertDoesNotExist()
         rule.onNodeWithText("▴ Show the buttons (2 chosen)").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         rule.onNodeWithText("Add 2 chosen to a playlist").assertExists()
-        rule.onNodeWithContentDescription("Two").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)          // untick one
+        rule.onNodeWithContentDescription("One").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)          // untick one
         rule.onNodeWithText("1 of 2 chosen").assertExists()
         rule.onNodeWithText("✨ Find more songs in the same style").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); rule.waitForIdle()
         rule.onNodeWithText("2 of 3 chosen").assertExists()               // the new song arrives ticked
         rule.onNodeWithText("Add 2 chosen to a playlist").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         rule.onNodeWithText("🎵 Mine (0)").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
-        assertEquals(listOf("One", "Three"), added?.map { it.title })
+        assertEquals(listOf("Two", "Three"), added?.map { it.title })
     }
 
     @Test fun bedtimeCancelOnlyWhenRunning() {
