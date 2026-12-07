@@ -147,6 +147,10 @@ class Prefs(context: Context) : SettingsStore {
     var resumeList: String
         get() = sp.getString("resume_list", "") ?: ""
         set(v) { sp.edit().putString("resume_list", v.take(60)).apply() }
+    /** The version the person said "later" to in the update prompt (asked again only for a newer one). */
+    var updateLater: String
+        get() = sp.getString("update_later", "") ?: ""
+        set(v) { sp.edit().putString("update_later", v.take(20)).apply() }
     var resumeTitle: String
         get() = sp.getString("resume_title", "") ?: ""
         set(v) { sp.edit().putString("resume_title", v.take(120)).apply() }

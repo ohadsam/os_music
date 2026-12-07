@@ -223,13 +223,22 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     }
     fun removeSongs(ids: Collection<String>) = undoable(R.string.undo_removed) { ids.forEach { Saves.delete(library.lib.song(it)?.file) }; library.update { l -> ids.fold(l) { a, v -> a.remove(v) } } }
 
-    LaunchedEffect(Unit) {
+    var promptUpdate by remember { mutableStateOf(false) }
+    val resumes = remember { mutableStateOf(0) }
+    val lifeOwner = ctx as? androidx.lifecycle.LifecycleOwner
+    DisposableEffect(lifeOwner) { // each return to the app re-checks (once a day at most)
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) resumes.value++ }
+        lifeOwner?.lifecycle?.addObserver(obs); onDispose { lifeOwner?.lifecycle?.removeObserver(obs) }
+    }
+    LaunchedEffect(resumes.value) {
         if (prefs.lastSeenVersion.isEmpty()) prefs.lastSeenVersion = BuildConfig.VERSION_NAME // fresh install: nothing "new" to show
         if (prefs.autoUpdateCheck && UpdateMath.checkDue(prefs.lastUpdateCheck, System.currentTimeMillis())) {
             val r = updater.check()
             prefs.lastUpdateCheck = System.currentTimeMillis()
             if (r is Updater.Check.Available) pending = r
         }
+        val p = pending
+        if (p != null && prefs.autoUpdateCheck && p.version != prefs.updateLater && UpdateMath.isNewer(BuildConfig.VERSION_NAME, p.version)) promptUpdate = true
     }
     BackHandler(enabled = sub != null || tab != Tab.Home) { if (sub != null) back() else tab = Tab.Home }
     BackHandler(enabled = sub == Sub.Kids) { } // kids mode: Back does nothing; the lock needs a long press
@@ -614,6 +623,9 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         { n, tags, all -> val id = library.newFolderId(); library.update { l -> Playlists.create(l, id, n, l.list(View.All, "", now(), tagFilter = tags, matchAll = all).map { it.videoId }, now(), origin = "tags") }; madeList(id, n) }) { tagListDialog = false }
     if (clearHistoryAsk) ConfirmDialog(stringResource(R.string.hist_clear_confirm), stringResource(R.string.hist_clear), { setHistory(history.clear()); say(R.string.hist_cleared) }) { clearHistoryAsk = false }
     shareAsk?.let { f -> ConfirmDialog(stringResource(R.string.share_file_note), stringResource(R.string.share_file_ok), { runCatching { Saves.share(ctx, f) } }) { shareAsk = null } }
+    pending?.let { f ->
+        if (promptUpdate && !showWelcome) UpdatePrompt(updater, f, onLater = { prefs.updateLater = f.version; promptUpdate = false }, onDone = { promptUpdate = false })
+    }
     if (showWelcome) {
         AlertDialog(
             onDismissRequest = { showWelcome = false; prefs.welcomed = true },

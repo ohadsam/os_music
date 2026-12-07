@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.61.0
+- Request 102: the app detects a new version by itself and offers it. `ui/UpdatePrompt.kt` is a dialog ("A new version is ready: X", Install now / Later) shown on Home when the daily check (now also run each time the app comes back to the screen, still at most once a day, only if "Check automatically" is on) finds a newer version. Install now runs the same download, SHA-256 check and Android installer as Settings, and asks to allow installing (Android's unknown-sources screen) first when needed. Later is remembered per version (`Prefs.updateLater`), so it asks again only for a newer one; the Home banner and Settings keep working.
+- Limits: Android always asks for the final confirmation; an install cannot be silent. Not verified on a real phone.
 ## 0.60.0
 - Request 101: (a) Suggested playlists / songs (Home > Suggestions) now have "View and choose songs": the songs of the card with a tick box each (all ticked at first), select all / none, play from any row, "Find more songs in the same style" (other search words on every press plus a similar-style search; new songs arrive ticked), and play, add to a playlist or save as a new playlist with ONLY the chosen songs (`FeedCard.moreQueries`, tested). (b) Random play everywhere a list shows: a Shuffle button on every row of the Playlists screen, on each suggestion card, in its song review, and in the smart-search / wizard result list (the playlist screen already had one).
 - Limits: "more songs" are ordinary YouTube searches; shuffle of a suggestion plays this shuffled order once (it is not remembered for "Continue").

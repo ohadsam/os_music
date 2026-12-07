@@ -39,6 +39,21 @@ import kotlin.test.assertTrue
 class UiBehaviorTest {
     @get:Rule val rule = createComposeRule()
 
+    @Test fun updatePromptOffersInstallOrLater() {
+        var installed: String? = null; var later = 0; var done = 0
+        val fake = object : com.ohadsam.osmusic.update.UpdateSource {
+            override suspend fun check() = com.ohadsam.osmusic.update.Updater.Check.UpToDate
+            override suspend fun downloadAndInstall(a: com.ohadsam.osmusic.update.Updater.Check.Available, onProgress: (Int) -> Unit, onVerifying: () -> Unit): String? { installed = a.version; return null }
+            override fun canInstall() = true
+        }
+        val found = com.ohadsam.osmusic.update.Updater.Check.Available("9.9.9", "u", "s")
+        rule.setContent { com.ohadsam.osmusic.ui.UpdatePrompt(fake, found, { later++ }, { done++ }) }
+        rule.onNodeWithText("A new version is ready: 9.9.9").assertExists()
+        rule.onNodeWithText("Later").performClick(); assertEquals(1, later)
+        rule.onNodeWithText("Install now").performClick(); rule.waitForIdle()
+        assertEquals("9.9.9", installed); assertEquals(1, done)
+    }
+
     @Test fun selectionBarSelectsAndClearsAll() {
         val ids = listOf("a", "b", "c")
         var sel by mutableStateOf(Selection().start("a"))
