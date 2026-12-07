@@ -33,6 +33,8 @@ interface SettingsStore {
     var highContrast: Boolean get() = false; set(_) {}
     var driveAwake: Boolean get() = true; set(_) {}
     var driveDim: Boolean get() = false; set(_) {}
+    /** Easy mode: Home shows only six big buttons. */
+    var easyMode: Boolean get() = false; set(_) {}
 }
 
 /** Per-device preferences (language, theme, update bookkeeping). The only thing stored in P0; never leaves the phone. */
@@ -45,6 +47,7 @@ class Prefs(context: Context) : SettingsStore {
         com.ohadsam.osmusic.ui.LiveLook.timeGlow = sp.getString("theme", "dark") == "time"
         com.ohadsam.osmusic.ui.LiveLook.textScale = com.ohadsam.osmusic.core.access.TextScale.clean(sp.getFloat("text_scale", 1f))
         com.ohadsam.osmusic.ui.LiveLook.contrast = sp.getBoolean("high_contrast", false)
+        com.ohadsam.osmusic.ui.LiveLook.easy = sp.getBoolean("easy_mode", false)
     }
 
     override var lang: String
@@ -97,6 +100,9 @@ class Prefs(context: Context) : SettingsStore {
     override var highContrast: Boolean
         get() = sp.getBoolean("high_contrast", false)
         set(v) { sp.edit().putBoolean("high_contrast", v).apply(); com.ohadsam.osmusic.ui.LiveLook.contrast = v }
+    override var easyMode: Boolean
+        get() = sp.getBoolean("easy_mode", false)
+        set(v) { sp.edit().putBoolean("easy_mode", v).apply(); com.ohadsam.osmusic.ui.LiveLook.easy = v }
     override var driveAwake: Boolean
         get() = sp.getBoolean("drive_awake", true)
         set(v) { sp.edit().putBoolean("drive_awake", v).apply() }

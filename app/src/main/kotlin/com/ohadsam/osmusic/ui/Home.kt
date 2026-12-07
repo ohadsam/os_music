@@ -32,7 +32,7 @@ import com.ohadsam.osmusic.R
 
 /** Home: "continue where I was" (when there is something), then the three sources. Radio opens since P1; the others are still "coming soon". */
 @Composable
-fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String? = null, onResume: () -> Unit = {}, dayLabel: String? = null, onDay: () -> Unit = {}, onRadio: () -> Unit = {}, onYouTube: () -> Unit = {}, onLibrary: () -> Unit = {}, onPlaylists: () -> Unit = {}, onSchedule: () -> Unit = {}, onStats: () -> Unit = {}, onSearch: () -> Unit = {}, holiday: com.ohadsam.osmusic.core.calendar.Holiday? = null, hebrew: Boolean = true, onHoliday: (() -> Unit)? = null, dayMix: String? = null, onDayMix: () -> Unit = {}, onKids: () -> Unit = {}, onHistory: () -> Unit = {}, onSuggest: () -> Unit = {}) {
+fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String? = null, onResume: () -> Unit = {}, dayLabel: String? = null, onDay: () -> Unit = {}, onRadio: () -> Unit = {}, onYouTube: () -> Unit = {}, onLibrary: () -> Unit = {}, onPlaylists: () -> Unit = {}, onSchedule: () -> Unit = {}, onStats: () -> Unit = {}, onSearch: () -> Unit = {}, holiday: com.ohadsam.osmusic.core.calendar.Holiday? = null, hebrew: Boolean = true, onHoliday: (() -> Unit)? = null, dayMix: String? = null, onDayMix: () -> Unit = {}, onKids: () -> Unit = {}, onHistory: () -> Unit = {}, onSuggest: () -> Unit = {}, onDriving: () -> Unit = {}, easy: Boolean = false) {
     Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Image(painterResource(R.drawable.logo_symbol), contentDescription = null, modifier = Modifier.size(60.dp).clip(RoundedCornerShape(18.dp)))
@@ -74,7 +74,7 @@ fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String?
                 }
             }
         }
-        if (dayMix != null) {
+        if (dayMix != null && !easy) {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onDayMix).padding(horizontal = 18.dp, vertical = 12.dp).heightIn(min = 48.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("🕐", style = MaterialTheme.typography.headlineSmall)
                 Column(Modifier.weight(1f)) {
@@ -84,7 +84,7 @@ fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String?
                 Text("▶", style = MaterialTheme.typography.titleLarge, color = BrandViolet)
             }
         }
-        if (dayLabel != null) {
+        if (dayLabel != null && !easy) {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onDay).padding(horizontal = 18.dp, vertical = 12.dp).heightIn(min = 48.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("✨", style = MaterialTheme.typography.headlineSmall)
                 Column(Modifier.weight(1f)) {
@@ -95,7 +95,14 @@ fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String?
             }
         }
         val c = androidx.compose.ui.platform.LocalConfiguration.current
-        val tiles = listOf(
+        val tiles = if (easy) listOf(
+            Tile(stringResource(R.string.src_radio), "📻", Color(0xFF7C3AED), Color(0xFFC026D3), onRadio),
+            Tile(stringResource(R.string.src_library), "🎵", Color(0xFF0891B2), Color(0xFF3B82F6), onLibrary),
+            Tile(stringResource(R.string.playlists_title), "🗂️", Color(0xFF059669), Color(0xFF0EA5E9), onPlaylists),
+            Tile(stringResource(R.string.feed_title), "✨", Color(0xFFD97706), Color(0xFFDC2626), onSuggest),
+            Tile(stringResource(R.string.src_youtube), "▶️", Color(0xFFEF4444), Color(0xFFF97316), onYouTube),
+            Tile(stringResource(R.string.home_driving), "🚗", Color(0xFF334155), Color(0xFF0EA5E9), onDriving),
+        ) else listOf(
             Tile(stringResource(R.string.src_radio), "📻", Color(0xFF7C3AED), Color(0xFFC026D3), onRadio),
             Tile(stringResource(R.string.src_youtube), "▶️", Color(0xFFEF4444), Color(0xFFF97316), onYouTube),
             Tile(stringResource(R.string.src_library), "🎵", Color(0xFF0891B2), Color(0xFF3B82F6), onLibrary),
@@ -109,6 +116,7 @@ fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String?
                 row.forEach { SourceTile(it, Modifier.weight(1f)) }
             }
         }
+        if (!easy) {
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onKids).padding(horizontal = 18.dp, vertical = 12.dp).heightIn(min = 56.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("🧸", style = MaterialTheme.typography.headlineSmall)
             Text(stringResource(R.string.kids_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -120,6 +128,7 @@ fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String?
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onHistory).padding(horizontal = 18.dp, vertical = 12.dp).heightIn(min = 56.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("🕘", style = MaterialTheme.typography.headlineSmall)
             Text(stringResource(R.string.history_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        }
         }
     }
 }

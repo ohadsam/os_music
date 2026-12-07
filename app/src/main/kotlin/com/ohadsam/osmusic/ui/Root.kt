@@ -55,6 +55,7 @@ import com.ohadsam.osmusic.core.queue.PlaybackRules
 import com.ohadsam.osmusic.core.share.ShareText
 import com.ohadsam.osmusic.core.youtube.SearchSort
 import com.ohadsam.osmusic.core.youtube.Track
+import com.ohadsam.osmusic.core.youtube.TrackText
 import com.ohadsam.osmusic.core.youtube.YouTubeLink
 import com.ohadsam.osmusic.library.LibraryStore
 import com.ohadsam.osmusic.log.AppLog
@@ -67,7 +68,7 @@ import kotlinx.coroutines.withContext
 import com.ohadsam.osmusic.player.PlayerController
 import com.ohadsam.osmusic.update.Updater
 
-private enum class Sub { History, Stats, Radio, Logs, YouTube, Now, Library, Playlists, Playlist, Search, Storage, Smart, Schedule, Driving, Kids, Dark, Feed }
+private enum class Sub { History, Stats, Radio, Logs, YouTube, Now, Library, Playlists, Playlist, Search, Storage, Smart, Schedule, Driving, Kids, Dark, Feed, Sing }
 
 /** A song from search that we already have in another form: ask which one to play. */
 private class DupAsk(val list: List<Track>, val index: Int, val have: SongEntry)
@@ -185,7 +186,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         Sub.YouTube -> ctx.getString(if (arg.startsWith("v:")) R.string.crumb_versions else R.string.src_youtube)
         Sub.Now -> ctx.getString(R.string.crumb_now); Sub.Library -> ctx.getString(R.string.src_library)
         Sub.Playlists -> ctx.getString(R.string.playlists_title); Sub.Playlist -> library.lib.playlist(arg)?.name ?: ctx.getString(R.string.playlists_title)
-        Sub.Search -> ctx.getString(R.string.crumb_search); Sub.Storage -> ctx.getString(R.string.crumb_storage); Sub.Smart -> ctx.getString(R.string.smart_title); Sub.Feed -> ctx.getString(R.string.feed_title); Sub.Schedule -> ctx.getString(R.string.sched_title); Sub.Driving -> ctx.getString(R.string.drive_title); Sub.Kids -> ctx.getString(R.string.kids_title); Sub.Dark -> ctx.getString(R.string.dark_title); Sub.Logs -> ctx.getString(R.string.crumb_logs); Sub.Stats -> ctx.getString(R.string.stats_title); Sub.History -> ctx.getString(R.string.history_title)
+        Sub.Search -> ctx.getString(R.string.crumb_search); Sub.Storage -> ctx.getString(R.string.crumb_storage); Sub.Smart -> ctx.getString(R.string.smart_title); Sub.Feed -> ctx.getString(R.string.feed_title); Sub.Sing -> ctx.getString(R.string.sing_btn); Sub.Schedule -> ctx.getString(R.string.sched_title); Sub.Driving -> ctx.getString(R.string.drive_title); Sub.Kids -> ctx.getString(R.string.kids_title); Sub.Dark -> ctx.getString(R.string.dark_title); Sub.Logs -> ctx.getString(R.string.crumb_logs); Sub.Stats -> ctx.getString(R.string.stats_title); Sub.History -> ctx.getString(R.string.history_title)
     }
     fun applyTrail() { val c = trail.current; sub = c?.let { Sub.valueOf(it.screen) }; if (c != null && c.screen == Sub.Playlist.name) playlistId = c.arg }
     var budgetMb by remember { mutableStateOf(prefs.storageBudgetMb) }
@@ -214,7 +215,13 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         if (library.lib.song(id)?.device == true) return
         Saves.enqueue(ctx, id, prefs.saveWifiOnly); say(if (prefs.saveWifiOnly) R.string.save_started_wifi else R.string.save_started)
     }
-    fun removeSongs(ids: Collection<String>) { ids.forEach { Saves.delete(library.lib.song(it)?.file) }; library.update { l -> ids.fold(l) { a, v -> a.remove(v) } } }
+    val snack = remember { SnackbarHostState() }
+    /** Does [op] now and offers "Undo" for a few seconds (puts the whole library back as it was; a saved copy already deleted from the phone stays deleted). */
+    fun undoable(msg: Int, op: () -> Unit) {
+        val before = library.lib; op()
+        scope.launch { snack.currentSnackbarData?.dismiss(); if (snack.showSnackbar(ctx.getString(msg), ctx.getString(R.string.undo), duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) library.update { before } }
+    }
+    fun removeSongs(ids: Collection<String>) = undoable(R.string.undo_removed) { ids.forEach { Saves.delete(library.lib.song(it)?.file) }; library.update { l -> ids.fold(l) { a, v -> a.remove(v) } } }
 
     LaunchedEffect(Unit) {
         if (prefs.lastSeenVersion.isEmpty()) prefs.lastSeenVersion = BuildConfig.VERSION_NAME // fresh install: nothing "new" to show
@@ -236,11 +243,12 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     SideEffect { view.keepScreenOn = prefs.keepScreenOn && ui.isPlaying }
     val resume = remember(prefs.resume, ui.active) { ResumeSnapshot.decode(prefs.resume)?.takeIf { it.shouldOffer(System.currentTimeMillis()) && it.source in setOf("radio", "youtube", "library") } }
     val resumeStation = resume?.takeIf { it.source == "radio" }?.let { r -> stations.firstOrNull { it.id == r.id } }
+    fun at(ms: Long) = if (ms >= 10_000) "  ·  " + TrackText.duration(ms / 1000) else ""
     val resumeLabel = when {
         ui.active -> null
         resumeStation != null -> resumeStation.name(prefs.lang)
-        resume != null && resume.source != "radio" && library.lib.song(resume.id) != null -> library.lib.song(resume.id)!!.title
-        resume?.source == "youtube" && prefs.resumeTitle.isNotEmpty() -> prefs.resumeTitle
+        resume != null && resume.source != "radio" && library.lib.song(resume.id) != null -> library.lib.song(resume.id)!!.title + at(resume.positionMs)
+        resume?.source == "youtube" && prefs.resumeTitle.isNotEmpty() -> prefs.resumeTitle + at(resume.positionMs)
         else -> null
     }
     var pos by remember { mutableStateOf(0L to 0L) }
@@ -249,7 +257,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         val id = ui.songId
         if (lyricsOn && id != null) { lrcLoading = true; lrc = com.ohadsam.osmusic.lyrics.SyncedLyrics.load(ctx, id, ui.title, ui.artist, player.durationMs() / 1000); lrcLoading = false }
     }
-    LaunchedEffect(sub, ui.mediaId) { while (sub == Sub.Now) { pos = player.positionMs() to player.durationMs(); delay(500) } }
+    LaunchedEffect(sub, ui.mediaId) { while (sub == Sub.Now || sub == Sub.Sing) { pos = player.positionMs() to player.durationMs(); delay(500) } }
     // A play counts once per song start (not on every pause/resume).
     var counted by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(ui.songId, ui.state) {
@@ -313,6 +321,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         library.update { l -> Playlists.create(tracks.fold(l) { a, t -> if (a.contains(t.id)) a else a.add(t, t0) }, id, name, tracks.map { it.id }, t0, origin = "smart") }
         madeList(id, name)
     }
+    val queueSave: (String) -> Unit = { name -> val tr = player.queue().filter { it.mediaId.startsWith("yt:") }.map { Track(it.mediaId.removePrefix("yt:"), it.title, it.artist, 0) }; if (tr.isEmpty()) say(R.string.nearby_none) else makeSmart(name, tr) }
     /** Text shared to the app: a playlist from another phone becomes a playlist here; a YouTube link opens the search with it; anything else is politely ignored. */
     LaunchedEffect(incoming, spoken) {
         val text = incoming ?: spoken ?: return@LaunchedEffect
@@ -409,17 +418,17 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     androidx.compose.animation.SharedTransitionLayout {
     val sts = this
     Scaffold(
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent, snackbarHost = { SnackbarHost(snack) },
         bottomBar = {
           Column {
             // The mini player and the player's card share one shape: opening the player grows the card out of the bar (and back). Hidden on the player itself, where the same controls are big.
-            androidx.compose.animation.AnimatedVisibility(ui.active && sub != Sub.Driving && sub != Sub.Kids && sub != Sub.Dark && sub != Sub.Now,
+            androidx.compose.animation.AnimatedVisibility(ui.active && sub != Sub.Driving && sub != Sub.Sing && sub != Sub.Kids && sub != Sub.Dark && sub != Sub.Now,
                 enter = if (stillTop) androidx.compose.animation.EnterTransition.None else androidx.compose.animation.fadeIn() + androidx.compose.animation.expandVertically(),
                 exit = if (stillTop) androidx.compose.animation.ExitTransition.None else androidx.compose.animation.fadeOut() + androidx.compose.animation.shrinkVertically()) {
                 val share = if (stillTop) Modifier else with(sts) { Modifier.sharedBounds(rememberSharedContentState("player-card"), this@AnimatedVisibility, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut(), resizeMode = androidx.compose.animation.SharedTransitionScope.ResizeMode.ScaleToBounds()) }
                 MiniPlayer(ui, onToggle = player::toggle, onStop = player::stop, onOpen = { open(Sub.Now) }, modifier = share)
             }
-            if (sub != Sub.Driving && sub != Sub.Kids && sub != Sub.Dark) NavigationBar(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)) {
+            if (sub != Sub.Driving && sub != Sub.Sing && sub != Sub.Kids && sub != Sub.Dark) NavigationBar(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)) {
                 Tab.entries.forEach { t ->
                     NavigationBarItem(selected = tab == t, onClick = { tab = t; sub = null; trail = Trail() }, icon = { Text(t.glyph) }, label = { Text(stringResource(t.label)) })
                 }
@@ -430,7 +439,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
         val still = reduceMotion()
         Column(Modifier.padding(pad).statusBarsPadding()) {
-          if (sub != null && sub != Sub.Driving && sub != Sub.Kids && sub != Sub.Dark) CrumbBar(listOf(stringResource(R.string.crumb_home)) + trail.crumbs.map { c -> if (c.screen == Sub.Playlist.name) library.lib.playlist(c.arg)?.name ?: c.label else c.label }.ifEmpty { listOf(label(sub!!, "")) }, ::goTo)
+          if (sub != null && sub != Sub.Driving && sub != Sub.Sing && sub != Sub.Kids && sub != Sub.Dark) CrumbBar(listOf(stringResource(R.string.crumb_home)) + trail.crumbs.map { c -> if (c.screen == Sub.Playlist.name) library.lib.playlist(c.arg)?.name ?: c.label else c.label }.ifEmpty { listOf(label(sub!!, "")) }, ::goTo)
           Box(Modifier.weight(1f)) {
             val dest = Dest(tab, sub, if (sub == Sub.Playlist) playlistId.orEmpty() else trail.current?.arg.orEmpty(), trail.crumbs.size)
             // Real navigation: the arriving screen slides in while the leaving one slides out. Every screen reads shared state (never `sub`), so the leaving copy never shows another screen's data.
@@ -461,7 +470,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         player::seekTo, { player.cycleSpeed(); persistPlayback() }, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); back() }, saveCurrent, volumeDone = { persistPlayback() }, shareCard = shareCard, queueFill = { k ->
                         val tracks = com.ohadsam.osmusic.core.queue.ContextQueue.pick(library.lib.songs, com.ohadsam.osmusic.core.queue.ContextQueue.Kind.valueOf(k), System.nanoTime()).map { s -> s.toTrack() }
                         if (tracks.isEmpty()) say(R.string.queue_fill_none) else { tracks.forEach { t -> player.addToQueue(t) }; say(R.string.queue_fill_done) }
-                    }, driving = { open(Sub.Driving) }, video = player::setVideo, videoSurface = player::setVideoSurface, queue = player::queue, queueMove = player::moveInQueue, queueRemove = player::removeFromQueue, queueJump = player::jumpInQueue, lyrics = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.ohadsam.osmusic.core.share.LyricsLink.url(ui.title, ui.artist, prefs.lang == "he")))) } }, dark = { open(Sub.Dark) }, similar = moreLikeThis, voice = listen, nearby = nearbySong, sleepStart = player::startSleep, sleepAtEnd = player::sleepAtEnd, sleepCancel = player::cancelSleep), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(), sleepMode = player.sleepMode,
+                    }, driving = { open(Sub.Driving) }, video = player::setVideo, videoSurface = player::setVideoSurface, queue = player::queue, queueMove = player::moveInQueue, queueRemove = player::removeFromQueue, queueJump = player::jumpInQueue, lyrics = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.ohadsam.osmusic.core.share.LyricsLink.url(ui.title, ui.artist, prefs.lang == "he")))) } }, dark = { open(Sub.Dark) }, similar = moreLikeThis, voice = listen, nearby = nearbySong, queueSave = queueSave, sing = { open(Sub.Sing) }, sleepStart = player::startSleep, sleepAtEnd = player::sleepAtEnd, sleepCancel = player::cancelSleep), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(), sleepMode = player.sleepMode,
                     showArt = prefs.songBackground, liveGlow = prefs.liveBackdrop,
                     cardModifier = if (still) Modifier else with(sts) { Modifier.sharedBounds(rememberSharedContentState("player-card"), this@AnimatedContent, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut(), resizeMode = androidx.compose.animation.SharedTransitionScope.ResizeMode.ScaleToBounds()) },
                     stage = { PlayerStage(Crew.pick(prefs.dancer, prefs.dancerCount, prefs.dancerMix, ui.mediaId), prefs.visualizer, ui.state == PlayState.PLAYING, prefs.eqMode, DanceStyle.of(library.lib.songs.firstOrNull { it.videoId == ui.mediaId }?.tags.orEmpty())) },
@@ -475,6 +484,8 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         saved = ui.songId?.let { library.lib.contains(it) } == true, awake = awake, onAwake = { awake = it; prefs.driveAwake = it }, dim = dim, onDim = { dim = it; prefs.driveDim = it }) }
                 d.sub == Sub.Smart -> SmartScreen(prefs.lang == "he", d.arg == "wizard", ::makeSmart, library.lib.playlists, ::addSmart,
                     { list, i -> player.playTracks(list, i); open(Sub.Now) }, { open(Sub.Smart, "wizard") }, { back() })
+                d.sub == Sub.Sing -> SingAlongScreen(ui.title, ui.artist, lyricsOn, lrcLoading, lrc, pos.first, { prefs.syncedLyrics = true; lyricsOn = true },
+                    { val q = (if (prefs.lang == "he") "קריוקי " else "") + ui.title + (if (prefs.lang == "he") "" else " karaoke"); tab = Tab.Home; ytQuery = q; ytLocal = null; open(Sub.YouTube); runSearch(false) }, { back() })
                 d.sub == Sub.Feed -> SuggestFeedScreen(remember(feedRefresh, prefs.lang, library.lib.songs.size) { com.ohadsam.osmusic.core.suggest.SuggestFeed.build(library.lib.songs, java.time.LocalDateTime.now(), com.ohadsam.osmusic.core.suggest.SuggestFeed.seedFor(System.currentTimeMillis(), feedRefresh), prefs.lang == "he") },
                     prefs.lang == "he", library.lib.playlists, { feedRefresh++ }, { list -> player.playTracks(list, 0); open(Sub.Now) }, ::addSmart, ::makeSmart, { back() })
                 d.sub == Sub.History -> HistoryScreen(
@@ -500,15 +511,16 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     if (p == null) { if (sub == Sub.Playlist) LaunchedEffect(Unit) { back() } } else PlaylistScreen(library.lib, p, ui.songId, plSel, { plSel = it }, PlaylistActions(
                         onPlay = { shuffle, start -> playList(p.id, shuffle, start) }, onRename = { n -> library.update { Playlists.rename(it, p.id, n) } },
                         onDuplicate = { val nid = library.newFolderId(); library.update { Playlists.duplicate(it, p.id, nid, now()) }; say(R.string.pl_duplicated) },
-                        onDelete = { library.update { Playlists.delete(it, p.id) }; back() }, onKeep = { library.update { Playlists.keep(it, p.id) } },
+                        onDelete = { undoable(R.string.undo_deleted) { library.update { Playlists.delete(it, p.id) } }; back() }, onKeep = { library.update { Playlists.keep(it, p.id) } },
                         onSort = { by -> library.update { Playlists.sorted(it, p.id, by) } }, onReverse = { library.update { Playlists.reversed(it, p.id) } },
-                        onRemove = { ids -> library.update { Playlists.remove(it, p.id, ids) } }, onMove = { f, t -> library.update { Playlists.move(it, p.id, f, t) } },
+                        onRemove = { ids -> undoable(R.string.undo_removed) { library.update { Playlists.remove(it, p.id, ids) } } }, onMove = { f, t -> library.update { Playlists.move(it, p.id, f, t) } },
                         onExtract = { ids, n -> val nid = library.newFolderId(); library.update { Playlists.extractChosen(it, p.id, nid, n, ids, now()) }; madeList(nid, n) },
                         onAddToOther = { ids -> bulk = Bulk.PLAYLIST to ids.toList() }, onTag = { ids -> bulk = Bulk.TAG to ids.toList() },
                         onShare = { shareChooser(ctx, ctx.getString(R.string.share_pl_head, p.name) + "\n" + PlaylistShare.encode(p.name, library.lib.playlistSongs(p.id).map { it.toTrack() })) }, onBack = { back() }, onSuggest = runSuggest, onNearby = { if (!com.ohadsam.osmusic.share.NearbyShare.send(ctx, p.name, library.lib.playlistSongs(p.id).map { it.toTrack() })) say(R.string.nearby_none) }), hebrew = prefs.lang == "he")
                 }
                 d.sub == Sub.Search -> GlobalSearchScreen(gQuery, { gQuery = it }, remember(gQuery, library.lib, history, prefs.lang) { GlobalSearch.run(library.lib, history, gActions, gQuery, prefs.lang) },
-                    history.recent("yt", 6), onHit = ::onHit, onBack = { back() })
+                    history.recent("yt", 6), onHit = ::onHit, onBack = { back() },
+                    onYouTube = { q -> tab = Tab.Home; ytQuery = q; ytLocal = null; open(Sub.YouTube); runSearch(false) }, suggestions = remember(gQuery, prefs.lang) { com.ohadsam.osmusic.core.suggest.Suggestions.forQuery(gQuery, prefs.lang == "he", 5) }, hebrew = prefs.lang == "he", onSuggest = runSuggest)
                 d.sub == Sub.Radio -> RadioScreen(stations, prefs.lang, ui, onPlay = player::playStation, onBack = { back() })
                 d.sub == Sub.Logs -> {
                     val entries = remember(logLevel, logQuery, logTick) { AppLog.snapshot(logLevel, logQuery) }
@@ -520,7 +532,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                 }
                 else -> when (d.tab) {
                 Tab.Home -> HomeScreen(pending?.let { ctx.getString(R.string.update_banner, it.version) }, onUpdate = { tab = Tab.Settings },
-                    dayMix = dayMix?.second, onDayMix = { dayMix?.first?.let { player.playTracks(it.map { s -> s.toTrack() }, 0); open(Sub.Now) } }, onKids = { open(Sub.Kids) }, onHistory = { open(Sub.History) }, onSuggest = { open(Sub.Feed) },
+                    dayMix = dayMix?.second, onDayMix = { dayMix?.first?.let { player.playTracks(it.map { s -> s.toTrack() }, 0); open(Sub.Now) } }, onKids = { open(Sub.Kids) }, onHistory = { open(Sub.History) }, onSuggest = { open(Sub.Feed) }, onDriving = { open(Sub.Driving) }, easy = LiveLook.easy,
                     onHoliday = holidayMix?.takeIf { it.isNotEmpty() }?.let { l -> { player.playTracks(l.map { s -> s.toTrack() }, 0); open(Sub.Now) } },
                     holiday = if (prefs.holidayLook) remember(d.tab, d.sub) { com.ohadsam.osmusic.core.calendar.Holidays.current(java.time.LocalDateTime.now()) } else null, hebrew = prefs.lang == "he",
                     resumeLabel = resumeLabel,

@@ -91,12 +91,12 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
 
     // ---- songs
     /** Plays [tracks] as the queue, starting at [start]. */
-    class QueueItem(val index: Int, val title: String, val current: Boolean)
+    class QueueItem(val index: Int, val title: String, val current: Boolean, val mediaId: String = "", val artist: String = "")
 
     /** The songs in the play queue, in order (read from the media session; call again after every change). */
     fun queue(): List<QueueItem> {
         val c = controller ?: return emptyList()
-        return (0 until c.mediaItemCount).map { QueueItem(it, c.getMediaItemAt(it).mediaMetadata.title?.toString().orEmpty(), it == c.currentMediaItemIndex) }
+        return (0 until c.mediaItemCount).map { QueueItem(it, c.getMediaItemAt(it).mediaMetadata.title?.toString().orEmpty(), it == c.currentMediaItemIndex, c.getMediaItemAt(it).mediaId, c.getMediaItemAt(it).mediaMetadata.artist?.toString().orEmpty()) }
     }
     fun moveInQueue(index: Int, delta: Int) { val c = controller ?: return; com.ohadsam.osmusic.core.queue.QueueRules.moveTarget(index, delta, c.mediaItemCount)?.let { c.moveMediaItem(index, it) } }
     fun removeFromQueue(index: Int) { controller?.let { if (it.mediaItemCount > 1 && index != it.currentMediaItemIndex) it.removeMediaItem(index) } }

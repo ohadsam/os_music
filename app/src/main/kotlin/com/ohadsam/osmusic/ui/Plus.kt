@@ -296,7 +296,8 @@ fun PlaylistScreen(lib: Library, p: Playlist, playingId: String?, sel: Selection
 // ---------------------------------------------------------------- global search
 
 @Composable
-fun GlobalSearchScreen(query: String, onQuery: (String) -> Unit, hits: List<Hit>, recent: List<SearchEntry>, onHit: (Hit) -> Unit, onBack: () -> Unit) {
+fun GlobalSearchScreen(query: String, onQuery: (String) -> Unit, hits: List<Hit>, recent: List<SearchEntry>, onHit: (Hit) -> Unit, onBack: () -> Unit,
+    onYouTube: (String) -> Unit = {}, suggestions: List<com.ohadsam.osmusic.core.suggest.Suggestion> = emptyList(), hebrew: Boolean = true, onSuggest: (com.ohadsam.osmusic.core.suggest.Suggestion) -> Unit = {}) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -305,6 +306,12 @@ fun GlobalSearchScreen(query: String, onQuery: (String) -> Unit, hits: List<Hit>
             Text(stringResource(R.string.gs_title), style = MaterialTheme.typography.headlineSmall)
         }
         SearchTextField(query, onQuery, stringResource(R.string.gs_hint), Modifier.fillMaxWidth().focusRequester(focus), onVoice = onQuery, onSearch = { hits.firstOrNull()?.let(onHit) })
+        if (query.isNotBlank()) { // one box for everything: the library results below, and the whole of YouTube one tap away
+            Card(Modifier.fillMaxWidth().clickable(role = Role.Button) { onYouTube(query.trim()) }, shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))) {
+                Text("🔎 " + stringResource(R.string.gs_on_youtube, query.trim()), Modifier.padding(14.dp).heightIn(min = 40.dp).wrapContentHeight(), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            SuggestRow(suggestions, hebrew, onSuggest)
+        }
         when {
             query.isBlank() -> {
                 Text(stringResource(R.string.gs_intro), color = MaterialTheme.colorScheme.onSurfaceVariant)

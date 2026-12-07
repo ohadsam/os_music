@@ -11,4 +11,5 @@ object LiveLook {
     var timeGlow by mutableStateOf(false)
     var textScale by mutableStateOf(1f)
     var contrast by mutableStateOf(false)
+    var easy by mutableStateOf(false)
 }

@@ -3,7 +3,7 @@ package com.ohadsam.osmusic.core.suggest
 import com.ohadsam.osmusic.core.library.AutoTagger
 import com.ohadsam.osmusic.core.library.Taxonomy
 
-enum class SuggestKind { ARTIST, SIMILAR, STYLE, MOOD, TOPIC, LANGUAGE }
+enum class SuggestKind { ARTIST, SIMILAR, STYLE, MOOD, TOPIC, LANGUAGE, VERSION }
 
 /** One tappable "see similar things" idea: a short label (both languages) and the YouTube search it runs. */
 data class Suggestion(val kind: SuggestKind, val he: String, val en: String, val query: String) {
@@ -46,9 +46,14 @@ object Suggestions {
     private fun finish(all: List<Suggestion>, limit: Int) = all.distinctBy { it.query.lowercase() }.take(limit)
 
     /** For the song that plays or is chosen. Order: artist, similar artists, then style / mood / topic, then language; at most [limit]. */
-    fun forSong(title: String, artist: String, hebrewUi: Boolean, limit: Int = 8): List<Suggestion> {
+    fun forSong(title: String, artist: String, hebrewUi: Boolean, limit: Int = 10): List<Suggestion> {
         val tags = tagChips(title, artist, hebrewUi)
-        val ordered = artistChips(artist, hebrewUi) + tags.sortedBy { it.kind.ordinal } + languageChip("$title $artist", hebrewUi)
+        val t = title.take(50)
+        val versions = listOf(
+            Suggestion(SuggestKind.VERSION, "גרסת קריוקי", "Karaoke version", if (hebrewUi) "קריוקי $t" else "$t karaoke"),
+            Suggestion(SuggestKind.VERSION, "בלי שירה", "Without vocals", if (hebrewUi) "$t ללא מילים" else "$t instrumental"),
+        ).filter { title.isNotBlank() }
+        val ordered = artistChips(artist, hebrewUi) + tags.sortedBy { it.kind.ordinal } + languageChip("$title $artist", hebrewUi) + versions
         val out = ordered.ifEmpty { listOf(Suggestion(SuggestKind.SIMILAR, "דומים לשיר", "Similar songs", if (hebrewUi) "שירים כמו ${title.take(50)}" else "songs like ${title.take(50)}")) }
         return finish(out, limit)
     }

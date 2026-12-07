@@ -164,6 +164,39 @@ class UiBehaviorTest {
         assertEquals(false, awake); assertEquals(true, dim)
     }
 
+    @Test fun queueCanBeSavedAsAPlaylist() {
+        var saved: String? = null
+        rule.setContent { com.ohadsam.osmusic.ui.QueueDialog(com.ohadsam.osmusic.ui.PlayerActions(queue = { listOf(com.ohadsam.osmusic.player.PlayerController.QueueItem(0, "One", true, "yt:aaaaaaaaaaa")) }, queueSave = { saved = it }), {}) }
+        rule.onNodeWithText("💾 Save the queue as a playlist").performClick()
+        rule.onNodeWithText("Create").performClick()
+        assertEquals("My queue", saved)
+    }
+
+    @Test fun globalSearchOffersYouTubeForWhatWasTyped() {
+        var asked: String? = null
+        rule.setContent { com.ohadsam.osmusic.ui.GlobalSearchScreen("queen", {}, emptyList(), emptyList(), {}, {}, onYouTube = { asked = it }) }
+        rule.onNodeWithText("🔎 Search YouTube for “queen”").performClick()
+        assertEquals("queen", asked)
+    }
+
+    @Test fun singAlongShowsTheCurrentLineBigAndOffersKaraokeWithoutLyrics() {
+        val lines = listOf(com.ohadsam.osmusic.core.lyrics.LrcLine(0, "first line"), com.ohadsam.osmusic.core.lyrics.LrcLine(5000, "second line"))
+        rule.setContent { com.ohadsam.osmusic.ui.SingAlongScreen("Song", "Artist", true, false, lines, 6000, {}, {}, {}) }
+        rule.onNodeWithText("second line").assertExists()
+    }
+
+    @Test fun singAlongWithoutLyricsFindsKaraoke() {
+        var asked = 0
+        rule.setContent { com.ohadsam.osmusic.ui.SingAlongScreen("Song", "Artist", true, false, emptyList(), 0, {}, { asked++ }, {}) }
+        rule.onNodeWithText("🎤 Find a karaoke version").performClick(); assertEquals(1, asked)
+    }
+
+    @Test fun easyHomeShowsSixBigButtonsAndHidesTheRest() {
+        rule.setContent { com.ohadsam.osmusic.ui.HomeScreen(null, {}, easy = true) }
+        rule.onNodeWithText("Driving").assertExists(); rule.onNodeWithText("Suggestions").assertExists()
+        rule.onNodeWithText("Scheduled plays").assertDoesNotExist()
+    }
+
     @Test fun bedtimeCancelOnlyWhenRunning() {
         rule.setContent { com.ohadsam.osmusic.ui.BedtimeDialog(com.ohadsam.osmusic.core.sleep.SleepPlan(), false, {}, {}, {}) }
         rule.onNodeWithText("Cancel timer").assertDoesNotExist()

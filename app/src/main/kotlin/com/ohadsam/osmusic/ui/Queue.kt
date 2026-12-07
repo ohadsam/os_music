@@ -19,6 +19,7 @@ import com.ohadsam.osmusic.R
 fun QueueDialog(actions: PlayerActions, onClose: () -> Unit) {
     var tick by remember { mutableIntStateOf(0) }
     val items = remember(tick) { actions.queue() }
+    var saveAs by remember { mutableStateOf(false) }
     val up = stringResource(R.string.queue_up); val down = stringResource(R.string.queue_down); val remove = stringResource(R.string.queue_remove)
     AlertDialog(
         onDismissRequest = onClose,
@@ -31,6 +32,7 @@ fun QueueDialog(actions: PlayerActions, onClose: () -> Unit) {
                     AppChip(suggested == k, { actions.queueFill(k.name); tick++ }, { Text(label, maxLines = 1) })
                 }
             }
+            OutlinedBtn("💾 " + stringResource(R.string.queue_save), { saveAs = true }, Modifier.fillMaxWidth())
             LazyColumn(Modifier.heightIn(max = 380.dp)) {
                 items(items, key = { it.index }) { q ->
                     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -46,4 +48,5 @@ fun QueueDialog(actions: PlayerActions, onClose: () -> Unit) {
         } },
         confirmButton = { TextButton(onClick = onClose, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.whatsnew_ok)) } },
     )
+    if (saveAs) NameDialog(stringResource(R.string.queue_save), stringResource(R.string.pl_new_name_hint), stringResource(R.string.queue_save_name), stringResource(R.string.pl_create), { n -> saveAs = false; actions.queueSave(n) }) { saveAs = false }
 }

@@ -135,6 +135,14 @@ fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater
                 Switch(checked = contrast, onCheckedChange = { contrast = it; prefs.highContrast = it })
             }
         }
+        SectionCard(stringResource(R.string.easy_title)) {
+            var easy by remember { mutableStateOf(prefs.easyMode) }
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.easy_on), Modifier.weight(1f).padding(end = 12.dp))
+                Switch(checked = easy, onCheckedChange = { easy = it; prefs.easyMode = it })
+            }
+            Text(stringResource(R.string.easy_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         PermissionsSection(permissions)
         UpdateSection(prefs, updater, pending)
         SectionCard(stringResource(R.string.settings_help)) {

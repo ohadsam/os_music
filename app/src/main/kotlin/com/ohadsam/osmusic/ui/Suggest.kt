@@ -12,7 +12,7 @@ import com.ohadsam.osmusic.R
 import com.ohadsam.osmusic.core.suggest.SuggestKind
 import com.ohadsam.osmusic.core.suggest.Suggestion
 
-private fun SuggestKind.icon() = when (this) { SuggestKind.ARTIST -> "🎤"; SuggestKind.SIMILAR -> "🔎"; SuggestKind.STYLE -> "🎸"; SuggestKind.MOOD -> "💫"; SuggestKind.TOPIC -> "🏷"; SuggestKind.LANGUAGE -> "🌐" }
+private fun SuggestKind.icon() = when (this) { SuggestKind.ARTIST -> "🎤"; SuggestKind.SIMILAR -> "🔎"; SuggestKind.STYLE -> "🎸"; SuggestKind.MOOD -> "💫"; SuggestKind.TOPIC -> "🏷"; SuggestKind.LANGUAGE -> "🌐"; SuggestKind.VERSION -> "🎤" }
 
 /** A titled row of "see similar things" chips (same artist, style, mood, topic, language). Tapping one runs its search. Nothing shows when there are none. */
 @Composable

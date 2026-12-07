@@ -88,3 +88,9 @@ In the player, in the menu of a search result, or in a playlist's menu choose **
 
 ## Driving mode and text size
 Driving mode has big buttons: previous, play, next, back 10 s, forward 30 s, save, shuffle, quieter and louder. Swipe the song name sideways to skip. The sun button keeps the screen on, the moon button dims it for night driving. In Settings > Text size and contrast you can make the whole app's text bigger and switch on a strong black-and-white contrast.
+
+## Undo, queue and search
+After you remove songs or delete a playlist, press **Undo** in the bar at the bottom. In the player's queue, **Save the queue as a playlist** keeps what is queued. The Home magnifier searches your library, playlists and history, and has a row that searches YouTube for the same words.
+
+## Easy mode and sing along
+Settings > **Easy mode** makes Home simple: six big buttons only. In the player, **Sing along** shows the lyrics full screen in huge letters (A+ / A- change the size). If the song has no synced words, it offers to search a karaoke version.

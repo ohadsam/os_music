@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.58.0
+- Batch 3, step 3 (request 99): (7) Easy mode: Settings > Easy mode makes Home show only six big buttons (Radio, My songs, Playlists, Suggestions, YouTube, Driving) and hides the rest; the resume and holiday cards stay. (17) Sing along: the player has a new "Sing along (big lyrics)" button that opens the synced lyrics full screen - the sung line huge (five sizes with A- / A+), the next line dim, the screen stays on; without synced lyrics it offers a karaoke-version search. The similar-things chips now include "Karaoke version" and "Without vocals" for the song that plays.
+- Limits: synced lyrics come from lrclib.net and exist for popular songs only (opt-in, unverified live from the build machine); karaoke / instrumental searches are plain YouTube searches, so the result quality varies.
+
+## 0.57.0
+- Batch 3, step 2 (request 99): everyday comfort. (6) Undo: removing songs from the library or a playlist and deleting a playlist now show an "Undo" bar for a few seconds (the whole library is put back; a saved copy already deleted from the phone stays deleted). (5) The play queue can be saved as a playlist in one tap (Queue > Save the queue as a playlist; only YouTube songs are kept); moving songs stays with the up / down buttons (works with TalkBack and big fingers) - no drag, on purpose. (3) The global search (Home magnifier) now has a one-tap "Search YouTube for ..." row and the similar-things chips, so one box reaches the library, playlists, history, actions and YouTube. (4) "Continue where I stopped" already existed (song, radio, position); the Home card now also shows the time you stopped at.
+- Limits: undo restores the whole library, so changes made during the few seconds are undone too; no drag-and-drop.
+
 ## 0.56.0
 - Batch 3, step 1 (request 99): driving mode v2 and accessibility. Driving: previous / play / next stay huge; new big buttons for back 10 s, forward 30 s, save (heart) and shuffle; swiping the song name sideways skips; two round switches at the top - keep the screen on (default on) and dim the screen for night driving (both remembered); in landscape the song is on one side and the buttons on the other; haptic tick on every press. Settings > Text size and contrast: four text sizes (A to A+++, on top of the phone's own font size) and a strong black-and-white contrast mode, applied to the whole app at once (`core/.../access/TextScale.kt`, tested).
 - Limits: the dim level is fixed (12%); swipe is left = next, right = previous in every language; text above 1.3x can make some older screens scroll more. Safety is the driver's call; not testable without a phone.

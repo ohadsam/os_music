@@ -28,7 +28,7 @@ class SuggestionsTest {
     }
     @Test fun noArtistNoTagStillOffersSomething() {
         val s = Suggestions.forSong("zzzz", "", hebrewUi = false)
-        assertTrue(s.isNotEmpty()); assertTrue(s.size <= 8)
+        assertTrue(s.isNotEmpty()); assertTrue(s.size <= 10)
     }
     @Test fun noDuplicateQueriesAndLimit() {
         val s = Suggestions.forSong("Rock rock rock", "Queen", hebrewUi = false, limit = 3)
@@ -45,5 +45,11 @@ class SuggestionsTest {
         val s = Suggestions.forPlaylist(listOf("a" to "Queen", "b" to "Queen", "c" to "ABBA"), hebrewUi = false)
         assertEquals("Queen", s.first { it.kind == SuggestKind.ARTIST }.query)
         assertTrue(Suggestions.forPlaylist(emptyList(), false).isEmpty())
+    }
+    @Test fun karaokeAndInstrumentalVersionsAreOffered() {
+        val s = Suggestions.forSong("Yesterday", "The Beatles", hebrewUi = false)
+        assertTrue(s.any { it.kind == SuggestKind.VERSION && it.query == "Yesterday karaoke" }); assertTrue(s.any { it.query == "Yesterday instrumental" })
+        val h = Suggestions.forSong("שיר", "זמר", hebrewUi = true)
+        assertTrue(h.any { it.query == "קריוקי שיר" })
     }
 }
