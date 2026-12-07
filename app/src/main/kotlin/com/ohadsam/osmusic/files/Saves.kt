@@ -50,12 +50,11 @@ object Saves {
      */
     fun release(ctx: Context, id: String) {
         val r = SongRepo.release(aliases(ctx), id)
-        val own = fileOf(ctx, id)
+        val own = fileOf(ctx, id); val to = r.promoteTo
         when {
             r.dropAlias -> File(dir(ctx), "$id.alias").delete()
             r.deleteOwn -> own.delete()
-            r.promoteTo != null -> {
-                val to = r.promoteTo
+            to != null -> {
                 if (own.renameTo(fileOf(ctx, to))) { File(dir(ctx), "$to.alias").delete(); r.repoint.forEach { link(ctx, it, to) } }
             }
         }
