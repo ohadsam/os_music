@@ -221,6 +221,10 @@ class UiBehaviorTest {
         rule.waitForIdle()
         rule.onNodeWithText("👁 View and choose songs").performScrollTo().performClick()
         rule.onNodeWithText("2 of 2 chosen").assertExists()
+        rule.onNodeWithText("▾ Hide the buttons (more room for songs)").performClick()
+        rule.onNodeWithText("Add 2 chosen to a playlist").assertDoesNotExist()
+        rule.onNodeWithText("▴ Show the buttons (2 chosen)").performClick()
+        rule.onNodeWithText("Add 2 chosen to a playlist").assertExists()
         rule.onNodeWithContentDescription("Two").performClick()          // untick one
         rule.onNodeWithText("1 of 2 chosen").assertExists()
         rule.onNodeWithText("✨ Find more songs in the same style").performClick(); rule.waitForIdle()

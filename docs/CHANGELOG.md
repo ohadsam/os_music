@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.61.1
+- Request 103 (owner screenshot): in "View and choose songs" the buttons under the list took too much of the screen. A "Hide the buttons" / "Show the buttons (N chosen)" toggle folds them away so the song list gets the whole screen (state survives rotation). Test extended in `UiBehaviorTest`.
 ## 0.61.0
 - Request 102: the app detects a new version by itself and offers it. `ui/UpdatePrompt.kt` is a dialog ("A new version is ready: X", Install now / Later) shown on Home when the daily check (now also run each time the app comes back to the screen, still at most once a day, only if "Check automatically" is on) finds a newer version. Install now runs the same download, SHA-256 check and Android installer as Settings, and asks to allow installing (Android's unknown-sources screen) first when needed. Later is remembered per version (`Prefs.updateLater`), so it asks again only for a newer one; the Home banner and Settings keep working.
 - Limits: Android always asks for the final confirmation; an install cannot be silent. Not verified on a real phone.

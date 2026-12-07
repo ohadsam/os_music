@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -119,14 +120,20 @@ private fun FeedReview(
                 }
             }
         }
-        OutlinedBtn(if (loadingMore) stringResource(R.string.yt_searching) else "✨ " + stringResource(R.string.feed_more), onMore, Modifier.fillMaxWidth())
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            BigButton("▶ " + stringResource(R.string.feed_play_chosen, chosen.size), { onPlayFrom(chosen, 0) }, Modifier.weight(1f), enabled = chosen.isNotEmpty())
-            OutlinedBtn("🔀 " + stringResource(R.string.pl_shuffle), { onPlayFrom(chosen.shuffled(), 0) }, Modifier.weight(1f))
+        var actions by rememberSaveable { mutableStateOf(true) } // fold the buttons away to give the song list the whole screen
+        TextButton(onClick = { actions = !actions }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            Text(if (actions) "▾ " + stringResource(R.string.feed_hide_actions) else "▴ " + stringResource(R.string.feed_show_actions, chosen.size))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedBtn(stringResource(R.string.feed_add_chosen, chosen.size), { onAdd(chosen) }, Modifier.weight(1f))
-            OutlinedBtn(stringResource(R.string.feed_save_chosen, chosen.size), { onSave(chosen) }, Modifier.weight(1f))
+        if (actions) {
+            OutlinedBtn(if (loadingMore) stringResource(R.string.yt_searching) else "✨ " + stringResource(R.string.feed_more), onMore, Modifier.fillMaxWidth())
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                BigButton("▶ " + stringResource(R.string.feed_play_chosen, chosen.size), { onPlayFrom(chosen, 0) }, Modifier.weight(1f), enabled = chosen.isNotEmpty())
+                OutlinedBtn("🔀 " + stringResource(R.string.pl_shuffle), { onPlayFrom(chosen.shuffled(), 0) }, Modifier.weight(1f))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedBtn(stringResource(R.string.feed_add_chosen, chosen.size), { onAdd(chosen) }, Modifier.weight(1f))
+                OutlinedBtn(stringResource(R.string.feed_save_chosen, chosen.size), { onSave(chosen) }, Modifier.weight(1f))
+            }
         }
     }
 }
