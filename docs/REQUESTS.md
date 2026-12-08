@@ -109,3 +109,4 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 103 | (owner, 2026-12-07, screenshot) The song-choosing area is too small; allow collapsing the area below it | P16 | done in code 0.61.1; phone check pending |
 | 104 | (owner, 2026-12-07) Big widget did not open the app on tap; wants to choose an existing playlist from it and play; add chosen songs to an existing playlist | P16 | done in code 0.62.0; phone check pending |
 | 105 | (owner, 2026-12-07) Save a whole playlist (tagged, classified); delete a playlist offers deleting its songs not used elsewhere; one stored copy per song, references only, file deleted with the last reference, hash-based duplicate detection | P16 | done in code 0.63.0; phone check pending |
+| 106 | (owner, 2026-12-08) Close/remove from the widget; thumbnails in the suggestion song list; clear history and a ✕ to close what is playing everywhere | P16 | done in code 0.64.0; phone check pending |

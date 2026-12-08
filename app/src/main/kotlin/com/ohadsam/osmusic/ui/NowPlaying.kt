@@ -66,6 +66,9 @@ fun NowPlayingScreen(
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             BackPill(onBack)
+            Spacer(Modifier.weight(1f))
+            val closeCd = stringResource(R.string.player_stop)
+            IconButton(onClick = actions.stop, Modifier.size(52.dp).semantics { contentDescription = closeCd }) { Text("✕", style = MaterialTheme.typography.titleLarge) }
         }
         if (player.state == PlayState.ERROR && player.error == "YT_BLOCKED") EmptyState(Scene.YouTube, stringResource(R.string.player_yt_blocked)) else Box(Modifier.fillMaxWidth().then(cardModifier).swipeSongs(player.isSong, player.hasPrevious, player.hasNext, { dir = -1; actions.previous() }, { dir = 1; actions.next() }).semantics(mergeDescendants = true) { contentDescription = stageCd }.clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.background).background(Brush.verticalGradient(listOf(ambient.first.copy(alpha = 0.45f), ambient.second.copy(alpha = 0.12f)))).padding(vertical = 18.dp), contentAlignment = Alignment.Center) {
             if (still) stage() else androidx.compose.animation.AnimatedContent(player.mediaId, transitionSpec = {

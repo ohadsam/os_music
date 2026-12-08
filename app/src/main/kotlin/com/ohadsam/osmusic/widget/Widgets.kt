@@ -107,8 +107,10 @@ class TransportAction : ActionCallback {
                 "prev" -> c.seekToPreviousMediaItem()
                 "back" -> c.seekBack()
                 "forward" -> c.seekForward()
+                "close" -> { c.stop(); c.clearMediaItems() } // the X: stop and take it off the widget and the notification
             }
         }
+        if (cmd == "close") { val prefs = Prefs(context); prefs.widgetSnap = ""; prefs.resume = ""; runCatching { updateWidgets(context) } } // nothing left to "continue" either
     }
 }
 
@@ -174,7 +176,10 @@ private fun PlayerContent(snap: WidgetSnapshot, pose: Bitmap?, idleText: String)
     Row(GlanceModifier.fillMaxSize().background(Night).cornerRadius(20.dp).padding(8.dp).clickable(openApp(LocalContext.current)), verticalAlignment = Alignment.CenterVertically) {
         if (pose != null) { Image(ImageProvider(pose), contentDescription = null, modifier = GlanceModifier.size(64.dp)); Spacer(GlanceModifier.width(6.dp)) }
         Column(GlanceModifier.defaultWeight()) {
-            Text(if (snap.active) snap.title else idleText, style = TextStyle(color = ColorProvider(Ink), fontSize = 14.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+            Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(if (snap.active) snap.title else idleText, GlanceModifier.defaultWeight(), style = TextStyle(color = ColorProvider(Ink), fontSize = 14.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+                if (snap.active) CloseBtn()
+            }
             if (snap.subtitle.isNotEmpty()) Text(snap.subtitle, style = TextStyle(color = ColorProvider(Muted), fontSize = 12.sp), maxLines = 1)
             Spacer(GlanceModifier.height(4.dp))
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -188,6 +193,15 @@ private fun PlayerContent(snap: WidgetSnapshot, pose: Bitmap?, idleText: String)
 private fun openApp(ctx: Context, to: String? = null) = actionStartActivity(Intent(ctx, MainActivity::class.java).apply {
     if (to != null) { action = "com.ohadsam.osmusic.SHORTCUT"; putExtra("to", to) }
 })
+
+/** The small X on the player widgets: stops the music and clears the widget. */
+@Composable
+private fun CloseBtn() {
+    Box(GlanceModifier.size(32.dp).padding(2.dp).background(Surface).cornerRadius(14.dp)
+        .clickable(actionRunCallback<TransportAction>(actionParametersOf(CMD to "close"))), contentAlignment = Alignment.Center) {
+        Text("✕", style = TextStyle(color = ColorProvider(Ink), fontSize = 13.sp, textAlign = TextAlign.Center))
+    }
+}
 
 @Composable
 private fun Btn(glyph: String, cmd: String, big: Boolean = false) {
@@ -259,7 +273,10 @@ private fun BigPlayerContent(snap: WidgetSnapshot, pose: Bitmap?, idleText: Stri
     Row(GlanceModifier.fillMaxSize().background(Night).cornerRadius(24.dp).padding(12.dp).clickable(openApp(LocalContext.current)), verticalAlignment = Alignment.CenterVertically) {
         if (pose != null) { Image(ImageProvider(pose), contentDescription = null, modifier = GlanceModifier.size(110.dp)); Spacer(GlanceModifier.width(8.dp)) }
         Column(GlanceModifier.defaultWeight()) {
-            Text(if (snap.active) snap.title else idleText, style = TextStyle(color = ColorProvider(Ink), fontSize = 16.sp, fontWeight = FontWeight.Bold), maxLines = 2)
+            Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(if (snap.active) snap.title else idleText, GlanceModifier.defaultWeight(), style = TextStyle(color = ColorProvider(Ink), fontSize = 16.sp, fontWeight = FontWeight.Bold), maxLines = 2)
+                if (snap.active) CloseBtn()
+            }
             if (snap.subtitle.isNotEmpty()) Text(snap.subtitle, style = TextStyle(color = ColorProvider(Muted), fontSize = 13.sp), maxLines = 1)
             if (snap.next.isNotEmpty()) { Spacer(GlanceModifier.height(2.dp)); Text("$nextLabel ${snap.next}", style = TextStyle(color = ColorProvider(Cyan), fontSize = 12.sp), maxLines = 1) }
             Spacer(GlanceModifier.height(6.dp))

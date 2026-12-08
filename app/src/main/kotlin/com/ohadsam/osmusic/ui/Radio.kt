@@ -16,6 +16,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.ohadsam.osmusic.R
 import com.ohadsam.osmusic.core.radio.RadioStation
@@ -76,8 +78,9 @@ fun MiniPlayer(player: PlayerUi, onToggle: () -> Unit, onStop: () -> Unit, onOpe
             Box(Modifier.size(48.dp).clip(CircleShape).background(Color.White).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onToggle), contentAlignment = Alignment.Center) {
                 Text(if (player.isPlaying) "❚❚" else "▶", style = MaterialTheme.typography.titleMedium, color = BrandViolet)
             }
-            TextButton(onClick = onStop, Modifier.size(56.dp), contentPadding = PaddingValues(0.dp)) {
-                Text("■", style = MaterialTheme.typography.titleLarge, color = Color.White)
+            val closeCd = stringResource(R.string.player_stop)
+            TextButton(onClick = onStop, Modifier.size(56.dp).semantics { contentDescription = closeCd }, contentPadding = PaddingValues(0.dp)) {
+                Text("✕", style = MaterialTheme.typography.titleLarge, color = Color.White)
             }
         }
     }

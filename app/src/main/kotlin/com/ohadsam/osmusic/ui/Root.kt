@@ -265,7 +265,8 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     SideEffect { player.playbackFor = { id -> library.lib.song(id)?.let { it.speed to it.volume } } }
     val persistPlayback = { ui.songId?.let { id -> if (library.lib.contains(id)) library.update { it.setPlayback(id, player.ui.speed, player.volume) } }; Unit }
     SideEffect { view.keepScreenOn = prefs.keepScreenOn && ui.isPlaying }
-    val resume = remember(prefs.resume, ui.active) { ResumeSnapshot.decode(prefs.resume)?.takeIf { it.shouldOffer(System.currentTimeMillis()) && it.source in setOf("radio", "youtube", "library") } }
+    var resumeGen by remember { mutableIntStateOf(0) } // bumped when the person removes the Continue card
+    val resume = remember(prefs.resume, ui.active, resumeGen) { ResumeSnapshot.decode(prefs.resume)?.takeIf { it.shouldOffer(System.currentTimeMillis()) && it.source in setOf("radio", "youtube", "library") } }
     val resumeStation = resume?.takeIf { it.source == "radio" }?.let { r -> stations.firstOrNull { it.id == r.id } }
     val resumeListPlan = resume?.takeIf { it.source != "radio" }?.let { r -> prefs.resumeList.takeIf { it.isNotEmpty() }?.let { library.lib.playlist(it) }?.let { pl -> com.ohadsam.osmusic.core.queue.ResumeList.plan(pl.videoIds, { library.lib.contains(it) }, r.id)?.let { plan -> Triple(pl, plan.first, plan.second) } } }
     fun at(ms: Long) = if (ms >= 10_000) "  ·  " + TrackText.duration(ms / 1000) else ""
@@ -564,6 +565,8 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     onHoliday = holidayMix?.takeIf { it.isNotEmpty() }?.let { l -> { player.playTracks(l.map { s -> s.toTrack() }, 0); open(Sub.Now) } },
                     holiday = if (prefs.holidayLook) remember(d.tab, d.sub) { com.ohadsam.osmusic.core.calendar.Holidays.current(java.time.LocalDateTime.now()) } else null, hebrew = prefs.lang == "he",
                     resumeLabel = resumeLabel,
+                    onClearResume = { prefs.resume = ""; prefs.resumeTitle = ""; prefs.resumeArtist = ""; prefs.resumeList = ""; resumeGen++ },
+                    onClearHistory = { setPlayLog(playLog.clear()); setHistory(history.clear()); say(R.string.history_cleared) },
                     dayLabel = songOfDay?.title, onDay = { songOfDay?.let { player.playTracks(listOf(it.toTrack()), 0); open(Sub.Now) } },
                     onResume = {
                         if (resumeStation != null) player.playStation(resumeStation)

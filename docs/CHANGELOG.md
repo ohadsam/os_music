@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.64.0
+- Request 106 (owner): (a) the player widgets (small and big) have a small ✕ next to the song title: it stops the music, clears the queue, empties the widget and removes the Continue card (`TransportAction` cmd `close`). (b) In the suggestion "View and choose songs" screen every song shows its small picture like normal search results (`Thumb` + `thumbSize()`, falling back to the YouTube picture of the video id). (c) ✕ buttons to close/remove what plays: the mini player's old ■ is now ✕ (still "Stop and close the player"), the full player has a ✕ at the top, the Home Continue card has a ✕ (forgets what to continue), and the Home History row has a ✕ that asks, then clears the play and search history (the History screen already had Clear play history / Clear searches and a ✕ per entry).
+- Test: `UiBehaviorTest.nowPlayingAndContinueCanBeClosedWithAnX`.
+- Limits: the widget ✕ clears the queue (nothing left to resume), as asked "remove it from the widget"; not verified on a real phone.
 ## 0.63.0
 - Request 105 (owner): a smart song repository, whole-playlist saving and a smarter playlist delete.
   - One file per recording. Saving a song first asks `SongRepo.plan` (`core/.../library/SongRepo.kt`): already saved = nothing; the same recording already on the phone under another video id (same title and artist, length within 6 s) = only a link (`songs/<id>.alias` holds the owner's id, no download); otherwise a download. After a download the file is hashed (SHA-256, only against files of exactly the same size) and, if the bytes already exist, the new file is dropped and linked (`Saves.sameBytes`). The link address of a song is its video id, so the same link can never be saved twice.

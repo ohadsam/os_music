@@ -68,6 +68,22 @@ class UiBehaviorTest {
         rule.onNodeWithText("Delete the list and those 2 songs").performSemanticsAction(click); assertEquals(1, withSongs)
     }
 
+    @Test fun nowPlayingAndContinueCanBeClosedWithAnX() {
+        var stopped = 0; var cleared = 0; var history = 0
+        val click = androidx.compose.ui.semantics.SemanticsActions.OnClick
+        rule.setContent {
+            androidx.compose.foundation.layout.Column {
+                com.ohadsam.osmusic.ui.MiniPlayer(com.ohadsam.osmusic.player.PlayerUi(), onToggle = {}, onStop = { stopped++ })
+                com.ohadsam.osmusic.ui.HomeScreen(null, {}, resumeLabel = "Song", onClearResume = { cleared++ }, onClearHistory = { history++ })
+            }
+        }
+        rule.onNodeWithContentDescription("Stop and close the player").performSemanticsAction(click); assertEquals(1, stopped)
+        rule.onNodeWithContentDescription("Remove the Continue card").performSemanticsAction(click); assertEquals(1, cleared)
+        rule.onNodeWithContentDescription("Clear history").performSemanticsAction(click)
+        rule.onNodeWithText("Clear everything you played and searched?").assertExists()
+        rule.onNodeWithText("Clear history").performSemanticsAction(click); assertEquals(1, history)
+    }
+
     @Test fun selectionBarSelectsAndClearsAll() {
         val ids = listOf("a", "b", "c")
         var sel by mutableStateOf(Selection().start("a"))

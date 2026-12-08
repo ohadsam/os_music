@@ -111,6 +111,9 @@ private fun FeedReview(
                 Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = rowColors(on, false), border = rowBorder(on)) {
                     Row(Modifier.fillMaxWidth().padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(on, { onPicked(if (on) picked - t.id else picked + t.id) }, Modifier.semantics { contentDescription = t.title })
+                        val (tw, th) = thumbSize() // the same small picture as in the normal search results
+                        Thumb(t.thumb.ifEmpty { "https://i.ytimg.com/vi/${t.id}/mqdefault.jpg" }, Modifier.size(tw, th))
+                        Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f).clickable { onPicked(if (on) picked - t.id else picked + t.id) }.padding(vertical = 10.dp)) {
                             Text(t.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Text(listOf(t.artist, com.ohadsam.osmusic.core.youtube.TrackText.duration(t.durationSec)).filter { it.isNotEmpty() }.joinToString("  ·  "), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
