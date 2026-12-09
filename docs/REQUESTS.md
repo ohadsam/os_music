@@ -110,4 +110,5 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 104 | (owner, 2026-12-07) Big widget did not open the app on tap; wants to choose an existing playlist from it and play; add chosen songs to an existing playlist | P16 | done in code 0.62.0; phone check pending |
 | 105 | (owner, 2026-12-07) Save a whole playlist (tagged, classified); delete a playlist offers deleting its songs not used elsewhere; one stored copy per song, references only, file deleted with the last reference, hash-based duplicate detection | P16 | done in code 0.63.0; phone check pending |
 | 106 | (owner, 2026-12-08) Close/remove from the widget; thumbnails in the suggestion song list; clear history and a ✕ to close what is playing everywhere | P16 | done in code 0.64.0; phone check pending |
-| 107 | (owner, 2026-12-09) Search: show more results button, year added to YouTube + sort by it, videos are never shown | P16 | done in code 0.65.0; phone check pending |
+| 107 | (owner, 2026-12-09) Show what SoundLikeIt plays inside ClockWise without Play-Protect-blocked permissions | P16 | done in code 0.65.0 (app side); ClockWise side follows; phone check pending |
+| 108 | (owner, 2026-12-09) Search: show more results button, year added to YouTube + sort by it, videos are never shown | P16 | done in code 0.66.0; phone check pending |
