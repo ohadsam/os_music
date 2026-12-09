@@ -5,6 +5,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.onNode
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -93,6 +95,7 @@ class UiBehaviorTest {
         }
         rule.onNodeWithText("2019", substring = true).assertExists()
         val click = androidx.compose.ui.semantics.SemanticsActions.OnClick
+        rule.onNode(androidx.compose.ui.test.hasScrollAction()).performScrollToNode(androidx.compose.ui.test.hasText("Show more results")) // the last row of the list
         rule.onNodeWithText("Show more results").performSemanticsAction(click); rule.onNodeWithText("Show more results").performSemanticsAction(click); assertEquals(2, more) // the button stays after a press
         rule.onNodeWithText("🎬 Videos").performSemanticsAction(click); assertEquals(true, first)
     }

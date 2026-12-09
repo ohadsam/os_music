@@ -140,7 +140,7 @@ fun YouTubeScreen(
             }
         }
         LazyColumn(Modifier.weight(1f), state = listState, contentPadding = PaddingValues(bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            itemsIndexed(shown, key = { _, t -> t.id }) { i, t ->
+            itemsIndexed(if (linkTrack != null) emptyList() else shown, key = { _, t -> t.id }) { i, t -> // a pasted link is the card above, not a second row
                 val mine = player.mediaId == t.mediaId
                 val on = t.id in sel.ids
                 Card(
