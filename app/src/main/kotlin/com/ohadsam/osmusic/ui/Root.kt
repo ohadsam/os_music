@@ -146,6 +146,8 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     var ytMore by remember { mutableStateOf(false) }
     var ytYear by rememberSaveable { mutableIntStateOf(0) }
     var ytDates by remember { mutableStateOf(false) }
+    var ytPop by rememberSaveable { mutableStateOf(0L) }
+    var popularFirst by remember { mutableStateOf(prefs.searchPopularFirst) }
     var videosFirst by remember { mutableStateOf(prefs.searchVideosFirst) }
     var ytMoreLoading by remember { mutableStateOf(false) }
     var ytDating by remember { mutableStateOf(false) }
@@ -171,7 +173,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
             }
             ytLoading = false
             ytMore = ytSession != null && !YouTubeLink.looksLikeLink(q) // the "more" button stays after every search
-            ytResults = r.getOrDefault(emptyList()).let { l -> if (vOf != null) Versions.others(l, vOf) else l }; ytNarrow = ""; ytYear = 0; ytDates = false
+            ytResults = r.getOrDefault(emptyList()).let { l -> if (vOf != null) Versions.others(l, vOf) else l }; ytNarrow = ""; ytYear = 0; ytPop = 0L; ytDates = false; if (popularFirst) ytSort = SearchSort.MOST_VIEWED.name
             ytMessage = if (r.isFailure) R.string.yt_failed else if (ytResults.isEmpty()) R.string.yt_none else null
         }
     }
@@ -200,15 +202,15 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         }
     }
     // Sorting by the year added needs the dates; music-song results come without one, so they are read from the video pages (a few at a time).
-    LaunchedEffect(ytSort, ytResults.size, ytYear, ytDates) {
-        if (SearchSort.valueOf(ytSort) !in setOf(SearchSort.NEWEST, SearchSort.OLDEST) && ytYear == 0 && !ytDates) return@LaunchedEffect
-        val missing = ytResults.filter { it.uploadedMs <= 0 }.map { it.id }.take(60)
+    LaunchedEffect(ytSort, ytResults.size, ytYear, ytDates, ytPop) {
+        if (SearchSort.valueOf(ytSort) !in setOf(SearchSort.NEWEST, SearchSort.OLDEST, SearchSort.MOST_VIEWED) && ytYear == 0 && ytPop == 0L && !ytDates) return@LaunchedEffect
+        val missing = ytResults.filter { it.uploadedMs <= 0 || it.views < 0 }.map { it.id }.take(60)
         if (missing.isEmpty()) return@LaunchedEffect
         ytDating = true
         try {
             missing.chunked(4).forEach { group ->
-                val dates = withContext(Dispatchers.IO) { group.map { id -> async { id to YouTube.uploadedMs(id) } }.awaitAll() }.toMap()
-                ytResults = ytResults.map { t -> dates[t.id]?.takeIf { it > 0 && t.uploadedMs <= 0 }?.let { d -> t.copy(uploadedMs = d) } ?: t }
+                val info = withContext(Dispatchers.IO) { group.map { id -> async { id to YouTube.details(id) } }.awaitAll() }.toMap()
+                ytResults = ytResults.map { t -> info[t.id]?.let { (d, v) -> t.copy(uploadedMs = if (t.uploadedMs <= 0 && d > 0) d else t.uploadedMs, views = if (t.views < 0 && v >= 0) v else t.views) } ?: t }
             }
         } finally { ytDating = false }
     }
@@ -535,7 +537,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
             AnimatedContent(dest, Modifier.fillMaxSize(), transitionSpec = { navTransition(initialState, targetState, rtl, still) }, label = "nav", contentKey = { it.key }) { d ->
             when {
                 d.sub == Sub.YouTube -> YouTubeScreen(ytQuery, { ytQuery = it; ytLocal = null }, ytResults, ytLoading, ytMessage, ui, savedIds = library.lib.songs.map { it.videoId }.toSet(),
-                    sort = SearchSort.valueOf(ytSort), onSort = { ytSort = it.name }, videosFirst = videosFirst, onVideosFirst = { videosFirst = it; prefs.searchVideosFirst = it; if (ytResults.isNotEmpty() && ytQuery.isNotBlank()) runSearch(true) }, year = ytYear, onYear = { ytYear = it }, onReadYears = { ytDates = true }, clipLink = clipLink, onPasteLink = ::pasteLink, onQueue = { t -> player.addToQueue(t); say(R.string.bulk_queued) }, canMore = ytMore, moreLoading = ytMoreLoading, onMore = ::moreResults, dating = ytDating, narrow = ytNarrow, onNarrow = { ytNarrow = it }, onSearch = search, onVoice = { runSearch(false, null, it) },
+                    sort = SearchSort.valueOf(ytSort), onSort = { ytSort = it.name }, videosFirst = videosFirst, onVideosFirst = { videosFirst = it; prefs.searchVideosFirst = it; if (ytResults.isNotEmpty() && ytQuery.isNotBlank()) runSearch(true) }, year = ytYear, onYear = { ytYear = it }, minViews = ytPop, onMinViews = { ytPop = it }, popularFirst = popularFirst, onPopularFirst = { popularFirst = it; prefs.searchPopularFirst = it; ytSort = (if (it) SearchSort.MOST_VIEWED else SearchSort.RELEVANCE).name }, onReadYears = { ytDates = true }, clipLink = clipLink, onPasteLink = ::pasteLink, onQueue = { t -> player.addToQueue(t); say(R.string.bulk_queued) }, canMore = ytMore, moreLoading = ytMoreLoading, onMore = ::moreResults, dating = ytDating, narrow = ytNarrow, onNarrow = { ytNarrow = it }, onSearch = search, onVoice = { runSearch(false, null, it) },
                     onPlay = { list, i -> playFromSearch(list, i) }, onMenu = { trackMenu = it }, onBack = { back() },
                     sel = ytSel, onSel = { ytSel = it }, onBulk = ::bulkYt,
                     recent = history.recent("yt"), often = history.frequent("yt"), suggest = history.suggest(ytQuery, "yt"),

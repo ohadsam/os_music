@@ -159,6 +159,10 @@ class Prefs(context: Context) : SettingsStore {
     var searchVideosFirst: Boolean
         get() = sp.getBoolean("search_videos_first", false)
         set(v) { sp.edit().putBoolean("search_videos_first", v).apply() }
+    /** New searches start sorted by popularity (views). */
+    var searchPopularFirst: Boolean
+        get() = sp.getBoolean("search_popular_first", false)
+        set(v) { sp.edit().putBoolean("search_popular_first", v).apply() }
     var resumeTitle: String
         get() = sp.getString("resume_title", "") ?: ""
         set(v) { sp.edit().putString("resume_title", v.take(120)).apply() }

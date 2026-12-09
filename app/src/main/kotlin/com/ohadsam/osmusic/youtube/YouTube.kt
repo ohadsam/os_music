@@ -102,7 +102,10 @@ object YouTube {
     }
 
     /** When a video was added to YouTube, read from its page (search results of music songs carry no date); 0 when unknown. Blocking. */
-    fun uploadedMs(id: String): Long = runCatching { trackInfo(id).uploadedMs }.getOrDefault(0L)
+    fun uploadedMs(id: String): Long = details(id).first
+
+    /** (year added as time, views) read from the video page; (0, -1) when unknown. Blocking. */
+    fun details(id: String): Pair<Long, Long> = runCatching { trackInfo(id).let { it.uploadedMs to it.views } }.getOrDefault(0L to -1L)
 
     private fun toTrack(i: StreamInfoItem): Track? {
         val id = YouTubeLink.videoId(i.url) ?: return null

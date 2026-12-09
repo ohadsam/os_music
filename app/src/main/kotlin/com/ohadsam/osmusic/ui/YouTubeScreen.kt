@@ -57,9 +57,9 @@ fun YouTubeScreen(
     onPickHistory: (String) -> Unit = {}, onRemoveHistory: (String) -> Unit = {}, onClearHistory: () -> Unit = {},
     local: List<SongEntry>? = null, onPlayLocal: (SongEntry) -> Unit = {}, onSearchAnyway: () -> Unit = {}, versionsOf: Track? = null, onVoice: (String) -> Unit = {},
     suggestions: List<com.ohadsam.osmusic.core.suggest.Suggestion> = emptyList(), hebrew: Boolean = true, onSuggest: (com.ohadsam.osmusic.core.suggest.Suggestion) -> Unit = {},
-    year: Int = 0, onYear: (Int) -> Unit = {}, onReadYears: () -> Unit = {}, clipLink: String? = null, onPasteLink: () -> Unit = {}, onQueue: (Track) -> Unit = {}, videosFirst: Boolean = false, onVideosFirst: (Boolean) -> Unit = {}, canMore: Boolean = false, moreLoading: Boolean = false, onMore: () -> Unit = {}, dating: Boolean = false,
+    year: Int = 0, onYear: (Int) -> Unit = {}, minViews: Long = 0, onMinViews: (Long) -> Unit = {}, popularFirst: Boolean = false, onPopularFirst: (Boolean) -> Unit = {}, onReadYears: () -> Unit = {}, clipLink: String? = null, onPasteLink: () -> Unit = {}, onQueue: (Track) -> Unit = {}, videosFirst: Boolean = false, onVideosFirst: (Boolean) -> Unit = {}, canMore: Boolean = false, moreLoading: Boolean = false, onMore: () -> Unit = {}, dating: Boolean = false,
 ) {
-    val shown = remember(results, narrow, sort, year) { SearchRules.apply(results, narrow, sort, year) }
+    val shown = remember(results, narrow, sort, year, minViews) { SearchRules.apply(results, narrow, sort, year, minViews) }
     val linkTrack = if (com.ohadsam.osmusic.core.youtube.YouTubeLink.looksLikeLink(query) && results.size == 1) results[0] else null
     // More room for the results: the search part folds away (with an animation) by itself when you scroll down the results, comes back at the top, and can be folded or opened with the arrow.
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
@@ -92,6 +92,7 @@ fun YouTubeScreen(
             Text(stringResource(R.string.yt_order), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             AppChip(!videosFirst, { onVideosFirst(false) }, { Text("🎵 " + stringResource(R.string.yt_order_songs)) })
             AppChip(videosFirst, { onVideosFirst(true) }, { Text("🎬 " + stringResource(R.string.yt_order_videos)) })
+            AppChip(popularFirst, { onPopularFirst(!popularFirst) }, { Text("🔥 " + stringResource(R.string.yt_popular_first)) })
         }
         if (suggest.isNotEmpty() && !loading) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(suggest.size) { i -> AssistChip(onClick = { onPickHistory(suggest[i].query) }, label = { Text(suggest[i].query) }) } }
         if (suggestions.isNotEmpty() && !loading) SuggestRow(suggestions, hebrew, onSuggest)
@@ -119,6 +120,10 @@ fun YouTubeScreen(
                 val ys = SearchRules.years(results)
                 items(ys.size) { i -> AppChip(year == ys[i], { onYear(ys[i]) }, { Text(ys[i].toString()) }) }
                 if (results.any { it.uploadedMs <= 0 }) item { AppChip(false, onReadYears, { Text(stringResource(R.string.yt_year_read)) }) }
+            }
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                item { AppChip(minViews == 0L, { onMinViews(0) }, { Text("🔥 " + stringResource(R.string.yt_pop_any)) }) }
+                items(SearchRules.POPULAR_STEPS.size) { i -> val v = SearchRules.POPULAR_STEPS[i]; AppChip(minViews == v, { onMinViews(v) }, { Text(SearchRules.views(v) + "+") }) }
             }
             if (dating) Text(stringResource(R.string.yt_dating), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
             Text(if (shown.size == results.size) stringResource(R.string.yt_count, results.size) else stringResource(R.string.yt_count_of, shown.size, results.size), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -154,7 +159,7 @@ fun YouTubeScreen(
                             Column(Modifier.weight(1f)) {
                                 Text(t.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 if (t.artist.isNotEmpty()) Text(t.artist, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                val meta = listOf(Versions.label(t.title).takeIf { it.isNotEmpty() }?.let { stringResource(verLabel(it)) }.orEmpty(), TrackText.duration(t.durationSec), SearchRules.year(t.uploadedMs), SearchRules.views(t.views).takeIf { it.isNotEmpty() }?.let { stringResource(R.string.yt_views, it) }.orEmpty(), if (t.id in savedIds) stringResource(R.string.yt_saved) else "").filter { it.isNotEmpty() }
+                                val meta = listOf(Versions.label(t.title).takeIf { it.isNotEmpty() }?.let { stringResource(verLabel(it)) }.orEmpty(), TrackText.duration(t.durationSec), SearchRules.year(t.uploadedMs), SearchRules.flames(t.views).takeIf { it.isNotEmpty() }.orEmpty(), SearchRules.views(t.views).takeIf { it.isNotEmpty() }?.let { stringResource(R.string.yt_views, it) }.orEmpty(), if (t.id in savedIds) stringResource(R.string.yt_saved) else "").filter { it.isNotEmpty() }
                                 if (meta.isNotEmpty()) Text(meta.joinToString("  ·  "), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = if (crowded()) 3 else 1, overflow = TextOverflow.Ellipsis)
                             }
                         }

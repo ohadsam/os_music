@@ -115,3 +115,4 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 109 | (owner, 2026-12-09) A switch to pick the next song automatically and keep playing similar songs | P16 | done in code 0.67.0; phone check pending |
 | 110 | (owner, 2026-12-09) Choose whether to search videos or songs first; the "more results" button always stays and keeps bringing results | P16 | done in code 0.68.0; phone check pending |
 | 111 | (owner, 2026-12-09) Copy a YouTube link and play/add/search on it; search only by a chosen year added | P16 | done in code 0.69.0; phone check pending |
+| 112 | (owner, 2026-12-09) Search by most popular and sort by popularity level | P16 | done in code 0.70.0; phone check pending |

@@ -31,7 +31,16 @@ object SearchRules {
     /** The years found in the results, newest first (what the year chips offer). */
     fun years(results: List<Track>): List<Int> = results.filter { it.uploadedMs > 0 }.mapNotNull { year(it.uploadedMs).toIntOrNull() }.distinct().sortedDescending()
 
-    fun apply(results: List<Track>, query: String, sort: SearchSort, year: Int = 0) = sort(inYear(filter(results, query), year), sort)
+    /** Popularity by views: 0 unknown, 1 under 10K, 2 under 100K, 3 under 1M, 4 under 10M, 5 more. */
+    fun level(views: Long): Int = when { views < 0 -> 0; views < 10_000 -> 1; views < 100_000 -> 2; views < 1_000_000 -> 3; views < 10_000_000 -> 4; else -> 5 }
+    /** "🔥" marks for popular songs (1M+ one, 10M+ two); empty for the rest. */
+    fun flames(views: Long): String = "🔥".repeat((level(views) - 3).coerceAtLeast(0))
+    /** The view counts the popularity filter offers, smallest first. */
+    val POPULAR_STEPS = listOf(10_000L, 100_000L, 1_000_000L, 10_000_000L)
+    /** Only results with at least [minViews] views (0 = all; results with unknown views are left out while a minimum is set). */
+    fun popularEnough(results: List<Track>, minViews: Long): List<Track> = if (minViews <= 0) results else results.filter { it.views >= minViews }
+
+    fun apply(results: List<Track>, query: String, sort: SearchSort, year: Int = 0, minViews: Long = 0) = sort(popularEnough(inYear(filter(results, query), year), minViews), sort)
 
     /** "14.3.2021" (UTC; empty when unknown). Day.month.year reads the same in Hebrew and English. */
     fun date(ms: Long): String = if (ms <= 0) "" else Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate().let { "${it.dayOfMonth}.${it.monthValue}.${it.year}" }

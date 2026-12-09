@@ -59,4 +59,12 @@ class SearchRulesTest {
         assertEquals(listOf(a, c), SearchRules.inYear(all, 2019)); assertEquals(all, SearchRules.inYear(all, 0)); assertEquals(emptyList(), SearchRules.inYear(all, 2000))
         assertEquals(listOf(c, a).map { it.id }.sorted(), SearchRules.apply(all, "", SearchSort.RELEVANCE, 2019).map { it.id }.sorted())
     }
+
+    @Test fun popularityLevelsFlamesAndFilter() {
+        assertEquals(0, SearchRules.level(-1)); assertEquals(1, SearchRules.level(5)); assertEquals(3, SearchRules.level(999_999)); assertEquals(5, SearchRules.level(50_000_000))
+        assertEquals("", SearchRules.flames(900_000)); assertEquals("🔥", SearchRules.flames(2_000_000)); assertEquals("🔥🔥", SearchRules.flames(20_000_000))
+        val a = Track("aaaaaaaaaaa", "A", "x", 1, views = 5_000_000); val b = Track("bbbbbbbbbbb", "B", "x", 1, views = 20_000); val c = Track("ccccccccccc", "C", "x", 1)
+        assertEquals(listOf(a), SearchRules.popularEnough(listOf(a, b, c), 1_000_000)); assertEquals(listOf(a, b, c), SearchRules.popularEnough(listOf(a, b, c), 0))
+        assertEquals(listOf("aaaaaaaaaaa", "bbbbbbbbbbb"), SearchRules.apply(listOf(b, a, c), "", SearchSort.MOST_VIEWED, 0, 10_000).map { it.id })   // popular enough, most viewed first
+    }
 }
