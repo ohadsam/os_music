@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.68.0
+- Request 110 (owner): (a) Choose what the search looks in first: under the search button, "Look first in: 🎵 Songs / 🎬 Videos" (`Prefs.searchVideosFirst`; `SearchSession` puts the chosen kind first in the merged list; changing it repeats the search). (b) "Show more results" now stays after every search and after every press: it brings the next page of songs and videos, and when YouTube has no further page it widens the search with another word (official, live, lyrics, audio, hits, mix) so pressing again keeps bringing results; when a press adds nothing the app says so and the button stays.
+- Test: `UiBehaviorTest.searchShowsTheYearAndAMoreResultsButton` extended (two presses, the order switch).
+- Limits: widened pages are other searches, so some results are only loosely related; at most six widenings, then "No more results right now". Not verified against live YouTube.
 ## 0.67.0
 - Request 109 (owner): "Pick the next song for me". A switch on the full player (🎲): while it is on and the song that plays is the last in the queue, the app searches one similar song (same artist, similar artists, style, mood, topic or language, picked at random from `AutoNext.phrases`, never karaoke or instrumental versions) and adds it to the queue, so similar songs keep playing. The choice (`AutoNext.pick`) skips the last 40 played songs and any song with the same title (re-uploads), keeps to normal song lengths (1-20 minutes) and is random among the first six results. The switch is remembered (`Prefs.autoNext`). Offline or blocked: nothing is added and it tries again at the next song.
 - Tests: `AutoNextTest`, `UiBehaviorTest.autoNextSwitchTogglesAndShowsItsState` (the full player itself never goes idle in a unit test because of its endless animations).

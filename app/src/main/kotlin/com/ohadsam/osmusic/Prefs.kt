@@ -155,6 +155,10 @@ class Prefs(context: Context) : SettingsStore {
     var autoNext: Boolean
         get() = sp.getBoolean("auto_next", false)
         set(v) { sp.edit().putBoolean("auto_next", v).apply() }
+    /** Search order in the YouTube screen: videos before songs (default: songs first). */
+    var searchVideosFirst: Boolean
+        get() = sp.getBoolean("search_videos_first", false)
+        set(v) { sp.edit().putBoolean("search_videos_first", v).apply() }
     var resumeTitle: String
         get() = sp.getString("resume_title", "") ?: ""
         set(v) { sp.edit().putString("resume_title", v.take(120)).apply() }

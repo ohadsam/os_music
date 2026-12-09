@@ -144,6 +144,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     var ytMessage by remember { mutableStateOf<Int?>(null) }
     var ytSession by remember { mutableStateOf<YouTube.SearchSession?>(null) }
     var ytMore by remember { mutableStateOf(false) }
+    var videosFirst by remember { mutableStateOf(prefs.searchVideosFirst) }
     var ytMoreLoading by remember { mutableStateOf(false) }
     var ytDating by remember { mutableStateOf(false) }
     fun runSearch(force: Boolean, vOf: Track? = null, said: String? = null) {
@@ -163,11 +164,11 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
             val r = withContext(Dispatchers.IO) {
                 runCatching {
                     val id = if (YouTubeLink.looksLikeLink(q)) YouTubeLink.videoId(q) else null
-                    if (YouTubeLink.looksLikeLink(q) && id == null) emptyList() else if (id != null) listOf(YouTube.trackInfo(id)) else YouTube.SearchSession(q).also { ytSession = it }.first()
+                    if (YouTubeLink.looksLikeLink(q) && id == null) emptyList() else if (id != null) listOf(YouTube.trackInfo(id)) else YouTube.SearchSession(q, videosFirst).also { ytSession = it }.first()
                 }.onFailure { AppLog.e("youtube", "search failed: ${it.javaClass.simpleName}: ${it.message}") }
             }
             ytLoading = false
-            ytMore = ytSession?.hasMore == true && !YouTubeLink.looksLikeLink(q)
+            ytMore = ytSession != null && !YouTubeLink.looksLikeLink(q) // the "more" button stays after every search
             ytResults = r.getOrDefault(emptyList()).let { l -> if (vOf != null) Versions.others(l, vOf) else l }; ytNarrow = ""
             ytMessage = if (r.isFailure) R.string.yt_failed else if (ytResults.isEmpty()) R.string.yt_none else null
         }
@@ -181,8 +182,10 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         scope.launch {
             val more = withContext(Dispatchers.IO) { runCatching { s.more() }.getOrDefault(emptyList()) }
             val vOf = versionsOf
-            ytResults = ytResults + SearchRules.fresh(ytResults, if (vOf != null) Versions.others(more, vOf) else more)
-            ytMore = s.hasMore; ytMoreLoading = false
+            val added = SearchRules.fresh(ytResults, if (vOf != null) Versions.others(more, vOf) else more)
+            ytResults = ytResults + added
+            ytMoreLoading = false
+            if (added.isEmpty()) say(if (s.hasMore) R.string.yt_none_new else R.string.yt_no_more) // the button stays: pressing again keeps trying
         }
     }
     // Sorting by the year added needs the dates; music-song results come without one, so they are read from the video pages (a few at a time).
@@ -520,7 +523,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
             AnimatedContent(dest, Modifier.fillMaxSize(), transitionSpec = { navTransition(initialState, targetState, rtl, still) }, label = "nav", contentKey = { it.key }) { d ->
             when {
                 d.sub == Sub.YouTube -> YouTubeScreen(ytQuery, { ytQuery = it; ytLocal = null }, ytResults, ytLoading, ytMessage, ui, savedIds = library.lib.songs.map { it.videoId }.toSet(),
-                    sort = SearchSort.valueOf(ytSort), onSort = { ytSort = it.name }, canMore = ytMore, moreLoading = ytMoreLoading, onMore = ::moreResults, dating = ytDating, narrow = ytNarrow, onNarrow = { ytNarrow = it }, onSearch = search, onVoice = { runSearch(false, null, it) },
+                    sort = SearchSort.valueOf(ytSort), onSort = { ytSort = it.name }, videosFirst = videosFirst, onVideosFirst = { videosFirst = it; prefs.searchVideosFirst = it; if (ytResults.isNotEmpty() && ytQuery.isNotBlank()) runSearch(true) }, canMore = ytMore, moreLoading = ytMoreLoading, onMore = ::moreResults, dating = ytDating, narrow = ytNarrow, onNarrow = { ytNarrow = it }, onSearch = search, onVoice = { runSearch(false, null, it) },
                     onPlay = { list, i -> playFromSearch(list, i) }, onMenu = { trackMenu = it }, onBack = { back() },
                     sel = ytSel, onSel = { ytSel = it }, onBulk = ::bulkYt,
                     recent = history.recent("yt"), often = history.frequent("yt"), suggest = history.suggest(ytQuery, "yt"),

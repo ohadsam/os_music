@@ -55,41 +55,50 @@ object YouTube {
      * One search the person can keep reading: the first page of music songs AND of plain videos (so videos show up too, not only when no song matched),
      * then more pages of both on demand. Results are merged songs first, videos after, without repeats.
      */
-    class SearchSession(private val query: String) {
-        private val filters = listOf("music_songs", "videos")
+    class SearchSession(private val query: String, private val videosFirst: Boolean = false) {
+        private val filters = if (videosFirst) listOf("videos", "music_songs") else listOf("music_songs", "videos")
         private val next = HashMap<String, org.schabi.newpipe.extractor.Page?>()
-        private val got = HashMap<String, List<Track>>()
-        val hasMore: Boolean get() = next.values.any { it != null }
+        private var q = query
+        private var widen = 0
+        /** The button is always offered: when YouTube has no further page the search is widened with another word (official, live, lyrics...). */
+        val hasMore: Boolean get() = next.values.any { it != null } || widen < WIDEN.size
 
         private fun tracksOf(items: List<InfoItem>) = items.filterIsInstance<StreamInfoItem>().mapNotNull { YouTube.toTrack(it) }
+        private fun merge(byFilter: Map<String, List<Track>>) = SearchRules.merge(byFilter[filters[0]].orEmpty(), byFilter[filters[1]].orEmpty())
 
-        fun first(): List<Track> {
+        private fun firstPages(): List<Track> {
             YouTube.init(); val svc = ServiceList.YouTube
+            val got = HashMap<String, List<Track>>()
             for (f in filters) {
                 try {
-                    val info = SearchInfo.getInfo(svc, svc.searchQHFactory.fromQuery(query, listOf(f), ""))
+                    val info = SearchInfo.getInfo(svc, svc.searchQHFactory.fromQuery(q, listOf(f), ""))
                     got[f] = tracksOf(info.relatedItems); next[f] = info.nextPage?.takeIf { info.hasNextPage() }
                 } catch (e: Exception) { AppLog.w("youtube", "search($f) failed: ${e.javaClass.simpleName}: ${e.message}"); got[f] = emptyList(); next[f] = null }
             }
-            val all = SearchRules.merge(got["music_songs"].orEmpty(), got["videos"].orEmpty())
-            AppLog.i("youtube", "search \"${TrackText.clean(query, 40)}\": ${all.size} (${got["music_songs"]?.size} songs, ${got["videos"]?.size} videos)")
-            return all
+            return merge(got).also { AppLog.i("youtube", "search \"${TrackText.clean(q, 40)}\": ${it.size} (${got[filters[0]]?.size} ${filters[0]}, ${got[filters[1]]?.size} ${filters[1]})") }
         }
 
-        /** The next page of each kind that has one (blocking: call off the main thread). */
+        fun first(): List<Track> = firstPages()
+
+        /** The next page of each kind that has one; with none left, a widened search (blocking: call off the main thread). */
         fun more(): List<Track> {
             YouTube.init(); val svc = ServiceList.YouTube
-            val songs = ArrayList<Track>(); val videos = ArrayList<Track>()
+            if (next.values.all { it == null }) {
+                if (widen >= WIDEN.size) return emptyList()
+                q = query + " " + WIDEN[widen++]; return firstPages()
+            }
+            val got = HashMap<String, List<Track>>()
             for (f in filters) {
                 val page = next[f] ?: continue
                 try {
-                    val p = SearchInfo.getMoreItems(svc, svc.searchQHFactory.fromQuery(query, listOf(f), ""), page)
+                    val p = SearchInfo.getMoreItems(svc, svc.searchQHFactory.fromQuery(q, listOf(f), ""), page)
                     next[f] = p.nextPage?.takeIf { p.hasNextPage() }
-                    (if (f == "videos") videos else songs) += tracksOf(p.items)
+                    got[f] = tracksOf(p.items)
                 } catch (e: Exception) { AppLog.w("youtube", "more($f) failed: ${e.javaClass.simpleName}: ${e.message}"); next[f] = null }
             }
-            return SearchRules.merge(songs, videos)
+            return merge(got)
         }
+        private companion object { val WIDEN = listOf("official", "live", "lyrics", "audio", "hits", "mix") }
     }
 
     /** When a video was added to YouTube, read from its page (search results of music songs carry no date); 0 when unknown. Blocking. */

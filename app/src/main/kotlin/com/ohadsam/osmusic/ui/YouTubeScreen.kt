@@ -57,7 +57,7 @@ fun YouTubeScreen(
     onPickHistory: (String) -> Unit = {}, onRemoveHistory: (String) -> Unit = {}, onClearHistory: () -> Unit = {},
     local: List<SongEntry>? = null, onPlayLocal: (SongEntry) -> Unit = {}, onSearchAnyway: () -> Unit = {}, versionsOf: Track? = null, onVoice: (String) -> Unit = {},
     suggestions: List<com.ohadsam.osmusic.core.suggest.Suggestion> = emptyList(), hebrew: Boolean = true, onSuggest: (com.ohadsam.osmusic.core.suggest.Suggestion) -> Unit = {},
-    canMore: Boolean = false, moreLoading: Boolean = false, onMore: () -> Unit = {}, dating: Boolean = false,
+    videosFirst: Boolean = false, onVideosFirst: (Boolean) -> Unit = {}, canMore: Boolean = false, moreLoading: Boolean = false, onMore: () -> Unit = {}, dating: Boolean = false,
 ) {
     val shown = remember(results, narrow, sort) { SearchRules.apply(results, narrow, sort) }
     // More room for the results: the search part folds away (with an animation) by itself when you scroll down the results, comes back at the top, and can be folded or opened with the arrow.
@@ -79,6 +79,11 @@ fun YouTubeScreen(
         if (versionsOf != null) Text(stringResource(R.string.ver_banner, versionsOf.title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.secondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         SearchTextField(query, onQuery, stringResource(R.string.yt_search_hint), Modifier.fillMaxWidth(), onVoice = onVoice, onSearch = { onSearch() })
         BigButton(stringResource(R.string.yt_search), onSearch, Modifier.fillMaxWidth(), enabled = !loading && query.isNotBlank())
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.yt_order), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            AppChip(!videosFirst, { onVideosFirst(false) }, { Text("🎵 " + stringResource(R.string.yt_order_songs)) })
+            AppChip(videosFirst, { onVideosFirst(true) }, { Text("🎬 " + stringResource(R.string.yt_order_videos)) })
+        }
         if (suggest.isNotEmpty() && !loading) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(suggest.size) { i -> AssistChip(onClick = { onPickHistory(suggest[i].query) }, label = { Text(suggest[i].query) }) } }
         if (suggestions.isNotEmpty() && !loading) SuggestRow(suggestions, hebrew, onSuggest)
         } }

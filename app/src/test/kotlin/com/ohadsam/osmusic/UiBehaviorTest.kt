@@ -85,14 +85,16 @@ class UiBehaviorTest {
     }
 
     @Test fun searchShowsTheYearAndAMoreResultsButton() {
-        var more = 0
+        var more = 0; var first = false
         val ms = java.time.LocalDate.of(2019, 5, 3).atStartOfDay().toInstant(java.time.ZoneOffset.UTC).toEpochMilli()
         rule.setContent {
             com.ohadsam.osmusic.ui.YouTubeScreen("q", {}, listOf(Track("aaaaaaaaaaa", "Old song", "Band", 100, uploadedMs = ms)), false, null, com.ohadsam.osmusic.player.PlayerUi(), emptySet(),
-                com.ohadsam.osmusic.core.youtube.SearchSort.RELEVANCE, {}, "", {}, {}, { _, _ -> }, {}, {}, canMore = true, onMore = { more++ })
+                com.ohadsam.osmusic.core.youtube.SearchSort.RELEVANCE, {}, "", {}, {}, { _, _ -> }, {}, {}, videosFirst = first, onVideosFirst = { first = it }, canMore = true, onMore = { more++ })
         }
         rule.onNodeWithText("2019", substring = true).assertExists()
-        rule.onNodeWithText("Show more results").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); assertEquals(1, more)
+        val click = androidx.compose.ui.semantics.SemanticsActions.OnClick
+        rule.onNodeWithText("Show more results").performSemanticsAction(click); rule.onNodeWithText("Show more results").performSemanticsAction(click); assertEquals(2, more) // the button stays after a press
+        rule.onNodeWithText("🎬 Videos").performSemanticsAction(click); assertEquals(true, first)
     }
 
     @Test fun autoNextSwitchTogglesAndShowsItsState() {
