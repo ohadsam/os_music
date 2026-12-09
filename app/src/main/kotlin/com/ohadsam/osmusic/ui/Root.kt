@@ -185,7 +185,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
             val added = SearchRules.fresh(ytResults, if (vOf != null) Versions.others(more, vOf) else more)
             ytResults = ytResults + added
             ytMoreLoading = false
-            if (added.isEmpty()) say(if (s.hasMore) R.string.yt_none_new else R.string.yt_no_more) // the button stays: pressing again keeps trying
+            if (added.isEmpty()) Toast.makeText(ctx, if (s.hasMore) R.string.yt_none_new else R.string.yt_no_more, Toast.LENGTH_SHORT).show() // the button stays: pressing again keeps trying
         }
     }
     // Sorting by the year added needs the dates; music-song results come without one, so they are read from the video pages (a few at a time).
