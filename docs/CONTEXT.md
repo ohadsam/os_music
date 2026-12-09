@@ -44,6 +44,7 @@ No Android SDK in the sandbox. Pure logic: `./gradlew :core:test --no-daemon --m
 - P16k (0.65.0): `integration/NowPlaying.kt` + provider/permission in the manifest + token hooks in `PlaybackService.kt`.
 - P16j (0.64.0): widget ✕ (`CloseBtn`, `TransportAction` "close") in `widget/Widgets.kt`; ✕ on mini player (`Radio.kt`), full player (`NowPlaying.kt`), Home Continue card and History row (`Home.kt`, `Root.kt` `resumeGen`); thumbnails in `FeedReview` (`ui/SuggestFeed.kt`).
 - P16l (0.66.0): `YouTube.SearchSession` (songs + videos, paging), `YouTube.uploadedMs`, `SearchRules.year/merge/fresh`; "Show more" + year + date reading in `ui/YouTubeScreen.kt` and `Root.kt` (`moreResults`, `ytDating`).
+- P16m (0.67.0): `core/.../autoplay/AutoNext.kt` (+ `AutoNextTest.kt`), `Prefs.autoNext`, the switch in `ui/NowPlaying.kt` and the add-a-similar-song effect in `ui/Root.kt`.
 - P16d (0.59.0): `QueueRules.dragDelta`, `core/.../queue/ResumeList.kt` (+ `ResumeListTest.kt`), drag handle in `ui/Queue.kt`, `Prefs.resumeList`, continue-playlist in `ui/Root.kt`.
 - P16c (0.58.0): `ui/SingAlong.kt` (`SingAlongScreen`, `Sub.Sing`), easy mode (`Prefs.easyMode`, `LiveLook.easy`, `HomeScreen.easy/onDriving`), `SuggestKind.VERSION` karaoke / instrumental chips in `core/.../suggest/Suggestions.kt`.
 - P16b (0.57.0): `undoable` + snackbar in `ui/Root.kt`, `QueueItem.mediaId/artist`, `PlayerActions.queueSave` + save button in `ui/Queue.kt`, YouTube row + chips in `GlobalSearchScreen` (`ui/Plus.kt`), resume time in the Home card.

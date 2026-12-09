@@ -294,6 +294,20 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     // Optional: keep the screen on only while something plays.
     val view = LocalView.current
     val ui = player.ui
+    // "Pick the next song for me": when the song that plays is the last in the queue, one similar song is found and added, so the music never stops.
+    var autoNext by remember { mutableStateOf(prefs.autoNext) }
+    val recentIds = remember { ArrayDeque<String>() }; val recentTitles = remember { ArrayDeque<String>() }
+    LaunchedEffect(ui.songId, ui.hasNext, autoNext) {
+        val id = ui.songId ?: return@LaunchedEffect
+        if (recentIds.lastOrNull() != id) { recentIds.addLast(id); recentTitles.addLast(ui.title); while (recentIds.size > com.ohadsam.osmusic.core.autoplay.AutoNext.REMEMBER) { recentIds.removeFirst(); recentTitles.removeFirst() } }
+        if (!autoNext || ui.hasNext) return@LaunchedEffect
+        val phrases = com.ohadsam.osmusic.core.autoplay.AutoNext.phrases(ui.title, ui.artist, prefs.lang == "he").shuffled()
+        for (q in phrases.take(3)) {
+            val found = smartFind(listOf(q), 15) ?: return@LaunchedEffect // offline or blocked: try again at the next song
+            val t = com.ohadsam.osmusic.core.autoplay.AutoNext.pick(found, recentIds, recentTitles, kotlin.random.Random(System.nanoTime()))
+            if (t != null) { AppLog.i("autonext", "adding ${t.id} for ${ui.songId} ($q)"); player.addToQueue(t); return@LaunchedEffect }
+        }
+    }
     // Songs in the library remember their own speed and volume; the player asks here when a song starts.
     SideEffect { player.playbackFor = { id -> library.lib.song(id)?.let { it.speed to it.volume } } }
     val persistPlayback = { ui.songId?.let { id -> if (library.lib.contains(id)) library.update { it.setPlayback(id, player.ui.speed, player.volume) } }; Unit }
@@ -530,7 +544,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         player::seekTo, { player.cycleSpeed(); persistPlayback() }, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); back() }, saveCurrent, volumeDone = { persistPlayback() }, shareCard = shareCard, queueFill = { k ->
                         val tracks = com.ohadsam.osmusic.core.queue.ContextQueue.pick(library.lib.songs, com.ohadsam.osmusic.core.queue.ContextQueue.Kind.valueOf(k), System.nanoTime()).map { s -> s.toTrack() }
                         if (tracks.isEmpty()) say(R.string.queue_fill_none) else { tracks.forEach { t -> player.addToQueue(t) }; say(R.string.queue_fill_done) }
-                    }, driving = { open(Sub.Driving) }, video = player::setVideo, videoSurface = player::setVideoSurface, queue = player::queue, queueMove = player::moveInQueue, queueRemove = player::removeFromQueue, queueJump = player::jumpInQueue, lyrics = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.ohadsam.osmusic.core.share.LyricsLink.url(ui.title, ui.artist, prefs.lang == "he")))) } }, dark = { open(Sub.Dark) }, similar = moreLikeThis, voice = listen, nearby = nearbySong, queueSave = queueSave, sing = { open(Sub.Sing) }, sleepStart = player::startSleep, sleepAtEnd = player::sleepAtEnd, sleepCancel = player::cancelSleep), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(), sleepMode = player.sleepMode,
+                    }, driving = { open(Sub.Driving) }, video = player::setVideo, videoSurface = player::setVideoSurface, queue = player::queue, queueMove = player::moveInQueue, queueRemove = player::removeFromQueue, queueJump = player::jumpInQueue, lyrics = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.ohadsam.osmusic.core.share.LyricsLink.url(ui.title, ui.artist, prefs.lang == "he")))) } }, dark = { open(Sub.Dark) }, similar = moreLikeThis, voice = listen, nearby = nearbySong, queueSave = queueSave, sing = { open(Sub.Sing) }, autoNext = autoNext, onAutoNext = { autoNext = it; prefs.autoNext = it; say(if (it) R.string.auto_next_on else R.string.auto_next_off) }, sleepStart = player::startSleep, sleepAtEnd = player::sleepAtEnd, sleepCancel = player::cancelSleep), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(), sleepMode = player.sleepMode,
                     showArt = prefs.songBackground, liveGlow = prefs.liveBackdrop,
                     cardModifier = if (still) Modifier else with(sts) { Modifier.sharedBounds(rememberSharedContentState("player-card"), this@AnimatedContent, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut(), resizeMode = androidx.compose.animation.SharedTransitionScope.ResizeMode.ScaleToBounds()) },
                     stage = { PlayerStage(Crew.pick(prefs.dancer, prefs.dancerCount, prefs.dancerMix, ui.mediaId), prefs.visualizer, ui.state == PlayState.PLAYING, prefs.eqMode, DanceStyle.of(library.lib.songs.firstOrNull { it.videoId == ui.mediaId }?.tags.orEmpty())) },

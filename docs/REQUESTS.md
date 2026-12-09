@@ -112,3 +112,4 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 106 | (owner, 2026-12-08) Close/remove from the widget; thumbnails in the suggestion song list; clear history and a ✕ to close what is playing everywhere | P16 | done in code 0.64.0; phone check pending |
 | 107 | (owner, 2026-12-09) Show what SoundLikeIt plays inside ClockWise without Play-Protect-blocked permissions | P16 | done in code 0.65.0 (app side); ClockWise side follows; phone check pending |
 | 108 | (owner, 2026-12-09) Search: show more results button, year added to YouTube + sort by it, videos are never shown | P16 | done in code 0.66.0; phone check pending |
+| 109 | (owner, 2026-12-09) A switch to pick the next song automatically and keep playing similar songs | P16 | done in code 0.67.0; phone check pending |

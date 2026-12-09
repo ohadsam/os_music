@@ -95,6 +95,14 @@ class UiBehaviorTest {
         rule.onNodeWithText("Show more results").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); assertEquals(1, more)
     }
 
+    @Test fun nowPlayingHasTheAutoNextSwitch() {
+        var on = false
+        val song = com.ohadsam.osmusic.player.PlayerUi(mediaId = "yt:aaaaaaaaaaa", title = "Song", artist = "A", state = com.ohadsam.osmusic.player.PlayState.PLAYING)
+        rule.setContent { com.ohadsam.osmusic.ui.NowPlayingScreen(song, 0, 0, 1f, false, com.ohadsam.osmusic.ui.PlayerActions(autoNext = on, onAutoNext = { on = it }), {}) }
+        rule.onNodeWithText("Pick the next song for me", substring = true).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        assertTrue(on)
+    }
+
     @Test fun selectionBarSelectsAndClearsAll() {
         val ids = listOf("a", "b", "c")
         var sel by mutableStateOf(Selection().start("a"))

@@ -151,6 +151,10 @@ class Prefs(context: Context) : SettingsStore {
     var updateLater: String
         get() = sp.getString("update_later", "") ?: ""
         set(v) { sp.edit().putString("update_later", v.take(20)).apply() }
+    /** "Pick the next song for me": keeps adding a similar song while the queue runs out. */
+    var autoNext: Boolean
+        get() = sp.getBoolean("auto_next", false)
+        set(v) { sp.edit().putBoolean("auto_next", v).apply() }
     var resumeTitle: String
         get() = sp.getString("resume_title", "") ?: ""
         set(v) { sp.edit().putString("resume_title", v.take(120)).apply() }
