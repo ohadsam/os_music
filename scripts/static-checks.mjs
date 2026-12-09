@@ -32,6 +32,7 @@ const EXPORTED_OK = [
   { name: /\.player\.PlaybackService$/ },                                 // the media session: the system controls playback
   { name: /Widget(Receiver)?$/, only: ['android.appwidget.action.APPWIDGET_UPDATE'] },   // home-screen widgets only redraw from stored state
   { name: /\.schedule\.ScheduleBootReceiver$/, within: /^android\.intent\.action\.(BOOT_COMPLETED|TIME_SET|TIMEZONE_CHANGED|MY_PACKAGE_REPLACED)$/ }, // re-arms alarms
+  { name: /\.integration\.NowPlayingProvider$/, permission: 'com.ohadsam.osmusic.permission.READ_NOW_PLAYING' }, // read-only: hands ClockWise the media-session token, only to holders of the dangerous permission
   { name: /\.widget\.PlayTile$/, permission: 'android.permission.BIND_QUICK_SETTINGS_TILE', only: ['android.service.quicksettings.action.QS_TILE'] }, // Quick Settings tile
 ];
 for (const m of man.matchAll(/<(activity|service|receiver|provider)\b[^>]*?(?:\/>|>[\s\S]*?<\/\1>)/g)) {
