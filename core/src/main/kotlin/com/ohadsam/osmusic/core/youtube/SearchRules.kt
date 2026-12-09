@@ -30,6 +30,15 @@ object SearchRules {
     /** "14.3.2021" (UTC; empty when unknown). Day.month.year reads the same in Hebrew and English. */
     fun date(ms: Long): String = if (ms <= 0) "" else Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate().let { "${it.dayOfMonth}.${it.monthValue}.${it.year}" }
 
+    /** The year a video was added to YouTube ("2019"; empty when unknown). */
+    fun year(ms: Long): String = if (ms <= 0) "" else Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).year.toString()
+
+    /** Songs first, then videos that are not already there (same video id); order inside each list kept. */
+    fun merge(songs: List<Track>, videos: List<Track>): List<Track> = songs + videos.filter { v -> songs.none { it.id == v.id } }
+
+    /** Results from a later page: only the ones not already shown. */
+    fun fresh(shown: List<Track>, more: List<Track>): List<Track> { val seen = shown.mapTo(HashSet()) { it.id }; return more.filter { seen.add(it.id) } }
+
     /** "1.2M" / "340K" / "950" for views; empty when unknown. */
     fun views(n: Long): String = when {
         n < 0 -> ""

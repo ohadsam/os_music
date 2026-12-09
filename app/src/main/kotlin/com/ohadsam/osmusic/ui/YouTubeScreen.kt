@@ -57,6 +57,7 @@ fun YouTubeScreen(
     onPickHistory: (String) -> Unit = {}, onRemoveHistory: (String) -> Unit = {}, onClearHistory: () -> Unit = {},
     local: List<SongEntry>? = null, onPlayLocal: (SongEntry) -> Unit = {}, onSearchAnyway: () -> Unit = {}, versionsOf: Track? = null, onVoice: (String) -> Unit = {},
     suggestions: List<com.ohadsam.osmusic.core.suggest.Suggestion> = emptyList(), hebrew: Boolean = true, onSuggest: (com.ohadsam.osmusic.core.suggest.Suggestion) -> Unit = {},
+    canMore: Boolean = false, moreLoading: Boolean = false, onMore: () -> Unit = {}, dating: Boolean = false,
 ) {
     val shown = remember(results, narrow, sort) { SearchRules.apply(results, narrow, sort) }
     // More room for the results: the search part folds away (with an animation) by itself when you scroll down the results, comes back at the top, and can be folded or opened with the arrow.
@@ -99,6 +100,7 @@ fun YouTubeScreen(
                     AppChip(selected = sort == s, onClick = { onSort(s) }, label = { Text(stringResource(s.label())) })
                 }
             }
+            if (dating) Text(stringResource(R.string.yt_dating), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
             Text(if (shown.size == results.size) stringResource(R.string.yt_count, results.size) else stringResource(R.string.yt_count_of, shown.size, results.size), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } }
         LazyColumn(Modifier.weight(1f), state = listState, contentPadding = PaddingValues(bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -116,7 +118,7 @@ fun YouTubeScreen(
                             Column(Modifier.weight(1f)) {
                                 Text(t.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 if (t.artist.isNotEmpty()) Text(t.artist, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                val meta = listOf(Versions.label(t.title).takeIf { it.isNotEmpty() }?.let { stringResource(verLabel(it)) }.orEmpty(), TrackText.duration(t.durationSec), SearchRules.date(t.uploadedMs), SearchRules.views(t.views).takeIf { it.isNotEmpty() }?.let { stringResource(R.string.yt_views, it) }.orEmpty(), if (t.id in savedIds) stringResource(R.string.yt_saved) else "").filter { it.isNotEmpty() }
+                                val meta = listOf(Versions.label(t.title).takeIf { it.isNotEmpty() }?.let { stringResource(verLabel(it)) }.orEmpty(), TrackText.duration(t.durationSec), SearchRules.year(t.uploadedMs), SearchRules.views(t.views).takeIf { it.isNotEmpty() }?.let { stringResource(R.string.yt_views, it) }.orEmpty(), if (t.id in savedIds) stringResource(R.string.yt_saved) else "").filter { it.isNotEmpty() }
                                 if (meta.isNotEmpty()) Text(meta.joinToString("  ·  "), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = if (crowded()) 3 else 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
@@ -126,6 +128,10 @@ fun YouTubeScreen(
                         }
                     }
                 }
+            }
+            if (canMore && !sel.active) item(key = "more") {
+                if (moreLoading) Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp) }
+                else BigButton(stringResource(R.string.yt_more), onMore, Modifier.fillMaxWidth())
             }
         }
     }

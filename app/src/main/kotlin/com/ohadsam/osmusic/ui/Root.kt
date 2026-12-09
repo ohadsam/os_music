@@ -55,6 +55,9 @@ import com.ohadsam.osmusic.core.search.Versions
 import com.ohadsam.osmusic.core.queue.PlaybackRules
 import com.ohadsam.osmusic.core.share.ShareText
 import com.ohadsam.osmusic.core.youtube.SearchSort
+import com.ohadsam.osmusic.core.youtube.SearchRules
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import com.ohadsam.osmusic.core.youtube.Track
 import com.ohadsam.osmusic.core.youtube.TrackText
 import com.ohadsam.osmusic.core.youtube.YouTubeLink
@@ -139,6 +142,10 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     var ytResults by remember { mutableStateOf<List<Track>>(emptyList()) }
     var ytLoading by remember { mutableStateOf(false) }
     var ytMessage by remember { mutableStateOf<Int?>(null) }
+    var ytSession by remember { mutableStateOf<YouTube.SearchSession?>(null) }
+    var ytMore by remember { mutableStateOf(false) }
+    var ytMoreLoading by remember { mutableStateOf(false) }
+    var ytDating by remember { mutableStateOf(false) }
     fun runSearch(force: Boolean, vOf: Track? = null, said: String? = null) {
         if (said != null) ytQuery = said
         val q = (said ?: ytQuery).trim()
@@ -156,15 +163,41 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
             val r = withContext(Dispatchers.IO) {
                 runCatching {
                     val id = if (YouTubeLink.looksLikeLink(q)) YouTubeLink.videoId(q) else null
-                    if (YouTubeLink.looksLikeLink(q) && id == null) emptyList() else if (id != null) listOf(YouTube.trackInfo(id)) else YouTube.search(q)
+                    if (YouTubeLink.looksLikeLink(q) && id == null) emptyList() else if (id != null) listOf(YouTube.trackInfo(id)) else YouTube.SearchSession(q).also { ytSession = it }.first()
                 }.onFailure { AppLog.e("youtube", "search failed: ${it.javaClass.simpleName}: ${it.message}") }
             }
             ytLoading = false
+            ytMore = ytSession?.hasMore == true && !YouTubeLink.looksLikeLink(q)
             ytResults = r.getOrDefault(emptyList()).let { l -> if (vOf != null) Versions.others(l, vOf) else l }; ytNarrow = ""
             ytMessage = if (r.isFailure) R.string.yt_failed else if (ytResults.isEmpty()) R.string.yt_none else null
         }
     }
     val search = { runSearch(false) }
+    /** "Show more results": the next page of songs and videos, added below (nothing repeated). */
+    fun moreResults() {
+        val s = ytSession ?: return
+        if (ytMoreLoading) return
+        ytMoreLoading = true
+        scope.launch {
+            val more = withContext(Dispatchers.IO) { runCatching { s.more() }.getOrDefault(emptyList()) }
+            val vOf = versionsOf
+            ytResults = ytResults + SearchRules.fresh(ytResults, if (vOf != null) Versions.others(more, vOf) else more)
+            ytMore = s.hasMore; ytMoreLoading = false
+        }
+    }
+    // Sorting by the year added needs the dates; music-song results come without one, so they are read from the video pages (a few at a time).
+    LaunchedEffect(ytSort, ytResults.size) {
+        if (SearchSort.valueOf(ytSort) !in setOf(SearchSort.NEWEST, SearchSort.OLDEST)) return@LaunchedEffect
+        val missing = ytResults.filter { it.uploadedMs <= 0 }.map { it.id }.take(60)
+        if (missing.isEmpty()) return@LaunchedEffect
+        ytDating = true
+        try {
+            missing.chunked(4).forEach { group ->
+                val dates = withContext(Dispatchers.IO) { group.map { id -> async { id to YouTube.uploadedMs(id) } }.awaitAll() }.toMap()
+                ytResults = ytResults.map { t -> dates[t.id]?.takeIf { it > 0 && t.uploadedMs <= 0 }?.let { d -> t.copy(uploadedMs = d) } ?: t }
+            }
+        } finally { ytDating = false }
+    }
     var pending by remember { mutableStateOf<Updater.Check.Available?>(null) }
     var showWelcome by remember { mutableStateOf(prefs.lastSeenVersion.isEmpty() && !prefs.welcomed) } // read before the effect below marks the install as seen
     val holidayNow = if (prefs.holidayLook) com.ohadsam.osmusic.core.calendar.Holidays.current(java.time.LocalDateTime.now()) else null
@@ -473,7 +506,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
             AnimatedContent(dest, Modifier.fillMaxSize(), transitionSpec = { navTransition(initialState, targetState, rtl, still) }, label = "nav", contentKey = { it.key }) { d ->
             when {
                 d.sub == Sub.YouTube -> YouTubeScreen(ytQuery, { ytQuery = it; ytLocal = null }, ytResults, ytLoading, ytMessage, ui, savedIds = library.lib.songs.map { it.videoId }.toSet(),
-                    sort = SearchSort.valueOf(ytSort), onSort = { ytSort = it.name }, narrow = ytNarrow, onNarrow = { ytNarrow = it }, onSearch = search, onVoice = { runSearch(false, null, it) },
+                    sort = SearchSort.valueOf(ytSort), onSort = { ytSort = it.name }, canMore = ytMore, moreLoading = ytMoreLoading, onMore = ::moreResults, dating = ytDating, narrow = ytNarrow, onNarrow = { ytNarrow = it }, onSearch = search, onVoice = { runSearch(false, null, it) },
                     onPlay = { list, i -> playFromSearch(list, i) }, onMenu = { trackMenu = it }, onBack = { back() },
                     sel = ytSel, onSel = { ytSel = it }, onBulk = ::bulkYt,
                     recent = history.recent("yt"), often = history.frequent("yt"), suggest = history.suggest(ytQuery, "yt"),

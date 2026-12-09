@@ -4,6 +4,7 @@ import com.ohadsam.osmusic.core.youtube.Track
 import com.ohadsam.osmusic.core.youtube.TrackText
 import com.ohadsam.osmusic.core.youtube.YouTubeLink
 import com.ohadsam.osmusic.log.AppLog
+import com.ohadsam.osmusic.core.youtube.SearchRules
 import org.schabi.newpipe.extractor.InfoItem
 import org.schabi.newpipe.extractor.NewPipe
 import org.schabi.newpipe.extractor.ServiceList
@@ -29,7 +30,7 @@ object YouTube {
     private val urls = lru()
     @Volatile private var ready = false
 
-    @Synchronized private fun init() {
+    @Synchronized internal fun init() {
         if (ready) return
         NewPipe.init(Http, Localization("en", "US"))
         ready = true
@@ -49,6 +50,50 @@ object YouTube {
         AppLog.i("youtube", "search \"${TrackText.clean(query, 40)}\": nothing")
         return emptyList()
     }
+
+    /**
+     * One search the person can keep reading: the first page of music songs AND of plain videos (so videos show up too, not only when no song matched),
+     * then more pages of both on demand. Results are merged songs first, videos after, without repeats.
+     */
+    class SearchSession(private val query: String) {
+        private val filters = listOf("music_songs", "videos")
+        private val next = HashMap<String, org.schabi.newpipe.extractor.Page?>()
+        private val got = HashMap<String, List<Track>>()
+        val hasMore: Boolean get() = next.values.any { it != null }
+
+        private fun tracksOf(items: List<InfoItem>) = items.filterIsInstance<StreamInfoItem>().mapNotNull { YouTube.toTrack(it) }
+
+        fun first(): List<Track> {
+            YouTube.init(); val svc = ServiceList.YouTube
+            for (f in filters) {
+                try {
+                    val info = SearchInfo.getInfo(svc, svc.searchQHFactory.fromQuery(query, listOf(f), ""))
+                    got[f] = tracksOf(info.relatedItems); next[f] = info.nextPage?.takeIf { info.hasNextPage() }
+                } catch (e: Exception) { AppLog.w("youtube", "search($f) failed: ${e.javaClass.simpleName}: ${e.message}"); got[f] = emptyList(); next[f] = null }
+            }
+            val all = SearchRules.merge(got["music_songs"].orEmpty(), got["videos"].orEmpty())
+            AppLog.i("youtube", "search \"${TrackText.clean(query, 40)}\": ${all.size} (${got["music_songs"]?.size} songs, ${got["videos"]?.size} videos)")
+            return all
+        }
+
+        /** The next page of each kind that has one (blocking: call off the main thread). */
+        fun more(): List<Track> {
+            YouTube.init(); val svc = ServiceList.YouTube
+            val songs = ArrayList<Track>(); val videos = ArrayList<Track>()
+            for (f in filters) {
+                val page = next[f] ?: continue
+                try {
+                    val p = SearchInfo.getMoreItems(svc, svc.searchQHFactory.fromQuery(query, listOf(f), ""), page)
+                    next[f] = p.nextPage?.takeIf { p.hasNextPage() }
+                    (if (f == "videos") videos else songs) += tracksOf(p.items)
+                } catch (e: Exception) { AppLog.w("youtube", "more($f) failed: ${e.javaClass.simpleName}: ${e.message}"); next[f] = null }
+            }
+            return SearchRules.merge(songs, videos)
+        }
+    }
+
+    /** When a video was added to YouTube, read from its page (search results of music songs carry no date); 0 when unknown. Blocking. */
+    fun uploadedMs(id: String): Long = runCatching { trackInfo(id).uploadedMs }.getOrDefault(0L)
 
     private fun toTrack(i: StreamInfoItem): Track? {
         val id = YouTubeLink.videoId(i.url) ?: return null

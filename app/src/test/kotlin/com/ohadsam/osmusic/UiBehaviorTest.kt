@@ -84,6 +84,17 @@ class UiBehaviorTest {
         rule.onNodeWithText("Clear history").performSemanticsAction(click); assertEquals(1, history)
     }
 
+    @Test fun searchShowsTheYearAndAMoreResultsButton() {
+        var more = 0
+        val ms = java.time.LocalDate.of(2019, 5, 3).atStartOfDay().toInstant(java.time.ZoneOffset.UTC).toEpochMilli()
+        rule.setContent {
+            com.ohadsam.osmusic.ui.YouTubeScreen("q", {}, listOf(Track("aaaaaaaaaaa", "Old song", "Band", 100, uploadedMs = ms)), false, null, com.ohadsam.osmusic.player.PlayerUi(), emptySet(),
+                com.ohadsam.osmusic.core.youtube.SearchSort.RELEVANCE, {}, "", {}, {}, { _, _ -> }, {}, {}, canMore = true, onMore = { more++ })
+        }
+        rule.onNodeWithText("2019", substring = true).assertExists()
+        rule.onNodeWithText("Show more results").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); assertEquals(1, more)
+    }
+
     @Test fun selectionBarSelectsAndClearsAll() {
         val ids = listOf("a", "b", "c")
         var sel by mutableStateOf(Selection().start("a"))

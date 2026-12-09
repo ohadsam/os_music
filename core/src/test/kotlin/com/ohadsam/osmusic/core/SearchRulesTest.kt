@@ -43,4 +43,11 @@ class SearchRulesTest {
         val s = LibraryCodec.decode(old).song("aaaaaaaaaaa")
         assertEquals(1f, s?.speed)
     }
+
+    @Test fun yearMergeAndFreshForVideosAndPaging() {
+        assertEquals("2019", SearchRules.year(java.time.LocalDate.of(2019, 5, 3).atStartOfDay().toInstant(java.time.ZoneOffset.UTC).toEpochMilli())); assertEquals("", SearchRules.year(0))
+        val song = Track("aaaaaaaaaaa", "S", "A", 100); val dup = Track("aaaaaaaaaaa", "S video", "A", 100); val vid = Track("bbbbbbbbbbb", "V", "B", 100); val more = Track("ccccccccccc", "M", "C", 100)
+        assertEquals(listOf("aaaaaaaaaaa", "bbbbbbbbbbb"), SearchRules.merge(listOf(song), listOf(dup, vid)).map { it.id })      // videos show up after the songs, no repeats
+        assertEquals(listOf("ccccccccccc"), SearchRules.fresh(listOf(song, vid), listOf(vid, more)).map { it.id })              // a later page adds only what is new
+    }
 }
