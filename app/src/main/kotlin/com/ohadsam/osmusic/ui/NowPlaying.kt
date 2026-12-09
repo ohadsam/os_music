@@ -45,6 +45,12 @@ class PlayerActions(
     val similar: () -> Unit = {}, val lyrics: () -> Unit = {}, val dark: () -> Unit = {}, val sleepStart: (SleepPlan) -> Unit = {}, val sleepAtEnd: (Boolean) -> Unit = {}, val sleepCancel: () -> Unit = {}, val driving: () -> Unit = {}, val video: (Boolean) -> Unit = {}, val queue: () -> List<com.ohadsam.osmusic.player.PlayerController.QueueItem> = { emptyList() }, val queueMove: (Int, Int) -> Unit = { _, _ -> }, val queueRemove: (Int) -> Unit = {}, val queueJump: (Int) -> Unit = {}, val videoSurface: (android.view.SurfaceView?) -> Unit = {}, val shareCard: () -> Unit = {}, val queueFill: (String) -> Unit = {}, val voice: () -> Unit = {}, val nearby: () -> Unit = {}, val queueSave: (String) -> Unit = {}, val sing: () -> Unit = {}, val autoNext: Boolean = false, val onAutoNext: (Boolean) -> Unit = {},
 )
 
+/** The "pick the next song for me" switch of the player. */
+@Composable
+fun AutoNextChip(on: Boolean, onChange: (Boolean) -> Unit) {
+    FilterChip(on, { onChange(!on) }, label = { Text("🎲 " + stringResource(R.string.auto_next), maxLines = 2) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp))
+}
+
 /** The full player. Songs get seek/skip/speed/shuffle/repeat; radio shows the essentials only. */
 @Composable
 fun NowPlayingScreen(
@@ -143,7 +149,7 @@ fun NowPlayingScreen(
         }
         if (player.isSong) OutlinedBtn("🖼 " + stringResource(R.string.share_card_btn), actions.shareCard, Modifier.fillMaxWidth())
         if (player.isYouTube) OutlinedBtn("📲 " + stringResource(R.string.nearby_send), actions.nearby, Modifier.fillMaxWidth())
-        if (player.isSong) FilterChip(actions.autoNext, { actions.onAutoNext(!actions.autoNext) }, label = { Text("🎲 " + stringResource(R.string.auto_next), maxLines = 2) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp))
+        if (player.isSong) AutoNextChip(actions.autoNext) { actions.onAutoNext(it) }
         OutlinedBtn(stringResource(R.string.player_stop), actions.stop, Modifier.fillMaxWidth())
     }
     }
