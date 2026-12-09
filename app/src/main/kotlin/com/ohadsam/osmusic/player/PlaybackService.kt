@@ -107,7 +107,7 @@ class PlaybackService : MediaSessionService() {
         player.showVideo(false) // audio app: no picture unless the person asks
         player.addListener(object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) = AppLog.e("player", "error ${error.errorCodeName}: ${error.message}")
-            override fun onIsPlayingChanged(isPlaying: Boolean) = AppLog.d("player", if (isPlaying) "playing" else "not playing")
+            override fun onIsPlayingChanged(isPlaying: Boolean) { AppLog.d("player", if (isPlaying) "playing" else "not playing"); com.ohadsam.osmusic.integration.NowPlaying.notifyChanged(this@PlaybackService) }
             override fun onPlaybackStateChanged(state: Int) = AppLog.d("player", "state $state")
             override fun onEvents(player: Player, events: Player.Events) { pushWidget(player); syncDancing(player) }
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) { GainBus.leveler.reset() }
@@ -141,6 +141,9 @@ class PlaybackService : MediaSessionService() {
                 return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
             }
         }).build()
+        // other apps of the owner (ClockWise's music banner) get the session token through a permission-guarded provider
+        com.ohadsam.osmusic.integration.NowPlaying.token = runCatching { session?.sessionCompatToken?.token as? android.os.Parcelable }.getOrNull()
+        com.ohadsam.osmusic.integration.NowPlaying.notifyChanged(this)
         AppLog.i("player", "service created")
     }
 
@@ -218,6 +221,8 @@ class PlaybackService : MediaSessionService() {
 
     override fun onDestroy() {
         session?.player?.let { pushWidget(it, forceStopped = true) }
+        com.ohadsam.osmusic.integration.NowPlaying.token = null
+        com.ohadsam.osmusic.integration.NowPlaying.notifyChanged(this)
         scope.cancel()
         session?.run { player.release(); release() }
         session = null

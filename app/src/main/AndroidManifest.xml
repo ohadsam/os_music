@@ -12,6 +12,8 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Other apps of the owner (ClockWise's music banner) may read "now playing" through a read-only provider. The permission is granted by the user inside THAT app. This app never asks for Notification access / Accessibility / SMS: Play Protect blocks side-loaded apps that do. -->
+    <permission android:name="com.ohadsam.osmusic.permission.READ_NOW_PLAYING" android:protectionLevel="dangerous" android:label="@string/perm_now_playing_label" android:description="@string/perm_now_playing_desc" />
 
     <application
         android:name=".OsMusicApp"
@@ -88,6 +90,9 @@
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
         </service>
         <!-- Scheduled plays: our own alarm plus the system broadcasts that mean "set the alarms again". The receiver only reads our stored schedules. -->
+        <provider android:name=".integration.NowPlayingProvider" android:authorities="com.ohadsam.osmusic.public" android:exported="true"
+            android:permission="com.ohadsam.osmusic.permission.READ_NOW_PLAYING" android:readPermission="com.ohadsam.osmusic.permission.READ_NOW_PLAYING" />
+
         <receiver android:name=".schedule.ScheduleReceiver" android:exported="false" />
         <receiver android:name=".schedule.ScheduleBootReceiver" android:exported="true">
             <intent-filter>

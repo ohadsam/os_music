@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.65.0
+- Request 107 (owner, 2026-12-09): let ClockWise show what plays, without a notification-listener permission (Google Play Protect blocks side-loaded apps that declare one).
+  - `integration/NowPlaying.kt`: a dangerous permission `com.ohadsam.osmusic.permission.READ_NOW_PLAYING` and a read-only `NowPlayingProvider` (authority `com.ohadsam.osmusic.public`) whose `call("session")` hands the media-session token to a caller that holds the permission. `PlaybackService` publishes/clears the token.
+  - Contract documented in `docs/CLOCKWISE_INTEGRATION.md`. Not verified on a real phone.
 ## 0.64.0
 - Request 106 (owner): (a) the player widgets (small and big) have a small ✕ next to the song title: it stops the music, clears the queue, empties the widget and removes the Continue card (`TransportAction` cmd `close`). (b) In the suggestion "View and choose songs" screen every song shows its small picture like normal search results (`Thumb` + `thumbSize()`, falling back to the YouTube picture of the video id). (c) ✕ buttons to close/remove what plays: the mini player's old ■ is now ✕ (still "Stop and close the player"), the full player has a ✕ at the top, the Home Continue card has a ✕ (forgets what to continue), and the Home History row has a ✕ that asks, then clears the play and search history (the History screen already had Clear play history / Clear searches and a ✕ per entry).
 - Test: `UiBehaviorTest.nowPlayingAndContinueCanBeClosedWithAnX`.
