@@ -50,4 +50,13 @@ class SearchRulesTest {
         assertEquals(listOf("aaaaaaaaaaa", "bbbbbbbbbbb"), SearchRules.merge(listOf(song), listOf(dup, vid)).map { it.id })      // videos show up after the songs, no repeats
         assertEquals(listOf("ccccccccccc"), SearchRules.fresh(listOf(song, vid), listOf(vid, more)).map { it.id })              // a later page adds only what is new
     }
+
+    @Test fun yearFilterAndYearChips() {
+        fun ms(y: Int) = java.time.LocalDate.of(y, 6, 1).atStartOfDay().toInstant(java.time.ZoneOffset.UTC).toEpochMilli()
+        val a = Track("aaaaaaaaaaa", "A", "x", 1, uploadedMs = ms(2019)); val b = Track("bbbbbbbbbbb", "B", "x", 1, uploadedMs = ms(2021)); val c = Track("ccccccccccc", "C", "x", 1, uploadedMs = ms(2019)); val d = Track("ddddddddddd", "D", "x", 1)
+        val all = listOf(a, b, c, d)
+        assertEquals(listOf(2021, 2019), SearchRules.years(all))
+        assertEquals(listOf(a, c), SearchRules.inYear(all, 2019)); assertEquals(all, SearchRules.inYear(all, 0)); assertEquals(emptyList(), SearchRules.inYear(all, 2000))
+        assertEquals(listOf(c, a).map { it.id }.sorted(), SearchRules.apply(all, "", SearchSort.RELEVANCE, 2019).map { it.id }.sorted())
+    }
 }

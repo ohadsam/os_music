@@ -144,6 +144,8 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     var ytMessage by remember { mutableStateOf<Int?>(null) }
     var ytSession by remember { mutableStateOf<YouTube.SearchSession?>(null) }
     var ytMore by remember { mutableStateOf(false) }
+    var ytYear by rememberSaveable { mutableIntStateOf(0) }
+    var ytDates by remember { mutableStateOf(false) }
     var videosFirst by remember { mutableStateOf(prefs.searchVideosFirst) }
     var ytMoreLoading by remember { mutableStateOf(false) }
     var ytDating by remember { mutableStateOf(false) }
@@ -169,11 +171,20 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
             }
             ytLoading = false
             ytMore = ytSession != null && !YouTubeLink.looksLikeLink(q) // the "more" button stays after every search
-            ytResults = r.getOrDefault(emptyList()).let { l -> if (vOf != null) Versions.others(l, vOf) else l }; ytNarrow = ""
+            ytResults = r.getOrDefault(emptyList()).let { l -> if (vOf != null) Versions.others(l, vOf) else l }; ytNarrow = ""; ytYear = 0; ytDates = false
             ytMessage = if (r.isFailure) R.string.yt_failed else if (ytResults.isEmpty()) R.string.yt_none else null
         }
     }
     val search = { runSearch(false) }
+    /** A YouTube link in the clipboard (checked when the app comes back to the screen, not on every redraw); null when there is none. */
+    fun clipboardLink(): String? = runCatching { (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(ctx)?.toString()?.trim() }
+        .getOrNull()?.takeIf { YouTubeLink.videoId(it) != null }
+    /** "Paste a YouTube link": the copied link becomes the search, shown as one song with play, queue and the song menu. */
+    fun pasteLink() {
+        val link = clipboardLink()
+        if (link == null) { Toast.makeText(ctx, R.string.yt_paste_none, Toast.LENGTH_SHORT).show(); return }
+        ytQuery = link; runSearch(true)
+    }
     /** "Show more results": the next page of songs and videos, added below (nothing repeated). */
     fun moreResults() {
         val s = ytSession ?: return
@@ -189,8 +200,8 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         }
     }
     // Sorting by the year added needs the dates; music-song results come without one, so they are read from the video pages (a few at a time).
-    LaunchedEffect(ytSort, ytResults.size) {
-        if (SearchSort.valueOf(ytSort) !in setOf(SearchSort.NEWEST, SearchSort.OLDEST)) return@LaunchedEffect
+    LaunchedEffect(ytSort, ytResults.size, ytYear, ytDates) {
+        if (SearchSort.valueOf(ytSort) !in setOf(SearchSort.NEWEST, SearchSort.OLDEST) && ytYear == 0 && !ytDates) return@LaunchedEffect
         val missing = ytResults.filter { it.uploadedMs <= 0 }.map { it.id }.take(60)
         if (missing.isEmpty()) return@LaunchedEffect
         ytDating = true
@@ -276,6 +287,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
 
     var promptUpdate by remember { mutableStateOf(false) }
     val resumes = remember { mutableStateOf(0) }
+    val clipLink = remember(resumes.value, ytResults.isEmpty()) { if (ytQuery.isBlank() && ytResults.isEmpty()) clipboardLink() else null }
     val lifeOwner = ctx as? androidx.lifecycle.LifecycleOwner
     DisposableEffect(lifeOwner) { // each return to the app re-checks (once a day at most)
         val obs = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) resumes.value++ }
@@ -523,7 +535,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
             AnimatedContent(dest, Modifier.fillMaxSize(), transitionSpec = { navTransition(initialState, targetState, rtl, still) }, label = "nav", contentKey = { it.key }) { d ->
             when {
                 d.sub == Sub.YouTube -> YouTubeScreen(ytQuery, { ytQuery = it; ytLocal = null }, ytResults, ytLoading, ytMessage, ui, savedIds = library.lib.songs.map { it.videoId }.toSet(),
-                    sort = SearchSort.valueOf(ytSort), onSort = { ytSort = it.name }, videosFirst = videosFirst, onVideosFirst = { videosFirst = it; prefs.searchVideosFirst = it; if (ytResults.isNotEmpty() && ytQuery.isNotBlank()) runSearch(true) }, canMore = ytMore, moreLoading = ytMoreLoading, onMore = ::moreResults, dating = ytDating, narrow = ytNarrow, onNarrow = { ytNarrow = it }, onSearch = search, onVoice = { runSearch(false, null, it) },
+                    sort = SearchSort.valueOf(ytSort), onSort = { ytSort = it.name }, videosFirst = videosFirst, onVideosFirst = { videosFirst = it; prefs.searchVideosFirst = it; if (ytResults.isNotEmpty() && ytQuery.isNotBlank()) runSearch(true) }, year = ytYear, onYear = { ytYear = it }, onReadYears = { ytDates = true }, clipLink = clipLink, onPasteLink = ::pasteLink, onQueue = { t -> player.addToQueue(t); say(R.string.bulk_queued) }, canMore = ytMore, moreLoading = ytMoreLoading, onMore = ::moreResults, dating = ytDating, narrow = ytNarrow, onNarrow = { ytNarrow = it }, onSearch = search, onVoice = { runSearch(false, null, it) },
                     onPlay = { list, i -> playFromSearch(list, i) }, onMenu = { trackMenu = it }, onBack = { back() },
                     sel = ytSel, onSel = { ytSel = it }, onBulk = ::bulkYt,
                     recent = history.recent("yt"), often = history.frequent("yt"), suggest = history.suggest(ytQuery, "yt"),

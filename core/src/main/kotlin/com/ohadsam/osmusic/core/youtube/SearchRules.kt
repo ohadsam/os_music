@@ -25,7 +25,13 @@ object SearchRules {
         SearchSort.MOST_VIEWED -> results.sortedWith(compareBy({ it.views < 0 }, { -it.views }))
     }
 
-    fun apply(results: List<Track>, query: String, sort: SearchSort) = sort(filter(results, query), sort)
+    /** Only the results added to YouTube in [year] (0 = every year; results with no known date are left out while a year is chosen). */
+    fun inYear(results: List<Track>, year: Int): List<Track> = if (year <= 0) results else results.filter { it.uploadedMs > 0 && year(it.uploadedMs) == year.toString() }
+
+    /** The years found in the results, newest first (what the year chips offer). */
+    fun years(results: List<Track>): List<Int> = results.filter { it.uploadedMs > 0 }.mapNotNull { year(it.uploadedMs).toIntOrNull() }.distinct().sortedDescending()
+
+    fun apply(results: List<Track>, query: String, sort: SearchSort, year: Int = 0) = sort(inYear(filter(results, query), year), sort)
 
     /** "14.3.2021" (UTC; empty when unknown). Day.month.year reads the same in Hebrew and English. */
     fun date(ms: Long): String = if (ms <= 0) "" else Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate().let { "${it.dayOfMonth}.${it.monthValue}.${it.year}" }

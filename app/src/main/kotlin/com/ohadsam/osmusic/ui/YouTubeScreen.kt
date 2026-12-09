@@ -57,9 +57,10 @@ fun YouTubeScreen(
     onPickHistory: (String) -> Unit = {}, onRemoveHistory: (String) -> Unit = {}, onClearHistory: () -> Unit = {},
     local: List<SongEntry>? = null, onPlayLocal: (SongEntry) -> Unit = {}, onSearchAnyway: () -> Unit = {}, versionsOf: Track? = null, onVoice: (String) -> Unit = {},
     suggestions: List<com.ohadsam.osmusic.core.suggest.Suggestion> = emptyList(), hebrew: Boolean = true, onSuggest: (com.ohadsam.osmusic.core.suggest.Suggestion) -> Unit = {},
-    videosFirst: Boolean = false, onVideosFirst: (Boolean) -> Unit = {}, canMore: Boolean = false, moreLoading: Boolean = false, onMore: () -> Unit = {}, dating: Boolean = false,
+    year: Int = 0, onYear: (Int) -> Unit = {}, onReadYears: () -> Unit = {}, clipLink: String? = null, onPasteLink: () -> Unit = {}, onQueue: (Track) -> Unit = {}, videosFirst: Boolean = false, onVideosFirst: (Boolean) -> Unit = {}, canMore: Boolean = false, moreLoading: Boolean = false, onMore: () -> Unit = {}, dating: Boolean = false,
 ) {
-    val shown = remember(results, narrow, sort) { SearchRules.apply(results, narrow, sort) }
+    val shown = remember(results, narrow, sort, year) { SearchRules.apply(results, narrow, sort, year) }
+    val linkTrack = if (com.ohadsam.osmusic.core.youtube.YouTubeLink.looksLikeLink(query) && results.size == 1) results[0] else null
     // More room for the results: the search part folds away (with an animation) by itself when you scroll down the results, comes back at the top, and can be folded or opened with the arrow.
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     var manual by remember(results) { mutableStateOf<Boolean?>(null) }
@@ -79,6 +80,14 @@ fun YouTubeScreen(
         if (versionsOf != null) Text(stringResource(R.string.ver_banner, versionsOf.title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.secondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         SearchTextField(query, onQuery, stringResource(R.string.yt_search_hint), Modifier.fillMaxWidth(), onVoice = onVoice, onSearch = { onSearch() })
         BigButton(stringResource(R.string.yt_search), onSearch, Modifier.fillMaxWidth(), enabled = !loading && query.isNotBlank())
+        OutlinedBtn("📋 " + stringResource(R.string.yt_paste), onPasteLink, Modifier.fillMaxWidth())
+        if (clipLink != null && query.isBlank() && results.isEmpty() && !loading) Card(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onPasteLink), shape = RoundedCornerShape(20.dp)) {
+            Column(Modifier.padding(14.dp)) {
+                Text(stringResource(R.string.yt_clip_found), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.secondary)
+                Text(clipLink, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.yt_clip_use), style = MaterialTheme.typography.labelLarge)
+            }
+        }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.yt_order), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             AppChip(!videosFirst, { onVideosFirst(false) }, { Text("🎵 " + stringResource(R.string.yt_order_songs)) })
@@ -105,9 +114,31 @@ fun YouTubeScreen(
                     AppChip(selected = sort == s, onClick = { onSort(s) }, label = { Text(stringResource(s.label())) })
                 }
             }
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                item { AppChip(year == 0, { onYear(0) }, { Text("📅 " + stringResource(R.string.yt_year_all)) }) }
+                val ys = SearchRules.years(results)
+                items(ys.size) { i -> AppChip(year == ys[i], { onYear(ys[i]) }, { Text(ys[i].toString()) }) }
+                if (results.any { it.uploadedMs <= 0 }) item { AppChip(false, onReadYears, { Text(stringResource(R.string.yt_year_read)) }) }
+            }
             if (dating) Text(stringResource(R.string.yt_dating), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
             Text(if (shown.size == results.size) stringResource(R.string.yt_count, results.size) else stringResource(R.string.yt_count_of, shown.size, results.size), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } }
+        if (linkTrack != null) Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    thumbSize().let { (w, h) -> Thumb(linkTrack.thumb, Modifier.width(w).height(h)) }
+                    Column(Modifier.weight(1f)) {
+                        Text(linkTrack.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(listOf(linkTrack.artist, TrackText.duration(linkTrack.durationSec), SearchRules.year(linkTrack.uploadedMs)).filter { it.isNotEmpty() }.joinToString("  ·  "), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    BigButton("▶ " + stringResource(R.string.menu_play), { onPlay(listOf(linkTrack), 0) }, Modifier.weight(1f))
+                    OutlinedBtn("➕ " + stringResource(R.string.yt_link_queue), { onQueue(linkTrack) }, Modifier.weight(1f))
+                }
+                OutlinedBtn("⋮ " + stringResource(R.string.yt_link_more), { onMenu(linkTrack) }, Modifier.fillMaxWidth())
+            }
+        }
         LazyColumn(Modifier.weight(1f), state = listState, contentPadding = PaddingValues(bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             itemsIndexed(shown, key = { _, t -> t.id }) { i, t ->
                 val mine = player.mediaId == t.mediaId

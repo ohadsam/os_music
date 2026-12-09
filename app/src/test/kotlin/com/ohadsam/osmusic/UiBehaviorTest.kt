@@ -105,6 +105,25 @@ class UiBehaviorTest {
         chip.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); assertTrue(!on)
     }
 
+    @Test fun pastedLinkShowsOneSongWithPlayQueueAndYearFilter() {
+        var played = 0; var queued = 0; var year = 0; var pasted = 0
+        val click = androidx.compose.ui.semantics.SemanticsActions.OnClick
+        fun ms(y: Int) = java.time.LocalDate.of(y, 6, 1).atStartOfDay().toInstant(java.time.ZoneOffset.UTC).toEpochMilli()
+        val one = Track("aaaaaaaaaaa", "Linked song", "Band", 100, uploadedMs = ms(2019))
+        val many = listOf(one, Track("bbbbbbbbbbb", "Other", "Band", 100, uploadedMs = ms(2021)))
+        var res by mutableStateOf(listOf(one)); var q by mutableStateOf("https://youtu.be/aaaaaaaaaaa")
+        rule.setContent {
+            com.ohadsam.osmusic.ui.YouTubeScreen(q, {}, res, false, null, com.ohadsam.osmusic.player.PlayerUi(), emptySet(), com.ohadsam.osmusic.core.youtube.SearchSort.RELEVANCE, {}, "", {}, {}, { _, _ -> played++ }, {}, {},
+                year = year, onYear = { year = it }, onPasteLink = { pasted++ }, onQueue = { queued++ })
+        }
+        rule.onNodeWithText("Linked song").assertExists()
+        rule.onNodeWithText("▶ Play now").performSemanticsAction(click); assertEquals(1, played)
+        rule.onNodeWithText("➕ Add to queue").performSemanticsAction(click); assertEquals(1, queued)
+        rule.onNodeWithText("📋 Paste a YouTube link").performSemanticsAction(click); assertEquals(1, pasted)
+        q = "songs"; res = many; rule.waitForIdle()
+        rule.onNodeWithText("2021").performSemanticsAction(click); assertEquals(2021, year)
+    }
+
     @Test fun selectionBarSelectsAndClearsAll() {
         val ids = listOf("a", "b", "c")
         var sel by mutableStateOf(Selection().start("a"))
