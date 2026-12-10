@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.71.0
+- Request 113 (owner): import a playlist from Spotify. Spotify has no export button in its app, so the import reads what Spotify and its free tools do give: the "Download your data" JSON (`Playlist1.json`), an Exportify CSV, or plain text (one song per line, "Artist - Title" or just the title). New screen Playlists -> "🎧 Import a playlist" (`ui/ImportScreen.kt`): choose a file (system file picker in `MainActivity`) or paste text, read the list (if the file holds several playlists, pick one), look every song up on YouTube (4 at a time, with progress and a Stop button), see what was found (a ⚠ marks a doubtful match, untick wrong ones; songs not found are listed), name it and make a normal playlist (same path as Smart search, `makeSmart`).
+- Core: `core/.../playlist/ImportList.kt` (parser for JSON / CSV / text, a small JSON reader, `pick` = best result by title and artist words, penalising covers, karaoke, remixes unless asked for; at most 300 songs) + `ImportListTest.kt`.
+- Limits: matching is by words, so a rare song can match the wrong upload (that is why doubtful ones are marked); the YouTube lookups and the file picker were not verified on a real phone; Spotify links (a playlist address) are not read because that needs Spotify's servers.
+
 ## 0.70.0
 - Request 112 (owner): search by popularity. (a) "🔥 Most popular first" in the search options: new searches come sorted by views, and the choice is remembered (`Prefs.searchPopularFirst`). (b) The sort "Most viewed" is now "Most popular (views)". (c) A popularity row under the year row filters the results to those with at least 10K, 100K, 1M or 10M views (`SearchRules.popularEnough`, `POPULAR_STEPS`); popular results show 🔥 (1M+) or 🔥🔥 (10M+) next to the view count (`SearchRules.level/flames`). Music-song results come without a view count, so sorting by popularity, the popularity filter or "Read the years" reads views and the year together from the video pages (`YouTube.details`, four at a time, at most 60 per search).
 - Tests: `SearchRulesTest.popularityLevelsFlamesAndFilter`, `UiBehaviorTest.pastedLinkShowsOneSongWithPlayQueueAndYearFilter` extended.

@@ -154,7 +154,7 @@ fun TagPlaylistDialog(tagDefs: List<TagDef>, lang: String, count: (Set<String>, 
 
 class PlaylistsActions(
     val onOpen: (String) -> Unit = {}, val onNew: () -> Unit = {}, val onSurprise: () -> Unit = {}, val onFromTags: () -> Unit = {}, val onFromSearches: () -> Unit = {}, val onSmart: () -> Unit = {}, val onWizard: () -> Unit = {}, val onBack: () -> Unit = {},
-    val onReceive: () -> Unit = {}, val onShuffle: (String) -> Unit = {},
+    val onReceive: () -> Unit = {}, val onShuffle: (String) -> Unit = {}, val onImport: () -> Unit = {},
 )
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -174,6 +174,7 @@ fun PlaylistsScreen(lib: Library, a: PlaylistsActions) {
         }
         OutlinedBtn("🔎 " + stringResource(R.string.pl_from_searches), a.onFromSearches, Modifier.fillMaxWidth())
         OutlinedBtn("📲 " + stringResource(R.string.nearby_receive), a.onReceive, Modifier.fillMaxWidth())
+        OutlinedBtn("🎧 " + stringResource(R.string.imp_btn), a.onImport, Modifier.fillMaxWidth())
         if (lib.playlists.isEmpty()) EmptyState(Scene.Library, stringResource(R.string.pl_empty))
         else LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(lib.playlists.sortedByDescending { it.createdAt }, key = { it.id }) { p ->

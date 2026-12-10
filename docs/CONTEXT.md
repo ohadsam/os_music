@@ -47,6 +47,7 @@ No Android SDK in the sandbox. Pure logic: `./gradlew :core:test --no-daemon --m
 - P16m (0.67.0): `core/.../autoplay/AutoNext.kt` (+ `AutoNextTest.kt`), `Prefs.autoNext`, the switch in `ui/NowPlaying.kt` and the add-a-similar-song effect in `ui/Root.kt`.
 - P16n (0.68.0): search order (`Prefs.searchVideosFirst`, chips in `ui/YouTubeScreen.kt`), always-on "more" with widening in `YouTube.SearchSession`, `Root.kt` `moreResults`.
 - P16o (0.69.0): link card, paste button and clipboard card, year chips in `ui/YouTubeScreen.kt`; `SearchRules.years/inYear`; `Root.kt` `clipboardLink/pasteLink/ytYear/ytDates`.
+- P16q (0.71.0): import a playlist: `core/.../playlist/ImportList.kt` (+ `ImportListTest.kt`), `ui/ImportScreen.kt`, `PlaylistsActions.onImport` (`ui/Plus.kt`), `Sub.Import` in `Root.kt`, `importPicker` in `MainActivity.kt`.
 - P16p (0.70.0): popularity: `SearchRules.level/flames/popularEnough`, `YouTube.details`, chips in `ui/YouTubeScreen.kt`, `Root.kt` `ytPop/popularFirst`.
 - P16d (0.59.0): `QueueRules.dragDelta`, `core/.../queue/ResumeList.kt` (+ `ResumeListTest.kt`), drag handle in `ui/Queue.kt`, `Prefs.resumeList`, continue-playlist in `ui/Root.kt`.
 - P16c (0.58.0): `ui/SingAlong.kt` (`SingAlongScreen`, `Sub.Sing`), easy mode (`Prefs.easyMode`, `LiveLook.easy`, `HomeScreen.easy/onDriving`), `SuggestKind.VERSION` karaoke / instrumental chips in `core/.../suggest/Suggestions.kt`.

@@ -36,6 +36,7 @@ class MainActivity : ComponentActivity() {
     private val resumeTick = mutableIntStateOf(0)
     /** Text another app shared to us (a YouTube link or a shared playlist); the screen takes it and clears it. */
     private var incoming by mutableStateOf<String?>(null)
+    private var importFile by mutableStateOf<Pair<String, String>?>(null)
     /**
      * What an incoming intent asks for, as one short text the app understands: shared text, a spoken "play ..." request ("osm:voice:..."), or a home-screen shortcut ("osm:go:..."; only the four known places).
      * Nothing from outside is run: it is only matched against the library or put in the search box.
@@ -108,6 +109,14 @@ class MainActivity : ComponentActivity() {
         if (t == null) android.widget.Toast.makeText(this, R.string.nearby_bad, android.widget.Toast.LENGTH_LONG).show() else incoming = t
     }
 
+    /** "Import a playlist": a Spotify export (JSON / CSV) or a text file; handed to the import screen as (name, text). */
+    private val importPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        val name = runCatching { contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null } }.getOrNull().orEmpty()
+        val text = runCatching { contentResolver.openInputStream(uri)?.use { s -> String(s.readBytes().let { b -> if (b.size > 3_000_000) b.copyOf(3_000_000) else b }, Charsets.UTF_8) } }.getOrNull()
+        if (text == null) android.widget.Toast.makeText(this, R.string.imp_read_fail, android.widget.Toast.LENGTH_LONG).show() else importFile = name to text
+    }
+
     private fun backupFromIntent(i: Intent?) {
         if (i?.action != Intent.ACTION_SEND) return
         val uri = streamOf(i) ?: return
@@ -145,7 +154,7 @@ class MainActivity : ComponentActivity() {
                     onBackup = { backupSaver.launch(com.ohadsam.osmusic.backup.BackupIo.suggestedName()) }, onRestore = { backupPicker.launch(arrayOf("text/plain", "application/octet-stream", "*/*")) }, onMigrate = { migrateSend() },
                     autoBackupLabel = autoBackupTick.let { prefs.autoBackupUri.takeIf { u -> u.isNotEmpty() }?.let { u -> com.ohadsam.osmusic.backup.AutoBackupRunner.folderLabel(u) }.orEmpty() }, autoBackupLast = autoBackupTick.let { prefs.lastAutoBackup },
                     onAutoBackupPick = { backupFolderPicker.launch(null) }, onAutoBackupOff = { prefs.autoBackupUri = ""; com.ohadsam.osmusic.backup.AutoBackupRunner.cancel(this); autoBackupTick++ },
-                    incoming = incoming, onIncomingHandled = { incoming = null }, onReceive = { receivePicker.launch(arrayOf("*/*")) },
+                    incoming = incoming, onIncomingHandled = { incoming = null }, onReceive = { receivePicker.launch(arrayOf("*/*")) }, importFile = importFile, onImportHandled = { importFile = null }, onImportPick = { importPicker.launch(arrayOf("*/*")) },
                 )
                 com.ohadsam.osmusic.ui.LogoSplash()
                 pendingRestore?.let { d ->
