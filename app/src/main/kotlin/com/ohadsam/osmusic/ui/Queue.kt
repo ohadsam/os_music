@@ -39,6 +39,7 @@ fun QueueDialog(actions: PlayerActions, onClose: () -> Unit) {
                     AppChip(suggested == k, { actions.queueFill(k.name); tick++ }, { Text(label, maxLines = 1) })
                 }
             }
+            OutlinedBtn("🔎 " + stringResource(R.string.queue_add_songs), { onClose(); actions.addSongs() }, Modifier.fillMaxWidth())
             OutlinedBtn("💾 " + stringResource(R.string.queue_save), { saveAs = true }, Modifier.fillMaxWidth())
             LazyColumn(Modifier.heightIn(max = 380.dp)) {
                 items(items, key = { it.index }) { q ->

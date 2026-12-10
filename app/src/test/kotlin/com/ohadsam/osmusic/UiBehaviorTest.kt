@@ -92,11 +92,23 @@ class UiBehaviorTest {
             com.ohadsam.osmusic.ui.YouTubeScreen("q", {}, listOf(Track("aaaaaaaaaaa", "Old song", "Band", 100, uploadedMs = ms)), false, null, com.ohadsam.osmusic.player.PlayerUi(), emptySet(),
                 com.ohadsam.osmusic.core.youtube.SearchSort.RELEVANCE, {}, "", {}, {}, { _, _ -> }, {}, {}, videosFirst = first, onVideosFirst = { first = it }, canMore = true, onMore = { more++ })
         }
+        rule.onNode(androidx.compose.ui.test.hasScrollAction()).performScrollToNode(androidx.compose.ui.test.hasText("2019", substring = true)) // the search options are the first item of the list, so the rows may be below
         rule.onNodeWithText("2019", substring = true).assertExists()
         val click = androidx.compose.ui.semantics.SemanticsActions.OnClick
         rule.onNode(androidx.compose.ui.test.hasScrollAction()).performScrollToNode(androidx.compose.ui.test.hasText("Show more results")) // the last row of the list
         rule.onNodeWithText("Show more results").performSemanticsAction(click); rule.onNodeWithText("Show more results").performSemanticsAction(click); assertEquals(2, more) // the button stays after a press
         rule.onNodeWithText("🎬 Videos").performSemanticsAction(click); assertEquals(true, first)
+    }
+
+    @Test fun searchRowHasAQuickAddToQueueWhileSomethingPlays() {
+        var queued = ""
+        rule.setContent {
+            com.ohadsam.osmusic.ui.YouTubeScreen("q", {}, listOf(Track("aaaaaaaaaaa", "Row song", "Band", 100)), false, null, com.ohadsam.osmusic.player.PlayerUi(), emptySet(),
+                com.ohadsam.osmusic.core.youtube.SearchSort.RELEVANCE, {}, "", {}, {}, { _, _ -> }, {}, {}, canQueue = true, onQueue = { queued = it.title })
+        }
+        rule.onNode(androidx.compose.ui.test.hasScrollAction()).performScrollToNode(androidx.compose.ui.test.hasText("Row song"))
+        rule.onNodeWithContentDescription("Add to queue").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        assertEquals("Row song", queued)
     }
 
     @Test fun autoNextSwitchTogglesAndShowsItsState() {

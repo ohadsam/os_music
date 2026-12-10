@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.72.0
+- Request 114 (owner): (a) The search screen could not be scrolled to the bottom while its top part (box, buttons, chips) was open, because only the small results area scrolled. Now the top part is the first item of the results list (`item(key = "top")` in `ui/YouTubeScreen.kt`), so the whole screen scrolls to the last result; the ⌃ arrow still folds the top part, but it no longer folds by itself while scrolling. (b) Search and add to the queue while a song plays: every result row has a quick ➕ (`canQueue`, shown only when a song is loaded) and the queue window has "🔎 Search and add songs" (`PlayerActions.addSongs`), which opens the search; the queue window already reorders by dragging.
+- Tests: `UiBehaviorTest.searchRowHasAQuickAddToQueueWhileSomethingPlays`; the year test now scrolls to the row.
+- Limits: not verified on a real phone.
+
 ## 0.71.0
 - Request 113 (owner): import a playlist from Spotify. Spotify has no export button in its app, so the import reads what Spotify and its free tools do give: the "Download your data" JSON (`Playlist1.json`), an Exportify CSV, or plain text (one song per line, "Artist - Title" or just the title). New screen Playlists -> "🎧 Import a playlist" (`ui/ImportScreen.kt`): choose a file (system file picker in `MainActivity`) or paste text, read the list (if the file holds several playlists, pick one), look every song up on YouTube (4 at a time, with progress and a Stop button), see what was found (a ⚠ marks a doubtful match, untick wrong ones; songs not found are listed), name it and make a normal playlist (same path as Smart search, `makeSmart`).
 - Core: `core/.../playlist/ImportList.kt` (parser for JSON / CSV / text, a small JSON reader, `pick` = best result by title and artist words, penalising covers, karaoke, remixes unless asked for; at most 300 songs) + `ImportListTest.kt`.

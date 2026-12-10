@@ -68,7 +68,7 @@ fun ImportScreen(fileIn: Pair<String, String>?, onFileHandled: () -> Unit, onPic
 
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            BackPill { job?.cancel(); onBack() }
+            BackPill({ job?.cancel(); onBack() })
             Text(stringResource(R.string.imp_title), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
         }
         val f = found

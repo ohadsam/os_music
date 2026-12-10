@@ -117,3 +117,4 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 111 | (owner, 2026-12-09) Copy a YouTube link and play/add/search on it; search only by a chosen year added | P16 | done in code 0.69.0; phone check pending |
 | 112 | (owner, 2026-12-09) Search by most popular and sort by popularity level | P16 | done in code 0.70.0; phone check pending |
 | 113 | (owner, 2026-12-10) Import a playlist exported from Spotify (or just its song list): search each song on YouTube and make a playlist | P16 | done in code 0.71.0; phone check pending |
+| 114 | (owner, 2026-12-10) While a song plays, search and add songs to the queue and reorder them; the search screen must scroll all the way down without folding the top | P16 | done in code 0.72.0; phone check pending |
