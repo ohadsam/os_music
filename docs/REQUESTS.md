@@ -120,3 +120,4 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 114 | (owner, 2026-12-10) While a song plays, search and add songs to the queue and reorder them; the search screen must scroll all the way down without folding the top | P16 | done in code 0.72.0; phone check pending |
 | 115 | (owner, 2026-12-13) Show the artist and song being played now on radio broadcasts (from the stream metadata) | P16 | done in code 0.73.0; needs a real station check |
 | 116 | (owner, 2026-12-13) Stations send no song names: try a fallback (Media Forest) or log what they send | P16 | done in code 0.74.0 (Kan Gimel song, Galgalatz programme; Media Forest has no public source); phone check pending |
+| 117 | (owner, 2026-12-13) A Settings switch to stop asking the station site, and hide the artist/song then | P16 | done in code 0.75.0; phone check pending |

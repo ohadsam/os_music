@@ -59,7 +59,7 @@ class PlaybackService : MediaSessionService() {
         val radio = item?.mediaId?.startsWith("radio:") == true
         val live = p.mediaMetadata.title?.toString().orEmpty()
         val title = if (radio) item?.mediaMetadata?.title?.toString().orEmpty() else live
-        val sub = if (radio) com.ohadsam.osmusic.core.radio.RadioNow.parse(live, p.mediaMetadata.artist?.toString()?.takeIf { it != item?.mediaMetadata?.artist?.toString() }, title)?.line.orEmpty() else p.mediaMetadata.artist?.toString().orEmpty()
+        val sub = if (radio && !Prefs(applicationContext).radioInfo) "" else if (radio) com.osmusic.core.radio.RadioNow.parse(live, p.mediaMetadata.artist?.toString()?.takeIf { it != item?.mediaMetadata?.artist?.toString() }, title)?.line.orEmpty() else p.mediaMetadata.artist?.toString().orEmpty()
         val playing = !forceStopped && (p.isPlaying || (p.playWhenReady && p.playbackState == Player.STATE_BUFFERING))
         val nextTitle = if (radio || !p.hasNextMediaItem()) "" else p.getMediaItemAt(p.nextMediaItemIndex).mediaMetadata.title?.toString().orEmpty()
         val line = WidgetSnapshot(item?.mediaId.orEmpty(), title, sub, playing, nextTitle).encode()

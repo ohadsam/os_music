@@ -19,6 +19,8 @@ data class PlayerUi(
     val liveArtist: String = "", val liveSong: String = "",
     /** Radio only: the programme on air, from the broadcaster's site (blank when unknown). */
     val liveProgram: String = "",
+    /** The Settings switch "show the song now playing on radio" (off = the player says nothing about it). */
+    val radioInfo: Boolean = true,
 ) {
     val active: Boolean get() = mediaId != null
     val isPlaying: Boolean get() = state == PlayState.PLAYING || state == PlayState.BUFFERING

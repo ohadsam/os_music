@@ -45,6 +45,9 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
     private var extra: com.ohadsam.osmusic.core.radio.RadioFallback.Info? = null
     private var extraFor: String? = null
 
+    /** The Settings switch for radio song/programme info changed: stop asking (and forget the answer), then redraw. */
+    fun refreshRadioInfo() { if (!prefs.radioInfo) { pollJob?.cancel(); pollJob = null; pollStation = null; extra = null }; sync() }
+
     /** Keeps asking the station's site (every 20 s) while that station plays; stops when something else plays or the music is paused. */
     private fun watchFallback(stationId: String?, playing: Boolean) {
         if (stationId == null || !playing || com.ohadsam.osmusic.core.radio.RadioFallback.sourceOf(stationId) == null) { pollJob?.cancel(); pollJob = null; pollStation = null; return }
@@ -238,17 +241,17 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
             else -> PlayState.PAUSED
         }
         val radioTag = ctx.getString(R.string.radio_artist)
-        val fromStream = if (st != null) com.ohadsam.osmusic.core.radio.RadioNow.parse(live, md.artist?.toString()?.takeIf { it != radioTag }, name) else null
-        val site = extra?.takeIf { st != null && extraFor == st.id }
+        val fromStream = if (st != null && prefs.radioInfo) com.ohadsam.osmusic.core.radio.RadioNow.parse(live, md.artist?.toString()?.takeIf { it != radioTag }, name) else null
+        val site = extra?.takeIf { st != null && prefs.radioInfo && extraFor == st.id }
         val now = fromStream ?: site?.song
-        watchFallback(st?.id, state == PlayState.PLAYING || state == PlayState.BUFFERING)
+        watchFallback(st?.id.takeIf { prefs.radioInfo }, state == PlayState.PLAYING || state == PlayState.BUFFERING)
         ui = PlayerUi(
             mediaId = id, title = name, nowPlaying = now?.line.orEmpty(), state = state,
             error = if (state == PlayState.ERROR) ui.error else null, artist = if (st == null) md.artist?.toString().orEmpty() else "",
             speed = c.playbackParameters.speed, shuffle = c.shuffleModeEnabled,
             repeat = when (c.repeatMode) { Player.REPEAT_MODE_ALL -> 1; Player.REPEAT_MODE_ONE -> 2; else -> 0 },
             hasNext = c.hasNextMediaItem(), hasPrevious = c.hasPreviousMediaItem(),
-            liveArtist = now?.artist.orEmpty(), liveSong = now?.song.orEmpty(), liveProgram = site?.program.orEmpty(),
+            liveArtist = now?.artist.orEmpty(), liveSong = now?.song.orEmpty(), liveProgram = site?.program.orEmpty(), radioInfo = prefs.radioInfo,
         )
     }
 }

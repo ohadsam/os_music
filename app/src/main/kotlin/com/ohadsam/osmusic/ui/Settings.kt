@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
 
 /** Settings: language, appearance, playback, permissions, updates (check + install + automatic daily check), share the app. */
 @Composable
-fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater.Check.Available?, permissions: List<PermRow>, onLanguage: (String) -> Unit, onTheme: (String) -> Unit, onOpenLogs: () -> Unit, onClearHistory: () -> Unit = {}, onOpenStorage: () -> Unit = {}, onBackup: () -> Unit = {}, onMigrate: () -> Unit = {}, onRestore: () -> Unit = {}, autoBackupLabel: String = "", autoBackupLast: Long = 0, onAutoBackupPick: () -> Unit = {}, onAutoBackupOff: () -> Unit = {}) {
+fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater.Check.Available?, permissions: List<PermRow>, onLanguage: (String) -> Unit, onTheme: (String) -> Unit, onOpenLogs: () -> Unit, onClearHistory: () -> Unit = {}, onOpenStorage: () -> Unit = {}, onBackup: () -> Unit = {}, onMigrate: () -> Unit = {}, onRestore: () -> Unit = {}, autoBackupLabel: String = "", autoBackupLast: Long = 0, onAutoBackupPick: () -> Unit = {}, onAutoBackupOff: () -> Unit = {}, onRadioInfo: () -> Unit = {}) {
     val ctx = LocalContext.current
     var theme by remember { mutableStateOf(prefs.theme) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -60,6 +60,14 @@ fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater
                 Switch(checked = level, onCheckedChange = { level = it; prefs.leveling = it })
             }
             Text(stringResource(R.string.level_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        SectionCard(stringResource(R.string.radio_info_title)) {
+            var info by remember { mutableStateOf(prefs.radioInfo) }
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.radio_info_switch), Modifier.weight(1f).padding(end = 12.dp))
+                Switch(checked = info, onCheckedChange = { info = it; prefs.radioInfo = it; onRadioInfo() })
+            }
+            Text(stringResource(R.string.radio_info_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         SectionCard(stringResource(R.string.storage_title)) {
             var wifi by remember { mutableStateOf(prefs.saveWifiOnly) }

@@ -28,6 +28,8 @@ interface SettingsStore {
     var eqMode: String
     /** Saving songs on the phone waits for Wi-Fi (default on: protects the mobile data). */
     var saveWifiOnly: Boolean
+    /** Radio: show the song, artist and programme now on air, and ask the station's own site for them (default on). Off = nothing is asked and nothing is shown. */
+    var radioInfo: Boolean get() = true; set(_) {}
     /** Bigger text (a step from `TextScale`), stronger contrast, and the driving screen's choices (stay awake, dimmed). Defaults let test fakes ignore them. */
     var textScale: Float get() = 1f; set(_) {}
     var highContrast: Boolean get() = false; set(_) {}
@@ -122,6 +124,10 @@ class Prefs(context: Context) : SettingsStore {
     override var visualizer: Boolean
         get() = sp.getBoolean("visualizer", true)
         set(v) { sp.edit().putBoolean("visualizer", v).apply() }
+
+    override var radioInfo: Boolean
+        get() = sp.getBoolean("radio_info", true)
+        set(v) { sp.edit().putBoolean("radio_info", v).apply() }
 
     override var saveWifiOnly: Boolean
         get() = sp.getBoolean("save_wifi_only", true)

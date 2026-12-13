@@ -88,7 +88,7 @@ fun NowPlayingScreen(
         if (live) { // radio: the song on now, artist and name apart
             Text("🎵 " + player.liveSong, Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, maxLines = 3)
             if (player.liveArtist.isNotEmpty()) Text(player.liveArtist, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-        } else if (!player.isSong && player.state == PlayState.PLAYING && player.liveProgram.isEmpty()) Text(stringResource(R.string.radio_no_info), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        } else if (!player.isSong && player.state == PlayState.PLAYING && player.liveProgram.isEmpty() && player.radioInfo) Text(stringResource(R.string.radio_no_info), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         if (!player.isSong && player.state == PlayState.PLAYING && player.liveProgram.isNotEmpty()) Text("📻 " + player.liveProgram, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary, textAlign = TextAlign.Center)
         val sub = if (player.isSong) player.artist else if (live) "" else stateText(player)
         if (sub.isNotEmpty() && !(player.state == PlayState.ERROR && player.error == "YT_BLOCKED")) Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)

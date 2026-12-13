@@ -47,6 +47,7 @@ No Android SDK in the sandbox. Pure logic: `./gradlew :core:test --no-daemon --m
 - P16m (0.67.0): `core/.../autoplay/AutoNext.kt` (+ `AutoNextTest.kt`), `Prefs.autoNext`, the switch in `ui/NowPlaying.kt` and the add-a-similar-song effect in `ui/Root.kt`.
 - P16n (0.68.0): search order (`Prefs.searchVideosFirst`, chips in `ui/YouTubeScreen.kt`), always-on "more" with widening in `YouTube.SearchSession`, `Root.kt` `moreResults`.
 - P16o (0.69.0): link card, paste button and clipboard card, year chips in `ui/YouTubeScreen.kt`; `SearchRules.years/inYear`; `Root.kt` `clipboardLink/pasteLink/ytYear/ytDates`.
+- P16u (0.75.0): `Prefs.radioInfo` switch (Settings, `ui/Settings.kt`), `PlayerController.refreshRadioInfo`, `PlayerUi.radioInfo`.
 - P16t (0.74.0): radio fallback from the broadcaster's site: `core/.../radio/RadioFallback.kt` (+ `RadioFallbackTest.kt`), `radio/RadioSite.kt`, `PlayerController.watchFallback`, `PlayerUi.liveProgram`; probe `scripts/probe-radio-meta.mjs`.
 - P16s (0.73.0): radio now playing: `core/.../radio/RadioNow.kt` (+ `RadioNowTest.kt`), `PlayerUi.liveArtist/liveSong`, `PlayerController.refresh` and `PlaybackService.pushWidget` use it, `ui/NowPlaying.kt` shows it.
 - P16r (0.72.0): search screen scrolls as one list (`item(key = "top")` in `ui/YouTubeScreen.kt`), `canQueue` quick ➕, `PlayerActions.addSongs` + button in `ui/Queue.kt`.
