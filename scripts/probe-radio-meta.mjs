@@ -34,16 +34,11 @@ async function icy(url) {
     return res;
   } catch (e) { return { error: String(e.message || e).slice(0, 120), cause: String(e.cause?.message || e.cause?.code || '').slice(0, 120), titles: [] }; } finally { clearTimeout(timer); }
 }
-// Kan's page reads the song of Gimel (9) and 88 (4) from its own address: what does it answer?
-for (const id of [9, 4, 1]) {
-  try { const r = await fetch(`https://www.kan.org.il/api/arc-cloud/get-live-track-data?channelId=${id}`, { headers: { ...UA, accept: 'application/json' } }); console.log('KAN', id, r.status, r.headers.get('content-type'), (await r.text()).slice(0, 700).replace(/\s+/g, ' ')); } catch (e) { console.log('KAN', id, 'ERROR', String(e.message || e)); }
+// Galgalatz site API: what do these answer? (and Kan Gimel again, a few times, to see whether it ever has a song)
+for (const u of ['https://glz.co.il/umbraco/api/playerv2/playlist', 'https://glz.co.il/umbraco/api/playerv2/playlist?rootId=1051', 'https://glz.co.il/umbraco/api/playerv2/LiveSchedule?rootId=1051']) {
+  try { const r = await fetch(u, { headers: { ...UA, accept: 'application/json' }, signal: AbortSignal.timeout(20000) }); console.log('GLZ', u, r.status, r.headers.get('content-type'), (await r.text()).slice(0, 1500).replace(/\s+/g, ' ')); } catch (e) { console.log('GLZ', u, 'ERROR', String(e.message || e)); }
 }
-// Galgalatz / GLZ / 99FM: addresses inside their pages and scripts that look like now-playing data.
-for (const site of ['https://glz.co.il/%D7%92%D7%9C%D7%A6/', 'https://glz.co.il/', 'https://www.99fm.co.il/']) {
-  let page = ''; try { page = await fetch(site, { headers: UA, signal: AbortSignal.timeout(20000) }).then((r) => r.text()); } catch (e) { console.log(site, 'ERROR', String(e.message || e)); continue; }
-  const found = new Set(); const pick = (t) => { for (const m of t.matchAll(/["'`(]((?:https?:)?\/\/[\w.-]+\/[\w\/.%?=&:-]*|\/(?:api|umbraco|wp-json|ajax|json)[\w\/.%?=&:-]*)["'`)]/g)) if (/song|track|current|playing|onair|now|live|player|playlist/i.test(m[1]) && !/\.(png|jpe?g|svg|css|woff2?|gif|webp)(\?|$)/i.test(m[1])) found.add(m[1]); };
-  pick(page);
-  const scripts = [...page.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => new URL(m[1], site).href).slice(0, 25);
-  for (const sc of scripts) { try { pick(await fetch(sc, { headers: UA, signal: AbortSignal.timeout(15000) }).then((r) => r.text())); } catch {} }
-  console.log('SITE', site, JSON.stringify([...found].slice(0, 40)));
+for (let i = 0; i < 4; i++) {
+  try { const r = await fetch('https://www.kan.org.il/api/arc-cloud/get-live-track-data?channelId=9', { headers: UA }); console.log('KAN9', i, r.status, (await r.text()).slice(0, 300).replace(/\s+/g, ' ')); } catch (e) { console.log('KAN9 ERROR'); }
+  await new Promise((r) => setTimeout(r, 20000));
 }
