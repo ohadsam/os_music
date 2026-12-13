@@ -25,6 +25,7 @@ import com.ohadsam.osmusic.core.radio.RadioStation
 import com.ohadsam.osmusic.core.youtube.Track
 import com.ohadsam.osmusic.core.youtube.YouTubeLink
 import com.ohadsam.osmusic.log.AppLog
+import kotlinx.coroutines.launch
 
 /** The UI's handle on the playback service: connects a MediaController, exposes [ui] as Compose state, plays radio (with backup URLs) and YouTube songs (ExoPlayer's playlist = the queue), saves "where I was". */
 class PlayerController(private val ctx: Context, private val prefs: Prefs, private val stations: List<RadioStation>) {
@@ -36,6 +37,28 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
     private var current: RadioStation? = null
     private var urlIndex = 0
     private var whenReady: (() -> Unit)? = null
+
+    // ---- radio: song / programme from the broadcaster's own site when the stream sends nothing (see core/radio/RadioFallback.kt)
+    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main)
+    private var pollJob: kotlinx.coroutines.Job? = null
+    private var pollStation: String? = null
+    private var extra: com.ohadsam.osmusic.core.radio.RadioFallback.Info? = null
+    private var extraFor: String? = null
+
+    /** Keeps asking the station's site (every 20 s) while that station plays; stops when something else plays or the music is paused. */
+    private fun watchFallback(stationId: String?, playing: Boolean) {
+        if (stationId == null || !playing || com.ohadsam.osmusic.core.radio.RadioFallback.sourceOf(stationId) == null) { pollJob?.cancel(); pollJob = null; pollStation = null; return }
+        if (pollStation == stationId && pollJob?.isActive == true) return
+        pollJob?.cancel(); pollStation = stationId
+        val source = com.ohadsam.osmusic.core.radio.RadioFallback.sourceOf(stationId) ?: return
+        pollJob = scope.launch {
+            while (true) {
+                val info = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.ohadsam.osmusic.radio.RadioSite.fetch(source) }
+                if (info != extra || extraFor != stationId) { extra = info; extraFor = stationId; sync() }
+                kotlinx.coroutines.delay(20_000)
+            }
+        }
+    }
 
     /** Library lookup (set by the UI): the speed and volume a song always plays at, or null (radio, not in the library). */
     var playbackFor: (String) -> Pair<Float, Float>? = { null }
@@ -215,14 +238,17 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
             else -> PlayState.PAUSED
         }
         val radioTag = ctx.getString(R.string.radio_artist)
-        val now = if (st != null) com.ohadsam.osmusic.core.radio.RadioNow.parse(live, md.artist?.toString()?.takeIf { it != radioTag }, name) else null
+        val fromStream = if (st != null) com.ohadsam.osmusic.core.radio.RadioNow.parse(live, md.artist?.toString()?.takeIf { it != radioTag }, name) else null
+        val site = extra?.takeIf { st != null && extraFor == st.id }
+        val now = fromStream ?: site?.song
+        watchFallback(st?.id, state == PlayState.PLAYING || state == PlayState.BUFFERING)
         ui = PlayerUi(
             mediaId = id, title = name, nowPlaying = now?.line.orEmpty(), state = state,
             error = if (state == PlayState.ERROR) ui.error else null, artist = if (st == null) md.artist?.toString().orEmpty() else "",
             speed = c.playbackParameters.speed, shuffle = c.shuffleModeEnabled,
             repeat = when (c.repeatMode) { Player.REPEAT_MODE_ALL -> 1; Player.REPEAT_MODE_ONE -> 2; else -> 0 },
             hasNext = c.hasNextMediaItem(), hasPrevious = c.hasPreviousMediaItem(),
-            liveArtist = now?.artist.orEmpty(), liveSong = now?.song.orEmpty(),
+            liveArtist = now?.artist.orEmpty(), liveSong = now?.song.orEmpty(), liveProgram = site?.program.orEmpty(),
         )
     }
 }

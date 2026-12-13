@@ -59,7 +59,7 @@ fun RadioScreen(stations: List<RadioStation>, lang: String, player: PlayerUi, on
 @Composable
 fun stateText(p: PlayerUi): String = when (p.state) {
     PlayState.BUFFERING -> stringResource(R.string.player_connecting)
-    PlayState.PLAYING -> p.nowPlaying.ifEmpty { stringResource(R.string.player_playing) }
+    PlayState.PLAYING -> p.nowPlaying.ifEmpty { p.liveProgram.ifEmpty { stringResource(R.string.player_playing) } }
     PlayState.PAUSED -> stringResource(R.string.player_paused)
     PlayState.ERROR -> stringResource(if (p.error == "YT_BLOCKED") R.string.player_yt_blocked else R.string.player_error)
     PlayState.IDLE -> ""
