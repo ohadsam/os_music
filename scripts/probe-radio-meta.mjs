@@ -34,17 +34,16 @@ async function icy(url) {
     return res;
   } catch (e) { return { error: String(e.message || e).slice(0, 120), cause: String(e.cause?.message || e.cause?.code || '').slice(0, 120), titles: [] }; } finally { clearTimeout(timer); }
 }
-// Kan uses ACRCloud for "now playing" on Gimel (4490) and 88 (4504): find where its scripts read the song from.
-const K = 'https://www.kan.org.il/';
-const page = await fetch(K + 'live/', { headers: UA }).then((r) => r.text());
-const src = [...page.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => new URL(m[1], K).href).filter((u) => /kan\.org\.il/.test(u));
-for (const sc of src) {
-  const t = await fetch(sc, { headers: UA }).then((r) => r.text()).catch(() => '');
-  for (const m of [...t.matchAll(/acr(?:Cloud)?(?:[A-Za-z]*)?(?:Url|URL|Api|api|Path|Endpoint|endpoint)|\$\.(?:get|ajax|getJSON)\(|fetch\(|\.get\(["'`]/g)].slice(0, 40)) {
-    const ctx = t.slice(Math.max(0, m.index - 120), m.index + 260).replace(/\s+/g, ' ');
-    if (/acr/i.test(ctx)) console.log(sc.split('/').pop().slice(0, 40), '::', ctx, '\n');
-  }
+// Kan's page reads the song of Gimel (9) and 88 (4) from its own address: what does it answer?
+for (const id of [9, 4, 1]) {
+  try { const r = await fetch(`https://www.kan.org.il/api/arc-cloud/get-live-track-data?channelId=${id}`, { headers: { ...UA, accept: 'application/json' } }); console.log('KAN', id, r.status, r.headers.get('content-type'), (await r.text()).slice(0, 700).replace(/\s+/g, ' ')); } catch (e) { console.log('KAN', id, 'ERROR', String(e.message || e)); }
 }
-for (const u of ['https://www.kan.org.il/api/acr/4490', 'https://www.kan.org.il/api/live/nowplaying/4490', 'https://www.kan.org.il/umbraco/api/acr/GetCurrent?stationId=4490']) {
-  try { const r = await fetch(u, { headers: UA }); console.log('TRY', u, r.status, (await r.text()).slice(0, 200).replace(/\s+/g, ' ')); } catch (e) { console.log('TRY', u, 'ERROR'); }
+// Galgalatz / GLZ / 99FM: addresses inside their pages and scripts that look like now-playing data.
+for (const site of ['https://glz.co.il/%D7%92%D7%9C%D7%A6/', 'https://glz.co.il/', 'https://www.99fm.co.il/']) {
+  let page = ''; try { page = await fetch(site, { headers: UA, signal: AbortSignal.timeout(20000) }).then((r) => r.text()); } catch (e) { console.log(site, 'ERROR', String(e.message || e)); continue; }
+  const found = new Set(); const pick = (t) => { for (const m of t.matchAll(/["'`(]((?:https?:)?\/\/[\w.-]+\/[\w\/.%?=&:-]*|\/(?:api|umbraco|wp-json|ajax|json)[\w\/.%?=&:-]*)["'`)]/g)) if (/song|track|current|playing|onair|now|live|player|playlist/i.test(m[1]) && !/\.(png|jpe?g|svg|css|woff2?|gif|webp)(\?|$)/i.test(m[1])) found.add(m[1]); };
+  pick(page);
+  const scripts = [...page.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => new URL(m[1], site).href).slice(0, 25);
+  for (const sc of scripts) { try { pick(await fetch(sc, { headers: UA, signal: AbortSignal.timeout(15000) }).then((r) => r.text())); } catch {} }
+  console.log('SITE', site, JSON.stringify([...found].slice(0, 40)));
 }
