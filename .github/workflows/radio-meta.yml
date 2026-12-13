@@ -18,3 +18,4 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node scripts/probe-radio-meta.mjs
+        env: { SKIP_ICY: '1' }

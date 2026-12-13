@@ -34,10 +34,17 @@ async function icy(url) {
     return res;
   } catch (e) { return { error: String(e.message || e).slice(0, 120), cause: String(e.cause?.message || e.cause?.code || '').slice(0, 120), titles: [] }; } finally { clearTimeout(timer); }
 }
-// Kan's live page has "now playing" parts: show the markup around them and any data addresses in the page and its scripts.
-const page = await fetch('https://www.kan.org.il/live/', { headers: UA }).then((r) => r.text());
-for (const m of [...page.matchAll(/now-playing/g)].slice(0, 6)) console.log('...' + page.slice(Math.max(0, m.index - 250), m.index + 350).replace(/\s+/g, ' ') + '...\n');
-const urls = new Set(page.match(/(?:https?:)?\/\/[\w.-]+\/[\w\/.%?=&-]*(?:acr|nowplaying|now-playing|api|json)[\w\/.%?=&-]*/gi) || []);
-console.log('addresses in the page:', JSON.stringify([...urls].slice(0, 30)));
-const scripts = [...page.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => new URL(m[1], 'https://www.kan.org.il/').href).slice(0, 15);
-for (const sc of scripts) { try { const t = await fetch(sc, { headers: UA }).then((r) => r.text()); const hits = [...new Set((t.match(/[\w\/.:%-]*(?:acr|nowplaying|now-playing|nowPlaying)[\w\/.:?=&%-]*/g) || []))].slice(0, 10); if (hits.length) console.log(sc, JSON.stringify(hits)); } catch (e) { console.log(sc, 'ERROR'); } }
+// Kan uses ACRCloud for "now playing" on Gimel (4490) and 88 (4504): find where its scripts read the song from.
+const K = 'https://www.kan.org.il/';
+const page = await fetch(K + 'live/', { headers: UA }).then((r) => r.text());
+const src = [...page.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => new URL(m[1], K).href).filter((u) => /kan\.org\.il/.test(u));
+for (const sc of src) {
+  const t = await fetch(sc, { headers: UA }).then((r) => r.text()).catch(() => '');
+  for (const m of [...t.matchAll(/acr(?:Cloud)?(?:[A-Za-z]*)?(?:Url|URL|Api|api|Path|Endpoint|endpoint)|\$\.(?:get|ajax|getJSON)\(|fetch\(|\.get\(["'`]/g)].slice(0, 40)) {
+    const ctx = t.slice(Math.max(0, m.index - 120), m.index + 260).replace(/\s+/g, ' ');
+    if (/acr/i.test(ctx)) console.log(sc.split('/').pop().slice(0, 40), '::', ctx, '\n');
+  }
+}
+for (const u of ['https://www.kan.org.il/api/acr/4490', 'https://www.kan.org.il/api/live/nowplaying/4490', 'https://www.kan.org.il/umbraco/api/acr/GetCurrent?stationId=4490']) {
+  try { const r = await fetch(u, { headers: UA }); console.log('TRY', u, r.status, (await r.text()).slice(0, 200).replace(/\s+/g, ' ')); } catch (e) { console.log('TRY', u, 'ERROR'); }
+}
