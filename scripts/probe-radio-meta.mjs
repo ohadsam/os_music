@@ -10,7 +10,7 @@ async function readBytes(rd, n, hold) { // reads n bytes from a reader, keeping 
   const out = hold.buf.subarray(0, n); hold.buf = hold.buf.subarray(n); return out;
 }
 async function icy(url) {
-  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 25000);
+  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 100000);
   try {
     const r = await fetch(url, { headers: UA, signal: ctl.signal, redirect: 'follow' });
     const h = Object.fromEntries([...r.headers].filter(([k]) => /^icy-|content-type|server/i.test(k)));
@@ -24,19 +24,27 @@ async function icy(url) {
     const metaint = Number(r.headers.get('icy-metaint') || 0); res.metaint = metaint;
     if (!metaint || !r.body) return res;
     const rd = r.body.getReader(); const hold = { buf: Buffer.alloc(0) };
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 60; i++) { // ~60 blocks = about 2 minutes of audio at 128 kbit/s; ends early on the timeout
       if (!(await readBytes(rd, metaint, hold))) break;
       const lenB = await readBytes(rd, 1, hold); if (!lenB) break;
       const len = lenB[0] * 16; const block = len ? await readBytes(rd, len, hold) : Buffer.alloc(0); if (len && !block) break;
-      res.titles.push(block.toString('utf8').replace(/\0+$/, '') || '(empty block)');
+      const tt = block.toString('utf8').replace(/\0+$/, '') || '(empty block)'; if (!res.titles.includes(tt)) res.titles.push(tt); res.blocks = (res.blocks || 0) + 1;
     }
     await rd.cancel().catch(() => {});
     return res;
   } catch (e) { return { error: String(e.message || e).slice(0, 120), cause: String(e.cause?.message || e.cause?.code || '').slice(0, 120), titles: [] }; } finally { clearTimeout(timer); }
 }
-for (const st of stations) {
-  console.log(`\n== ${st.en} (${st.he})`);
-  for (const u of st.urls) console.log(u, '\n   ', JSON.stringify(await icy(u)));
+await Promise.all(stations.map(async (st) => { // all stations at the same time, the first working URL only is sampled for long
+  const out = [`\n== ${st.en} (${st.he})`];
+  for (const u of st.urls) out.push(u + '\n    ' + JSON.stringify(await icy(u)));
+  console.log(out.join('\n'));
+}));
+console.log('\n== Station and Media Forest sites: any now-playing hints in the page?');
+for (const u of ['https://www.glz.co.il/', 'https://glz.co.il/', 'https://www.kan.org.il/live/', 'https://www.99fm.co.il/', 'https://mediaforest-group.com/', 'https://www.mediaforest-group.com/']) {
+  try { const r = await fetch(u, { headers: UA, redirect: 'follow' }); const t = await r.text();
+    const hints = [...new Set((t.match(/[\w\/.:-]*(?:now-?playing|nowplaying|current-?song|currentsong|onair|on-air|whatsplaying|getsong|playlist\.json|songs?\.json)[\w\/.?=&-]*/gi) || []))].slice(0, 12);
+    console.log(u, r.status, r.url, t.length, 'hints:', JSON.stringify(hints)); }
+  catch (e) { console.log(u, 'ERROR', String(e.message || e), String(e.cause?.code || e.cause?.message || '')); }
 }
 console.log('\n== Media Forest');
 for (const u of ['https://www.mediaforest.biz/', 'https://mediaforest.biz/', 'http://www.mediaforest.biz/']) {
