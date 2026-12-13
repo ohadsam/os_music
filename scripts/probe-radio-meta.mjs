@@ -34,21 +34,10 @@ async function icy(url) {
     return res;
   } catch (e) { return { error: String(e.message || e).slice(0, 120), cause: String(e.cause?.message || e.cause?.code || '').slice(0, 120), titles: [] }; } finally { clearTimeout(timer); }
 }
-await Promise.all(stations.map(async (st) => { // all stations at the same time, the first working URL only is sampled for long
-  const out = [`\n== ${st.en} (${st.he})`];
-  for (const u of st.urls) out.push(u + '\n    ' + JSON.stringify(await icy(u)));
-  console.log(out.join('\n'));
-}));
-console.log('\n== Station and Media Forest sites: any now-playing hints in the page?');
-for (const u of ['https://www.glz.co.il/', 'https://glz.co.il/', 'https://www.kan.org.il/live/', 'https://www.99fm.co.il/', 'https://mediaforest-group.com/', 'https://www.mediaforest-group.com/']) {
-  try { const r = await fetch(u, { headers: UA, redirect: 'follow' }); const t = await r.text();
-    const hints = [...new Set((t.match(/[\w\/.:-]*(?:now-?playing|nowplaying|current-?song|currentsong|onair|on-air|whatsplaying|getsong|playlist\.json|songs?\.json)[\w\/.?=&-]*/gi) || []))].slice(0, 12);
-    console.log(u, r.status, r.url, t.length, 'hints:', JSON.stringify(hints)); }
-  catch (e) { console.log(u, 'ERROR', String(e.message || e), String(e.cause?.code || e.cause?.message || '')); }
-}
-console.log('\n== Media Forest');
-for (const u of ['https://www.mediaforest.biz/', 'https://mediaforest.biz/', 'http://www.mediaforest.biz/']) {
-  try { const r = await fetch(u, { headers: UA, redirect: 'follow' }); const t = await r.text(); console.log(u, r.status, r.url, t.length, JSON.stringify(t.slice(0, 300).replace(/\s+/g, ' ')));
-    console.log('  links:', [...new Set(t.match(/(?:href|src)="[^"]+"/g) || [])].slice(0, 25).join(' ')); }
-  catch (e) { console.log(u, 'ERROR', String(e.message || e), String(e.cause?.code || e.cause?.message || '')); }
-}
+// Kan's live page has "now playing" parts: show the markup around them and any data addresses in the page and its scripts.
+const page = await fetch('https://www.kan.org.il/live/', { headers: UA }).then((r) => r.text());
+for (const m of [...page.matchAll(/now-playing/g)].slice(0, 6)) console.log('...' + page.slice(Math.max(0, m.index - 250), m.index + 350).replace(/\s+/g, ' ') + '...\n');
+const urls = new Set(page.match(/(?:https?:)?\/\/[\w.-]+\/[\w\/.%?=&-]*(?:acr|nowplaying|now-playing|api|json)[\w\/.%?=&-]*/gi) || []);
+console.log('addresses in the page:', JSON.stringify([...urls].slice(0, 30)));
+const scripts = [...page.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => new URL(m[1], 'https://www.kan.org.il/').href).slice(0, 15);
+for (const sc of scripts) { try { const t = await fetch(sc, { headers: UA }).then((r) => r.text()); const hits = [...new Set((t.match(/[\w\/.:%-]*(?:acr|nowplaying|now-playing|nowPlaying)[\w\/.:?=&%-]*/g) || []))].slice(0, 10); if (hits.length) console.log(sc, JSON.stringify(hits)); } catch (e) { console.log(sc, 'ERROR'); } }
