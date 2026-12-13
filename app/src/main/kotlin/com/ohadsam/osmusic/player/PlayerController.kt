@@ -214,12 +214,15 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
             c.playbackState == Player.STATE_IDLE && ui.state == PlayState.ERROR -> PlayState.ERROR
             else -> PlayState.PAUSED
         }
+        val radioTag = ctx.getString(R.string.radio_artist)
+        val now = if (st != null) com.ohadsam.osmusic.core.radio.RadioNow.parse(live, md.artist?.toString()?.takeIf { it != radioTag }, name) else null
         ui = PlayerUi(
-            mediaId = id, title = name, nowPlaying = if (st != null && live != name) live else "", state = state,
+            mediaId = id, title = name, nowPlaying = now?.line.orEmpty(), state = state,
             error = if (state == PlayState.ERROR) ui.error else null, artist = if (st == null) md.artist?.toString().orEmpty() else "",
             speed = c.playbackParameters.speed, shuffle = c.shuffleModeEnabled,
             repeat = when (c.repeatMode) { Player.REPEAT_MODE_ALL -> 1; Player.REPEAT_MODE_ONE -> 2; else -> 0 },
             hasNext = c.hasNextMediaItem(), hasPrevious = c.hasPreviousMediaItem(),
+            liveArtist = now?.artist.orEmpty(), liveSong = now?.song.orEmpty(),
         )
     }
 }

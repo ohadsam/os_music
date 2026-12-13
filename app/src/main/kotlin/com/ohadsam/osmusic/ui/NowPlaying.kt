@@ -84,7 +84,12 @@ fun NowPlayingScreen(
             }, label = "stage") { id -> androidx.compose.runtime.key(id) { stage() } }
         }
         Text(player.title, Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, maxLines = 3) // a screen reader says the new song by itself
-        val sub = if (player.isSong) player.artist else stateText(player)
+        val live = !player.isSong && player.state == PlayState.PLAYING && player.liveSong.isNotEmpty()
+        if (live) { // radio: the song on now, artist and name apart
+            Text("🎵 " + player.liveSong, Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, maxLines = 3)
+            if (player.liveArtist.isNotEmpty()) Text(player.liveArtist, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        } else if (!player.isSong && player.state == PlayState.PLAYING) Text(stringResource(R.string.radio_no_info), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        val sub = if (player.isSong) player.artist else if (live) "" else stateText(player)
         if (sub.isNotEmpty() && !(player.state == PlayState.ERROR && player.error == "YT_BLOCKED")) Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         if (player.isSong) {

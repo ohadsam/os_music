@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.73.0
+- Request 115 (owner): show the artist and song a radio station is playing now. Radio streams carry this as in-stream metadata (ICY "StreamTitle" for Shoutcast/Icecast streams, timed ID3 for HLS), which Media3 already exposes as the player's media metadata, so no network or server is added. Before, the raw text was one line (and was not cleaned); now `core/.../radio/RadioNow.kt` (+ `RadioNowTest.kt`) cleans it (removes `StreamTitle=` and quotes, ignores the station name, adverts, "unknown", links) and splits "Artist - Song" (or uses the ID3 artist), `PlayerUi.liveArtist/liveSong` carry it, the full player shows "🎵 Song" with the artist under it (and "The station is not sending the song name right now" when there is nothing), and the mini player, Radio list, notification and widgets use the cleaned line.
+- Tests: `RadioNowTest`.
+- Limits: only what the station sends; many stations send nothing or only their own name (the line then says so). The split assumes "Artist - Song" (the usual order). Not verified on a real phone or with real stations.
+
 ## 0.72.0
 - Request 114 (owner): (a) The search screen could not be scrolled to the bottom while its top part (box, buttons, chips) was open, because only the small results area scrolled. Now the top part is the first item of the results list (`item(key = "top")` in `ui/YouTubeScreen.kt`), so the whole screen scrolls to the last result; the ⌃ arrow still folds the top part, but it no longer folds by itself while scrolling. (b) Search and add to the queue while a song plays: every result row has a quick ➕ (`canQueue`, shown only when a song is loaded) and the queue window has "🔎 Search and add songs" (`PlayerActions.addSongs`), which opens the search; the queue window already reorders by dragging.
 - Tests: `UiBehaviorTest.searchRowHasAQuickAddToQueueWhileSomethingPlays`; the year test now scrolls to the row.

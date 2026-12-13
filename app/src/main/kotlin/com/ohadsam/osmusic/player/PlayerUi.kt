@@ -15,6 +15,8 @@ data class PlayerUi(
     val repeat: Int = 0, // 0 off, 1 all, 2 one
     val hasNext: Boolean = false,
     val hasPrevious: Boolean = false,
+    /** Radio only: the song the station says is on now (artist and song apart; blank when the station sends nothing useful). */
+    val liveArtist: String = "", val liveSong: String = "",
 ) {
     val active: Boolean get() = mediaId != null
     val isPlaying: Boolean get() = state == PlayState.PLAYING || state == PlayState.BUFFERING
