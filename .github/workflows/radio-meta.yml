@@ -1,0 +1,20 @@
+name: Radio now-playing probe
+
+# What do the radio stations really send about the current song (ICY StreamTitle / HLS)? On demand and when the probe changes. Read the log.
+on:
+  push:
+    paths: ['scripts/probe-radio-meta.mjs', '.github/workflows/radio-meta.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/probe-radio-meta.mjs
