@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.80.0
+- Request 119, phase 4 (player, continued): the "More options" fold and the radio player now use small chips in a wrapping row (speed, driving, screen-off look, sleep, open on YouTube, send nearby) instead of one full-width button each (`NowPlaying.kt`); the "Show video" toggle is a small chip. Radio screen is much shorter (three tall buttons became one row).
+- Limits: not verified on a real phone; the CI screenshots show the layout.
+
 ## 0.79.0
 - Request 119, phase 4 (first screen fixes): Library header: the back button no longer touches the Tags/Folders buttons (spacing between the two header rows, `Library.kt`). The rest of the screen-by-screen review (radio hint vs "Playing", button sizes) continues.
 - Limits: not verified on a real phone.

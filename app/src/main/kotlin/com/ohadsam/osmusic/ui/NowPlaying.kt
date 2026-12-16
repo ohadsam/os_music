@@ -150,19 +150,21 @@ fun NowPlayingScreen(
         val showMore = more || !player.isSong
         if (player.isSong) OutlinedBtn((if (more) "⌃ " else "⌄ ") + stringResource(R.string.player_more), { more = !more }, Modifier.fillMaxWidth())
         if (showMore) {
-            if (player.isSong) OutlinedBtn(stringResource(R.string.speed_label, "%.2f".format(player.speed).trimEnd('0').trimEnd('.')), actions.speed, Modifier.fillMaxWidth())
-            OutlinedBtn("🚗 " + stringResource(R.string.drive_title), actions.driving, Modifier.fillMaxWidth())
-            OutlinedBtn("🌑 " + stringResource(R.string.dark_btn), actions.dark, Modifier.fillMaxWidth())
             val left = SleepTimer.minutesLeft(System.currentTimeMillis(), sleepEndAt)
             var bed by remember { mutableStateOf(false) }
-            OutlinedBtn("🌙 " + if (left > 0) stringResource(R.string.sleep_on, left) else when (sleepMode) { "song" -> stringResource(R.string.sleep_song_on); "list" -> stringResource(R.string.sleep_list_on); else -> stringResource(R.string.sleep_off) }, { bed = true }, Modifier.fillMaxWidth())
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                if (player.isSong) PlayerChip("⏩", stringResource(R.string.speed_label, "%.2f".format(player.speed).trimEnd('0').trimEnd('.')), actions.speed)
+                PlayerChip("🚗", stringResource(R.string.drive_title), actions.driving)
+                PlayerChip("🌑", stringResource(R.string.dark_btn), actions.dark)
+                PlayerChip("🌙", if (left > 0) stringResource(R.string.sleep_on, left) else when (sleepMode) { "song" -> stringResource(R.string.sleep_song_on); "list" -> stringResource(R.string.sleep_list_on); else -> stringResource(R.string.sleep_off) }, { bed = true })
+                if (player.isYouTube) PlayerChip("▶️", stringResource(R.string.yt_open), actions.openYt)
+                if (player.isYouTube) PlayerChip("📲", stringResource(R.string.nearby_send), actions.nearby)
+            }
             if (bed) BedtimeDialog(sleepPlan, left > 0 || sleepMode.isNotEmpty(), actions.sleepStart, actions.sleepCancel, onClose = { bed = false }, onAtEnd = actions.sleepAtEnd)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.volume_label)); Slider(volume, actions.volume, Modifier.weight(1f).semantics { contentDescription = "volume" }, onValueChangeFinished = actions.volumeDone)
             }
             QuickVolume(volume) { actions.volume(it); actions.volumeDone() }
-            if (player.isYouTube) OutlinedBtn(stringResource(R.string.yt_open), actions.openYt, Modifier.fillMaxWidth())
-            if (player.isYouTube) OutlinedBtn("📲 " + stringResource(R.string.nearby_send), actions.nearby, Modifier.fillMaxWidth())
         }
         OutlinedBtn(stringResource(R.string.player_stop), actions.stop, Modifier.fillMaxWidth())
     }
@@ -202,7 +204,7 @@ private fun VideoSection(actions: PlayerActions) {
     var on by rememberSaveable { mutableStateOf(false) }
     var big by rememberSaveable { mutableStateOf(false) }
     DisposableEffect(on) { if (on) actions.video(true); onDispose { if (on) actions.video(false) } }
-    OutlinedBtn("🎬 " + stringResource(if (on) R.string.video_hide else R.string.video_show), { on = !on }, Modifier.fillMaxWidth())
+    AssistChip(onClick = { on = !on }, label = { Text("🎬  " + stringResource(if (on) R.string.video_hide else R.string.video_show)) }, modifier = Modifier.heightIn(min = 40.dp))
     if (on) {
         androidx.compose.ui.viewinterop.AndroidView(
             factory = { android.view.SurfaceView(it).also { v -> actions.videoSurface(v) } }, modifier = Modifier.fillMaxWidth().aspectRatio(if (big) 1f else 16f / 9f).clip(RoundedCornerShape(20.dp)),
