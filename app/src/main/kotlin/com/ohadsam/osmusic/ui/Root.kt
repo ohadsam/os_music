@@ -347,7 +347,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         val id = ui.songId
         if (lyricsOn && id != null) { lrcLoading = true; lrc = com.ohadsam.osmusic.lyrics.SyncedLyrics.load(ctx, id, ui.title, ui.artist, player.durationMs() / 1000); lrcLoading = false }
     }
-    LaunchedEffect(sub, ui.mediaId) { while (sub == Sub.Now || sub == Sub.Sing) { pos = player.positionMs() to player.durationMs(); delay(500) } }
+    LaunchedEffect(sub, ui.mediaId, ui.isPlaying) { while (sub == Sub.Now || sub == Sub.Sing || (player.ui.isSong && player.ui.isPlaying)) { pos = player.positionMs() to player.durationMs(); delay(if (sub == Sub.Now || sub == Sub.Sing) 500 else 1000) } } // the mini player draws a thin progress line too
     // A play counts once per song start (not on every pause/resume).
     var counted by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(ui.songId, ui.state) {
@@ -517,7 +517,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                 enter = if (stillTop) androidx.compose.animation.EnterTransition.None else androidx.compose.animation.fadeIn() + androidx.compose.animation.expandVertically(),
                 exit = if (stillTop) androidx.compose.animation.ExitTransition.None else androidx.compose.animation.fadeOut() + androidx.compose.animation.shrinkVertically()) {
                 val share = if (stillTop) Modifier else with(sts) { Modifier.sharedBounds(rememberSharedContentState("player-card"), this@AnimatedVisibility, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut(), resizeMode = androidx.compose.animation.SharedTransitionScope.ResizeMode.ScaleToBounds()) }
-                MiniPlayer(ui, onToggle = player::toggle, onStop = player::stop, onOpen = { open(Sub.Now) }, modifier = share)
+                MiniPlayer(ui, onToggle = player::toggle, onStop = player::stop, onOpen = { open(Sub.Now) }, modifier = share, onNext = player::next, progress = if (ui.isSong && pos.second > 0) (pos.first.toFloat() / pos.second).coerceIn(0f, 1f) else -1f)
             }
             if (sub != Sub.Driving && sub != Sub.Sing && sub != Sub.Kids && sub != Sub.Dark) NavigationBar(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)) {
                 // Like YouTube Music / Spotify: the main places are one tap away. Settings, Guide and About live under "More".

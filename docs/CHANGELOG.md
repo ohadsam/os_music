@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.78.0
+- Request 119, phase 3 (player): the full player had a tall stack of full-width buttons. Now Queue, Lyrics, Sing, Similar, Voice, Save, Share and Share-card are `PlayerChip`s in a `FlowRow` (`ui/NowPlaying.kt`); then the lyrics, suggestions and "Keep the music going" cards; speed, driving, dark, sleep, volume, open on YouTube and send nearby are in a collapsible "More options" (`player_more`, remembered while the screen lives; radio shows it open). Mini player (`ui/Radio.kt`): a next button when a song has a next one, and a thin progress line (`Root.kt` position loop now also runs while a song plays).
+- Limits: not verified on a real phone; the CI screenshots show the layout.
+
 ## 0.77.0
 - Request 118, phase 2 (navigation): the bottom bar was Home / Settings / Guide / About, so the screens people use most were two taps deep. Now: Home, 🔎 Search, 🎵 Library, 🗂 Playlists, ⋯ More (`Root.kt`, `goMain`); More opens Settings, which has Guide and About buttons at the top (`SettingsScreen.onGuide/onAbout`). The Home tiles, breadcrumbs, back button, shortcuts, voice and share routes are unchanged (they still set `tab`/`sub`). Tapping the tab you are already on does nothing (no duplicate crumbs).
 - Limits: not verified on a real phone; the next phases (player and mini player, then a screen-by-screen review with the CI screenshots) follow.

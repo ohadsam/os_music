@@ -67,7 +67,7 @@ fun stateText(p: PlayerUi): String = when (p.state) {
 
 /** Always-visible strip above the navigation bar while something is loaded: what plays, play/pause, stop. */
 @Composable
-fun MiniPlayer(player: PlayerUi, onToggle: () -> Unit, onStop: () -> Unit, onOpen: () -> Unit = {}, modifier: Modifier = Modifier) {
+fun MiniPlayer(player: PlayerUi, onToggle: () -> Unit, onStop: () -> Unit, onOpen: () -> Unit = {}, modifier: Modifier = Modifier, onNext: (() -> Unit)? = null, progress: Float = -1f) {
     Box(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = BrandViolet, spotColor = BrandViolet).clip(RoundedCornerShape(28.dp)).background(BrandBrush)) {
         Row(Modifier.padding(start = 20.dp, end = 8.dp).heightIn(min = 68.dp), verticalAlignment = Alignment.CenterVertically) {
             if (player.isPlaying) { SoundBars(true, Color.White); Spacer(Modifier.width(12.dp)) }
@@ -78,9 +78,18 @@ fun MiniPlayer(player: PlayerUi, onToggle: () -> Unit, onStop: () -> Unit, onOpe
             Box(Modifier.size(48.dp).clip(CircleShape).background(Color.White).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onToggle), contentAlignment = Alignment.Center) {
                 Text(if (player.isPlaying) "❚❚" else "▶", style = MaterialTheme.typography.titleMedium, color = BrandViolet)
             }
+            if (onNext != null && player.isSong && player.hasNext) {
+                val nextCd = stringResource(R.string.cd_next)
+                TextButton(onClick = onNext, Modifier.size(48.dp).semantics { contentDescription = nextCd }, contentPadding = PaddingValues(0.dp)) { Text("⏭", style = MaterialTheme.typography.titleLarge, color = Color.White) }
+            }
             val closeCd = stringResource(R.string.player_stop)
             TextButton(onClick = onStop, Modifier.size(56.dp).semantics { contentDescription = closeCd }, contentPadding = PaddingValues(0.dp)) {
                 Text("✕", style = MaterialTheme.typography.titleLarge, color = Color.White)
+            }
+        }
+        if (progress >= 0f) androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) { // where the song is, a thin line along the bottom edge (left to right, like the seek bar)
+            Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(Color.White.copy(alpha = 0.25f))) {
+                Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(Color.White))
             }
         }
     }
