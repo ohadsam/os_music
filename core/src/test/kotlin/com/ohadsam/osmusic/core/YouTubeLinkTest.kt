@@ -14,6 +14,7 @@ class YouTubeLinkTest {
         assertEquals(id, YouTubeLink.videoId("https://www.youtube.com/watch?v=$id"))
         assertEquals(id, YouTubeLink.videoId("https://youtube.com/watch?feature=share&v=$id&t=10"))
         assertEquals(id, YouTubeLink.videoId("m.youtube.com/watch?v=$id"))
+        assertEquals(id, YouTubeLink.videoId("https://www.youtubekids.com/watch?v=$id"))
         assertEquals(id, YouTubeLink.videoId("https://music.youtube.com/watch?v=$id&list=RDAMVM$id"))
     }
     @Test fun shortAndEmbed() {

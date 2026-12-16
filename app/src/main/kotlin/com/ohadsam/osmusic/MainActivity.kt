@@ -45,7 +45,7 @@ class MainActivity : ComponentActivity() {
         val intent = i ?: return null
         return when (intent.action) {
             Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)?.take(60_000) ?: streamOf(intent)?.let { readOsmList(it) }
-            Intent.ACTION_VIEW -> intent.data?.let { readOsmList(it) }
+            Intent.ACTION_VIEW -> intent.data?.let { d -> if (d.scheme == "https" || d.scheme == "http") d.toString().take(2_000).takeIf { com.ohadsam.osmusic.core.youtube.YouTubeLink.videoId(it) != null } else readOsmList(d) } // a tapped YouTube / YouTube Music / YouTube Kids link, or a received .osmlist file
             "android.media.action.MEDIA_PLAY_FROM_SEARCH" -> "osm:voice:" + intent.getStringExtra("query").orEmpty().trim().take(200)
             "com.ohadsam.osmusic.SHORTCUT" -> intent.getStringExtra("to")?.takeIf { it in setOf("radio", "stats", "driving", "kids", "playlists") }?.let { "osm:go:$it" }
             else -> null

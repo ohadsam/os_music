@@ -3,7 +3,7 @@ package com.ohadsam.osmusic.core.youtube
 /** Pure rules for YouTube links: what counts as one, and which 11-character video id it names. Nothing here touches the network. */
 object YouTubeLink {
     private val ID = Regex("^[A-Za-z0-9_-]{11}$")
-    private val HOSTS = setOf("youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be", "www.youtu.be")
+    private val HOSTS = setOf("youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be", "www.youtu.be", "youtubekids.com", "www.youtubekids.com")
 
     fun isVideoId(s: String) = ID.matches(s)
 

@@ -61,6 +61,15 @@ fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater
             }
             Text(stringResource(R.string.level_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        SectionCard(stringResource(R.string.links_title)) {
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            Text(stringResource(R.string.links_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedBtn("🔗 " + stringResource(R.string.links_open), {
+                val pkg = android.net.Uri.parse("package:" + ctx.packageName)
+                val i = if (android.os.Build.VERSION.SDK_INT >= 31) android.content.Intent(android.provider.Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS, pkg) else android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)
+                runCatching { ctx.startActivity(i) }
+            }, Modifier.fillMaxWidth())
+        }
         SectionCard(stringResource(R.string.radio_info_title)) {
             var info by remember { mutableStateOf(prefs.radioInfo) }
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {

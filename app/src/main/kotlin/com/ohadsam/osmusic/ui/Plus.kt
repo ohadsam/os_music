@@ -157,6 +157,14 @@ class PlaylistsActions(
     val onReceive: () -> Unit = {}, val onShuffle: (String) -> Unit = {}, val onImport: () -> Unit = {},
 )
 
+/** Two buttons side by side with equal height; one under the other when the text is big or the phone narrow (never a word cut in half). */
+@Composable
+private fun Duo(modifier: Modifier, a: @Composable (Modifier) -> Unit, b: @Composable (Modifier) -> Unit) {
+    val c = androidx.compose.ui.platform.LocalConfiguration.current
+    if (c.fontScale > 1.3f || c.screenWidthDp < 340) Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) { a(Modifier.fillMaxWidth()); b(Modifier.fillMaxWidth()) }
+    else Row(modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) { a(Modifier.weight(1f).fillMaxHeight()); b(Modifier.weight(1f).fillMaxHeight()) }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PlaylistsScreen(lib: Library, a: PlaylistsActions) {
@@ -165,16 +173,18 @@ fun PlaylistsScreen(lib: Library, a: PlaylistsActions) {
             BackPill(a.onBack)
             Text(stringResource(R.string.playlists_title), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
         }
-        BigButton("🎲 " + stringResource(R.string.pl_surprise), a.onSurprise, Modifier.fillMaxWidth())
-        BigButton("✨ " + stringResource(R.string.smart_title), a.onSmart, Modifier.fillMaxWidth())
-        OutlinedBtn("🧙 " + stringResource(R.string.smart_wizard), a.onWizard, Modifier.fillMaxWidth())
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedBtn("＋ " + stringResource(R.string.pl_new), a.onNew, Modifier.weight(1f))
-            OutlinedBtn("🏷 " + stringResource(R.string.pl_from_tags), a.onFromTags, Modifier.weight(1f))
-        }
-        OutlinedBtn("🔎 " + stringResource(R.string.pl_from_searches), a.onFromSearches, Modifier.fillMaxWidth())
-        OutlinedBtn("📲 " + stringResource(R.string.nearby_receive), a.onReceive, Modifier.fillMaxWidth())
-        OutlinedBtn("🎧 " + stringResource(R.string.imp_btn), a.onImport, Modifier.fillMaxWidth())
+        Duo(Modifier.fillMaxWidth(),
+            { m -> BigButton("🎲 " + stringResource(R.string.pl_surprise), a.onSurprise, m) },
+            { m -> BigButton("✨ " + stringResource(R.string.smart_title), a.onSmart, m) })
+        Duo(Modifier.fillMaxWidth(),
+            { m -> OutlinedBtn("🧙 " + stringResource(R.string.smart_wizard), a.onWizard, m) },
+            { m -> OutlinedBtn("＋ " + stringResource(R.string.pl_new), a.onNew, m) })
+        Duo(Modifier.fillMaxWidth(),
+            { m -> OutlinedBtn("🏷 " + stringResource(R.string.pl_from_tags), a.onFromTags, m) },
+            { m -> OutlinedBtn("🔎 " + stringResource(R.string.pl_from_searches), a.onFromSearches, m) })
+        Duo(Modifier.fillMaxWidth(),
+            { m -> OutlinedBtn("📲 " + stringResource(R.string.nearby_receive), a.onReceive, m) },
+            { m -> OutlinedBtn("🎧 " + stringResource(R.string.imp_btn), a.onImport, m) })
         if (lib.playlists.isEmpty()) EmptyState(Scene.Library, stringResource(R.string.pl_empty))
         else LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(lib.playlists.sortedByDescending { it.createdAt }, key = { it.id }) { p ->

@@ -1,5 +1,6 @@
 package com.ohadsam.osmusic.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -65,4 +66,26 @@ fun QueueDialog(actions: PlayerActions, onClose: () -> Unit) {
         confirmButton = { TextButton(onClick = onClose, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.whatsnew_ok)) } },
     )
     if (saveAs) NameDialog(stringResource(R.string.queue_save), stringResource(R.string.pl_new_name_hint), stringResource(R.string.queue_save_name), stringResource(R.string.pl_create), { n -> saveAs = false; actions.queueSave(n) }) { saveAs = false }
+}
+
+
+/** "Keep the music going": your playlists (and this time of day's mix) that fit the song playing now; one tap puts all its songs after the current one in the queue. */
+@Composable
+fun NextListsRow(picks: List<com.ohadsam.osmusic.core.queue.NextLists.Pick>, onAdd: (com.ohadsam.osmusic.core.queue.NextLists.Pick) -> Unit) {
+    if (picks.isEmpty()) return
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.next_title), style = MaterialTheme.typography.titleMedium)
+        androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(picks.size) { i ->
+                val p = picks[i]
+                Card(Modifier.widthIn(min = 150.dp, max = 220.dp).clickable(role = androidx.compose.ui.semantics.Role.Button) { onAdd(p) }, shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text((if (p.mix) "✨ " else "🎵 ") + p.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        Text(stringResource(R.string.next_count, p.songIds.size), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("➕ " + stringResource(R.string.next_add), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+                    }
+                }
+            }
+        }
+    }
 }

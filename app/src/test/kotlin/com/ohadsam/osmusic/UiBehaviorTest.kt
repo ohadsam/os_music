@@ -111,6 +111,14 @@ class UiBehaviorTest {
         assertEquals("Row song", queued)
     }
 
+    @Test fun nextListsRowAddsAPlaylistToTheQueue() {
+        var added = ""
+        rule.setContent { com.ohadsam.osmusic.ui.NextListsRow(listOf(com.ohadsam.osmusic.core.queue.NextLists.Pick("p1", "Road trip", listOf("a", "b")))) { added = it.id } }
+        rule.onNodeWithText("Keep the music going").assertExists()
+        rule.onNodeWithText("Road trip", substring = true).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        assertEquals("p1", added)
+    }
+
     @Test fun autoNextSwitchTogglesAndShowsItsState() {
         var on by mutableStateOf(false)
         rule.setContent { com.ohadsam.osmusic.ui.AutoNextChip(on) { on = it } }

@@ -47,6 +47,7 @@ private fun verLabel(k: String) = when (k) {
 }
 
 /** Songs from YouTube: search or paste a link, then sort and narrow the results on the phone. Each result has a picture, length, upload date and one menu for every action. Plain state in, lambdas out. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun YouTubeScreen(
     query: String, onQuery: (String) -> Unit, results: List<Track>, loading: Boolean, message: Int?, player: PlayerUi,
@@ -89,8 +90,8 @@ fun YouTubeScreen(
                 Text(stringResource(R.string.yt_clip_use), style = MaterialTheme.typography.labelLarge)
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.yt_order), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        FlowRow(verticalArrangement = Arrangement.spacedBy(2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { // wraps instead of squeezing the last chip into a tall sliver
+            Text(stringResource(R.string.yt_order), Modifier.padding(top = 10.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             AppChip(!videosFirst, { onVideosFirst(false) }, { Text("🎵 " + stringResource(R.string.yt_order_songs)) })
             AppChip(videosFirst, { onVideosFirst(true) }, { Text("🎬 " + stringResource(R.string.yt_order_videos)) })
             AppChip(popularFirst, { onPopularFirst(!popularFirst) }, { Text("🔥 " + stringResource(R.string.yt_popular_first)) })

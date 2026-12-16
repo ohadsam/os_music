@@ -58,6 +58,7 @@ fun NowPlayingScreen(
     stage: @Composable () -> Unit = { Image(painterResource(R.drawable.logo_symbol), contentDescription = null, modifier = Modifier.size(140.dp)) },
     lyricsSlot: @Composable (Long) -> Unit = {},
     suggestSlot: @Composable () -> Unit = {},
+    nextSlot: @Composable () -> Unit = {},
 ) {
     val ambient = rememberAmbient(player)
     val stageCd = stringResource(R.string.stage_cd)
@@ -134,6 +135,7 @@ fun NowPlayingScreen(
         if (player.isSong) OutlinedBtn("🎤 " + stringResource(R.string.sing_btn), actions.sing, Modifier.fillMaxWidth())
         if (player.isSong) lyricsSlot(positionMs)
         if (player.isSong) suggestSlot()
+        if (player.isSong) nextSlot()
         if (player.isSong) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedBtn("✨ " + stringResource(R.string.similar_btn), actions.similar, Modifier.weight(1f))
             OutlinedBtn("🎤 " + stringResource(R.string.player_voice_btn), actions.voice, Modifier.weight(1f))

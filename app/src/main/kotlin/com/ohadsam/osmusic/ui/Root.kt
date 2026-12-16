@@ -565,6 +565,10 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     showArt = prefs.songBackground, liveGlow = prefs.liveBackdrop,
                     cardModifier = if (still) Modifier else with(sts) { Modifier.sharedBounds(rememberSharedContentState("player-card"), this@AnimatedContent, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut(), resizeMode = androidx.compose.animation.SharedTransitionScope.ResizeMode.ScaleToBounds()) },
                     stage = { PlayerStage(Crew.pick(prefs.dancer, prefs.dancerCount, prefs.dancerMix, ui.mediaId), prefs.visualizer, ui.state == PlayState.PLAYING, prefs.eqMode, DanceStyle.of(library.lib.songs.firstOrNull { it.videoId == ui.mediaId }?.tags.orEmpty())) },
+                    nextSlot = {
+                        val picks = remember(ui.songId, library.lib.playlists, library.lib.songs.size) { com.ohadsam.osmusic.core.queue.NextLists.suggest(library.lib, ui.songId, java.time.LocalDateTime.now().hour, ctx.getString(R.string.next_mix_name)) }
+                        NextListsRow(picks) { pk -> val tr = pk.songIds.mapNotNull { library.lib.song(it)?.toTrack() }; tr.forEach { t -> player.addToQueue(t) }; Toast.makeText(ctx, ctx.getString(R.string.next_added, tr.size), Toast.LENGTH_SHORT).show() }
+                    },
                     suggestSlot = { SuggestRow(remember(ui.title, ui.artist, prefs.lang) { com.ohadsam.osmusic.core.suggest.Suggestions.forSong(ui.title, ui.artist, prefs.lang == "he") }, prefs.lang == "he", runSuggest) },
                     lyricsSlot = { p -> LiveLyricsCard(lyricsOn, { prefs.syncedLyrics = true; lyricsOn = true }, lrcLoading, lrc, p) })
                 d.sub == Sub.Dark -> DarkScreen(ui, PlayerActions(toggle = player::toggle, next = player::next, previous = player::previous), onExit = { back() })
