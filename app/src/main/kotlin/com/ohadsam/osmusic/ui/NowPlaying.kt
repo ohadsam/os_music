@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.togetherWith
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.shadow
@@ -218,5 +219,6 @@ private fun VideoSection(actions: PlayerActions) {
 /** A compact action on the player: a glyph and a short word, wraps with its neighbours. */
 @Composable
 private fun PlayerChip(glyph: String, label: String, onClick: () -> Unit) {
-    AssistChip(onClick = onClick, label = { Text("$glyph  $label", maxLines = 1) })
+    val show = LiveLook.labels // icons only until the peek button is tapped
+    AssistChip(onClick = onClick, label = { Text(if (show) "$glyph  $label" else glyph, maxLines = 1) }, modifier = Modifier.animateContentSize().semantics { contentDescription = label })
 }

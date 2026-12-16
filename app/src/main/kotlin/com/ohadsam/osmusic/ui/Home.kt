@@ -151,7 +151,7 @@ private fun SourceTile(t: Tile, modifier: Modifier) {
     val scale by animateFloatAsState(if (down) 0.96f else 1f, label = "tile")
     val shape = RoundedCornerShape(28.dp)
     Box(
-        modifier.heightIn(min = 170.dp).graphicsLayer { scaleX = scale; scaleY = scale }.shadow(8.dp, shape, ambientColor = t.to, spotColor = t.from).clip(shape)
+        modifier.heightIn(min = if (LiveLook.compact) 112.dp else 170.dp).graphicsLayer { scaleX = scale; scaleY = scale }.shadow(8.dp, shape, ambientColor = t.to, spotColor = t.from).clip(shape)
             .background(Brush.linearGradient(listOf(t.from, t.to)))
             .clickable(interactionSource = press, indication = null, role = androidx.compose.ui.semantics.Role.Button, onClick = t.onClick),
     ) {

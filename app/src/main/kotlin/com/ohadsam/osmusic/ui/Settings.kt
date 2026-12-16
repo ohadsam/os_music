@@ -156,6 +156,11 @@ fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater
                 Switch(checked = contrast, onCheckedChange = { contrast = it; prefs.highContrast = it })
             }
         }
+        SectionCard(stringResource(R.string.density_title)) {
+            var density by remember { mutableStateOf(prefs.density) }
+            ChoiceRow(listOf("full" to stringResource(R.string.density_full), "compact" to stringResource(R.string.density_compact)), density) { density = it; prefs.density = it }
+            Text(stringResource(R.string.density_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         SectionCard(stringResource(R.string.easy_title)) {
             var easy by remember { mutableStateOf(prefs.easyMode) }
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {

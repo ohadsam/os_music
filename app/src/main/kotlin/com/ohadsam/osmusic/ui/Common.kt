@@ -94,7 +94,10 @@ fun ChoiceRow(options: List<Pair<String, String>>, selected: String, onSelect: (
         if (key == selected) Button(onClick = { onSelect(key) }, modifier = mm, contentPadding = PaddingValues(4.dp), shape = RoundedCornerShape(24.dp)) { Text(label, fontWeight = FontWeight.SemiBold) }
         else FilledTonalButton(onClick = { onSelect(key) }, modifier = mm, contentPadding = PaddingValues(4.dp), colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text(label) }
     }
-    if (stacked) Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) { options.forEach { (k, l) -> one(k, l, Modifier.fillMaxWidth()) } }
+    if (stacked && options.size == 4 && c.fontScale <= 1.3f && c.screenWidthDp >= 360) Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) { // four long choices: two per line instead of a tall stack
+        options.chunked(2).forEach { pair -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { pair.forEach { (k, l) -> one(k, l, Modifier.weight(1f)) } } }
+    }
+    else if (stacked) Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) { options.forEach { (k, l) -> one(k, l, Modifier.fillMaxWidth()) } }
     else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { options.forEach { (k, l) -> one(k, l, Modifier.weight(1f)) } }
 }
 

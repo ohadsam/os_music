@@ -37,6 +37,8 @@ interface SettingsStore {
     var driveDim: Boolean get() = false; set(_) {}
     /** Easy mode: Home shows only six big buttons. */
     var easyMode: Boolean get() = false; set(_) {}
+    /** "full" (icons and names, default) or "compact" (icons only, with a peek button). */
+    var density: String get() = "full"; set(_) {}
 }
 
 /** Per-device preferences (language, theme, update bookkeeping). The only thing stored in P0; never leaves the phone. */
@@ -49,6 +51,7 @@ class Prefs(context: Context) : SettingsStore {
         com.ohadsam.osmusic.ui.LiveLook.timeGlow = sp.getString("theme", "dark") == "time"
         com.ohadsam.osmusic.ui.LiveLook.textScale = com.ohadsam.osmusic.core.access.TextScale.clean(sp.getFloat("text_scale", 1f))
         com.ohadsam.osmusic.ui.LiveLook.contrast = sp.getBoolean("high_contrast", false)
+        com.ohadsam.osmusic.ui.LiveLook.compact = sp.getString("density", "full") == "compact"
         com.ohadsam.osmusic.ui.LiveLook.easy = sp.getBoolean("easy_mode", false)
     }
 
@@ -102,6 +105,9 @@ class Prefs(context: Context) : SettingsStore {
     override var highContrast: Boolean
         get() = sp.getBoolean("high_contrast", false)
         set(v) { sp.edit().putBoolean("high_contrast", v).apply(); com.ohadsam.osmusic.ui.LiveLook.contrast = v }
+    override var density: String
+        get() = if (sp.getString("density", "full") == "compact") "compact" else "full"
+        set(v) { val c = if (v == "compact") "compact" else "full"; sp.edit().putString("density", c).apply(); com.ohadsam.osmusic.ui.LiveLook.compact = c == "compact" }
     override var easyMode: Boolean
         get() = sp.getBoolean("easy_mode", false)
         set(v) { sp.edit().putBoolean("easy_mode", v).apply(); com.ohadsam.osmusic.ui.LiveLook.easy = v }

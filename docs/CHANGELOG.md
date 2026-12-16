@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.82.0
+- Request 120 (owner: build all the ideas, one after the other), stage A: a narrower, icon-based look. Settings -> "Buttons": "Icons and names" (default) or "Icons only" (`Prefs.density`, `LiveLook.compact`). In icons-only mode the bottom bar and the player's action chips show only icons (names stay as accessibility descriptions) and the Home tiles are shorter. A small "Aa" button is always at the top (`PeekButton`, next to the crumbs): one tap shows the names for four seconds with a grow/fade animation, then they go away again by themselves (`LiveLook.peek`, timer in `Root.kt`). Settings theme choice: four long options now sit two per line (`ChoiceRow`).
+- Tests: `UiBehaviorTest.peekButtonShowsNamesOnlyInIconsOnlyMode`.
+- Limits: not verified on a real phone; only the bar, the player chips and the Home tiles change in icons-only mode in this stage.
+
 ## 0.81.0
 - Request 119, phase 4 (Storage): each cleanup suggestion had three full-width buttons stacked under it; now they sit in one wrapping row (`StorageScreen.kt`, `SuggestionCard`), so the list is much shorter. Reviewed from the CI screenshots without change: Home, Playlists, Settings, History, Schedule, Smart search, Listening, YouTube search.
 - Limits: not verified on a real phone.

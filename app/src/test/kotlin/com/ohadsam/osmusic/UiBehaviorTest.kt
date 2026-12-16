@@ -41,6 +41,21 @@ import kotlin.test.assertTrue
 class UiBehaviorTest {
     @get:Rule val rule = createComposeRule()
 
+    @Test fun peekButtonShowsNamesOnlyInIconsOnlyMode() {
+        com.ohadsam.osmusic.ui.LiveLook.compact = false; com.ohadsam.osmusic.ui.LiveLook.peek = false
+        rule.setContent { com.ohadsam.osmusic.ui.PeekButton() }
+        rule.onAllNodesWithContentDescription("Show the button names for a moment").assertCountEquals(0)
+        rule.runOnUiThread { com.ohadsam.osmusic.ui.LiveLook.compact = true }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("Show the button names for a moment").performClick()
+        rule.waitForIdle()
+        assertTrue(com.ohadsam.osmusic.ui.LiveLook.peek && com.ohadsam.osmusic.ui.LiveLook.labels)
+        rule.onNodeWithContentDescription("Show the button names for a moment").performClick()
+        rule.waitForIdle()
+        assertTrue(!com.ohadsam.osmusic.ui.LiveLook.peek)
+        com.ohadsam.osmusic.ui.LiveLook.compact = false
+    }
+
     @Test fun updatePromptOffersInstallOrLater() {
         var installed: String? = null; var later = 0; var done = 0
         val fake = object : com.ohadsam.osmusic.update.UpdateSource {

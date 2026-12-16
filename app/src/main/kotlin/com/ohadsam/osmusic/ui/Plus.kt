@@ -27,6 +27,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -51,9 +52,9 @@ object Bulk { const val PLAYLIST = "playlist"; const val TAG = "tag"; const val 
 
 /** "Home > Songs from YouTube > Other versions": every crumb but the last goes back to that screen. Long trails keep the first and the last two. */
 @Composable
-fun CrumbBar(labels: List<String>, onTap: (Int) -> Unit) {
+fun CrumbBar(labels: List<String>, onTap: (Int) -> Unit, modifier: Modifier = Modifier) {
     val idx: List<Int?> = if (labels.size <= 3) labels.indices.toList() else listOf(0, null, labels.size - 2, labels.size - 1)
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         idx.forEachIndexed { n, i ->
             if (n > 0) Text("›", color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (i == null) Text("…", Modifier.padding(horizontal = 6.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -417,6 +418,18 @@ fun LocalMatches(songs: List<SongEntry>, onPlay: (SongEntry) -> Unit, onAnyway: 
                 }
             }
             OutlinedBtn(stringResource(R.string.local_anyway), onAnyway, Modifier.fillMaxWidth())
+        }
+    }
+}
+
+/** The small always-there button of "Icons only" mode: one tap shows the button names for a few seconds (Root puts them away again), with a little grow animation. */
+@Composable
+fun PeekButton() {
+    androidx.compose.animation.AnimatedVisibility(LiveLook.compact, enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.scaleIn(), exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.scaleOut()) {
+        val scale by androidx.compose.animation.core.animateFloatAsState(if (LiveLook.peek) 1.25f else 1f, label = "peek")
+        val name = stringResource(R.string.density_peek)
+        IconButton(onClick = { LiveLook.peek = !LiveLook.peek }, Modifier.size(44.dp).semantics { contentDescription = name }) {
+            Text(if (LiveLook.peek) "✕" else "Aa", Modifier.graphicsLayer { scaleX = scale; scaleY = scale }, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
         }
     }
 }

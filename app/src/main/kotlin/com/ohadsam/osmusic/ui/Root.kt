@@ -8,6 +8,9 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.*
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
@@ -529,7 +532,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     Triple("🗂" to R.string.nav_playlists, tab == Tab.Home && (sub == Sub.Playlists || sub == Sub.Playlist)) { if (sub != Sub.Playlists) goMain(Sub.Playlists) },
                     Triple("⋯" to R.string.nav_more, tab != Tab.Home) { tab = Tab.Settings; sub = null; trail = Trail() },
                 )
-                main.forEach { (gl, on, go) -> NavigationBarItem(selected = on, onClick = go, icon = { Text(gl.first) }, label = { Text(stringResource(gl.second), maxLines = 1) }) }
+                main.forEach { (gl, on, go) -> NavigationBarItem(selected = on, onClick = go, icon = { Text(gl.first) }, label = { androidx.compose.animation.AnimatedVisibility(LiveLook.labels, enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.expandVertically(), exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.shrinkVertically()) { Text(stringResource(gl.second), maxLines = 1) } }, modifier = Modifier.semantics { contentDescription = ctx.getString(gl.second) }) }
             }
           }
         },
@@ -537,7 +540,13 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
         val still = reduceMotion()
         Column(Modifier.padding(pad).statusBarsPadding()) {
-          if (sub != null && sub != Sub.Driving && sub != Sub.Sing && sub != Sub.Kids && sub != Sub.Dark) CrumbBar(listOf(stringResource(R.string.crumb_home)) + trail.crumbs.map { c -> if (c.screen == Sub.Playlist.name) library.lib.playlist(c.arg)?.name ?: c.label else c.label }.ifEmpty { listOf(label(sub!!, "")) }, ::goTo)
+          LaunchedEffect(LiveLook.peek) { if (LiveLook.peek) { kotlinx.coroutines.delay(4000); LiveLook.peek = false } } // the names go away again by themselves
+          val chrome = sub != Sub.Driving && sub != Sub.Sing && sub != Sub.Kids && sub != Sub.Dark
+          if (chrome && (sub != null || LiveLook.compact)) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+              if (sub != null) CrumbBar(listOf(stringResource(R.string.crumb_home)) + trail.crumbs.map { c -> if (c.screen == Sub.Playlist.name) library.lib.playlist(c.arg)?.name ?: c.label else c.label }.ifEmpty { listOf(label(sub!!, "")) }, ::goTo, Modifier.weight(1f))
+              else Spacer(Modifier.weight(1f))
+              PeekButton()
+          }
           Box(Modifier.weight(1f)) {
             val dest = Dest(tab, sub, if (sub == Sub.Playlist) playlistId.orEmpty() else trail.current?.arg.orEmpty(), trail.crumbs.size)
             // Real navigation: the arriving screen slides in while the leaving one slides out. Every screen reads shared state (never `sub`), so the leaving copy never shows another screen's data.

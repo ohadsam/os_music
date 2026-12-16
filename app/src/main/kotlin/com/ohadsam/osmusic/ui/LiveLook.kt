@@ -12,4 +12,8 @@ object LiveLook {
     var textScale by mutableStateOf(1f)
     var contrast by mutableStateOf(false)
     var easy by mutableStateOf(false)
+    /** "Icons only" buttons: names are hidden until the person taps the little peek button (labels show for a few seconds). */
+    var compact by mutableStateOf(false)
+    var peek by mutableStateOf(false)
+    val labels: Boolean get() = !compact || peek
 }
