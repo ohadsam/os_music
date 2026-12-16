@@ -55,6 +55,7 @@ No Android SDK in the sandbox. Pure logic: `./gradlew :core:test --no-daemon --m
 - P17a (0.82.0): icons-only mode: `Prefs.density`, `LiveLook.compact/peek/labels`, `PeekButton` (Plus.kt), `PlayerChip` icon-only, nav bar labels animate (`Root.kt`), `ChoiceRow` 2x2.
 - P17b (0.83.0): mini player swipe (`Radio.kt` `onPrevious`), `UpNextList` on the player (`NowPlaying.kt`).
 - P17c (0.83.0): `songRadio` (Root.kt), `PlayerActions.songRadio`, `AutoNext.pick(recentArtists)`.
+- P17d (0.84.0, also `ui/Tour.kt` `WelcomeTour`): `core/.../library/HomeShelves.kt` (+ `HomeShelvesTest.kt`: recent, top of the week, daily mixes, songs by artist), `ui/Shelves.kt` (`Shelf`, `ShelfRow`), `ui/Artist.kt` (`ArtistScreen`, `Sub.Artist`), `HomeScreen.shelves`.
 - P16v (0.76.0): `core/.../queue/NextLists.kt` (+ `NextListsTest.kt`), `NextListsRow` in `ui/Queue.kt`, `Duo` in `ui/Plus.kt`, VIEW filters in the manifest, Settings "YouTube links".
 - P16u (0.75.0): `Prefs.radioInfo` switch (Settings, `ui/Settings.kt`), `PlayerController.refreshRadioInfo`, `PlayerUi.radioInfo`.
 - P16t (0.74.0): radio fallback from the broadcaster's site: `core/.../radio/RadioFallback.kt` (+ `RadioFallbackTest.kt`), `radio/RadioSite.kt`, `PlayerController.watchFallback`, `PlayerUi.liveProgram`; probe `scripts/probe-radio-meta.mjs`.

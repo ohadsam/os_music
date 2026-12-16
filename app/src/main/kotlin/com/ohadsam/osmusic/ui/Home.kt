@@ -34,7 +34,7 @@ import com.ohadsam.osmusic.R
 
 /** Home: "continue where I was" (when there is something), then the three sources. Radio opens since P1; the others are still "coming soon". */
 @Composable
-fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String? = null, onResume: () -> Unit = {}, dayLabel: String? = null, onDay: () -> Unit = {}, onRadio: () -> Unit = {}, onYouTube: () -> Unit = {}, onLibrary: () -> Unit = {}, onPlaylists: () -> Unit = {}, onSchedule: () -> Unit = {}, onStats: () -> Unit = {}, onSearch: () -> Unit = {}, holiday: com.ohadsam.osmusic.core.calendar.Holiday? = null, hebrew: Boolean = true, onHoliday: (() -> Unit)? = null, dayMix: String? = null, onDayMix: () -> Unit = {}, onKids: () -> Unit = {}, onHistory: () -> Unit = {}, onSuggest: () -> Unit = {}, onDriving: () -> Unit = {}, easy: Boolean = false, onClearResume: () -> Unit = {}, onClearHistory: () -> Unit = {}) {
+fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String? = null, onResume: () -> Unit = {}, dayLabel: String? = null, onDay: () -> Unit = {}, onRadio: () -> Unit = {}, onYouTube: () -> Unit = {}, onLibrary: () -> Unit = {}, onPlaylists: () -> Unit = {}, onSchedule: () -> Unit = {}, onStats: () -> Unit = {}, onSearch: () -> Unit = {}, holiday: com.ohadsam.osmusic.core.calendar.Holiday? = null, hebrew: Boolean = true, onHoliday: (() -> Unit)? = null, dayMix: String? = null, onDayMix: () -> Unit = {}, onKids: () -> Unit = {}, onHistory: () -> Unit = {}, onSuggest: () -> Unit = {}, onDriving: () -> Unit = {}, easy: Boolean = false, onClearResume: () -> Unit = {}, onClearHistory: () -> Unit = {}, shelves: List<Shelf> = emptyList()) {
     var askClearHistory by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -99,6 +99,7 @@ fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String?
                 Text("▶", style = MaterialTheme.typography.titleLarge, color = BrandViolet)
             }
         }
+        if (!easy) shelves.forEach { ShelfRow(it) }
         val c = androidx.compose.ui.platform.LocalConfiguration.current
         val tiles = if (easy) listOf(
             Tile(stringResource(R.string.src_radio), "📻", Color(0xFF7C3AED), Color(0xFFC026D3), onRadio),

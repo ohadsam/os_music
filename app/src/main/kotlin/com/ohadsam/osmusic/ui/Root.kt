@@ -75,7 +75,7 @@ import kotlinx.coroutines.withContext
 import com.ohadsam.osmusic.player.PlayerController
 import com.ohadsam.osmusic.update.Updater
 
-private enum class Sub { History, Stats, Radio, Logs, YouTube, Now, Library, Playlists, Playlist, Search, Storage, Smart, Schedule, Driving, Kids, Dark, Feed, Sing, Import }
+private enum class Sub { History, Stats, Radio, Logs, YouTube, Now, Library, Playlists, Playlist, Search, Storage, Smart, Schedule, Driving, Kids, Dark, Feed, Sing, Import, Artist }
 
 /** A song from search that we already have in another form: ask which one to play. */
 private class DupAsk(val list: List<Track>, val index: Int, val have: SongEntry)
@@ -239,7 +239,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         Sub.YouTube -> ctx.getString(if (arg.startsWith("v:")) R.string.crumb_versions else R.string.src_youtube)
         Sub.Now -> ctx.getString(R.string.crumb_now); Sub.Library -> ctx.getString(R.string.src_library)
         Sub.Playlists -> ctx.getString(R.string.playlists_title); Sub.Playlist -> library.lib.playlist(arg)?.name ?: ctx.getString(R.string.playlists_title)
-        Sub.Search -> ctx.getString(R.string.crumb_search); Sub.Storage -> ctx.getString(R.string.crumb_storage); Sub.Smart -> ctx.getString(R.string.smart_title); Sub.Import -> ctx.getString(R.string.imp_title); Sub.Feed -> ctx.getString(R.string.feed_title); Sub.Sing -> ctx.getString(R.string.sing_btn); Sub.Schedule -> ctx.getString(R.string.sched_title); Sub.Driving -> ctx.getString(R.string.drive_title); Sub.Kids -> ctx.getString(R.string.kids_title); Sub.Dark -> ctx.getString(R.string.dark_title); Sub.Logs -> ctx.getString(R.string.crumb_logs); Sub.Stats -> ctx.getString(R.string.stats_title); Sub.History -> ctx.getString(R.string.history_title)
+        Sub.Search -> ctx.getString(R.string.crumb_search); Sub.Storage -> ctx.getString(R.string.crumb_storage); Sub.Smart -> ctx.getString(R.string.smart_title); Sub.Import -> ctx.getString(R.string.imp_title); Sub.Feed -> ctx.getString(R.string.feed_title); Sub.Sing -> ctx.getString(R.string.sing_btn); Sub.Schedule -> ctx.getString(R.string.sched_title); Sub.Driving -> ctx.getString(R.string.drive_title); Sub.Kids -> ctx.getString(R.string.kids_title); Sub.Dark -> ctx.getString(R.string.dark_title); Sub.Logs -> ctx.getString(R.string.crumb_logs); Sub.Stats -> ctx.getString(R.string.stats_title); Sub.History -> ctx.getString(R.string.history_title); Sub.Artist -> arg.ifBlank { ctx.getString(R.string.art_btn) }
     }
     fun applyTrail() { val c = trail.current; sub = c?.let { Sub.valueOf(it.screen) }; if (c != null && c.screen == Sub.Playlist.name) playlistId = c.arg }
     var budgetMb by remember { mutableStateOf(prefs.storageBudgetMb) }
@@ -386,6 +386,19 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     }
     val runSuggest: (com.ohadsam.osmusic.core.suggest.Suggestion) -> Unit = { s -> tab = Tab.Home; ytQuery = s.query; ytLocal = null; open(Sub.YouTube); runSearch(false) }
     var feedRefresh by remember { mutableIntStateOf(0) }
+    // Home shelves: recently played, top of the week, and daily mixes from the person's biggest tags (a tap plays).
+    val homeShelves = remember(library.lib, playLog, ui.songId) {
+        val now = System.currentTimeMillis(); val lib = library.lib
+        fun play(l: List<SongEntry>, i: Int = 0) { player.playTracks(l.map { it.toTrack() }, i); open(Sub.Now) }
+        val rec = com.ohadsam.osmusic.core.library.HomeShelves.recent(lib.songs)
+        val top = com.ohadsam.osmusic.core.library.HomeShelves.topThisWeek(playLog, lib.songs, now)
+        val mixes = com.ohadsam.osmusic.core.library.HomeShelves.daily(lib.songs, now)
+        listOf(
+            Shelf(ctx.getString(R.string.shelf_recent), rec.mapIndexed { i, s -> ShelfItem(s.title, s.artist) { play(rec, i) } }),
+            Shelf(ctx.getString(R.string.shelf_top), top.mapIndexed { i, s -> ShelfItem(s.title, s.artist) { play(top, i) } }),
+            Shelf(ctx.getString(R.string.shelf_daily), mixes.map { m -> val name = lib.tagDef(m.tagId)?.name(prefs.lang) ?: m.tagId; ShelfItem(ctx.getString(R.string.shelf_mix_name, name), ctx.getString(R.string.art_count, m.songs.size)) { play(m.songs.shuffled()) } }),
+        )
+    }
     var spoken by remember { mutableStateOf<String?>(null) }
     val listen = rememberVoiceListener { said ->
         when (com.ohadsam.osmusic.core.playback.VoiceCommand.parse(said)) {
@@ -592,7 +605,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         player::seekTo, { player.cycleSpeed(); persistPlayback() }, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); back() }, saveCurrent, volumeDone = { persistPlayback() }, shareCard = shareCard, addSongs = { tab = Tab.Home; open(Sub.YouTube) }, queueFill = { k ->
                         val tracks = com.ohadsam.osmusic.core.queue.ContextQueue.pick(library.lib.songs, com.ohadsam.osmusic.core.queue.ContextQueue.Kind.valueOf(k), System.nanoTime()).map { s -> s.toTrack() }
                         if (tracks.isEmpty()) say(R.string.queue_fill_none) else { tracks.forEach { t -> player.addToQueue(t) }; say(R.string.queue_fill_done) }
-                    }, driving = { open(Sub.Driving) }, video = player::setVideo, videoSurface = player::setVideoSurface, queue = player::queue, queueMove = player::moveInQueue, queueRemove = player::removeFromQueue, queueJump = player::jumpInQueue, lyrics = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.ohadsam.osmusic.core.share.LyricsLink.url(ui.title, ui.artist, prefs.lang == "he")))) } }, dark = { open(Sub.Dark) }, similar = moreLikeThis, voice = listen, nearby = nearbySong, queueSave = queueSave, sing = { open(Sub.Sing) }, autoNext = autoNext, onAutoNext = { autoNext = it; prefs.autoNext = it; say(if (it) R.string.auto_next_on else R.string.auto_next_off) }, sleepStart = player::startSleep, sleepAtEnd = player::sleepAtEnd, sleepCancel = player::cancelSleep, songRadio = songRadio), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(), sleepMode = player.sleepMode,
+                    }, driving = { open(Sub.Driving) }, video = player::setVideo, videoSurface = player::setVideoSurface, queue = player::queue, queueMove = player::moveInQueue, queueRemove = player::removeFromQueue, queueJump = player::jumpInQueue, lyrics = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.ohadsam.osmusic.core.share.LyricsLink.url(ui.title, ui.artist, prefs.lang == "he")))) } }, dark = { open(Sub.Dark) }, similar = moreLikeThis, voice = listen, nearby = nearbySong, queueSave = queueSave, sing = { open(Sub.Sing) }, autoNext = autoNext, onAutoNext = { autoNext = it; prefs.autoNext = it; say(if (it) R.string.auto_next_on else R.string.auto_next_off) }, sleepStart = player::startSleep, sleepAtEnd = player::sleepAtEnd, sleepCancel = player::cancelSleep, songRadio = songRadio, artistPage = { open(Sub.Artist, ui.artist) }), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(), sleepMode = player.sleepMode,
                     showArt = prefs.songBackground, liveGlow = prefs.liveBackdrop,
                     cardModifier = if (still) Modifier else with(sts) { Modifier.sharedBounds(rememberSharedContentState("player-card"), this@AnimatedContent, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut(), resizeMode = androidx.compose.animation.SharedTransitionScope.ResizeMode.ScaleToBounds()) },
                     stage = { PlayerStage(Crew.pick(prefs.dancer, prefs.dancerCount, prefs.dancerMix, ui.mediaId), prefs.visualizer, ui.state == PlayState.PLAYING, prefs.eqMode, DanceStyle.of(library.lib.songs.firstOrNull { it.videoId == ui.mediaId }?.tags.orEmpty())) },
@@ -615,6 +628,12 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     { val q = (if (prefs.lang == "he") "קריוקי " else "") + ui.title + (if (prefs.lang == "he") "" else " karaoke"); tab = Tab.Home; ytQuery = q; ytLocal = null; open(Sub.YouTube); runSearch(false) }, { back() })
                 d.sub == Sub.Feed -> SuggestFeedScreen(remember(feedRefresh, prefs.lang, library.lib.songs.size) { com.ohadsam.osmusic.core.suggest.SuggestFeed.build(library.lib.songs, java.time.LocalDateTime.now(), com.ohadsam.osmusic.core.suggest.SuggestFeed.seedFor(System.currentTimeMillis(), feedRefresh), prefs.lang == "he") },
                     prefs.lang == "he", library.lib.playlists, { feedRefresh++ }, { list -> player.playTracks(list, 0); open(Sub.Now) }, ::addSmart, ::makeSmart, { back() }, onPlayFrom = { l, i -> player.playTracks(l, i); open(Sub.Now) })
+                d.sub == Sub.Artist -> d.arg.let { who ->
+                    val list = remember(library.lib, who) { com.ohadsam.osmusic.core.library.HomeShelves.songsBy(library.lib.songs, who) }
+                    ArtistScreen(who, list, remember(who, prefs.lang) { com.ohadsam.osmusic.core.suggest.Suggestions.forSong("", who, prefs.lang == "he", 10).filter { it.kind != com.ohadsam.osmusic.core.suggest.SuggestKind.VERSION } }, prefs.lang == "he",
+                        onPlay = { l, i -> player.playTracks(l.map { it.toTrack() }, i); open(Sub.Now) }, onShuffle = { l -> player.playTracks(l.shuffled().map { it.toTrack() }, 0); open(Sub.Now) },
+                        onMore = { tab = Tab.Home; ytQuery = who; ytLocal = null; open(Sub.YouTube); runSearch(false) }, onSimilar = runSuggest, onBack = { back() })
+                }
                 d.sub == Sub.History -> HistoryScreen(
                     playLog, history.entries.sortedByDescending { it.lastMs },
                     onPlay = { e -> val s = library.lib.songs.firstOrNull { it.videoId == e.videoId }; player.playTracks(listOf(s?.toTrack() ?: Track(e.videoId, e.title, e.artist, 0)), 0); open(Sub.Now) },
@@ -661,7 +680,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                 }
                 else -> when (d.tab) {
                 Tab.Home -> HomeScreen(pending?.let { ctx.getString(R.string.update_banner, it.version) }, onUpdate = { tab = Tab.Settings },
-                    dayMix = dayMix?.second, onDayMix = { dayMix?.first?.let { player.playTracks(it.map { s -> s.toTrack() }, 0); open(Sub.Now) } }, onKids = { open(Sub.Kids) }, onHistory = { open(Sub.History) }, onSuggest = { open(Sub.Feed) }, onDriving = { open(Sub.Driving) }, easy = LiveLook.easy,
+                    dayMix = dayMix?.second, onDayMix = { dayMix?.first?.let { player.playTracks(it.map { s -> s.toTrack() }, 0); open(Sub.Now) } }, onKids = { open(Sub.Kids) }, onHistory = { open(Sub.History) }, onSuggest = { open(Sub.Feed) }, onDriving = { open(Sub.Driving) }, easy = LiveLook.easy, shelves = homeShelves,
                     onHoliday = holidayMix?.takeIf { it.isNotEmpty() }?.let { l -> { player.playTracks(l.map { s -> s.toTrack() }, 0); open(Sub.Now) } },
                     holiday = if (prefs.holidayLook) remember(d.tab, d.sub) { com.ohadsam.osmusic.core.calendar.Holidays.current(java.time.LocalDateTime.now()) } else null, hebrew = prefs.lang == "he",
                     resumeLabel = resumeLabel,
@@ -746,14 +765,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     pending?.let { f ->
         if (promptUpdate && !showWelcome) UpdatePrompt(updater, f, onLater = { prefs.updateLater = f.version; promptUpdate = false }, onDone = { promptUpdate = false })
     }
-    if (showWelcome) {
-        AlertDialog(
-            onDismissRequest = { showWelcome = false; prefs.welcomed = true },
-            title = { Text(stringResource(R.string.welcome_title)) },
-            text = { Text(stringResource(R.string.welcome_body)) },
-            confirmButton = { TextButton(onClick = { showWelcome = false; prefs.welcomed = true }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.welcome_ok)) } },
-        )
-    }
+    if (showWelcome) WelcomeTour(onDone = { showWelcome = false; prefs.welcomed = true })
     if (showWhatsNew) {
         AlertDialog(
             onDismissRequest = { showWhatsNew = false; prefs.lastSeenVersion = BuildConfig.VERSION_NAME },

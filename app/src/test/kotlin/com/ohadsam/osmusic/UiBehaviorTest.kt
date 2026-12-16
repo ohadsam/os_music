@@ -71,6 +71,46 @@ class UiBehaviorTest {
         rule.onAllNodesWithText("Up next").assertCountEquals(0)
     }
 
+    @Test fun shelfRowShowsCardsAndTapsPlay() {
+        var tapped = ""
+        rule.setContent { com.ohadsam.osmusic.ui.ShelfRow(com.ohadsam.osmusic.ui.Shelf("Recently played", listOf(com.ohadsam.osmusic.ui.ShelfItem("First", "Artist") { tapped = "first" }, com.ohadsam.osmusic.ui.ShelfItem("Second", "") { tapped = "second" }))) }
+        rule.onNodeWithText("Recently played").assertExists()
+        rule.onNodeWithText("Second").performClick()
+        assertEquals("second", tapped)
+    }
+
+    @Test fun emptyShelfDrawsNothing() {
+        rule.setContent { com.ohadsam.osmusic.ui.ShelfRow(com.ohadsam.osmusic.ui.Shelf("Nothing yet", emptyList())) }
+        rule.onAllNodesWithText("Nothing yet").assertCountEquals(0)
+    }
+
+    @Test fun artistPagePlaysTheSongsAndOffersMoreOnYouTube() {
+        val songs = listOf(com.ohadsam.osmusic.core.library.SongEntry("a", "aaaaaaaaaaa", "First hit", "Naomi", 200, 0), com.ohadsam.osmusic.core.library.SongEntry("b", "bbbbbbbbbbb", "Second hit", "Naomi", 180, 0))
+        var played = -1; var more = 0
+        rule.setContent { com.ohadsam.osmusic.ui.ArtistScreen("Naomi", songs, emptyList(), false, { _, i -> played = i }, {}, { more++ }, {}, {}) }
+        rule.onNodeWithText("2 songs").assertExists()
+        rule.onNodeWithText("Second hit").performClick()
+        assertEquals(1, played)
+        rule.onNodeWithText("More on YouTube", substring = true).performClick()
+        assertEquals(1, more)
+    }
+
+    @Test fun welcomeTourWalksThreeStepsAndFinishes() {
+        var done = 0
+        rule.setContent { com.ohadsam.osmusic.ui.WelcomeTour { done++ } }
+        rule.onNodeWithText("Step 1 of 3").assertExists()
+        rule.onNodeWithText("Next").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Step 2 of 3").assertExists()
+        rule.onNodeWithText("Back").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Step 1 of 3").assertExists()
+        rule.onNodeWithText("Next").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Next").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Step 3 of 3").assertExists()
+        assertEquals(0, done)
+        rule.onNodeWithText("Let's start").performClick()
+        assertEquals(1, done)
+    }
+
     @Test fun updatePromptOffersInstallOrLater() {
         var installed: String? = null; var later = 0; var done = 0
         val fake = object : com.ohadsam.osmusic.update.UpdateSource {

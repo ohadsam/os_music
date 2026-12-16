@@ -44,7 +44,7 @@ class PlayerActions(
     val toggle: () -> Unit = {}, val next: () -> Unit = {}, val previous: () -> Unit = {}, val back10: () -> Unit = {}, val forward30: () -> Unit = {},
     val seekTo: (Long) -> Unit = {}, val speed: () -> Unit = {}, val shuffle: () -> Unit = {}, val repeat: () -> Unit = {}, val volume: (Float) -> Unit = {},
     val openYt: () -> Unit = {}, val share: () -> Unit = {}, val stop: () -> Unit = {}, val save: () -> Unit = {}, val volumeDone: () -> Unit = {},
-    val addSongs: () -> Unit = {}, val similar: () -> Unit = {}, val lyrics: () -> Unit = {}, val dark: () -> Unit = {}, val sleepStart: (SleepPlan) -> Unit = {}, val sleepAtEnd: (Boolean) -> Unit = {}, val sleepCancel: () -> Unit = {}, val driving: () -> Unit = {}, val video: (Boolean) -> Unit = {}, val queue: () -> List<com.ohadsam.osmusic.player.PlayerController.QueueItem> = { emptyList() }, val queueMove: (Int, Int) -> Unit = { _, _ -> }, val queueRemove: (Int) -> Unit = {}, val queueJump: (Int) -> Unit = {}, val videoSurface: (android.view.SurfaceView?) -> Unit = {}, val shareCard: () -> Unit = {}, val queueFill: (String) -> Unit = {}, val voice: () -> Unit = {}, val nearby: () -> Unit = {}, val queueSave: (String) -> Unit = {}, val sing: () -> Unit = {}, val autoNext: Boolean = false, val onAutoNext: (Boolean) -> Unit = {}, val songRadio: () -> Unit = {},
+    val addSongs: () -> Unit = {}, val similar: () -> Unit = {}, val lyrics: () -> Unit = {}, val dark: () -> Unit = {}, val sleepStart: (SleepPlan) -> Unit = {}, val sleepAtEnd: (Boolean) -> Unit = {}, val sleepCancel: () -> Unit = {}, val driving: () -> Unit = {}, val video: (Boolean) -> Unit = {}, val queue: () -> List<com.ohadsam.osmusic.player.PlayerController.QueueItem> = { emptyList() }, val queueMove: (Int, Int) -> Unit = { _, _ -> }, val queueRemove: (Int) -> Unit = {}, val queueJump: (Int) -> Unit = {}, val videoSurface: (android.view.SurfaceView?) -> Unit = {}, val shareCard: () -> Unit = {}, val queueFill: (String) -> Unit = {}, val voice: () -> Unit = {}, val nearby: () -> Unit = {}, val queueSave: (String) -> Unit = {}, val sing: () -> Unit = {}, val autoNext: Boolean = false, val onAutoNext: (Boolean) -> Unit = {}, val songRadio: () -> Unit = {}, val artistPage: () -> Unit = {},
 )
 
 /** The "pick the next song for me" switch of the player. */
@@ -139,6 +139,7 @@ fun NowPlayingScreen(
             PlayerChip("📝", stringResource(R.string.lyrics_btn), actions.lyrics)
             PlayerChip("🎤", stringResource(R.string.sing_btn), actions.sing)
             PlayerChip("📻", stringResource(R.string.song_radio_btn), actions.songRadio)
+            if (player.artist.isNotBlank()) PlayerChip("👤", stringResource(R.string.art_btn), actions.artistPage)
             PlayerChip("✨", stringResource(R.string.similar_btn), actions.similar)
             PlayerChip("🎙", stringResource(R.string.player_voice_btn), actions.voice)
             if (player.isYouTube) PlayerChip(if (saved) "✔" else "💾", stringResource(if (saved) R.string.lib_saved else R.string.lib_save), actions.save)
