@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.84.1
+- Build fix: `Tour.kt` was missing the `rememberSaveable` import (0.84.0 did not compile and was never released); its content ships in this version.
+
 ## 0.84.0
 - Request 120, stages D and E. Stage E: (c) the first-run welcome is now a three-step tour with Next / Back (the old text, the player, the look; `ui/Tour.kt` `WelcomeTour`, test `welcomeTourWalksThreeStepsAndFinishes`). Already in the app, so not rebuilt: sharing a playlist (Playlist menu, Share: the songs as text/link, `PlaylistShare`), sharing the playing song as a picture card (player chip), the Continue card on Home. Not done: a "Continue" button on the home-screen widgets (it needs a widget callback that can only be tried on a real phone; the widgets already open the app on a tap). Stage D: (a) Home shelves under the Home tiles (not in Easy mode): Recently played, Most played this week (from the play log, at least two plays in seven days) and Daily mixes (one per biggest tag with at least five songs, the order changes each day); a tap plays (`core/.../library/HomeShelves.kt` + `HomeShelvesTest.kt`, `ui/Shelves.kt`, `HomeScreen.shelves`, `homeShelves` in `Root.kt`). (b) Artist page: the new "Artist" chip on the player opens the person's songs by that artist (play all, shuffle, tap a song), a "More on YouTube" search and similar artists and styles (`ui/Artist.kt`, `Sub.Artist`).
 - Tests: `HomeShelvesTest`, `UiBehaviorTest.shelfRowShowsCardsAndTapsPlay`, `emptyShelfDrawsNothing`, `artistPagePlaysTheSongsAndOffersMoreOnYouTube`.

@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -19,7 +20,7 @@ import com.ohadsam.osmusic.R
 /** The first-run welcome as three short steps (what lives here, the player, the look) with Next / Back, so nothing is a wall of text. [onDone] runs on the last step or when it is dismissed. */
 @Composable
 fun WelcomeTour(onDone: () -> Unit) {
-    var step by rememberSaveable { mutableIntStateOf(0) }
+    var step by rememberSaveable { mutableStateOf(0) }
     val steps = listOf("🎵" to R.string.welcome_body, "🎧" to R.string.tour_player, "👆" to R.string.tour_look)
     val last = step == steps.lastIndex
     AlertDialog(
