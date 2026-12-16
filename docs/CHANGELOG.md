@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.79.0
+- Request 119, phase 4 (first screen fixes): Library header: the back button no longer touches the Tags/Folders buttons (spacing between the two header rows, `Library.kt`). The rest of the screen-by-screen review (radio hint vs "Playing", button sizes) continues.
+- Limits: not verified on a real phone.
+
 ## 0.78.0
 - Request 119, phase 3 (player): the full player had a tall stack of full-width buttons. Now Queue, Lyrics, Sing, Similar, Voice, Save, Share and Share-card are `PlayerChip`s in a `FlowRow` (`ui/NowPlaying.kt`); then the lyrics, suggestions and "Keep the music going" cards; speed, driving, dark, sleep, volume, open on YouTube and send nearby are in a collapsible "More options" (`player_more`, remembered while the screen lives; radio shows it open). Mini player (`ui/Radio.kt`): a next button when a song has a next one, and a thin progress line (`Root.kt` position loop now also runs while a song plays).
 - Limits: not verified on a real phone; the CI screenshots show the layout.
