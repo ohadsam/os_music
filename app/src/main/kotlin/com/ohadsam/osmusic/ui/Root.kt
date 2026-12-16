@@ -520,9 +520,16 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                 MiniPlayer(ui, onToggle = player::toggle, onStop = player::stop, onOpen = { open(Sub.Now) }, modifier = share)
             }
             if (sub != Sub.Driving && sub != Sub.Sing && sub != Sub.Kids && sub != Sub.Dark) NavigationBar(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)) {
-                Tab.entries.forEach { t ->
-                    NavigationBarItem(selected = tab == t, onClick = { tab = t; sub = null; trail = Trail() }, icon = { Text(t.glyph) }, label = { Text(stringResource(t.label)) })
-                }
+                // Like YouTube Music / Spotify: the main places are one tap away. Settings, Guide and About live under "More".
+                fun goMain(target: Sub?) { tab = Tab.Home; sub = null; trail = Trail(); if (target != null) open(target) }
+                val main = listOf(
+                    Triple("⌂" to R.string.nav_home, tab == Tab.Home && sub == null) { goMain(null) },
+                    Triple("🔎" to R.string.nav_search, tab == Tab.Home && sub == Sub.YouTube) { if (sub != Sub.YouTube) goMain(Sub.YouTube) },
+                    Triple("🎵" to R.string.nav_library, tab == Tab.Home && sub == Sub.Library) { if (sub != Sub.Library) goMain(Sub.Library) },
+                    Triple("🗂" to R.string.nav_playlists, tab == Tab.Home && (sub == Sub.Playlists || sub == Sub.Playlist)) { if (sub != Sub.Playlists) goMain(Sub.Playlists) },
+                    Triple("⋯" to R.string.nav_more, tab != Tab.Home) { tab = Tab.Settings; sub = null; trail = Trail() },
+                )
+                main.forEach { (gl, on, go) -> NavigationBarItem(selected = on, onClick = go, icon = { Text(gl.first) }, label = { Text(stringResource(gl.second), maxLines = 1) }) }
             }
           }
         },
@@ -642,7 +649,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         else if (resume != null && resumeListPlan != null) { val l = library.lib; player.playTracks(resumeListPlan.second.mapNotNull { l.song(it)?.toTrack() ?: if (it == resume.id) Track(resume.id, prefs.resumeTitle, prefs.resumeArtist, 0) else null }, resumeListPlan.third, resume.positionMs) }
                         else if (resume != null) player.playTracks(listOf(library.lib.song(resume.id)?.toTrack() ?: Track(resume.id, prefs.resumeTitle, prefs.resumeArtist, 0)), 0, resume.positionMs)
                     }, onRadio = { open(Sub.Radio) }, onYouTube = { open(Sub.YouTube) }, onLibrary = { open(Sub.Library) }, onPlaylists = { open(Sub.Playlists) }, onSchedule = { open(Sub.Schedule) }, onStats = { open(Sub.Stats) }, onSearch = { gQuery = ""; open(Sub.Search) })
-                Tab.Settings -> SettingsScreen(prefs, updater, pending, permissions, onLanguageChange, onThemeChange, onOpenLogs = { open(Sub.Logs) }, onClearHistory = { clearHistoryAsk = true }, onOpenStorage = { open(Sub.Storage) }, onBackup = onBackup, onRestore = onRestore, onMigrate = onMigrate, autoBackupLabel = autoBackupLabel, autoBackupLast = autoBackupLast, onAutoBackupPick = onAutoBackupPick, onAutoBackupOff = onAutoBackupOff, onRadioInfo = { player.refreshRadioInfo() })
+                Tab.Settings -> SettingsScreen(prefs, updater, pending, permissions, onLanguageChange, onThemeChange, onOpenLogs = { open(Sub.Logs) }, onClearHistory = { clearHistoryAsk = true }, onOpenStorage = { open(Sub.Storage) }, onBackup = onBackup, onRestore = onRestore, onMigrate = onMigrate, autoBackupLabel = autoBackupLabel, autoBackupLast = autoBackupLast, onAutoBackupPick = onAutoBackupPick, onAutoBackupOff = onAutoBackupOff, onRadioInfo = { player.refreshRadioInfo() }, onGuide = { tab = Tab.Guide }, onAbout = { tab = Tab.About })
                 Tab.Guide -> GuideScreen()
                 Tab.About -> AboutScreen()
                 }

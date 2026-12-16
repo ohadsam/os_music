@@ -26,10 +26,14 @@ import kotlinx.coroutines.launch
 
 /** Settings: language, appearance, playback, permissions, updates (check + install + automatic daily check), share the app. */
 @Composable
-fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater.Check.Available?, permissions: List<PermRow>, onLanguage: (String) -> Unit, onTheme: (String) -> Unit, onOpenLogs: () -> Unit, onClearHistory: () -> Unit = {}, onOpenStorage: () -> Unit = {}, onBackup: () -> Unit = {}, onMigrate: () -> Unit = {}, onRestore: () -> Unit = {}, autoBackupLabel: String = "", autoBackupLast: Long = 0, onAutoBackupPick: () -> Unit = {}, onAutoBackupOff: () -> Unit = {}, onRadioInfo: () -> Unit = {}) {
+fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater.Check.Available?, permissions: List<PermRow>, onLanguage: (String) -> Unit, onTheme: (String) -> Unit, onOpenLogs: () -> Unit, onClearHistory: () -> Unit = {}, onOpenStorage: () -> Unit = {}, onBackup: () -> Unit = {}, onMigrate: () -> Unit = {}, onRestore: () -> Unit = {}, autoBackupLabel: String = "", autoBackupLast: Long = 0, onAutoBackupPick: () -> Unit = {}, onAutoBackupOff: () -> Unit = {}, onRadioInfo: () -> Unit = {}, onGuide: (() -> Unit)? = null, onAbout: (() -> Unit)? = null) {
     val ctx = LocalContext.current
     var theme by remember { mutableStateOf(prefs.theme) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        if (onGuide != null && onAbout != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { // the "More" tab: Guide and About are one tap away
+            OutlinedBtn("❓ " + stringResource(R.string.nav_guide), onGuide, Modifier.weight(1f))
+            OutlinedBtn("ℹ️ " + stringResource(R.string.nav_about), onAbout, Modifier.weight(1f))
+        }
         SectionCard(stringResource(R.string.settings_language)) {
             ChoiceRow(listOf("he" to stringResource(R.string.lang_he), "en" to stringResource(R.string.lang_en)), prefs.lang, onLanguage)
         }
