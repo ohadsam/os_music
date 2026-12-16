@@ -51,6 +51,7 @@ No Android SDK in the sandbox. Pure logic: `./gradlew :core:test --no-daemon --m
 - P16x (0.78.0): player action chips + "More options" fold (`NowPlaying.kt`, `PlayerChip`), mini player next button + progress line (`Radio.kt`, `Root.kt`).
 - P16y (0.79.0): Library header spacing (`Library.kt`).
 - P16z (0.80.0): More options and radio player actions as `PlayerChip` rows; Show video as a chip (`NowPlaying.kt`).
+- P16za (0.81.0): Storage suggestion buttons in a `FlowRow` (`StorageScreen.kt`).
 - P16v (0.76.0): `core/.../queue/NextLists.kt` (+ `NextListsTest.kt`), `NextListsRow` in `ui/Queue.kt`, `Duo` in `ui/Plus.kt`, VIEW filters in the manifest, Settings "YouTube links".
 - P16u (0.75.0): `Prefs.radioInfo` switch (Settings, `ui/Settings.kt`), `PlayerController.refreshRadioInfo`, `PlayerUi.radioInfo`.
 - P16t (0.74.0): radio fallback from the broadcaster's site: `core/.../radio/RadioFallback.kt` (+ `RadioFallbackTest.kt`), `radio/RadioSite.kt`, `PlayerController.watchFallback`, `PlayerUi.liveProgram`; probe `scripts/probe-radio-meta.mjs`.

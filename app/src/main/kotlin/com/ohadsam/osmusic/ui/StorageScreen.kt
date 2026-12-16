@@ -112,6 +112,7 @@ fun StorageScreen(lib: Library, nowMs: Long, labels: Map<String, String>, a: Sto
     confirmAll?.let { id -> ConfirmDialog(stringResource(R.string.act_delete_all_confirm), stringResource(R.string.act_delete_all), { a.onDeleteAll(id) }) { confirmAll = null } }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SuggestionCard(lib: Library, s: Suggestion, a: StorageActions, onDeleteAll: (String) -> Unit) {
     val song = lib.song(s.videoId) ?: return
@@ -120,9 +121,11 @@ private fun SuggestionCard(lib: Library, s: Suggestion, a: StorageActions, onDel
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(song.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(why, style = MaterialTheme.typography.bodyMedium)
-            OutlinedBtn(stringResource(R.string.act_delete_file), { a.onDeleteFile(s.videoId) }, Modifier.fillMaxWidth())
-            OutlinedBtn(stringResource(R.string.act_archive), { a.onArchive(s.videoId) }, Modifier.fillMaxWidth())
-            OutlinedBtn(stringResource(R.string.act_delete_all), { onDeleteAll(s.videoId) }, Modifier.fillMaxWidth())
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                OutlinedBtn(stringResource(R.string.act_delete_file), { a.onDeleteFile(s.videoId) })
+                OutlinedBtn(stringResource(R.string.act_archive), { a.onArchive(s.videoId) })
+                OutlinedBtn(stringResource(R.string.act_delete_all), { onDeleteAll(s.videoId) })
+            }
         }
     }
 }

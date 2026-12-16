@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.81.0
+- Request 119, phase 4 (Storage): each cleanup suggestion had three full-width buttons stacked under it; now they sit in one wrapping row (`StorageScreen.kt`, `SuggestionCard`), so the list is much shorter. Reviewed from the CI screenshots without change: Home, Playlists, Settings, History, Schedule, Smart search, Listening, YouTube search.
+- Limits: not verified on a real phone.
+
 ## 0.80.0
 - Request 119, phase 4 (player, continued): the "More options" fold and the radio player now use small chips in a wrapping row (speed, driving, screen-off look, sleep, open on YouTube, send nearby) instead of one full-width button each (`NowPlaying.kt`); the "Show video" toggle is a small chip. Radio screen is much shorter (three tall buttons became one row).
 - Limits: not verified on a real phone; the CI screenshots show the layout.
