@@ -25,6 +25,14 @@ class AutoNextTest {
         assertNull(AutoNext.pick(emptyList(), emptyList(), emptyList(), Random(1)))
     }
 
+    @Test fun pickPrefersAnArtistOtherThanTheRecentOnes() {
+        val found = listOf(Track("aaaaaaaaaaa", "One", "Same Artist", 200), Track("bbbbbbbbbbb", "Two", "Same Artist", 200), Track("ccccccccccc", "Three", "Someone Else", 200))
+        repeat(20) { assertEquals("ccccccccccc", AutoNext.pick(found, emptyList(), emptyList(), Random(it), listOf("same artist"))?.id) }
+        // when every result is by the recent artist, something still plays
+        val onlySame = found.take(2)
+        assertNotNull(AutoNext.pick(onlySame, emptyList(), emptyList(), Random(1), listOf("Same Artist")))
+    }
+
     @Test fun pickVariesBetweenTheFirstFew() {
         val found = (1..10).map { t("id%09d".format(it), "Song $it") }
         val chosen = (0..40).mapNotNull { AutoNext.pick(found, emptyList(), emptyList(), Random(it))?.id }.toSet()

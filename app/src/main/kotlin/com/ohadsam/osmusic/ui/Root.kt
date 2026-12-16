@@ -316,16 +316,31 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     val ui = player.ui
     // "Pick the next song for me": when the song that plays is the last in the queue, one similar song is found and added, so the music never stops.
     var autoNext by remember { mutableStateOf(prefs.autoNext) }
-    val recentIds = remember { ArrayDeque<String>() }; val recentTitles = remember { ArrayDeque<String>() }
+    val recentIds = remember { ArrayDeque<String>() }; val recentTitles = remember { ArrayDeque<String>() }; val recentArtists = remember { ArrayDeque<String>() }
     LaunchedEffect(ui.songId, ui.hasNext, autoNext) {
         val id = ui.songId ?: return@LaunchedEffect
-        if (recentIds.lastOrNull() != id) { recentIds.addLast(id); recentTitles.addLast(ui.title); while (recentIds.size > com.ohadsam.osmusic.core.autoplay.AutoNext.REMEMBER) { recentIds.removeFirst(); recentTitles.removeFirst() } }
+        if (recentIds.lastOrNull() != id) { recentIds.addLast(id); recentTitles.addLast(ui.title); recentArtists.addLast(ui.artist); while (recentArtists.size > 3) recentArtists.removeFirst(); while (recentIds.size > com.ohadsam.osmusic.core.autoplay.AutoNext.REMEMBER) { recentIds.removeFirst(); recentTitles.removeFirst() } }
         if (!autoNext || ui.hasNext) return@LaunchedEffect
         val phrases = com.ohadsam.osmusic.core.autoplay.AutoNext.phrases(ui.title, ui.artist, prefs.lang == "he").shuffled()
         for (q in phrases.take(3)) {
             val found = smartFind(listOf(q), 15) ?: return@LaunchedEffect // offline or blocked: try again at the next song
-            val t = com.ohadsam.osmusic.core.autoplay.AutoNext.pick(found, recentIds, recentTitles, kotlin.random.Random(System.nanoTime()))
+            val t = com.ohadsam.osmusic.core.autoplay.AutoNext.pick(found, recentIds, recentTitles, kotlin.random.Random(System.nanoTime()), recentArtists)
             if (t != null) { AppLog.i("autonext", "adding ${t.id} for ${ui.songId} ($q)"); player.addToQueue(t); return@LaunchedEffect }
+        }
+    }
+    // "Song radio": one tap turns the switch on and fills the queue with eight songs like this one (never played lately, mixed artists); the switch then keeps it going.
+    val songRadio: () -> Unit = {
+        autoNext = true; prefs.autoNext = true
+        val title = ui.title; val artist = ui.artist
+        scope.launch {
+            say(R.string.song_radio_started)
+            val ids = ArrayDeque(recentIds); val titles = ArrayDeque(recentTitles); val artists = ArrayDeque(recentArtists); var added = 0
+            for (q in com.ohadsam.osmusic.core.autoplay.AutoNext.phrases(title, artist, prefs.lang == "he").shuffled().take(4)) {
+                if (added >= 8) break
+                val found = smartFind(listOf(q), 15) ?: break
+                repeat(3) { if (added < 8) com.ohadsam.osmusic.core.autoplay.AutoNext.pick(found, ids, titles, kotlin.random.Random(System.nanoTime()), artists.takeLast(2))?.let { t -> player.addToQueue(t); ids.addLast(t.id); titles.addLast(t.title); artists.addLast(t.artist); added++ } }
+            }
+            if (added == 0) say(R.string.similar_none)
         }
     }
     // Songs in the library remember their own speed and volume; the player asks here when a song starts.
@@ -520,7 +535,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                 enter = if (stillTop) androidx.compose.animation.EnterTransition.None else androidx.compose.animation.fadeIn() + androidx.compose.animation.expandVertically(),
                 exit = if (stillTop) androidx.compose.animation.ExitTransition.None else androidx.compose.animation.fadeOut() + androidx.compose.animation.shrinkVertically()) {
                 val share = if (stillTop) Modifier else with(sts) { Modifier.sharedBounds(rememberSharedContentState("player-card"), this@AnimatedVisibility, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut(), resizeMode = androidx.compose.animation.SharedTransitionScope.ResizeMode.ScaleToBounds()) }
-                MiniPlayer(ui, onToggle = player::toggle, onStop = player::stop, onOpen = { open(Sub.Now) }, modifier = share, onNext = player::next, progress = if (ui.isSong && pos.second > 0) (pos.first.toFloat() / pos.second).coerceIn(0f, 1f) else -1f)
+                MiniPlayer(ui, onToggle = player::toggle, onStop = player::stop, onOpen = { open(Sub.Now) }, modifier = share, onNext = player::next, onPrevious = player::previous, progress = if (ui.isSong && pos.second > 0) (pos.first.toFloat() / pos.second).coerceIn(0f, 1f) else -1f)
             }
             if (sub != Sub.Driving && sub != Sub.Sing && sub != Sub.Kids && sub != Sub.Dark) NavigationBar(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)) {
                 // Like YouTube Music / Spotify: the main places are one tap away. Settings, Guide and About live under "More".
@@ -577,7 +592,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         player::seekTo, { player.cycleSpeed(); persistPlayback() }, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); back() }, saveCurrent, volumeDone = { persistPlayback() }, shareCard = shareCard, addSongs = { tab = Tab.Home; open(Sub.YouTube) }, queueFill = { k ->
                         val tracks = com.ohadsam.osmusic.core.queue.ContextQueue.pick(library.lib.songs, com.ohadsam.osmusic.core.queue.ContextQueue.Kind.valueOf(k), System.nanoTime()).map { s -> s.toTrack() }
                         if (tracks.isEmpty()) say(R.string.queue_fill_none) else { tracks.forEach { t -> player.addToQueue(t) }; say(R.string.queue_fill_done) }
-                    }, driving = { open(Sub.Driving) }, video = player::setVideo, videoSurface = player::setVideoSurface, queue = player::queue, queueMove = player::moveInQueue, queueRemove = player::removeFromQueue, queueJump = player::jumpInQueue, lyrics = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.ohadsam.osmusic.core.share.LyricsLink.url(ui.title, ui.artist, prefs.lang == "he")))) } }, dark = { open(Sub.Dark) }, similar = moreLikeThis, voice = listen, nearby = nearbySong, queueSave = queueSave, sing = { open(Sub.Sing) }, autoNext = autoNext, onAutoNext = { autoNext = it; prefs.autoNext = it; say(if (it) R.string.auto_next_on else R.string.auto_next_off) }, sleepStart = player::startSleep, sleepAtEnd = player::sleepAtEnd, sleepCancel = player::cancelSleep), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(), sleepMode = player.sleepMode,
+                    }, driving = { open(Sub.Driving) }, video = player::setVideo, videoSurface = player::setVideoSurface, queue = player::queue, queueMove = player::moveInQueue, queueRemove = player::removeFromQueue, queueJump = player::jumpInQueue, lyrics = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.ohadsam.osmusic.core.share.LyricsLink.url(ui.title, ui.artist, prefs.lang == "he")))) } }, dark = { open(Sub.Dark) }, similar = moreLikeThis, voice = listen, nearby = nearbySong, queueSave = queueSave, sing = { open(Sub.Sing) }, autoNext = autoNext, onAutoNext = { autoNext = it; prefs.autoNext = it; say(if (it) R.string.auto_next_on else R.string.auto_next_off) }, sleepStart = player::startSleep, sleepAtEnd = player::sleepAtEnd, sleepCancel = player::cancelSleep, songRadio = songRadio), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(), sleepMode = player.sleepMode,
                     showArt = prefs.songBackground, liveGlow = prefs.liveBackdrop,
                     cardModifier = if (still) Modifier else with(sts) { Modifier.sharedBounds(rememberSharedContentState("player-card"), this@AnimatedContent, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut(), resizeMode = androidx.compose.animation.SharedTransitionScope.ResizeMode.ScaleToBounds()) },
                     stage = { PlayerStage(Crew.pick(prefs.dancer, prefs.dancerCount, prefs.dancerMix, ui.mediaId), prefs.visualizer, ui.state == PlayState.PLAYING, prefs.eqMode, DanceStyle.of(library.lib.songs.firstOrNull { it.videoId == ui.mediaId }?.tags.orEmpty())) },

@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
@@ -54,6 +55,20 @@ class UiBehaviorTest {
         rule.waitForIdle()
         assertTrue(!com.ohadsam.osmusic.ui.LiveLook.peek)
         com.ohadsam.osmusic.ui.LiveLook.compact = false
+    }
+
+    @Test fun upNextListShowsTheNextSongsAndJumps() {
+        val items = listOf(com.ohadsam.osmusic.player.PlayerController.QueueItem(1, "Second song", false, "yt:b", "Artist B"), com.ohadsam.osmusic.player.PlayerController.QueueItem(2, "Third song", false, "yt:c", "Artist C"))
+        var jumped = -1
+        rule.setContent { com.ohadsam.osmusic.ui.UpNextList(items) { jumped = it } }
+        rule.onNodeWithText("Up next").assertExists()
+        rule.onNodeWithText("Third song").performClick()
+        assertEquals(2, jumped)
+    }
+
+    @Test fun upNextListIsEmptyWhenThereIsNothingNext() {
+        rule.setContent { com.ohadsam.osmusic.ui.UpNextList(emptyList()) {} }
+        rule.onAllNodesWithText("Up next").assertCountEquals(0)
     }
 
     @Test fun updatePromptOffersInstallOrLater() {

@@ -26,10 +26,13 @@ object AutoNext {
      * One song from [found] to play next: not played lately ([recentIds]), not the same title as a recent one ([recentTitles], so a re-upload is skipped),
      * and of a normal song length. The choice is random among the first few results (the most popular ones), so it does not always repeat itself.
      */
-    fun pick(found: List<Track>, recentIds: Collection<String>, recentTitles: Collection<String>, random: Random): Track? {
+    fun pick(found: List<Track>, recentIds: Collection<String>, recentTitles: Collection<String>, random: Random, recentArtists: Collection<String> = emptyList()): Track? {
         val ids = recentIds.toSet(); val titles = recentTitles.map { key(it) }.toSet()
         val ok = found.filter { t -> t.id !in ids && key(t.title) !in titles && (t.durationSec <= 0 || t.durationSec in MIN_SEC..MAX_SEC) }
         if (ok.isEmpty()) return null
-        return ok.take(6)[random.nextInt(minOf(6, ok.size))]
+        // Variety: prefer a song by an artist other than the last few, but never leave the music with nothing to play.
+        val artists = recentArtists.map { Norm.text(it) }.filter { it.isNotEmpty() }.toSet()
+        val pool = ok.filter { Norm.text(it.artist) !in artists }.ifEmpty { ok }
+        return pool.take(6)[random.nextInt(minOf(6, pool.size))]
     }
 }

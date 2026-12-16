@@ -5,6 +5,7 @@ import com.ohadsam.osmusic.core.sleep.SleepTimer
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.blur
@@ -43,7 +44,7 @@ class PlayerActions(
     val toggle: () -> Unit = {}, val next: () -> Unit = {}, val previous: () -> Unit = {}, val back10: () -> Unit = {}, val forward30: () -> Unit = {},
     val seekTo: (Long) -> Unit = {}, val speed: () -> Unit = {}, val shuffle: () -> Unit = {}, val repeat: () -> Unit = {}, val volume: (Float) -> Unit = {},
     val openYt: () -> Unit = {}, val share: () -> Unit = {}, val stop: () -> Unit = {}, val save: () -> Unit = {}, val volumeDone: () -> Unit = {},
-    val addSongs: () -> Unit = {}, val similar: () -> Unit = {}, val lyrics: () -> Unit = {}, val dark: () -> Unit = {}, val sleepStart: (SleepPlan) -> Unit = {}, val sleepAtEnd: (Boolean) -> Unit = {}, val sleepCancel: () -> Unit = {}, val driving: () -> Unit = {}, val video: (Boolean) -> Unit = {}, val queue: () -> List<com.ohadsam.osmusic.player.PlayerController.QueueItem> = { emptyList() }, val queueMove: (Int, Int) -> Unit = { _, _ -> }, val queueRemove: (Int) -> Unit = {}, val queueJump: (Int) -> Unit = {}, val videoSurface: (android.view.SurfaceView?) -> Unit = {}, val shareCard: () -> Unit = {}, val queueFill: (String) -> Unit = {}, val voice: () -> Unit = {}, val nearby: () -> Unit = {}, val queueSave: (String) -> Unit = {}, val sing: () -> Unit = {}, val autoNext: Boolean = false, val onAutoNext: (Boolean) -> Unit = {},
+    val addSongs: () -> Unit = {}, val similar: () -> Unit = {}, val lyrics: () -> Unit = {}, val dark: () -> Unit = {}, val sleepStart: (SleepPlan) -> Unit = {}, val sleepAtEnd: (Boolean) -> Unit = {}, val sleepCancel: () -> Unit = {}, val driving: () -> Unit = {}, val video: (Boolean) -> Unit = {}, val queue: () -> List<com.ohadsam.osmusic.player.PlayerController.QueueItem> = { emptyList() }, val queueMove: (Int, Int) -> Unit = { _, _ -> }, val queueRemove: (Int) -> Unit = {}, val queueJump: (Int) -> Unit = {}, val videoSurface: (android.view.SurfaceView?) -> Unit = {}, val shareCard: () -> Unit = {}, val queueFill: (String) -> Unit = {}, val voice: () -> Unit = {}, val nearby: () -> Unit = {}, val queueSave: (String) -> Unit = {}, val sing: () -> Unit = {}, val autoNext: Boolean = false, val onAutoNext: (Boolean) -> Unit = {}, val songRadio: () -> Unit = {},
 )
 
 /** The "pick the next song for me" switch of the player. */
@@ -137,6 +138,7 @@ fun NowPlayingScreen(
             PlayerChip("☰", stringResource(R.string.queue_title)) { showQueue = true }
             PlayerChip("📝", stringResource(R.string.lyrics_btn), actions.lyrics)
             PlayerChip("🎤", stringResource(R.string.sing_btn), actions.sing)
+            PlayerChip("📻", stringResource(R.string.song_radio_btn), actions.songRadio)
             PlayerChip("✨", stringResource(R.string.similar_btn), actions.similar)
             PlayerChip("🎙", stringResource(R.string.player_voice_btn), actions.voice)
             if (player.isYouTube) PlayerChip(if (saved) "✔" else "💾", stringResource(if (saved) R.string.lib_saved else R.string.lib_save), actions.save)
@@ -147,6 +149,7 @@ fun NowPlayingScreen(
         if (player.isSong) suggestSlot()
         if (player.isSong) nextSlot()
         if (player.isSong) AutoNextChip(actions.autoNext) { actions.onAutoNext(it) }
+        if (player.isSong) UpNextList(remember(player.mediaId, player.hasNext) { actions.queue() }.let { q -> val cur = q.indexOfFirst { it.current }; if (cur < 0) emptyList() else q.drop(cur + 1).take(3) }, actions.queueJump)
         var more by rememberSaveable { mutableStateOf(false) }
         val showMore = more || !player.isSong
         if (player.isSong) OutlinedBtn((if (more) "⌃ " else "⌄ ") + stringResource(R.string.player_more), { more = !more }, Modifier.fillMaxWidth())
@@ -221,4 +224,22 @@ private fun VideoSection(actions: PlayerActions) {
 private fun PlayerChip(glyph: String, label: String, onClick: () -> Unit) {
     val show = LiveLook.labels // icons only until the peek button is tapped
     AssistChip(onClick = onClick, label = { Text(if (show) "$glyph  $label" else glyph, maxLines = 1) }, modifier = Modifier.animateContentSize().semantics { contentDescription = label })
+}
+
+/** "Up next": the next few songs of the queue right on the player (tap one to jump to it; "Queue" above opens the whole list to reorder). Nothing shows when the song is the last. */
+@Composable
+fun UpNextList(next: List<com.ohadsam.osmusic.player.PlayerController.QueueItem>, onJump: (Int) -> Unit) {
+    if (next.isEmpty()) return
+    Column(Modifier.fillMaxWidth().animateContentSize(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(stringResource(R.string.up_next), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+        next.forEach { q ->
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).clickable(role = androidx.compose.ui.semantics.Role.Button) { onJump(q.index) }.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("▸", color = MaterialTheme.colorScheme.secondary)
+                Column(Modifier.weight(1f)) {
+                    Text(q.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge)
+                    if (q.artist.isNotBlank()) Text(q.artist, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
 }

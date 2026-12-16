@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.83.0
+- Request 120, stages B and C. Stage C: (d) "Song radio" chip on the player: turns Pick-the-next-song on and queues eight songs like the one playing (`songRadio` in `Root.kt`, same search phrases as the switch). (e) Smarter autoplay: `AutoNext.pick(..., recentArtists)` prefers an artist other than the last three (never leaves the music empty); `AutoNextTest.pickPrefersAnArtistOtherThanTheRecentOnes`. (f) Already existing, so unchanged: fade between songs (Settings, Playback) and the bedtime timer's gradual fade (Sleep). Stage B: (a) Mini player: swipe it sideways for the next / previous song (same rule as the player card, `swipeSongs`; `MiniPlayer.onPrevious`). (b) "Up next" on the full player: the next three songs of the queue with their artist, tap one to jump to it (`UpNextList`, `ui/NowPlaying.kt`); the Queue chip still opens the whole list to reorder by dragging. (c) Long-press on a song row: already starts the multi-select bar (queue, playlist, tag, folder), so no second menu was added; the row's ⋮ menu stays.
+- Tests: `UiBehaviorTest.upNextListShowsTheNextSongsAndJumps`, `upNextListIsEmptyWhenThereIsNothingNext`.
+- Limits: not verified on a real phone.
+
 ## 0.82.0
 - Request 120 (owner: build all the ideas, one after the other), stage A: a narrower, icon-based look. Settings -> "Buttons": "Icons and names" (default) or "Icons only" (`Prefs.density`, `LiveLook.compact`). In icons-only mode the bottom bar and the player's action chips show only icons (names stay as accessibility descriptions) and the Home tiles are shorter. A small "Aa" button is always at the top (`PeekButton`, next to the crumbs): one tap shows the names for four seconds with a grow/fade animation, then they go away again by themselves (`LiveLook.peek`, timer in `Root.kt`). Settings theme choice: four long options now sit two per line (`ChoiceRow`).
 - Tests: `UiBehaviorTest.peekButtonShowsNamesOnlyInIconsOnlyMode`.
