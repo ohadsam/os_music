@@ -115,21 +115,47 @@ class UiBehaviorTest {
         var enabled = 0
         var state by mutableStateOf(com.ohadsam.osmusic.ui.WordsState.ASK)
         rule.setContent { com.ohadsam.osmusic.ui.WordsScreen("Hatikva", "Philharmonic", state, "line one\nline two", "Hatikva - Philharmonic", {}, { enabled++ }, {}, {}, {}) }
-        rule.onNodeWithText("Find the words").performClick()
+        rule.onNodeWithText("Find the words", substring = true).performClick()
         assertEquals(1, enabled)
-        rule.onAllNodesWithText("Search again").assertCountEquals(0)   // nothing to search before the person agrees
+        rule.onAllNodesWithText("Search again", substring = true).assertCountEquals(0)   // nothing to search before the person agrees
         rule.runOnUiThread { state = com.ohadsam.osmusic.ui.WordsState.FOUND }
         rule.waitForIdle()
         rule.onNodeWithText("line one\nline two").assertExists()
-        rule.onNodeWithText("Search again").assertExists()
+        rule.onNodeWithText("Search again", substring = true).assertExists()
     }
 
     @Test fun wordsScreenOffersASecondSearchWhenNothingIsFound() {
         var searched = 0; var web = 0
         rule.setContent { com.ohadsam.osmusic.ui.WordsScreen("Odd name", "", com.ohadsam.osmusic.ui.WordsState.NONE, "", "Odd name", {}, {}, { searched++ }, { web++ }, {}) }
-        rule.onNodeWithText("Search again").performClick()
+        rule.onNodeWithText("Search again", substring = true).performClick()
         rule.onNodeWithText("Search the web", substring = true).performClick()
         assertEquals(1, searched); assertEquals(1, web)
+    }
+
+    @Test fun karaokeProgressDialogShowsPercentAndCancels() {
+        var cancelled = 0
+        rule.setContent { com.ohadsam.osmusic.ui.KaraokeProgressDialog("Hatikva", 42) { cancelled++ } }
+        rule.onNodeWithText("Hatikva").assertExists()
+        rule.onNodeWithText("42%").assertExists()
+        rule.onNodeWithText("Cancel").performClick()
+        assertEquals(1, cancelled)
+    }
+
+    private fun songMenu(song: com.ohadsam.osmusic.core.library.SongEntry, onKaraoke: (() -> Unit)?) = rule.setContent {
+        com.ohadsam.osmusic.ui.SongDialog(song, emptyList(), emptyList(), "en", { _, _ -> }, {}, {}, {}, {}, {}, {}, {}, onKaraoke = onKaraoke)
+    }
+
+    @Test fun songMenuOffersKaraokeOnlyForSongsWithAFile() {
+        var made = 0
+        songMenu(com.ohadsam.osmusic.core.library.SongEntry("a", "aaaaaaaaaaa", "Saved song", "X", 200, 0, file = "file:///x/a.m4a"), { made++ })
+        rule.onNodeWithText("Make a karaoke version", substring = true).performScrollTo().performClick()
+        assertEquals(1, made)
+    }
+
+    @Test fun songMenuTellsToSaveFirstWhenThereIsNoFile() {
+        songMenu(com.ohadsam.osmusic.core.library.SongEntry("a", "aaaaaaaaaaa", "Online song", "X", 200, 0), { })
+        rule.onAllNodesWithText("Make a karaoke version", substring = true).assertCountEquals(0)
+        rule.onNodeWithText("first save the song", substring = true).performScrollTo().assertExists()
     }
 
     @Test fun updatePromptOffersInstallOrLater() {

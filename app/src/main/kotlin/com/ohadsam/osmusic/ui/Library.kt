@@ -114,7 +114,7 @@ fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideo
 fun SongDialog(
     song: SongEntry, folders: List<Folder>, tagDefs: List<TagDef>, lang: String, onTagToggle: (String, Boolean) -> Unit, onRename: (String) -> Unit, onRestore: () -> Unit, onMove: (String?) -> Unit,
     onOpenYt: () -> Unit, onShare: () -> Unit, onRemove: () -> Unit, onClose: () -> Unit, onPlayback: (Float, Float) -> Unit = { _, _ -> }, onPlaylist: () -> Unit = {}, onPlayNext: () -> Unit = {},
-    onSaveFile: () -> Unit = {}, onDeleteFile: () -> Unit = {}, onShareFile: () -> Unit = {}, onUnarchive: () -> Unit = {},
+    onSaveFile: () -> Unit = {}, onDeleteFile: () -> Unit = {}, onShareFile: () -> Unit = {}, onUnarchive: () -> Unit = {}, onKaraoke: (() -> Unit)? = null,
 ) {
     var name by remember(song.videoId) { mutableStateOf(song.title) }
     var confirmRemove by remember(song.videoId) { mutableStateOf(false) }
@@ -138,6 +138,10 @@ fun SongDialog(
                 if (song.archived) OutlinedBtn(stringResource(R.string.unarchive), onUnarchive, Modifier.fillMaxWidth())
                 if (!song.device && song.file == null) OutlinedBtn(stringResource(R.string.save_phone), onSaveFile, Modifier.fillMaxWidth())
                 if (song.file != null || song.device) OutlinedBtn(stringResource(R.string.share_file), onShareFile, Modifier.fillMaxWidth())
+                if (onKaraoke != null) {
+                    if (song.file != null || song.device) OutlinedBtn("🎤 " + stringResource(R.string.karaoke_make), onKaraoke, Modifier.fillMaxWidth())
+                    Text(stringResource(if (song.file != null || song.device) R.string.karaoke_hint else R.string.karaoke_save_first), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 if (song.file != null) OutlinedBtn(stringResource(R.string.delete_file), onDeleteFile, Modifier.fillMaxWidth())
                 Text(stringResource(R.string.song_tags), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
                 Text(stringResource(R.string.song_tags_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

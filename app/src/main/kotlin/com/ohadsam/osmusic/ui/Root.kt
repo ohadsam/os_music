@@ -121,6 +121,9 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     var wordsState by remember { mutableStateOf(if (prefs.syncedLyrics) WordsState.LOADING else WordsState.ASK) }
     var wordsText by remember { mutableStateOf("") }
     var wordsQuery by remember { mutableStateOf("") }
+    // Karaoke version of a saved song: runs on the phone, cancellable, ends as a new song in the library.
+    var karaokeJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    var karaoke by remember { mutableStateOf<Pair<String, Int>?>(null) }
     var wordsGen by remember { mutableIntStateOf(0) }       // bumped to search again
     var wordsManual by remember { mutableStateOf<String?>(null) }
     var playLog by remember { mutableStateOf(com.ohadsam.osmusic.core.history.PlayLog.decode(prefs.playLog)) }
@@ -255,6 +258,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     fun goTo(i: Int) { if (i <= 0) { trail = Trail(); sub = null } else { trail = trail.backTo(i - 1); applyTrail() } }
     val say = { r: Int -> Toast.makeText(ctx, r, Toast.LENGTH_SHORT).show() }
     LaunchedEffect(Unit) { library.update { Playlists.pruneTemp(it, System.currentTimeMillis()) } }
+    LaunchedEffect(Unit) { kotlinx.coroutines.withContext(Dispatchers.IO) { com.ohadsam.osmusic.library.KaraokeMaker.sweep(ctx, library.lib.songs.mapNotNull { it.fileUri }.toSet()) } } // karaoke files of songs that were removed
     // Saving songs on the phone: progress labels from the background work, and the library always agrees with the files on disk.
     val infos by remember { WorkManager.getInstance(ctx).getWorkInfosByTagFlow(Saves.TAG) }.collectAsState(emptyList())
     val saveLabels = remember(infos, library.lib) {
@@ -296,6 +300,28 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     }
     fun removeSongs(ids: Collection<String>) = undoable(R.string.undo_removed) { ids.forEach { Saves.release(ctx, it) }; library.update { l -> ids.fold(l) { a, v -> a.remove(v) } }; rescan() }
 
+    fun makeKaraoke(vid: String) {
+        val song = library.lib.song(vid) ?: return
+        val source = song.fileUri ?: song.file ?: return
+        songDialog = null
+        karaoke = song.title to 0
+        karaokeJob = scope.launch {
+            val r = com.ohadsam.osmusic.library.KaraokeMaker.make(ctx, source, "k-" + vid) { p -> karaoke = karaoke?.copy(second = p) }
+            karaoke = null; karaokeJob = null
+            when (r) {
+                is com.ohadsam.osmusic.library.KaraokeResult.Done -> {
+                    val uri = android.net.Uri.fromFile(r.file).toString()
+                    val t = Track(com.ohadsam.osmusic.core.library.DeviceSong.idFor(uri), song.title + " " + ctx.getString(R.string.karaoke_suffix), song.artist, r.durationSec, uri, device = true)
+                    library.update { it.add(t, System.currentTimeMillis()) }
+                    AppLog.i("karaoke", "made ${t.id} from $vid, kept energy %.2f".format(r.keptEnergy))
+                    say(R.string.karaoke_done)
+                }
+                com.ohadsam.osmusic.library.KaraokeResult.Mono -> say(R.string.karaoke_mono)
+                com.ohadsam.osmusic.library.KaraokeResult.Unreadable -> say(R.string.karaoke_unreadable)
+                is com.ohadsam.osmusic.library.KaraokeResult.Failed -> say(R.string.karaoke_failed)
+            }
+        }
+    }
     var promptUpdate by remember { mutableStateOf(false) }
     val resumes = remember { mutableStateOf(0) }
     val clipLink = remember(resumes.value, ytResults.isEmpty()) { if (ytQuery.isBlank() && ytResults.isEmpty()) clipboardLink() else null }
@@ -744,8 +770,10 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
             onPlaylist = { bulk = Bulk.PLAYLIST to listOf(vid); songDialog = null },
             onPlayNext = { player.playNext(song.toTrack()); say(R.string.play_next_done); songDialog = null },
             onSaveFile = { saveToPhone(vid) }, onShareFile = { shareAsk = song.file ?: song.fileUri },
-            onDeleteFile = { Saves.release(ctx, vid); library.update { Cleanup.deleteFile(it, vid) }; rescan() }, onUnarchive = { library.update { Cleanup.unarchive(it, vid) } })
+            onDeleteFile = { Saves.release(ctx, vid); library.update { Cleanup.deleteFile(it, vid) }; rescan() }, onUnarchive = { library.update { Cleanup.unarchive(it, vid) } },
+            onKaraoke = if (song.device && com.ohadsam.osmusic.library.KaraokeMaker.isKaraokeFile(ctx, song.fileUri)) null else { { makeKaraoke(vid) } })
     }
+    karaoke?.let { (name, pct) -> KaraokeProgressDialog(name, pct, onCancel = { karaokeJob?.cancel(); karaokeJob = null; karaoke = null }) }
     if (tagsDialog) TagsDialog(library.lib, prefs.lang,
         onAdd = { he, en -> library.update { it.addTag(library.newFolderId(), he, en) } }, onEdit = { id, he, en -> library.update { it.editTag(id, he, en) } },
         onHide = { id, h -> library.update { it.hideTag(id, h) } }, onMerge = { f, i -> library.update { it.mergeTags(f, i) }; libTags = libTags.split(',').filter { it != f }.joinToString(",") },
