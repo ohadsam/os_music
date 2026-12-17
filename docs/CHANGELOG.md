@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.85.0
+- Request 121 (owner), part 2: find the words of a song automatically and show only the words on a screen of their own. The player's Lyrics chip now opens `ui/WordsScreen.kt` (`Sub.Words`): the first time it asks once (it uses the same switch as the synced lyrics: the song's name and artist go to lrclib.net, nothing else), then it looks the song up (`lyrics/PlainLyrics.kt`): the name is cleaned and tried as "title + artist" in the likely orders ("Artist - Title" both ways, no "(Official Video)", "(karaoke)" or "feat."), then as a free-text search; words already on the phone from the synced lyrics need no network; answers are cached (an empty file = none found, a network problem is never cached). The screen shows only the words (big, selectable, Copy), a box with the name that was guessed so a wrong guess can be fixed and searched again, and a web search button (the old behaviour of the chip).
+- Pure rules in `core/.../lyrics/LyricsLookup.kt` (+ `LyricsLookupTest.kt`) and `Lrc.plainFromJson / plainFromSynced / tidy / searchUrl` (`LrcTest` and the new tests cover them).
+- Honest limits: the free service does not have every song (Hebrew coverage is patchy); other lyrics sites are not scraped (their terms forbid it); not verified on a real phone.
+- Tests: `LyricsLookupTest`, `UiBehaviorTest.wordsScreenAsksFirstThenShowsOnlyTheWords`, `wordsScreenOffersASecondSearchWhenNothingIsFound`.
+
 ## 0.84.1
 - Build fix: `Tour.kt` was missing the `rememberSaveable` import (0.84.0 did not compile and was never released); its content ships in this version.
 

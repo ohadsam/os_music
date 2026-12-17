@@ -75,7 +75,7 @@ import kotlinx.coroutines.withContext
 import com.ohadsam.osmusic.player.PlayerController
 import com.ohadsam.osmusic.update.Updater
 
-private enum class Sub { History, Stats, Radio, Logs, YouTube, Now, Library, Playlists, Playlist, Search, Storage, Smart, Schedule, Driving, Kids, Dark, Feed, Sing, Import, Artist }
+private enum class Sub { History, Stats, Radio, Logs, YouTube, Now, Library, Playlists, Playlist, Search, Storage, Smart, Schedule, Driving, Kids, Dark, Feed, Sing, Import, Artist, Words }
 
 /** A song from search that we already have in another form: ask which one to play. */
 private class DupAsk(val list: List<Track>, val index: Int, val have: SongEntry)
@@ -117,6 +117,12 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     var lyricsOn by remember { mutableStateOf(prefs.syncedLyrics) }
     var lrc by remember { mutableStateOf<List<com.ohadsam.osmusic.core.lyrics.LrcLine>?>(null) }
     var lrcLoading by remember { mutableStateOf(false) }
+    // The words screen: only the words of the song, from lrclib.net after the person agrees once (same switch as the synced lyrics).
+    var wordsState by remember { mutableStateOf(if (prefs.syncedLyrics) WordsState.LOADING else WordsState.ASK) }
+    var wordsText by remember { mutableStateOf("") }
+    var wordsQuery by remember { mutableStateOf("") }
+    var wordsGen by remember { mutableIntStateOf(0) }       // bumped to search again
+    var wordsManual by remember { mutableStateOf<String?>(null) }
     var playLog by remember { mutableStateOf(com.ohadsam.osmusic.core.history.PlayLog.decode(prefs.playLog)) }
     val setPlayLog = { l: com.ohadsam.osmusic.core.history.PlayLog -> playLog = l; prefs.playLog = l.encode() }
     var ytSel by remember { mutableStateOf(Selection()) }
@@ -239,7 +245,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         Sub.YouTube -> ctx.getString(if (arg.startsWith("v:")) R.string.crumb_versions else R.string.src_youtube)
         Sub.Now -> ctx.getString(R.string.crumb_now); Sub.Library -> ctx.getString(R.string.src_library)
         Sub.Playlists -> ctx.getString(R.string.playlists_title); Sub.Playlist -> library.lib.playlist(arg)?.name ?: ctx.getString(R.string.playlists_title)
-        Sub.Search -> ctx.getString(R.string.crumb_search); Sub.Storage -> ctx.getString(R.string.crumb_storage); Sub.Smart -> ctx.getString(R.string.smart_title); Sub.Import -> ctx.getString(R.string.imp_title); Sub.Feed -> ctx.getString(R.string.feed_title); Sub.Sing -> ctx.getString(R.string.sing_btn); Sub.Schedule -> ctx.getString(R.string.sched_title); Sub.Driving -> ctx.getString(R.string.drive_title); Sub.Kids -> ctx.getString(R.string.kids_title); Sub.Dark -> ctx.getString(R.string.dark_title); Sub.Logs -> ctx.getString(R.string.crumb_logs); Sub.Stats -> ctx.getString(R.string.stats_title); Sub.History -> ctx.getString(R.string.history_title); Sub.Artist -> arg.ifBlank { ctx.getString(R.string.art_btn) }
+        Sub.Search -> ctx.getString(R.string.crumb_search); Sub.Storage -> ctx.getString(R.string.crumb_storage); Sub.Smart -> ctx.getString(R.string.smart_title); Sub.Import -> ctx.getString(R.string.imp_title); Sub.Feed -> ctx.getString(R.string.feed_title); Sub.Sing -> ctx.getString(R.string.sing_btn); Sub.Schedule -> ctx.getString(R.string.sched_title); Sub.Driving -> ctx.getString(R.string.drive_title); Sub.Kids -> ctx.getString(R.string.kids_title); Sub.Dark -> ctx.getString(R.string.dark_title); Sub.Logs -> ctx.getString(R.string.crumb_logs); Sub.Stats -> ctx.getString(R.string.stats_title); Sub.History -> ctx.getString(R.string.history_title); Sub.Artist -> arg.ifBlank { ctx.getString(R.string.art_btn) }; Sub.Words -> ctx.getString(R.string.words_title)
     }
     fun applyTrail() { val c = trail.current; sub = c?.let { Sub.valueOf(it.screen) }; if (c != null && c.screen == Sub.Playlist.name) playlistId = c.arg }
     var budgetMb by remember { mutableStateOf(prefs.storageBudgetMb) }
@@ -342,6 +348,17 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
             }
             if (added == 0) say(R.string.similar_none)
         }
+    }
+    LaunchedEffect(sub, ui.songId, lyricsOn, wordsGen) {
+        if (sub != Sub.Words) return@LaunchedEffect
+        val id = ui.songId ?: return@LaunchedEffect
+        if (wordsGen == 0) wordsQuery = com.ohadsam.osmusic.core.lyrics.LyricsLookup.display(ui.title, ui.artist)
+        if (!lyricsOn) { wordsState = WordsState.ASK; return@LaunchedEffect }
+        wordsState = WordsState.LOADING
+        val manual = wordsManual.also { wordsManual = null }
+        val r = com.ohadsam.osmusic.lyrics.PlainLyrics.load(ctx, id, ui.title, ui.artist, player.durationMs() / 1000, manual)
+        wordsText = r.text
+        wordsState = when { r.text.isNotBlank() -> WordsState.FOUND; r.offline -> WordsState.OFFLINE; else -> WordsState.NONE }
     }
     // Songs in the library remember their own speed and volume; the player asks here when a song starts.
     SideEffect { player.playbackFor = { id -> library.lib.song(id)?.let { it.speed to it.volume } } }
@@ -605,7 +622,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         player::seekTo, { player.cycleSpeed(); persistPlayback() }, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); back() }, saveCurrent, volumeDone = { persistPlayback() }, shareCard = shareCard, addSongs = { tab = Tab.Home; open(Sub.YouTube) }, queueFill = { k ->
                         val tracks = com.ohadsam.osmusic.core.queue.ContextQueue.pick(library.lib.songs, com.ohadsam.osmusic.core.queue.ContextQueue.Kind.valueOf(k), System.nanoTime()).map { s -> s.toTrack() }
                         if (tracks.isEmpty()) say(R.string.queue_fill_none) else { tracks.forEach { t -> player.addToQueue(t) }; say(R.string.queue_fill_done) }
-                    }, driving = { open(Sub.Driving) }, video = player::setVideo, videoSurface = player::setVideoSurface, queue = player::queue, queueMove = player::moveInQueue, queueRemove = player::removeFromQueue, queueJump = player::jumpInQueue, lyrics = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.ohadsam.osmusic.core.share.LyricsLink.url(ui.title, ui.artist, prefs.lang == "he")))) } }, dark = { open(Sub.Dark) }, similar = moreLikeThis, voice = listen, nearby = nearbySong, queueSave = queueSave, sing = { open(Sub.Sing) }, autoNext = autoNext, onAutoNext = { autoNext = it; prefs.autoNext = it; say(if (it) R.string.auto_next_on else R.string.auto_next_off) }, sleepStart = player::startSleep, sleepAtEnd = player::sleepAtEnd, sleepCancel = player::cancelSleep, songRadio = songRadio, artistPage = { open(Sub.Artist, ui.artist) }), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(), sleepMode = player.sleepMode,
+                    }, driving = { open(Sub.Driving) }, video = player::setVideo, videoSurface = player::setVideoSurface, queue = player::queue, queueMove = player::moveInQueue, queueRemove = player::removeFromQueue, queueJump = player::jumpInQueue, lyrics = { wordsGen = 0; open(Sub.Words) }, dark = { open(Sub.Dark) }, similar = moreLikeThis, voice = listen, nearby = nearbySong, queueSave = queueSave, sing = { open(Sub.Sing) }, autoNext = autoNext, onAutoNext = { autoNext = it; prefs.autoNext = it; say(if (it) R.string.auto_next_on else R.string.auto_next_off) }, sleepStart = player::startSleep, sleepAtEnd = player::sleepAtEnd, sleepCancel = player::cancelSleep, songRadio = songRadio, artistPage = { open(Sub.Artist, ui.artist) }), onBack = { back() }, sleepEndAt = player.sleepEndAt, sleepPlan = player.sleepPlan(), sleepMode = player.sleepMode,
                     showArt = prefs.songBackground, liveGlow = prefs.liveBackdrop,
                     cardModifier = if (still) Modifier else with(sts) { Modifier.sharedBounds(rememberSharedContentState("player-card"), this@AnimatedContent, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut(), resizeMode = androidx.compose.animation.SharedTransitionScope.ResizeMode.ScaleToBounds()) },
                     stage = { PlayerStage(Crew.pick(prefs.dancer, prefs.dancerCount, prefs.dancerMix, ui.mediaId), prefs.visualizer, ui.state == PlayState.PLAYING, prefs.eqMode, DanceStyle.of(library.lib.songs.firstOrNull { it.videoId == ui.mediaId }?.tags.orEmpty())) },
@@ -634,6 +651,8 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         onPlay = { l, i -> player.playTracks(l.map { it.toTrack() }, i); open(Sub.Now) }, onShuffle = { l -> player.playTracks(l.shuffled().map { it.toTrack() }, 0); open(Sub.Now) },
                         onMore = { tab = Tab.Home; ytQuery = who; ytLocal = null; open(Sub.YouTube); runSearch(false) }, onSimilar = runSuggest, onBack = { back() })
                 }
+                d.sub == Sub.Words -> WordsScreen(ui.title, ui.artist, wordsState, wordsText, wordsQuery, { wordsQuery = it }, onEnable = { prefs.syncedLyrics = true; lyricsOn = true },
+                    onSearch = { wordsManual = wordsQuery.trim(); wordsGen++ }, onWeb = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.ohadsam.osmusic.core.share.LyricsLink.url(ui.title, ui.artist, prefs.lang == "he")))) } }, onBack = { back() })
                 d.sub == Sub.History -> HistoryScreen(
                     playLog, history.entries.sortedByDescending { it.lastMs },
                     onPlay = { e -> val s = library.lib.songs.firstOrNull { it.videoId == e.videoId }; player.playTracks(listOf(s?.toTrack() ?: Track(e.videoId, e.title, e.artist, 0)), 0); open(Sub.Now) },

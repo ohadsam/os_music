@@ -38,30 +38,50 @@ object Lrc {
         "https://lrclib.net/api/get?track_name=${enc(title.trim().take(120))}&artist_name=${enc(artist.trim().take(80))}" + (if (durationSec > 0) "&duration=$durationSec" else "")
 
     /** Pulls the `syncedLyrics` text out of the service's JSON answer (null when absent or null). Handles the JSON string escapes. */
-    fun syncedFromJson(json: String?): String? {
+    fun syncedFromJson(json: String?): String? = stringField(json, "syncedLyrics")
+
+    /** The `plainLyrics` text (just the words) from a lookup answer, or from a search answer (a list: the first entry that has words). */
+    fun plainFromJson(json: String?): String? = stringField(json, "plainLyrics")
+
+    /** The words only, from synced text: the time stamps and the empty "music" lines at the ends go, blank lines between verses stay (never more than one). */
+    fun plainFromSynced(synced: String?): String = tidy(parse(synced).joinToString("\n") { it.text })
+
+    /** Words ready to show: one kind of line break, no trailing spaces, at most one blank line in a row, nothing blank at the start or the end. */
+    fun tidy(text: String?): String = text.orEmpty().replace("\r", "").lines().map { it.trimEnd() }.joinToString("\n").replace(Regex("\n{3,}"), "\n\n").trim()
+
+    /** The address of the free text search (finds songs when the exact lookup does not). */
+    fun searchUrl(query: String): String = "https://lrclib.net/api/search?q=${enc(query.trim().take(160))}"
+
+    /** The first string value of [key] anywhere in [json] (a null or a missing value is skipped, so a search answer yields the first entry that really has the field). */
+    internal fun stringField(json: String?, key: String): String? {
         val t = json ?: return null
-        val k = t.indexOf("\"syncedLyrics\""); if (k < 0) return null
-        var i = t.indexOf(':', k) + 1
-        while (i < t.length && t[i].isWhitespace()) i++
-        if (i >= t.length || t[i] != '"') return null
-        i++
-        val sb = StringBuilder()
-        while (i < t.length) {
-            val c = t[i]
-            when {
-                c == '"' -> return sb.toString().takeIf { it.isNotBlank() }
-                c == '\\' && i + 1 < t.length -> {
-                    when (val n = t[i + 1]) {
-                        'n' -> sb.append('\n'); 't' -> sb.append('\t'); 'r' -> {}; '"' -> sb.append('"'); '\\' -> sb.append('\\'); '/' -> sb.append('/')
-                        'u' -> if (i + 5 < t.length) { t.substring(i + 2, i + 6).toIntOrNull(16)?.let { sb.append(it.toChar()) }; i += 4 }
-                        else -> sb.append(n)
-                    }
-                    i += 2; continue
-                }
-                else -> sb.append(c)
-            }
+        val needle = "\"$key\""
+        var from = 0
+        while (true) {
+            val k = t.indexOf(needle, from); if (k < 0) return null
+            from = k + needle.length
+            var i = t.indexOf(':', from) + 1
+            if (i <= 0) return null
+            while (i < t.length && t[i].isWhitespace()) i++
+            if (i >= t.length || t[i] != '"') continue
             i++
+            val sb = StringBuilder()
+            while (i < t.length) {
+                val c = t[i]
+                when {
+                    c == '"' -> { val r = sb.toString(); if (r.isNotBlank()) return r; break }
+                    c == '\\' && i + 1 < t.length -> {
+                        when (val n = t[i + 1]) {
+                            'n' -> sb.append('\n'); 't' -> sb.append('\t'); 'r' -> {}; '"' -> sb.append('"'); '\\' -> sb.append('\\'); '/' -> sb.append('/')
+                            'u' -> if (i + 5 < t.length) { t.substring(i + 2, i + 6).toIntOrNull(16)?.let { sb.append(it.toChar()) }; i += 4 }
+                            else -> sb.append(n)
+                        }
+                        i += 2; continue
+                    }
+                    else -> sb.append(c)
+                }
+                i++
+            }
         }
-        return null
     }
 }

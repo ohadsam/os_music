@@ -111,6 +111,27 @@ class UiBehaviorTest {
         assertEquals(1, done)
     }
 
+    @Test fun wordsScreenAsksFirstThenShowsOnlyTheWords() {
+        var enabled = 0
+        var state by mutableStateOf(com.ohadsam.osmusic.ui.WordsState.ASK)
+        rule.setContent { com.ohadsam.osmusic.ui.WordsScreen("Hatikva", "Philharmonic", state, "line one\nline two", "Hatikva - Philharmonic", {}, { enabled++ }, {}, {}, {}) }
+        rule.onNodeWithText("Find the words").performClick()
+        assertEquals(1, enabled)
+        rule.onAllNodesWithText("Search again").assertCountEquals(0)   // nothing to search before the person agrees
+        rule.runOnUiThread { state = com.ohadsam.osmusic.ui.WordsState.FOUND }
+        rule.waitForIdle()
+        rule.onNodeWithText("line one\nline two").assertExists()
+        rule.onNodeWithText("Search again").assertExists()
+    }
+
+    @Test fun wordsScreenOffersASecondSearchWhenNothingIsFound() {
+        var searched = 0; var web = 0
+        rule.setContent { com.ohadsam.osmusic.ui.WordsScreen("Odd name", "", com.ohadsam.osmusic.ui.WordsState.NONE, "", "Odd name", {}, {}, { searched++ }, { web++ }, {}) }
+        rule.onNodeWithText("Search again").performClick()
+        rule.onNodeWithText("Search the web", substring = true).performClick()
+        assertEquals(1, searched); assertEquals(1, web)
+    }
+
     @Test fun updatePromptOffersInstallOrLater() {
         var installed: String? = null; var later = 0; var done = 0
         val fake = object : com.ohadsam.osmusic.update.UpdateSource {
