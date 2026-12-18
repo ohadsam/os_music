@@ -152,6 +152,27 @@ class UiBehaviorTest {
         assertEquals(1, made)
     }
 
+    @Test fun songMenuOffersTheEditorOnlyWhenGivenAndItOpens() {
+        var edit = 0
+        rule.setContent { com.ohadsam.osmusic.ui.SongDialog(com.ohadsam.osmusic.core.library.SongEntry("a", "aaaaaaaaaaa", "Saved song", "X", 200, 0, file = "file:///x/a.m4a"), emptyList(), emptyList(), "en", { _, _ -> }, {}, {}, {}, {}, {}, {}, {}, onEdit = { edit++ }) }
+        rule.onNodeWithText("Edit the song", substring = true).performScrollTo().performClick()
+        assertEquals(1, edit)
+    }
+
+    @Test fun songMenuHasNoEditorWithoutTheCallback() {
+        songMenu(com.ohadsam.osmusic.core.library.SongEntry("a", "aaaaaaaaaaa", "Online song", "X", 200, 0), null)
+        rule.onAllNodesWithText("Edit the song", substring = true).assertCountEquals(0)
+    }
+
+    @Test fun waveformDescribesTheChosenPartForScreenReaders() {
+        rule.setContent { com.ohadsam.osmusic.ui.WaveformView(FloatArray(100) { 0.5f }, 441000, 44100, 220500, 0, { _, _ -> }, { }) }
+        rule.onNodeWithContentDescription("Picture of the sound", substring = true).assertExists()
+    }
+
+    @Test fun editTimeShowsMinutesSecondsAndTenths() {
+        assertEquals("0:00.0", com.ohadsam.osmusic.ui.editTime(0)); assertEquals("1:23.4", com.ohadsam.osmusic.ui.editTime(44100L * 834 / 10))
+    }
+
     @Test fun songMenuTellsToSaveFirstWhenThereIsNoFile() {
         songMenu(com.ohadsam.osmusic.core.library.SongEntry("a", "aaaaaaaaaaa", "Online song", "X", 200, 0), { })
         rule.onAllNodesWithText("Make a karaoke version", substring = true).assertCountEquals(0)

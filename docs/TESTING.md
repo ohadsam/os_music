@@ -41,3 +41,6 @@ New logic => unit test in `:core`; new screen => screenshot test; fixed bug => r
 
 ## Stress screenshots (320 dp wide, 200% font, Hebrew)
 12 key screens are also shot as `stress_<screen>_he_<theme>` (Paparazzi, width 880 px at 2.75 density = 320 dp, fontScale 2). They are how P4c (large font / small phone) is reviewed: look for clipped text, buttons off screen, overlaps.
+
+## Song editor (0.87.0)
+`EditPlanTest` (core, JVM) covers the editing rules, exact fades, mixing, limiter, normalize, undo / redo, waveform and resampler on small in-memory sounds. UI: `songMenuOffersTheEditorOnlyWhenGivenAndItOpens`, `songMenuHasNoEditorWithoutTheCallback`, `waveformDescribesTheChosenPartForScreenReaders`, `editTimeShowsMinutesSecondsAndTenths`. Not covered (CI cannot decode or play audio): the MediaCodec decode / encode and the AudioTrack preview; try on a phone: open a saved song, Edit the song, drag the handles, Play chosen part, Remove, Undo, fades, Save, play the new song.

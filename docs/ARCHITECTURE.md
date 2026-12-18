@@ -30,3 +30,6 @@ Native Android, Kotlin + Jetpack Compose. Direction of dependencies: `:app -> :c
 
 ## Smart search (0.14.0)
 `core/smart` is pure: `SmartTopics` (catalogue), `SmartQuery` (criteria to a few phrases), `SmartRank` (merge, dedupe, drop mixes, order by views plus a multi-search bonus). `ui/SmartSearch.kt` runs the phrases in parallel (`smartFind`) and shows the review list; playlists are made through `Root.makeSmart` (songs join the library, origin "smart").
+
+## Song editor (0.87.0)
+`core/audio` is pure: `EditPlan` is immutable data (kept pieces of source sounds, fades, volume, layers); every edit returns a new plan and `EditHistory` is undo / redo. `EditRenderer` turns a plan into 16-bit stereo blocks (4096 frames) by reading `PcmSource`s on demand, so the preview, the picture (`Waveform.peaks`) and the export share one code path and memory stays small. App side: `edit/PcmDecoder` (MediaCodec to a private temp file at 44.1 kHz, 15 minute limit), `edit/PlanPlayer` (AudioTrack preview), `edit/EditExporter` (AAC .m4a into the private `edits` folder); `ui/Editor.kt` holds the state (`EditorModel`) and the screen. The original file is only ever read.
