@@ -50,3 +50,5 @@ New logic => unit test in `:core`; new screen => screenshot test; fixed bug => r
 0.89.0: `EffectsTest` (off = unchanged, echo repeats at the delay and fades, same sound for any block size, reverb tail fades and stays stable, bass and treble change only their range, plan clamps values). Phone-only: listen to echo / reverb / bass / treble with Play and judge the taste; hide the section in Settings, Song editor.
 
 0.90.0: `EffectsTest` pitch tests (note moves an octave, length kept, block-size independent). Phone-only: listen to pitch +-3, +-12 on a voice and judge the warble.
+
+0.91.0: `TimeStretchTest` (length and note kept for 2x slower and 2x faster, identity, silence/empty). Phone-only: stretch a real song to 80 % and 125 %, listen for flutter, Undo.

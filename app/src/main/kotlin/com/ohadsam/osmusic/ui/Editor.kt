@@ -36,6 +36,7 @@ import com.ohadsam.osmusic.core.audio.EditPlan
 import com.ohadsam.osmusic.core.audio.EditRenderer
 import com.ohadsam.osmusic.core.audio.Fx
 import com.ohadsam.osmusic.core.audio.Layer
+import com.ohadsam.osmusic.core.audio.TimeStretch
 import com.ohadsam.osmusic.core.audio.PcmSource
 import com.ohadsam.osmusic.core.audio.Waveform
 import com.ohadsam.osmusic.core.library.SongEntry
@@ -78,6 +79,7 @@ class EditorModel(private val ctx: Context, private val scope: CoroutineScope, p
     var playhead by mutableStateOf(0L); private set
     var playing by mutableStateOf(false); private set
     var busyJoin by mutableStateOf(false); private set
+    var stretching by mutableStateOf(false); private set
     val canUndo get() = history?.canUndo == true
     val canRedo get() = history?.canRedo == true
     var version by mutableStateOf(0); private set // bumps on every change so buttons re-read canUndo / canRedo
@@ -256,6 +258,44 @@ class EditorModel(private val ctx: Context, private val scope: CoroutineScope, p
         } else f.delete()
     }
 
+    /**
+     * Changes the speed without changing the pitch ([speed] 1.25 = 25 % faster). Everything is mixed first (cuts, layers, fades, volume, effects) into one new temporary sound, which is then
+     * stretched into another; the plan becomes just that sound, so it is one undo step back to what it was before.
+     */
+    fun changeSpeed(speed: Float, onFail: (Int) -> Unit) {
+        if (recording || stretching || speed <= 0f || kotlin.math.abs(speed - 1f) < 0.01f) return
+        stopPreview(); stretching = true
+        val p = plan; val src = sources.toList(); val ratio = 1.0 / speed; val idx = sources.size
+        scope.launch {
+            val job = coroutineContext[Job]
+            val res = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                val need = p.frames * 4 * (1 + ratio) * 1.2 + 50_000_000
+                if (ctx.cacheDir.usableSpace < need) return@withContext -1
+                val mixFile = File(PcmDecoder.dir(ctx), "$key-mix$idx.pcm"); val outFile = File(PcmDecoder.dir(ctx), "$key-st$idx.pcm")
+                var ok = false
+                try {
+                    java.io.BufferedOutputStream(mixFile.outputStream(), 1 shl 16).use { os ->
+                        EditRenderer.render(p, src, 0, stop = { job?.isActive == false }) { b, n -> val by = ByteArray(n * 4); for (i in 0 until n * 2) { by[i * 2] = b[i].toByte(); by[i * 2 + 1] = (b[i].toInt() shr 8).toByte() }; os.write(by) }
+                    }
+                    if (job?.isActive == false) return@withContext -2
+                    val mixed = FilePcm(mixFile)
+                    try {
+                        java.io.BufferedOutputStream(outFile.outputStream(), 1 shl 16).use { os ->
+                            TimeStretch.run(mixed, ratio, stop = { job?.isActive == false }) { b, n -> val by = ByteArray(n * 4); for (i in 0 until n * 2) { by[i * 2] = b[i].toByte(); by[i * 2 + 1] = (b[i].toInt() shr 8).toByte() }; os.write(by) }
+                        }
+                    } finally { mixed.close() }
+                    if (job?.isActive == false) return@withContext -2
+                    ok = true; 0
+                } catch (e: Exception) { -3 } finally { mixFile.delete(); if (!ok) outFile.delete() }
+            }
+            if (res == 0) {
+                val pcm = FilePcm(File(PcmDecoder.dir(ctx), "$key-st$idx.pcm")); files += pcm; sources += pcm
+                commit(EditPlan.of(sources.size - 1, pcm.frames))
+            } else if (res == -1) onFail(R.string.ed_no_space) else if (res == -3) onFail(R.string.ed_save_failed)
+            stretching = false
+        }
+    }
+
     fun cancelSave() { exportJob?.cancel(); status = EdStatus.Ready }
 
     /** Stops everything and deletes the temporary sound files. */
@@ -352,7 +392,7 @@ fun EditorScreen(song: SongEntry, others: List<SongEntry>, onSaved: (List<Edited
                             Text(stringResource(R.string.ed_fx_toggle), Modifier.weight(1f).padding(end = 12.dp))
                             Switch(checked = fxOpen, onCheckedChange = { fxOpen = it })
                         }
-                        if (fxOpen) FxControls(model) else if (!model.plan.fx.isOff) Text(stringResource(R.string.ed_fx_active), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
+                        if (fxOpen) FxControls(model, onFailedToast) else if (!model.plan.fx.isOff) Text(stringResource(R.string.ed_fx_active), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
                     }
                     SectionTitle(stringResource(R.string.ed_sec_save))
                     Text(stringResource(R.string.ed_save_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -436,8 +476,9 @@ private fun LayerRow(name: String, at: Long, gainDb: Float, onGain: (Float) -> U
 
 /** Echo, reverb, bass and treble: each slider applies when let go (so it can be undone and heard with Play). */
 @Composable
-private fun FxControls(model: EditorModel) {
+private fun FxControls(model: EditorModel, onFail: (Int) -> Unit) {
     val fx = model.plan.fx
+    var speed by remember(model.version) { mutableStateOf(1f) }
     var echo by remember(model.version) { mutableStateOf(fx.echoMix) }; var ms by remember(model.version) { mutableStateOf(fx.echoMs.toFloat()) }; var rep by remember(model.version) { mutableStateOf(fx.echoFeedback) }
     var rev by remember(model.version) { mutableStateOf(fx.reverbMix) }; var room by remember(model.version) { mutableStateOf(fx.reverbRoom) }
     var pitch by remember(model.version) { mutableStateOf(fx.pitchSemis) }
@@ -465,6 +506,10 @@ private fun FxControls(model: EditorModel) {
         Text(stringResource(R.string.ed_treble, "%+.0f".format(treble)), style = MaterialTheme.typography.bodyMedium)
         Slider(treble, { treble = it }, valueRange = -12f..12f, steps = 23, onValueChangeFinished = { apply() })
         OutlinedBtn(stringResource(R.string.ed_fx_off), { model.setFx(Fx()) }, Modifier.fillMaxWidth())
+        Text(stringResource(R.string.ed_speed, (speed * 100).toInt(), editTime((model.frames / speed).toLong())), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
+        Slider(speed, { speed = it }, valueRange = 0.5f..2f)
+        OutlinedBtn(if (model.stretching) stringResource(R.string.ed_speed_busy) else "⏱ " + stringResource(R.string.ed_speed_apply), { if (!model.stretching) model.changeSpeed(speed, onFail = onFail) }, Modifier.fillMaxWidth())
+        Text(stringResource(R.string.ed_speed_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(stringResource(R.string.ed_fx_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

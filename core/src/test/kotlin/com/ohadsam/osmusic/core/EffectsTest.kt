@@ -62,3 +62,33 @@ class EffectsTest {
         val peak = (rate / 2 until rate).maxOf { abs(a[it * 2]) }; assertTrue(peak in 0.35f..0.8f, "peak $peak")
     }
 }
+
+class TimeStretchTest {
+    private val rate = 44100
+    private fun near(e: Int, a: Int, tol: Int) = assertTrue(abs(e - a) <= tol, "expected about $e got $a")
+    private fun tone(freq: Double, sec: Double, amp: Double = 0.5) = ArrayPcmSource(ShortArray((rate * sec).toInt() * 2) { (sin(it / 2 * 2 * PI * freq / rate) * amp * 32767).toInt().toShort() })
+    private fun stretched(src: PcmSource, s: Double): ShortArray { val o = ArrayList<Short>(); TimeStretch.run(src, s) { b, n -> for (i in 0 until n * 2) o += b[i] }; return o.toShortArray() }
+    private fun crossings(o: ShortArray, from: Int, to: Int): Int { var c = 0; for (i in from + 1 until to) if (o[(i - 1) * 2] < 0 && o[i * 2] >= 0) c++; return c }
+    @Test fun slowerKeepsThePitchAndLengthensTheSong() {
+        val o = stretched(tone(440.0, 2.0), 2.0)
+        near(4 * rate, o.size / 2, 1)
+        assertEquals(440.0, crossings(o, rate, rate * 2).toDouble(), 6.0)   // 440 crossings per second
+        assertTrue((rate until rate * 3).maxOf { abs(o[it * 2].toInt()) } > 12000, "stays loud")
+    }
+    @Test fun fasterKeepsThePitchAndShortensTheSong() {
+        val o = stretched(tone(300.0, 4.0), 0.5)
+        near(2 * rate, o.size / 2, 1)
+        assertEquals(300.0, crossings(o, rate / 2, rate * 3 / 2).toDouble(), 6.0)
+    }
+    @Test fun noStretchGivesBackTheSameSound() {
+        val src = tone(500.0, 1.0); val o = stretched(src, 1.0)
+        near(src.frames.toInt(), o.size / 2, 1)
+        val buf = ShortArray(rate * 2); src.read(0, buf, rate)
+        var maxDiff = 0; for (i in 3000 until 40000) maxDiff = maxOf(maxDiff, abs(buf[i * 2] - o[i * 2]))
+        assertTrue(maxDiff < 1500, "diff $maxDiff")
+    }
+    @Test fun silenceAndEmptyAreFine() {
+        near(rate, stretched(ArrayPcmSource(ShortArray(rate)), 2.0).size / 2, 1)
+        assertEquals(0, stretched(ArrayPcmSource(ShortArray(0)), 2.0).size)
+    }
+}
