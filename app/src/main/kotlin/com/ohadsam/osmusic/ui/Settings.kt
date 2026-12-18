@@ -161,6 +161,14 @@ fun SettingsScreen(prefs: SettingsStore, updater: UpdateSource, pending: Updater
             ChoiceRow(listOf("full" to stringResource(R.string.density_full), "compact" to stringResource(R.string.density_compact)), density) { density = it; prefs.density = it }
             Text(stringResource(R.string.density_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        SectionCard(stringResource(R.string.ed_fx_settings)) {
+            var fxOn by remember { mutableStateOf(prefs.editorEffects) }
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.ed_fx_settings_on), Modifier.weight(1f).padding(end = 12.dp))
+                Switch(checked = fxOn, onCheckedChange = { fxOn = it; prefs.editorEffects = it })
+            }
+            Text(stringResource(R.string.ed_fx_settings_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         SectionCard(stringResource(R.string.easy_title)) {
             var easy by remember { mutableStateOf(prefs.easyMode) }
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {

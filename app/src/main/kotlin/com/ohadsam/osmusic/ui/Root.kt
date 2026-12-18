@@ -687,7 +687,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         } }
                         AppLog.i("edit", "saved ${parts.size} from ${es.id}")
                         say(if (split) R.string.ed_done_split else R.string.ed_done); back()
-                    }, onFailedToast = { say(it) }, onBack = { back() })
+                    }, onFailedToast = { say(it) }, onBack = { back() }, showEffects = prefs.editorEffects)
                 }
                 d.sub == Sub.Words -> WordsScreen(ui.title, ui.artist, wordsState, wordsText, wordsQuery, { wordsQuery = it }, onEnable = { prefs.syncedLyrics = true; lyricsOn = true },
                     onSearch = { wordsManual = wordsQuery.trim(); wordsGen++ }, onWeb = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.ohadsam.osmusic.core.share.LyricsLink.url(ui.title, ui.artist, prefs.lang == "he")))) } }, onBack = { back() })

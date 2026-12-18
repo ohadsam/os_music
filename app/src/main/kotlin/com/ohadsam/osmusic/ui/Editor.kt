@@ -34,6 +34,7 @@ import com.ohadsam.osmusic.R
 import com.ohadsam.osmusic.core.audio.EditHistory
 import com.ohadsam.osmusic.core.audio.EditPlan
 import com.ohadsam.osmusic.core.audio.EditRenderer
+import com.ohadsam.osmusic.core.audio.Fx
 import com.ohadsam.osmusic.core.audio.Layer
 import com.ohadsam.osmusic.core.audio.PcmSource
 import com.ohadsam.osmusic.core.audio.Waveform
@@ -155,6 +156,7 @@ class EditorModel(private val ctx: Context, private val scope: CoroutineScope, p
     fun trim() = commit(plan.trim(selStart, selEnd))
     fun cut() = commit(plan.cut(selStart, selEnd))
     fun setFades(inSec: Float, outSec: Float) = commit(plan.withFades((inSec * rate).toLong(), (outSec * rate).toLong()), resetSel = false)
+    fun setFx(fx: Fx) = commit(plan.withFx(fx), resetSel = false)
     fun setGain(db: Float) = commit(plan.withGain(db), resetSel = false)
     fun normalize() = scope.launch(Dispatchers.Default) { val db = EditRenderer.normalizeGainDb(plan, sources.toList()); scope.launch { commit(plan.withGain(db), resetSel = false) } }
     fun undo() { if (recording) return; stopPreview(); history?.undo(); plan = history!!.current; version++; resetSelection(); refreshPeaks() }
@@ -278,7 +280,7 @@ fun editTime(frames: Long, rate: Int = PcmDecoder.RATE): String {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun EditorScreen(song: SongEntry, others: List<SongEntry>, onSaved: (List<EditedPart>, split: Boolean) -> Unit, onFailedToast: (Int) -> Unit, onBack: () -> Unit) {
+fun EditorScreen(song: SongEntry, others: List<SongEntry>, onSaved: (List<EditedPart>, split: Boolean) -> Unit, onFailedToast: (Int) -> Unit, onBack: () -> Unit, showEffects: Boolean = true) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val source = song.fileUri ?: song.file
@@ -343,6 +345,15 @@ fun EditorScreen(song: SongEntry, others: List<SongEntry>, onSaved: (List<Edited
                     if (model.recording) Text("🔴 " + stringResource(R.string.ed_recording), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.error)
                     model.plan.layers.forEachIndexed { i, l -> LayerRow(model.layerName(l.src), l.atFrame, l.gainDb, { model.setLayerGain(i, it) }, { model.moveLayer(i, it) }, { model.removeLayer(i) }) }
                     if (model.plan.layers.any { model.layerName(it.src) == voiceName }) Text(stringResource(R.string.ed_voice_late), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (showEffects) {
+                        SectionTitle(stringResource(R.string.ed_sec_fx))
+                        var fxOpen by remember { mutableStateOf(model.plan.fx != Fx()) }
+                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(R.string.ed_fx_toggle), Modifier.weight(1f).padding(end = 12.dp))
+                            Switch(checked = fxOpen, onCheckedChange = { fxOpen = it })
+                        }
+                        if (fxOpen) FxControls(model) else if (!model.plan.fx.isOff) Text(stringResource(R.string.ed_fx_active), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
+                    }
                     SectionTitle(stringResource(R.string.ed_sec_save))
                     Text(stringResource(R.string.ed_save_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     BigButton("💾 " + stringResource(R.string.ed_save), { model.save(null) { parts -> if (parts.isEmpty()) onFailedToast(R.string.ed_save_failed) else onSaved(parts, false) } }, Modifier.fillMaxWidth())
@@ -420,6 +431,38 @@ private fun LayerRow(name: String, at: Long, gainDb: Float, onGain: (Float) -> U
                     colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text(t, maxLines = 1) }
             }
         }
+    }
+}
+
+/** Echo, reverb, bass and treble: each slider applies when let go (so it can be undone and heard with Play). */
+@Composable
+private fun FxControls(model: EditorModel) {
+    val fx = model.plan.fx
+    var echo by remember(model.version) { mutableStateOf(fx.echoMix) }; var ms by remember(model.version) { mutableStateOf(fx.echoMs.toFloat()) }; var rep by remember(model.version) { mutableStateOf(fx.echoFeedback) }
+    var rev by remember(model.version) { mutableStateOf(fx.reverbMix) }; var room by remember(model.version) { mutableStateOf(fx.reverbRoom) }
+    var bass by remember(model.version) { mutableStateOf(fx.bassDb) }; var treble by remember(model.version) { mutableStateOf(fx.trebleDb) }
+    fun apply() = model.setFx(Fx(echo, ms.toInt(), rep, rev, room, bass, treble))
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(stringResource(R.string.ed_echo, (echo * 100).toInt()), style = MaterialTheme.typography.bodyMedium)
+        Slider(echo, { echo = it }, valueRange = 0f..1f, onValueChangeFinished = { apply() })
+        if (echo > 0f) {
+            Text(stringResource(R.string.ed_echo_ms, ms.toInt()), style = MaterialTheme.typography.bodySmall)
+            Slider(ms, { ms = it }, valueRange = 100f..800f, onValueChangeFinished = { apply() })
+            Text(stringResource(R.string.ed_echo_rep, (rep * 100).toInt()), style = MaterialTheme.typography.bodySmall)
+            Slider(rep, { rep = it }, valueRange = 0f..0.7f, onValueChangeFinished = { apply() })
+        }
+        Text(stringResource(R.string.ed_reverb, (rev * 100).toInt()), style = MaterialTheme.typography.bodyMedium)
+        Slider(rev, { rev = it }, valueRange = 0f..1f, onValueChangeFinished = { apply() })
+        if (rev > 0f) {
+            Text(stringResource(R.string.ed_room, (room * 100).toInt()), style = MaterialTheme.typography.bodySmall)
+            Slider(room, { room = it }, valueRange = 0f..1f, onValueChangeFinished = { apply() })
+        }
+        Text(stringResource(R.string.ed_bass, "%+.0f".format(bass)), style = MaterialTheme.typography.bodyMedium)
+        Slider(bass, { bass = it }, valueRange = -12f..12f, steps = 23, onValueChangeFinished = { apply() })
+        Text(stringResource(R.string.ed_treble, "%+.0f".format(treble)), style = MaterialTheme.typography.bodyMedium)
+        Slider(treble, { treble = it }, valueRange = -12f..12f, steps = 23, onValueChangeFinished = { apply() })
+        OutlinedBtn(stringResource(R.string.ed_fx_off), { model.setFx(Fx()) }, Modifier.fillMaxWidth())
+        Text(stringResource(R.string.ed_fx_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

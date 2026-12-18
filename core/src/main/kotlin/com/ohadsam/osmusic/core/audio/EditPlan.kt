@@ -32,7 +32,7 @@ data class Layer(val src: Int, val atFrame: Long, val gainDb: Float = 0f)
  * rearrange these), fades, volume and extra sounds mixed in (another song, a recording). Every change returns a new plan, so undo is just keeping the old one. Frame
  * numbers are positions in the OUTPUT, counted in sample frames at the project's sample rate.
  */
-data class EditPlan(val pieces: List<Piece>, val fadeInFrames: Long = 0, val fadeOutFrames: Long = 0, val gainDb: Float = 0f, val layers: List<Layer> = emptyList()) {
+data class EditPlan(val pieces: List<Piece>, val fadeInFrames: Long = 0, val fadeOutFrames: Long = 0, val gainDb: Float = 0f, val layers: List<Layer> = emptyList(), val fx: Fx = Fx()) {
     val frames: Long get() = pieces.sumOf { it.frames }
 
     /** The pieces covering output frames [start, end) (clamped to the song). */
@@ -83,6 +83,7 @@ data class EditPlan(val pieces: List<Piece>, val fadeInFrames: Long = 0, val fad
     }
 
     fun withFades(inFrames: Long, outFrames: Long): EditPlan = clampFades(copy(fadeInFrames = inFrames.coerceAtLeast(0), fadeOutFrames = outFrames.coerceAtLeast(0)))
+    fun withFx(fx: Fx): EditPlan = copy(fx = fx.clamped())
     fun withGain(db: Float): EditPlan = copy(gainDb = db.coerceIn(-24f, 24f))
     fun addLayer(layer: Layer): EditPlan = copy(layers = layers + layer)
     fun withLayer(index: Int, layer: Layer): EditPlan = if (index !in layers.indices) this else copy(layers = layers.mapIndexed { i, l -> if (i == index) layer else l })
@@ -107,6 +108,8 @@ class EditHistory(initial: EditPlan, private val limit: Int = 50) {
 /** Plays a plan into blocks of 16-bit stereo: used for the preview (from any position) and for the export. Pure; sources are read on demand, so a whole song never sits in memory. */
 object EditRenderer {
     const val BLOCK = 4096
+    /** The sample rate every plan is rendered at (what the editor decodes to). */
+    const val PcmRate = 44100
     private fun lin(db: Float) = 10.0.pow(db / 20.0).toFloat()
 
     /** A gentle limiter: below 0.9 untouched, above it rounded off toward 1 instead of clipping hard. */
@@ -117,6 +120,7 @@ object EditRenderer {
         val total = plan.frames
         val mix = FloatArray(BLOCK * 2); val tmp = ShortArray(BLOCK * 2); val out = ShortArray(BLOCK * 2)
         val master = lin(plan.gainDb)
+        val fxp = if (plan.fx.isOff) null else FxProcessor(PcmRate, plan.fx)
         var pos = from.coerceIn(0, total)
         while (pos < total) {
             if (stop()) return
@@ -142,6 +146,7 @@ object EditRenderer {
                 val o = (a - pos).toInt()
                 for (i in 0 until got * 2) mix[o * 2 + i] += tmp[i] / 32768f * g
             }
+            fxp?.process(mix, n)
             for (i in 0 until n) {
                 val f = pos + i
                 var g = master

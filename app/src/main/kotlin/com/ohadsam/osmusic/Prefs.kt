@@ -39,6 +39,8 @@ interface SettingsStore {
     var easyMode: Boolean get() = false; set(_) {}
     /** "full" (icons and names, default) or "compact" (icons only, with a peek button). */
     var density: String get() = "full"; set(_) {}
+    /** Show the sound-effects section (echo, reverb, bass, treble) in the song editor. */
+    var editorEffects: Boolean get() = true; set(_) {}
 }
 
 /** Per-device preferences (language, theme, update bookkeeping). The only thing stored in P0; never leaves the phone. */
@@ -189,6 +191,10 @@ class Prefs(context: Context) : SettingsStore {
     var lastAutoBackup: Long
         get() = sp.getLong("auto_backup_last", 0L)
         set(v) { sp.edit().putLong("auto_backup_last", v).apply() }
+
+    override var editorEffects: Boolean
+        get() = sp.getBoolean("editor_effects", true)
+        set(v) { sp.edit().putBoolean("editor_effects", v).apply() }
 
     /** Live lyrics from lrclib.net: off until the person switches it on from the player (the lookup sends the song's name). */
     var syncedLyrics: Boolean
