@@ -2,6 +2,9 @@ package com.ohadsam.osmusic.ui
 
 import android.content.Context
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -11,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -30,12 +34,14 @@ import com.ohadsam.osmusic.R
 import com.ohadsam.osmusic.core.audio.EditHistory
 import com.ohadsam.osmusic.core.audio.EditPlan
 import com.ohadsam.osmusic.core.audio.EditRenderer
+import com.ohadsam.osmusic.core.audio.Layer
 import com.ohadsam.osmusic.core.audio.PcmSource
 import com.ohadsam.osmusic.core.audio.Waveform
 import com.ohadsam.osmusic.core.library.SongEntry
 import com.ohadsam.osmusic.edit.DecodeResult
 import com.ohadsam.osmusic.edit.EditExporter
 import com.ohadsam.osmusic.edit.FilePcm
+import com.ohadsam.osmusic.edit.MicRecorder
 import com.ohadsam.osmusic.edit.PcmDecoder
 import com.ohadsam.osmusic.edit.PlanPlayer
 import kotlinx.coroutines.CoroutineScope
@@ -82,6 +88,13 @@ class EditorModel(private val ctx: Context, private val scope: CoroutineScope, p
     private var peaksJob: Job? = null
     private var loadJob: Job? = null
     private var exportJob: Job? = null
+    private val names = HashMap<Int, String>()
+    private var mic: MicRecorder? = null
+    private var micFile: File? = null
+    private var recStart = 0L
+    var recording by mutableStateOf(false); private set
+    /** What a layer is called (the song it came from, or "My voice"). */
+    fun layerName(src: Int) = names[src].orEmpty()
     val frames get() = plan.frames
     val rate = PcmDecoder.RATE
 
@@ -121,7 +134,7 @@ class EditorModel(private val ctx: Context, private val scope: CoroutineScope, p
 
     /** Applies a change: it is kept for undo, the picture is redrawn and the preview (if playing) stops, as it would be playing the old version. */
     private fun commit(p: EditPlan, resetSel: Boolean = true) {
-        if (p == plan) return
+        if (p == plan || recording) return
         stopPreview()
         history?.push(p); plan = history!!.current; version++
         if (resetSel) resetSelection()
@@ -144,8 +157,8 @@ class EditorModel(private val ctx: Context, private val scope: CoroutineScope, p
     fun setFades(inSec: Float, outSec: Float) = commit(plan.withFades((inSec * rate).toLong(), (outSec * rate).toLong()), resetSel = false)
     fun setGain(db: Float) = commit(plan.withGain(db), resetSel = false)
     fun normalize() = scope.launch(Dispatchers.Default) { val db = EditRenderer.normalizeGainDb(plan, sources.toList()); scope.launch { commit(plan.withGain(db), resetSel = false) } }
-    fun undo() { stopPreview(); history?.undo(); plan = history!!.current; version++; resetSelection(); refreshPeaks() }
-    fun redo() { stopPreview(); history?.redo(); plan = history!!.current; version++; resetSelection(); refreshPeaks() }
+    fun undo() { if (recording) return; stopPreview(); history?.undo(); plan = history!!.current; version++; resetSelection(); refreshPeaks() }
+    fun redo() { if (recording) return; stopPreview(); history?.redo(); plan = history!!.current; version++; resetSelection(); refreshPeaks() }
     val changed get() = canUndo
 
     /** Adds another song after this one ("paste at the end"). */
@@ -164,6 +177,7 @@ class EditorModel(private val ctx: Context, private val scope: CoroutineScope, p
     }
 
     fun togglePlay(selectionOnly: Boolean = false) {
+        if (recording) return
         if (playing) { stopPreview(); return }
         if (plan.frames <= 0) return
         val from = if (selectionOnly) selStart else if (playhead >= plan.frames - rate / 10) 0L else playhead
@@ -178,7 +192,7 @@ class EditorModel(private val ctx: Context, private val scope: CoroutineScope, p
 
     /** Saves the whole song as one new file, or (with [splitAt]) as two files cut at that frame. The callback gets the saved files (empty when it did not work). */
     fun save(splitAt: Long?, onDone: (List<EditedPart>) -> Unit) {
-        stopPreview()
+        finishRecording(); stopPreview()
         val plans = if (splitAt != null) plan.split(splitAt)?.let { listOf(it.first, it.second) } ?: listOf(plan) else listOf(plan)
         status = EdStatus.Saving(0)
         val src = sources.toList(); val stamp = System.currentTimeMillis()
@@ -193,11 +207,59 @@ class EditorModel(private val ctx: Context, private val scope: CoroutineScope, p
             onDone(done)
         }
     }
+    /** Puts another library song under this one, starting at the white line (quieter by 6 dB to begin with). */
+    fun addSongLayer(other: SongEntry, onFail: (Int) -> Unit) {
+        val src = other.fileUri ?: other.file ?: return
+        if (recording) return
+        busyJoin = true
+        scope.launch {
+            when (val r = PcmDecoder.decode(ctx, src, "$key-l${sources.size}")) {
+                is DecodeResult.Ready -> { files += r.pcm; sources += r.pcm; names[sources.size - 1] = other.title; commit(plan.addLayer(Layer(sources.size - 1, playhead, -6f)), resetSel = false) }
+                DecodeResult.TooLong -> onFail(R.string.ed_too_long)
+                DecodeResult.NoSpace -> onFail(R.string.ed_no_space)
+                DecodeResult.Unreadable -> onFail(R.string.ed_unreadable)
+            }
+            busyJoin = false
+        }
+    }
+    fun setLayerGain(i: Int, db: Float) { plan.layers.getOrNull(i)?.let { commit(plan.withLayer(i, it.copy(gainDb = db.coerceIn(-24f, 12f))), resetSel = false) } }
+    fun moveLayer(i: Int, deltaMs: Int) { plan.layers.getOrNull(i)?.let { commit(plan.withLayer(i, it.copy(atFrame = it.atFrame + deltaMs.toLong() * rate / 1000)), resetSel = false) } }
+    fun removeLayer(i: Int) = commit(plan.removeLayer(i), resetSel = false)
+
+    /** Starts the microphone and, at the same moment, plays the song from the white line (so the person can sing along). The caller has checked the permission. */
+    fun startRecording(voiceName: String, onFail: (Int) -> Unit) {
+        if (recording || plan.frames <= 0) return
+        stopPreview()
+        if (ctx.cacheDir.usableSpace < 100_000_000L) { onFail(R.string.ed_no_space); return }
+        val from = if (playhead >= plan.frames - rate) 0L else playhead
+        val f = File(PcmDecoder.dir(ctx), "$key-mic${System.nanoTime()}.pcm")
+        val m = MicRecorder(f)
+        if (!m.start(plan.frames - from) { scope.launch { finishRecording(voiceName) } }) { f.delete(); onFail(R.string.ed_mic_failed); return }
+        mic = m; micFile = f; recStart = from; recording = true; pendingName = voiceName
+        playing = true
+        player.play(plan, sources.toList(), from) { end -> scope.launch { if (end >= 0) playing = false } }
+    }
+    private var pendingName = ""
+    fun stopRecording() = finishRecording(pendingName)
+    private fun finishRecording(name: String = pendingName) {
+        if (!recording) return
+        recording = false
+        val n = mic?.stop() ?: 0L; mic = null
+        stopPreview()
+        val f = micFile; micFile = null
+        if (f == null) return
+        if (n >= rate / 5) {
+            val pcm = FilePcm(f); files += pcm; sources += pcm; names[sources.size - 1] = name
+            commit(plan.addLayer(Layer(sources.size - 1, recStart, 0f)), resetSel = false)
+        } else f.delete()
+    }
+
     fun cancelSave() { exportJob?.cancel(); status = EdStatus.Ready }
 
     /** Stops everything and deletes the temporary sound files. */
     fun close() {
         loadJob?.cancel(); peaksJob?.cancel(); exportJob?.cancel()
+        recording = false; mic?.stop(); micFile?.delete()
         player.stop()
         files.forEach { it.close(); it.file.delete() }
         files.clear(); sources.clear()
@@ -225,6 +287,10 @@ fun EditorScreen(song: SongEntry, others: List<SongEntry>, onSaved: (List<Edited
     LaunchedEffect(model.playing) { while (model.playing) { model.tick(); kotlinx.coroutines.delay(50) } }
     var confirmLeave by remember { mutableStateOf(false) }
     var picking by remember { mutableStateOf(false) }
+    var pickingLayer by remember { mutableStateOf(false) }
+    var recTip by remember { mutableStateOf(false) }
+    val voiceName = stringResource(R.string.ed_my_voice)
+    val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (granted) model.startRecording(voiceName, onFailedToast) else onFailedToast(R.string.ed_mic_denied) }
     val tryBack = { model.stopPreview(); if (model.changed) confirmLeave = true else onBack() }
     BackHandler(enabled = true, onBack = tryBack)
     val st = model.status
@@ -267,6 +333,16 @@ fun EditorScreen(song: SongEntry, others: List<SongEntry>, onSaved: (List<Edited
                     Text(stringResource(R.string.ed_cut_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     SectionTitle(stringResource(R.string.ed_sec_fade))
                     FadeSliders(model)
+                    SectionTitle(stringResource(R.string.ed_sec_layers))
+                    Text(stringResource(R.string.ed_layer_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (model.recording) BigButton("⏹ " + stringResource(R.string.ed_stop_rec), { model.stopRecording() })
+                        else OutlinedBtn("🎤 " + stringResource(R.string.ed_record), { recTip = true })
+                        OutlinedBtn(if (model.busyJoin) stringResource(R.string.ed_joining) else "🎵 " + stringResource(R.string.ed_add_layer), { if (!model.busyJoin && !model.recording) pickingLayer = true })
+                    }
+                    if (model.recording) Text("🔴 " + stringResource(R.string.ed_recording), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.error)
+                    model.plan.layers.forEachIndexed { i, l -> LayerRow(model.layerName(l.src), l.atFrame, l.gainDb, { model.setLayerGain(i, it) }, { model.moveLayer(i, it) }, { model.removeLayer(i) }) }
+                    if (model.plan.layers.any { model.layerName(it.src) == voiceName }) Text(stringResource(R.string.ed_voice_late), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     SectionTitle(stringResource(R.string.ed_sec_save))
                     Text(stringResource(R.string.ed_save_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     BigButton("💾 " + stringResource(R.string.ed_save), { model.save(null) { parts -> if (parts.isEmpty()) onFailedToast(R.string.ed_save_failed) else onSaved(parts, false) } }, Modifier.fillMaxWidth())
@@ -282,6 +358,10 @@ fun EditorScreen(song: SongEntry, others: List<SongEntry>, onSaved: (List<Edited
     if (confirmLeave) AlertDialog(onDismissRequest = { confirmLeave = false }, title = { Text(stringResource(R.string.ed_leave_title)) }, text = { Text(stringResource(R.string.ed_leave_body)) },
         confirmButton = { TextButton(onClick = { confirmLeave = false; onBack() }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.ed_leave)) } },
         dismissButton = { TextButton(onClick = { confirmLeave = false }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.ed_stay)) } })
+    if (recTip) AlertDialog(onDismissRequest = { recTip = false }, title = { Text(stringResource(R.string.ed_rec_title)) }, text = { Text(stringResource(R.string.ed_rec_body)) },
+        confirmButton = { TextButton(onClick = { recTip = false; if (ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) model.startRecording(voiceName, onFailedToast) else micLauncher.launch(android.Manifest.permission.RECORD_AUDIO) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.ed_rec_start)) } },
+        dismissButton = { TextButton(onClick = { recTip = false }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.karaoke_cancel)) } })
+    if (pickingLayer) JoinPicker(others.filter { it.id != song.id }, onPick = { pickingLayer = false; model.addSongLayer(it, onFailedToast) }, onClose = { pickingLayer = false }, title = R.string.ed_layer_title)
     if (picking) JoinPicker(others.filter { it.id != song.id }, onPick = { picking = false; model.join(it, onFailedToast) }, onClose = { picking = false })
 }
 
@@ -320,10 +400,33 @@ private fun FadeSliders(model: EditorModel) {
     OutlinedBtn("🔊 " + stringResource(R.string.ed_normalize), { model.normalize() }, Modifier.fillMaxWidth())
 }
 
+/** One extra sound on top of the song: its name, where it starts, its volume, small moves in time (for lining up a recorded voice) and remove. */
 @Composable
-private fun JoinPicker(list: List<SongEntry>, onPick: (SongEntry) -> Unit, onClose: () -> Unit) {
+private fun LayerRow(name: String, at: Long, gainDb: Float, onGain: (Float) -> Unit, onMove: (Int) -> Unit, onRemove: () -> Unit) {
+    var g by remember(gainDb) { mutableStateOf(gainDb) }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)).padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(name, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                Text(stringResource(R.string.ed_layer_at, if (at < 0) "-" + editTime(-at) else editTime(at)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            TextButton(onClick = onRemove, Modifier.heightIn(min = 48.dp)) { Text("✕ " + stringResource(R.string.ed_layer_remove)) }
+        }
+        Text(stringResource(R.string.ed_gain, "%+.0f".format(g)), style = MaterialTheme.typography.bodySmall)
+        Slider(g, { g = it }, valueRange = -24f..12f, steps = 35, onValueChangeFinished = { onGain(g) })
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for ((t, d) in listOf("−0.5s" to -500, "−0.05" to -50, "+0.05" to 50, "+0.5s" to 500)) {
+                FilledTonalButton(onClick = { onMove(d) }, Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 2.dp), shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text(t, maxLines = 1) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun JoinPicker(list: List<SongEntry>, onPick: (SongEntry) -> Unit, onClose: () -> Unit, title: Int = R.string.ed_join_title) {
     val usable = remember(list) { list.filter { it.fileUri != null || it.file != null } }
-    AlertDialog(onDismissRequest = onClose, title = { Text(stringResource(R.string.ed_join_title)) },
+    AlertDialog(onDismissRequest = onClose, title = { Text(stringResource(title)) },
         text = {
             if (usable.isEmpty()) Text(stringResource(R.string.ed_join_none))
             else LazyColumn(Modifier.heightIn(max = 360.dp)) {

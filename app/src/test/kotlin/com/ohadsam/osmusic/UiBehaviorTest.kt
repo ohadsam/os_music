@@ -159,6 +159,14 @@ class UiBehaviorTest {
         assertEquals(1, edit)
     }
 
+    @Test fun permissionsListShowsTheMicrophoneRowWithItsReason() {
+        var opened = 0
+        rule.setContent { com.ohadsam.osmusic.ui.PermissionsSection(listOf(com.ohadsam.osmusic.ui.PermRow(com.ohadsam.osmusic.R.string.perm_mic, com.ohadsam.osmusic.R.string.perm_mic_why, com.ohadsam.osmusic.core.perm.PermState.ASK) { opened++ })) }
+        rule.onNodeWithText("Microphone").assertExists()
+        rule.onNodeWithText("recording your own voice", substring = true).assertExists()
+        rule.onNodeWithText("Allow", substring = true).performClick(); assertEquals(1, opened)
+    }
+
     @Test fun songMenuHasNoEditorWithoutTheCallback() {
         songMenu(com.ohadsam.osmusic.core.library.SongEntry("a", "aaaaaaaaaaa", "Online song", "X", 200, 0), null)
         rule.onAllNodesWithText("Edit the song", substring = true).assertCountEquals(0)

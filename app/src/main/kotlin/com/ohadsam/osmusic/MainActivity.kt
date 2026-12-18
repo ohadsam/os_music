@@ -181,12 +181,14 @@ class MainActivity : ComponentActivity() {
         val batt = if (pm.isIgnoringBatteryOptimizations(packageName)) PermState.GRANTED else PermState.ASK
         val install = if (packageManager.canRequestPackageInstalls()) PermState.GRANTED else PermState.ASK
 
+        val mic = if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) PermState.GRANTED else PermState.ASK
         return listOf(
             PermRow(R.string.perm_notifications, R.string.perm_notifications_why, notif) {
                 if (notif == PermState.ASK) { prefs.askedNotifications = true; notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
                 else startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
             },
             PermRow(R.string.perm_battery, R.string.perm_battery_why, batt) { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) },
+            PermRow(R.string.perm_mic, R.string.perm_mic_why, mic) { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) },
             PermRow(R.string.perm_install, R.string.perm_install_why, install) {
                 startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
             },

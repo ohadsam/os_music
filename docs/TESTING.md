@@ -44,3 +44,5 @@ New logic => unit test in `:core`; new screen => screenshot test; fixed bug => r
 
 ## Song editor (0.87.0)
 `EditPlanTest` (core, JVM) covers the editing rules, exact fades, mixing, limiter, normalize, undo / redo, waveform and resampler on small in-memory sounds. UI: `songMenuOffersTheEditorOnlyWhenGivenAndItOpens`, `songMenuHasNoEditorWithoutTheCallback`, `waveformDescribesTheChosenPartForScreenReaders`, `editTimeShowsMinutesSecondsAndTenths`. Not covered (CI cannot decode or play audio): the MediaCodec decode / encode and the AudioTrack preview; try on a phone: open a saved song, Edit the song, drag the handles, Play chosen part, Remove, Undo, fades, Save, play the new song.
+
+0.88.0: `EditPlanTest` also covers layer change / removal and a layer that starts before the song; UI `permissionsListShowsTheMicrophoneRowWithItsReason`. Phone-only checks: Record with headphones, stop, Play to hear it, move the voice with the small buttons, add a song underneath, Save; deny the microphone permission and see the message; the recording is gone after leaving the editor.

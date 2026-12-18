@@ -85,6 +85,7 @@ data class EditPlan(val pieces: List<Piece>, val fadeInFrames: Long = 0, val fad
     fun withFades(inFrames: Long, outFrames: Long): EditPlan = clampFades(copy(fadeInFrames = inFrames.coerceAtLeast(0), fadeOutFrames = outFrames.coerceAtLeast(0)))
     fun withGain(db: Float): EditPlan = copy(gainDb = db.coerceIn(-24f, 24f))
     fun addLayer(layer: Layer): EditPlan = copy(layers = layers + layer)
+    fun withLayer(index: Int, layer: Layer): EditPlan = if (index !in layers.indices) this else copy(layers = layers.mapIndexed { i, l -> if (i == index) layer else l })
     fun removeLayer(index: Int): EditPlan = copy(layers = layers.filterIndexed { i, _ -> i != index })
 
     companion object {

@@ -113,4 +113,18 @@ class EditPlanTest {
         assertTrue(abs(n - 48000) <= 2, "got $n")
         var same = 0; LinearResampler(48000, 48000).process(inp, 44100) { _, c -> same += c }; assertEquals(44100, same)
     }
+    @Test fun layerCanBeChangedAndRemoved() {
+        val p = EditPlan.of(0, 1000).addLayer(Layer(1, 100, -6f)).addLayer(Layer(2, 300))
+        val q = p.withLayer(0, Layer(1, 150, 0f))
+        assertEquals(150L, q.layers[0].atFrame); assertEquals(300L, q.layers[1].atFrame)
+        assertEquals(p, p.withLayer(5, Layer(1, 0)))
+        assertEquals(listOf(2), p.removeLayer(0).layers.map { it.src })
+    }
+    @Test fun layerStartingBeforeTheSongIsEnteredPartWayAndGainApplies() {
+        val s = ArrayPcmSource(ShortArray(2000) { 0 }); val l = ArrayPcmSource(ShortArray(400) { (it / 2).toShort() })
+        val out = left(renderAll(EditPlan.of(0, 1000).addLayer(Layer(1, -50, 0f)), listOf(s, l)))
+        assertEquals(50, out[0]); assertEquals(149, out[99]); assertEquals(0, out[150])
+        val quiet = left(renderAll(EditPlan.of(0, 1000).addLayer(Layer(1, 0, -6.0206f)), listOf(ArrayPcmSource(ShortArray(2000) { 0 }), ArrayPcmSource(ShortArray(400) { 8000 }))))
+        assertTrue(abs(quiet[10] - 4000) < 30)
+    }
 }
