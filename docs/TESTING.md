@@ -48,3 +48,5 @@ New logic => unit test in `:core`; new screen => screenshot test; fixed bug => r
 0.88.0: `EditPlanTest` also covers layer change / removal and a layer that starts before the song; UI `permissionsListShowsTheMicrophoneRowWithItsReason`. Phone-only checks: Record with headphones, stop, Play to hear it, move the voice with the small buttons, add a song underneath, Save; deny the microphone permission and see the message; the recording is gone after leaving the editor.
 
 0.89.0: `EffectsTest` (off = unchanged, echo repeats at the delay and fades, same sound for any block size, reverb tail fades and stays stable, bass and treble change only their range, plan clamps values). Phone-only: listen to echo / reverb / bass / treble with Play and judge the taste; hide the section in Settings, Song editor.
+
+0.90.0: `EffectsTest` pitch tests (note moves an octave, length kept, block-size independent). Phone-only: listen to pitch +-3, +-12 on a voice and judge the warble.

@@ -440,9 +440,12 @@ private fun FxControls(model: EditorModel) {
     val fx = model.plan.fx
     var echo by remember(model.version) { mutableStateOf(fx.echoMix) }; var ms by remember(model.version) { mutableStateOf(fx.echoMs.toFloat()) }; var rep by remember(model.version) { mutableStateOf(fx.echoFeedback) }
     var rev by remember(model.version) { mutableStateOf(fx.reverbMix) }; var room by remember(model.version) { mutableStateOf(fx.reverbRoom) }
+    var pitch by remember(model.version) { mutableStateOf(fx.pitchSemis) }
     var bass by remember(model.version) { mutableStateOf(fx.bassDb) }; var treble by remember(model.version) { mutableStateOf(fx.trebleDb) }
-    fun apply() = model.setFx(Fx(echo, ms.toInt(), rep, rev, room, bass, treble))
+    fun apply() = model.setFx(Fx(echo, ms.toInt(), rep, rev, room, bass, treble, pitch))
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(stringResource(R.string.ed_pitch, "%+.0f".format(pitch)), style = MaterialTheme.typography.bodyMedium)
+        Slider(pitch, { pitch = it }, valueRange = -12f..12f, steps = 23, onValueChangeFinished = { apply() })
         Text(stringResource(R.string.ed_echo, (echo * 100).toInt()), style = MaterialTheme.typography.bodyMedium)
         Slider(echo, { echo = it }, valueRange = 0f..1f, onValueChangeFinished = { apply() })
         if (echo > 0f) {

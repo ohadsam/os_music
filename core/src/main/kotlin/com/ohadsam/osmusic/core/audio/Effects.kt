@@ -12,9 +12,11 @@ data class Fx(
     val echoMix: Float = 0f, val echoMs: Int = 350, val echoFeedback: Float = 0.35f,
     val reverbMix: Float = 0f, val reverbRoom: Float = 0.5f,
     val bassDb: Float = 0f, val trebleDb: Float = 0f,
+    /** Pitch in semitones (-12..12; 12 = one octave up) with the same speed. */
+    val pitchSemis: Float = 0f,
 ) {
-    val isOff: Boolean get() = echoMix <= 0f && reverbMix <= 0f && bassDb == 0f && trebleDb == 0f
-    fun clamped() = Fx(echoMix.coerceIn(0f, 1f), echoMs.coerceIn(60, 1000), echoFeedback.coerceIn(0f, 0.8f), reverbMix.coerceIn(0f, 1f), reverbRoom.coerceIn(0f, 1f), bassDb.coerceIn(-12f, 12f), trebleDb.coerceIn(-12f, 12f))
+    val isOff: Boolean get() = echoMix <= 0f && reverbMix <= 0f && bassDb == 0f && trebleDb == 0f && pitchSemis == 0f
+    fun clamped() = Fx(echoMix.coerceIn(0f, 1f), echoMs.coerceIn(60, 1000), echoFeedback.coerceIn(0f, 0.8f), reverbMix.coerceIn(0f, 1f), reverbRoom.coerceIn(0f, 1f), bassDb.coerceIn(-12f, 12f), trebleDb.coerceIn(-12f, 12f), pitchSemis.coerceIn(-12f, 12f))
 }
 
 /**
@@ -23,6 +25,17 @@ data class Fx(
  */
 class FxProcessor(private val rate: Int, fx: Fx) {
     private val f = fx.clamped()
+    // pitch: two taps of a delay line whose delay slowly slides (so the sound is read faster or slower than it is written), cross-faded so the jump of each tap is never heard
+    private val pitchOn = f.pitchSemis != 0f
+    private val ratio = 2.0.pow(f.pitchSemis / 12.0)
+    private val win = (rate * 0.06).toInt().coerceAtLeast(64)
+    private val pbuf = Array(2) { FloatArray(win + 4) }; private var pw = 0; private var phase = 0.0
+    private fun tap(ch: Int, delay: Double): Float {
+        val b = pbuf[ch]; val n = b.size
+        var pos = pw - delay; while (pos < 0) pos += n
+        val i0 = pos.toInt() % n; val i1 = (i0 + 1) % n; val fr = (pos - pos.toInt()).toFloat()
+        return b[i0] * (1 - fr) + b[i1] * fr
+    }
     // tone: one-pole low-pass at 200 Hz (bass) and 4 kHz (treble) split
     private val bassA = 1f - exp(-2.0 * PI * 200 / rate).toFloat(); private val trebA = 1f - exp(-2.0 * PI * 4000 / rate).toFloat()
     private val bassG = 10.0.pow(f.bassDb / 20.0).toFloat() - 1f; private val trebG = 10.0.pow(f.trebleDb / 20.0).toFloat() - 1f
@@ -39,6 +52,15 @@ class FxProcessor(private val rate: Int, fx: Fx) {
 
     fun process(b: FloatArray, frames: Int) {
         if (f.isOff) return
+        if (pitchOn) { // done first, for both sides together, because the two taps share one moving phase
+            for (i in 0 until frames) {
+                val d1 = phase * win; val q = (phase + 0.5) % 1.0; val d2 = q * win
+                val w1 = Math.sin(Math.PI * phase).let { (it * it).toFloat() }; val w2 = 1f - w1
+                for (ch in 0..1) { pbuf[ch][pw] = b[i * 2 + ch]; b[i * 2 + ch] = tap(ch, d1 + 1) * w1 + tap(ch, d2 + 1) * w2 }
+                pw = (pw + 1) % pbuf[0].size
+                phase += (1.0 - ratio) / win; phase -= Math.floor(phase)
+            }
+        }
         for (i in 0 until frames) for (ch in 0..1) {
             var x = b[i * 2 + ch]
             if (bassG != 0f || trebG != 0f) {

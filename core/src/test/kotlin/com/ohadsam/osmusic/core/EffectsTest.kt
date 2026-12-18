@@ -46,4 +46,19 @@ class EffectsTest {
         assertEquals(1f, p.fx.echoMix); assertEquals(12f, p.fx.bassDb)
         var n = 0; EditRenderer.render(p, listOf(src)) { _, c -> n += c }; assertEquals(10000, n)
     }
+    private fun crossings(o: FloatArray, from: Int, to: Int): Int { var c = 0; for (i in from + 1 until to) if (o[(i - 1) * 2] < 0f && o[i * 2] >= 0f) c++; return c }
+    @Test fun pitchMovesTheNoteAndKeepsTheLength() {
+        val x = FloatArray(rate * 2 * 2) { sin(it / 2 * 2 * PI * 440 / rate).toFloat() * 0.5f }
+        val base = crossings(x, rate / 2, rate * 3 / 2)
+        val up = crossings(run(Fx(pitchSemis = 12f), x, 4096), rate / 2, rate * 3 / 2)
+        val down = crossings(run(Fx(pitchSemis = -12f), x, 4096), rate / 2, rate * 3 / 2)
+        assertEquals(base * 2.0, up.toDouble(), base * 0.06); assertEquals(base / 2.0, down.toDouble(), base * 0.06)
+        assertEquals(x.size, run(Fx(pitchSemis = 5f), x, 4096).size)
+    }
+    @Test fun pitchStaysLoudAndSameForAnyBlockSize() {
+        val x = FloatArray(rate * 2) { sin(it / 2 * 2 * PI * 300 / rate).toFloat() * 0.5f }
+        val a = run(Fx(pitchSemis = 3f, echoMix = 0.3f), x, 4096); val b = run(Fx(pitchSemis = 3f, echoMix = 0.3f), x, 513)
+        for (i in a.indices) assertEquals(a[i], b[i], 1e-4f)
+        val peak = (rate / 2 until rate).maxOf { abs(a[it * 2]) }; assertTrue(peak in 0.35f..0.8f, "peak $peak")
+    }
 }
