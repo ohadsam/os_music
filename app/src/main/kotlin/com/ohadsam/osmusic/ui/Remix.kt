@@ -257,6 +257,7 @@ private fun StepRow(steps: List<Pair<String, Int>>, onStep: (Int) -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ClipPanel(model: RemixModel, c: com.ohadsam.osmusic.core.audio.Clip) {
     var g by remember(model.version, c.id) { mutableStateOf(c.gainDb) }
