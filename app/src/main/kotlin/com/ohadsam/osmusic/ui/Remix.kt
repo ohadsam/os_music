@@ -125,7 +125,7 @@ class RemixModel(private val ctx: Context, private val scope: CoroutineScope, pr
     }
 
     // ---- live dragging: the draft shows at once; letting go makes it one undo step
-    fun setDraft(m: MultiTrack) { draft = m }
+    fun dragTo(m: MultiTrack) { draft = m }
     fun endDrag() { draft?.let { if (it != mt) commit(it) }; draft = null }
 
     fun edit(f: (MultiTrack) -> MultiTrack?) { val n = f(mt); if (n != null) commit(n) }
@@ -366,10 +366,10 @@ private fun Timeline(model: RemixModel, modifier: Modifier) {
                             val a = base.snap(raw, targets, within); val b = base.snap(raw + c.frames, targets, within) - c.frames
                             val at = if (kotlin.math.abs(a - raw) <= kotlin.math.abs(b - raw)) a else b
                             val lane = ((ch.position.y - rulerPx) / lanePx).toInt().coerceIn(0, base.tracks.size - 1)
-                            model.setDraft(base.moveClip(id, at, base.tracks[lane].id))
+                            model.dragTo(base.moveClip(id, at, base.tracks[lane].id))
                         }
-                        2 -> model.setDraft(base.trimStart(id, base.snap(f, targets, within)))
-                        3 -> model.setDraft(base.trimEnd(id, base.snap(f, targets, within)))
+                        2 -> model.dragTo(base.trimStart(id, base.snap(f, targets, within)))
+                        3 -> model.dragTo(base.trimEnd(id, base.snap(f, targets, within)))
                     }
                 },
                 onDragEnd = { model.endDrag() }, onDragCancel = { model.endDrag() })
