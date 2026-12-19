@@ -63,6 +63,7 @@ No Android SDK in the sandbox. Pure logic: `./gradlew :core:test --no-daemon --m
 - P18e (0.89.0): `core/.../audio/Effects.kt` (`Fx`, `FxProcessor`, + `EffectsTest.kt`), `EditPlan.fx / withFx`, effects section in `ui/Editor.kt` (`FxControls`), `Prefs.editorEffects` + Settings card.
 - P18f (0.90.0): pitch in `Effects.kt` (`Fx.pitchSemis`, `FxProcessor` pitch taps), pitch slider in `FxControls`.
 - P18g (0.91.0): `core/.../audio/TimeStretch.kt` (+ `TimeStretchTest` in `EffectsTest.kt`), `EditorModel.changeSpeed` and the Speed slider in `FxControls`.
+- P18h (0.92.0): `core/.../audio/MultiTrack.kt` (`Clip`, `Track`, `MultiTrack`, `MixRenderer`; + `MultiTrackTest.kt`), `History<T>` in `EditPlan.kt`, `ui/Remix.kt` (`RemixModel`, `RemixScreen`, `Sub.Remix`), `SongDialog.onRemix`.
 - P16v (0.76.0): `core/.../queue/NextLists.kt` (+ `NextListsTest.kt`), `NextListsRow` in `ui/Queue.kt`, `Duo` in `ui/Plus.kt`, VIEW filters in the manifest, Settings "YouTube links".
 - P16u (0.75.0): `Prefs.radioInfo` switch (Settings, `ui/Settings.kt`), `PlayerController.refreshRadioInfo`, `PlayerUi.radioInfo`.
 - P16t (0.74.0): radio fallback from the broadcaster's site: `core/.../radio/RadioFallback.kt` (+ `RadioFallbackTest.kt`), `radio/RadioSite.kt`, `PlayerController.watchFallback`, `PlayerUi.liveProgram`; probe `scripts/probe-radio-meta.mjs`.

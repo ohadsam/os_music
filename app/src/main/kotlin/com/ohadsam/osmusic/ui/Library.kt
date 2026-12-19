@@ -114,7 +114,7 @@ fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideo
 fun SongDialog(
     song: SongEntry, folders: List<Folder>, tagDefs: List<TagDef>, lang: String, onTagToggle: (String, Boolean) -> Unit, onRename: (String) -> Unit, onRestore: () -> Unit, onMove: (String?) -> Unit,
     onOpenYt: () -> Unit, onShare: () -> Unit, onRemove: () -> Unit, onClose: () -> Unit, onPlayback: (Float, Float) -> Unit = { _, _ -> }, onPlaylist: () -> Unit = {}, onPlayNext: () -> Unit = {},
-    onSaveFile: () -> Unit = {}, onDeleteFile: () -> Unit = {}, onShareFile: () -> Unit = {}, onUnarchive: () -> Unit = {}, onKaraoke: (() -> Unit)? = null, onEdit: (() -> Unit)? = null,
+    onSaveFile: () -> Unit = {}, onDeleteFile: () -> Unit = {}, onShareFile: () -> Unit = {}, onUnarchive: () -> Unit = {}, onKaraoke: (() -> Unit)? = null, onEdit: (() -> Unit)? = null, onRemix: (() -> Unit)? = null,
 ) {
     var name by remember(song.videoId) { mutableStateOf(song.title) }
     var confirmRemove by remember(song.videoId) { mutableStateOf(false) }
@@ -138,6 +138,10 @@ fun SongDialog(
                 if (song.archived) OutlinedBtn(stringResource(R.string.unarchive), onUnarchive, Modifier.fillMaxWidth())
                 if (!song.device && song.file == null) OutlinedBtn(stringResource(R.string.save_phone), onSaveFile, Modifier.fillMaxWidth())
                 if (song.file != null || song.device) OutlinedBtn(stringResource(R.string.share_file), onShareFile, Modifier.fillMaxWidth())
+                if (onRemix != null) {
+                    OutlinedBtn("🎛 " + stringResource(R.string.rx_btn), onRemix, Modifier.fillMaxWidth())
+                    Text(stringResource(R.string.rx_btn_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 if (onEdit != null) {
                     OutlinedBtn("✂ " + stringResource(R.string.ed_btn), onEdit, Modifier.fillMaxWidth())
                     Text(stringResource(R.string.ed_btn_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

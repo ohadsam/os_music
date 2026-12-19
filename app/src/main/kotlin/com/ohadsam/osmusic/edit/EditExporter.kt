@@ -30,7 +30,11 @@ object EditExporter {
     }
 
     /** The saved file, or null when it did not work or was cancelled (the half file is deleted). [onProgress] gets 0..100. */
-    suspend fun export(ctx: Context, plan: EditPlan, sources: List<PcmSource>, name: String, onProgress: (Int) -> Unit = {}): File? = withContext(Dispatchers.IO) {
+    suspend fun export(ctx: Context, plan: EditPlan, sources: List<PcmSource>, name: String, onProgress: (Int) -> Unit = {}): File? =
+        exportRender(ctx, plan.frames, name, onProgress) { stop, sink -> EditRenderer.render(plan, sources, 0, stop, sink) }
+
+    /** Exports anything that renders blocks (a plan, a multi-track mix): [render] gets a stop check and the block sink. */
+    suspend fun exportRender(ctx: Context, totalFrames: Long, name: String, onProgress: (Int) -> Unit = {}, render: ((() -> Boolean), (ShortArray, Int) -> Unit) -> Unit): File? = withContext(Dispatchers.IO) {
         val job = coroutineContext[Job]
         val out = File(dir(ctx), name.filter { it.isLetterOrDigit() || it == '-' || it == '_' }.take(48).ifEmpty { "edit" } + ".m4a")
         val tmp = File(out.path + ".part")
@@ -60,8 +64,8 @@ object EditExporter {
                     }
                 }
             }
-            val total = plan.frames.coerceAtLeast(1)
-            EditRenderer.render(plan, sources, 0, stop = { job?.isActive == false }) { s, n ->
+            val total = totalFrames.coerceAtLeast(1)
+            render({ job?.isActive == false }) { s, n ->
                 val bytes = ByteArray(n * 4)
                 for (i in 0 until n * 2) { bytes[i * 2] = s[i].toByte(); bytes[i * 2 + 1] = (s[i].toInt() shr 8).toByte() }
                 var off = 0

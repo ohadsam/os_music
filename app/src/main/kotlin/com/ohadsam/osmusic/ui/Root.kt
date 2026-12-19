@@ -75,7 +75,7 @@ import kotlinx.coroutines.withContext
 import com.ohadsam.osmusic.player.PlayerController
 import com.ohadsam.osmusic.update.Updater
 
-private enum class Sub { History, Stats, Radio, Logs, YouTube, Now, Library, Playlists, Playlist, Search, Storage, Smart, Schedule, Driving, Kids, Dark, Feed, Sing, Import, Artist, Words, Editor }
+private enum class Sub { History, Stats, Radio, Logs, YouTube, Now, Library, Playlists, Playlist, Search, Storage, Smart, Schedule, Driving, Kids, Dark, Feed, Sing, Import, Artist, Words, Editor, Remix }
 
 /** A song from search that we already have in another form: ask which one to play. */
 private class DupAsk(val list: List<Track>, val index: Int, val have: SongEntry)
@@ -248,7 +248,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         Sub.YouTube -> ctx.getString(if (arg.startsWith("v:")) R.string.crumb_versions else R.string.src_youtube)
         Sub.Now -> ctx.getString(R.string.crumb_now); Sub.Library -> ctx.getString(R.string.src_library)
         Sub.Playlists -> ctx.getString(R.string.playlists_title); Sub.Playlist -> library.lib.playlist(arg)?.name ?: ctx.getString(R.string.playlists_title)
-        Sub.Search -> ctx.getString(R.string.crumb_search); Sub.Storage -> ctx.getString(R.string.crumb_storage); Sub.Smart -> ctx.getString(R.string.smart_title); Sub.Import -> ctx.getString(R.string.imp_title); Sub.Feed -> ctx.getString(R.string.feed_title); Sub.Sing -> ctx.getString(R.string.sing_btn); Sub.Schedule -> ctx.getString(R.string.sched_title); Sub.Driving -> ctx.getString(R.string.drive_title); Sub.Kids -> ctx.getString(R.string.kids_title); Sub.Dark -> ctx.getString(R.string.dark_title); Sub.Logs -> ctx.getString(R.string.crumb_logs); Sub.Stats -> ctx.getString(R.string.stats_title); Sub.History -> ctx.getString(R.string.history_title); Sub.Artist -> arg.ifBlank { ctx.getString(R.string.art_btn) }; Sub.Words -> ctx.getString(R.string.words_title); Sub.Editor -> ctx.getString(R.string.ed_title)
+        Sub.Search -> ctx.getString(R.string.crumb_search); Sub.Storage -> ctx.getString(R.string.crumb_storage); Sub.Smart -> ctx.getString(R.string.smart_title); Sub.Import -> ctx.getString(R.string.imp_title); Sub.Feed -> ctx.getString(R.string.feed_title); Sub.Sing -> ctx.getString(R.string.sing_btn); Sub.Schedule -> ctx.getString(R.string.sched_title); Sub.Driving -> ctx.getString(R.string.drive_title); Sub.Kids -> ctx.getString(R.string.kids_title); Sub.Dark -> ctx.getString(R.string.dark_title); Sub.Logs -> ctx.getString(R.string.crumb_logs); Sub.Stats -> ctx.getString(R.string.stats_title); Sub.History -> ctx.getString(R.string.history_title); Sub.Artist -> arg.ifBlank { ctx.getString(R.string.art_btn) }; Sub.Words -> ctx.getString(R.string.words_title); Sub.Editor -> ctx.getString(R.string.ed_title); Sub.Remix -> ctx.getString(R.string.rx_title)
     }
     fun applyTrail() { val c = trail.current; sub = c?.let { Sub.valueOf(it.screen) }; if (c != null && c.screen == Sub.Playlist.name) playlistId = c.arg }
     var budgetMb by remember { mutableStateOf(prefs.storageBudgetMb) }
@@ -689,6 +689,14 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         say(if (split) R.string.ed_done_split else R.string.ed_done); back()
                     }, onFailedToast = { say(it) }, onBack = { back() }, showEffects = prefs.editorEffects)
                 }
+                d.sub == Sub.Remix -> library.lib.song(d.arg)?.let { rs ->
+                    RemixScreen(rs, library.lib.songs, onSaved = { part ->
+                        val uri = android.net.Uri.fromFile(part.file).toString()
+                        library.update { it.add(Track(com.ohadsam.osmusic.core.library.DeviceSong.idFor(uri), rs.title + " " + ctx.getString(R.string.rx_suffix), rs.artist, part.seconds, uri, device = true), System.currentTimeMillis()) }
+                        AppLog.i("edit", "remix saved from ${rs.id}")
+                        say(R.string.rx_done); back()
+                    }, onFailedToast = { say(it) }, onBack = { back() })
+                }
                 d.sub == Sub.Words -> WordsScreen(ui.title, ui.artist, wordsState, wordsText, wordsQuery, { wordsQuery = it }, onEnable = { prefs.syncedLyrics = true; lyricsOn = true },
                     onSearch = { wordsManual = wordsQuery.trim(); wordsGen++ }, onWeb = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.ohadsam.osmusic.core.share.LyricsLink.url(ui.title, ui.artist, prefs.lang == "he")))) } }, onBack = { back() })
                 d.sub == Sub.History -> HistoryScreen(
@@ -783,6 +791,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
             onPlayNext = { player.playNext(song.toTrack()); say(R.string.play_next_done); songDialog = null },
             onSaveFile = { saveToPhone(vid) }, onShareFile = { shareAsk = song.file ?: song.fileUri },
             onDeleteFile = { Saves.release(ctx, vid); library.update { Cleanup.deleteFile(it, vid) }; rescan() }, onUnarchive = { library.update { Cleanup.unarchive(it, vid) } },
+            onRemix = if (song.file != null || song.device) { { songDialog = null; if (ui.isPlaying) player.toggle(); open(Sub.Remix, vid) } } else null,
             onEdit = if (song.file != null || song.device) { { songDialog = null; if (ui.isPlaying) player.toggle(); open(Sub.Editor, vid) } } else null,
             onKaraoke = if (song.device && com.ohadsam.osmusic.library.KaraokeMaker.isKaraokeFile(ctx, song.fileUri)) null else { { makeKaraoke(vid) } })
     }

@@ -167,6 +167,13 @@ class UiBehaviorTest {
         rule.onNodeWithText("Allow", substring = true).performClick(); assertEquals(1, opened)
     }
 
+    @Test fun songMenuOffersTheMultiTrackMixWhenGivenAndItOpens() {
+        var mix = 0
+        rule.setContent { com.ohadsam.osmusic.ui.SongDialog(com.ohadsam.osmusic.core.library.SongEntry("a", "aaaaaaaaaaa", "Saved song", "X", 200, 0, file = "file:///x/a.m4a"), emptyList(), emptyList(), "en", { _, _ -> }, {}, {}, {}, {}, {}, {}, {}, onRemix = { mix++ }) }
+        rule.onNodeWithText("Multi-track mix", substring = true).performScrollTo().performClick()
+        assertEquals(1, mix)
+    }
+
     @Test fun songMenuHasNoEditorWithoutTheCallback() {
         songMenu(com.ohadsam.osmusic.core.library.SongEntry("a", "aaaaaaaaaaa", "Online song", "X", 200, 0), null)
         rule.onAllNodesWithText("Edit the song", substring = true).assertCountEquals(0)

@@ -94,16 +94,17 @@ data class EditPlan(val pieces: List<Piece>, val fadeInFrames: Long = 0, val fad
     }
 }
 
-/** Undo and redo for plans: a new change forgets what could have been redone. */
-class EditHistory(initial: EditPlan, private val limit: Int = 50) {
-    private val past = ArrayList<EditPlan>(); private val future = ArrayList<EditPlan>()
-    var current: EditPlan = initial; private set
+/** Undo and redo for immutable states (an [EditPlan] or a [MultiTrack]): a new change forgets what could have been redone. */
+class History<T>(initial: T, private val limit: Int = 50) {
+    private val past = ArrayList<T>(); private val future = ArrayList<T>()
+    var current: T = initial; private set
     val canUndo: Boolean get() = past.isNotEmpty()
     val canRedo: Boolean get() = future.isNotEmpty()
-    fun push(plan: EditPlan) { if (plan == current) return; past += current; if (past.size > limit) past.removeAt(0); current = plan; future.clear() }
+    fun push(state: T) { if (state == current) return; past += current; if (past.size > limit) past.removeAt(0); current = state; future.clear() }
     fun undo() { if (past.isEmpty()) return; future += current; current = past.removeAt(past.lastIndex) }
     fun redo() { if (future.isEmpty()) return; past += current; current = future.removeAt(future.lastIndex) }
 }
+typealias EditHistory = History<EditPlan>
 
 /** Plays a plan into blocks of 16-bit stereo: used for the preview (from any position) and for the export. Pure; sources are read on demand, so a whole song never sits in memory. */
 object EditRenderer {

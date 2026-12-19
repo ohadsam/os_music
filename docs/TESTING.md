@@ -52,3 +52,5 @@ New logic => unit test in `:core`; new screen => screenshot test; fixed bug => r
 0.90.0: `EffectsTest` pitch tests (note moves an octave, length kept, block-size independent). Phone-only: listen to pitch +-3, +-12 on a voice and judge the warble.
 
 0.91.0: `TimeStretchTest` (length and note kept for 2x slower and 2x faster, identity, silence/empty). Phone-only: stretch a real song to 80 % and 125 %, listen for flutter, Undo.
+
+0.92.0: `MultiTrackTest` (clips, move to another track, trim start / end keeping place and giving back, split sounds the same, duplicate, mix of two tracks with lane and clip volume, mute / solo, exact clip fades, render from the middle, normalize, snapping, history). Phone-only: drag blocks and edges, snap, zoom, solo, preview, save and play the remix.

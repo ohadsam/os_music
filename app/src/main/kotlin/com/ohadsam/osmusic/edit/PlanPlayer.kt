@@ -21,9 +21,13 @@ class PlanPlayer(private val rate: Int = PcmDecoder.RATE) {
     /** The frame being heard now (the start frame when nothing plays). */
     val position: Long get() = base + (runCatching { track?.playbackHeadPosition?.toLong() }.getOrNull() ?: 0L)
 
-    fun play(plan: EditPlan, sources: List<PcmSource>, from: Long, until: Long = Long.MAX_VALUE, onEnd: (Long) -> Unit) {
+    fun play(plan: EditPlan, sources: List<PcmSource>, from: Long, until: Long = Long.MAX_VALUE, onEnd: (Long) -> Unit) =
+        playRender(plan.frames, from, until, { f, stop, sink -> EditRenderer.render(plan, sources, f, stop, sink) }, onEnd)
+
+    /** Plays anything that can render blocks from a position (an edit plan, a multi-track mix): [render] gets the start frame, a stop check and the block sink. */
+    fun playRender(totalFrames: Long, from: Long, until: Long = Long.MAX_VALUE, render: (Long, () -> Boolean, (ShortArray, Int) -> Unit) -> Unit, onEnd: (Long) -> Unit) {
         stop()
-        stopFlag = false; base = from.coerceIn(0, plan.frames)
+        stopFlag = false; base = from.coerceIn(0, totalFrames)
         val min = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT).coerceAtLeast(8192)
         val t = AudioTrack.Builder()
             .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
@@ -35,7 +39,7 @@ class PlanPlayer(private val rate: Int = PcmDecoder.RATE) {
             var sent = 0L
             try {
                 t.play()
-                EditRenderer.render(plan, sources, start, stop = { stopFlag || start + sent >= until }) { b, n ->
+                render(start, { stopFlag || start + sent >= until }) { b, n ->
                     val take = minOf(n.toLong(), (until - start - sent).coerceAtLeast(0)).toInt()
                     if (take > 0) { t.write(b, 0, take * 2); sent += take }
                 }
@@ -47,7 +51,7 @@ class PlanPlayer(private val rate: Int = PcmDecoder.RATE) {
                 val end = base + (runCatching { t.playbackHeadPosition.toLong() }.getOrNull() ?: 0L)
                 runCatching { t.stop() }; runCatching { t.release() }
                 if (track === t) { track = null; thread = null } // only if a newer preview has not started meanwhile
-                if (!stopFlag) onEnd(end.coerceAtMost(plan.frames)) else onEnd(-1)
+                if (!stopFlag) onEnd(end.coerceAtMost(totalFrames)) else onEnd(-1)
             }
         }, "plan-player")
         thread = th; th.start()

@@ -129,3 +129,4 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 123 | (owner, 2026-12-18) Add echo and reverb to the editor, and the other effects, in a separate section or sub-menu with a toggle, and a setting to show or hide them | P18 | 0.89.0: echo, reverb, bass, treble; pitch not built |
 | 124 | (owner, 2026-12-18) Add pitch change to the editor | P18 | 0.90.0: pitch slider, one octave each way |
 | 125 | (owner, 2026-12-18) Add time stretch to the editor | P18 | 0.91.0: speed 50-200 % without changing pitch |
+| 126 | (owner, 2026-12-19) A multi-track timeline for remixes between songs (paste on the same or other tracks, separate volumes); and a PWA version of the app for computer, tablet and phone with an automatic layout | P18, P19 | multi-track mix in 0.92.0; PWA in 0.93.0 / store |
