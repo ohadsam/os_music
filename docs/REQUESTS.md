@@ -130,3 +130,4 @@ Status: `todo` · `doing` · `done` · `proposed` (suggested by Claude, awaiting
 | 124 | (owner, 2026-12-18) Add pitch change to the editor | P18 | 0.90.0: pitch slider, one octave each way |
 | 125 | (owner, 2026-12-18) Add time stretch to the editor | P18 | 0.91.0: speed 50-200 % without changing pitch |
 | 126 | (owner, 2026-12-19) A multi-track timeline for remixes between songs (paste on the same or other tracks, separate volumes); and a PWA version of the app for computer, tablet and phone with an automatic layout | P18, P19 | multi-track mix in 0.92.0; PWA in 0.93.0 / store |
+| 127 | (owner, 2026-12-20) Add editing to the PWA; check GitHub Pages works; add more advanced music (and video) editing, ideas from other editors | P18, P19 | PWA editor in store 1.5.110; Pages checked live; Android 0.93.0: reverse, remove silences, even out volume. Video editing: not built (said plainly), the web editor edits a video's sound |

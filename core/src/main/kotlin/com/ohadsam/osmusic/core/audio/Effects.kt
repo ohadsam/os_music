@@ -14,9 +14,11 @@ data class Fx(
     val bassDb: Float = 0f, val trebleDb: Float = 0f,
     /** Pitch in semitones (-12..12; 12 = one octave up) with the same speed. */
     val pitchSemis: Float = 0f,
+    /** 0..1: evens out the volume (a compressor: loud parts come down, the whole is brought back up). */
+    val evenOut: Float = 0f,
 ) {
-    val isOff: Boolean get() = echoMix <= 0f && reverbMix <= 0f && bassDb == 0f && trebleDb == 0f && pitchSemis == 0f
-    fun clamped() = Fx(echoMix.coerceIn(0f, 1f), echoMs.coerceIn(60, 1000), echoFeedback.coerceIn(0f, 0.8f), reverbMix.coerceIn(0f, 1f), reverbRoom.coerceIn(0f, 1f), bassDb.coerceIn(-12f, 12f), trebleDb.coerceIn(-12f, 12f), pitchSemis.coerceIn(-12f, 12f))
+    val isOff: Boolean get() = echoMix <= 0f && reverbMix <= 0f && bassDb == 0f && trebleDb == 0f && pitchSemis == 0f && evenOut <= 0f
+    fun clamped() = Fx(echoMix.coerceIn(0f, 1f), echoMs.coerceIn(60, 1000), echoFeedback.coerceIn(0f, 0.8f), reverbMix.coerceIn(0f, 1f), reverbRoom.coerceIn(0f, 1f), bassDb.coerceIn(-12f, 12f), trebleDb.coerceIn(-12f, 12f), pitchSemis.coerceIn(-12f, 12f), evenOut.coerceIn(0f, 1f))
 }
 
 /**
@@ -49,6 +51,9 @@ class FxProcessor(private val rate: Int, fx: Fx) {
     private val apTimes = intArrayOf(556, 441).map { (it * rate / 44100).coerceAtLeast(8) }
     private val aps = Array(2) { ch -> Array(2) { FloatArray(apTimes[it] + ch * 11) } }; private val apPos = Array(2) { IntArray(2) }
     private val combFb = 0.70f + 0.26f * f.reverbRoom
+    // even out (compressor): one level follower for both sides
+    private var env = 0f; private val envAtt = 1f - exp(-1.0 / (0.005 * rate)).toFloat(); private val envRel = 1f - exp(-1.0 / (0.15 * rate)).toFloat()
+    private val cRatio = 1f + 5f * f.evenOut; private val cMakeup = 1f + 0.9f * f.evenOut
 
     fun process(b: FloatArray, frames: Int) {
         if (f.isOff) return
@@ -92,6 +97,13 @@ class FxProcessor(private val rate: Int, fx: Fx) {
             }
             b[i * 2 + ch] = x
         }
+        if (f.evenOut > 0f) for (i in 0 until frames) {
+            val peak = maxOf(kotlin.math.abs(b[i * 2]), kotlin.math.abs(b[i * 2 + 1]))
+            env += (if (peak > env) envAtt else envRel) * (peak - env)
+            val g = (if (env > EVEN_TH) (EVEN_TH / env).pow(1f - 1f / cRatio) else 1f) * cMakeup
+            b[i * 2] *= g; b[i * 2 + 1] *= g
+        }
         if (f.echoMix > 0f) echoPos = (echoPos + frames) % echoLen // advance after both channels use the same position
     }
+    private companion object { const val EVEN_TH = 0.25f }
 }

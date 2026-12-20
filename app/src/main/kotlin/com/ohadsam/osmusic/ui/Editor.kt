@@ -36,6 +36,7 @@ import com.ohadsam.osmusic.core.audio.EditPlan
 import com.ohadsam.osmusic.core.audio.EditRenderer
 import com.ohadsam.osmusic.core.audio.Fx
 import com.ohadsam.osmusic.core.audio.Layer
+import com.ohadsam.osmusic.core.audio.Silence
 import com.ohadsam.osmusic.core.audio.TimeStretch
 import com.ohadsam.osmusic.core.audio.PcmSource
 import com.ohadsam.osmusic.core.audio.Waveform
@@ -157,6 +158,14 @@ class EditorModel(private val ctx: Context, private val scope: CoroutineScope, p
 
     fun trim() = commit(plan.trim(selStart, selEnd))
     fun cut() = commit(plan.cut(selStart, selEnd))
+    fun reverse() = commit(plan.reverse(selStart, selEnd))
+    /** Shortens every quiet stretch (under -45 dB for 0.4 s) to 0.15 s; [onResult] gets how many were found (0 = none). */
+    fun removeSilences(onResult: (Int) -> Unit) = scope.launch(Dispatchers.Default) {
+        val found = Silence.ranges(plan, sources.toList())
+        if (found.isEmpty()) { scope.launch { onResult(0) }; return@launch }
+        val next = Silence.shorten(plan, found, rate * 15L / 100)
+        scope.launch { commit(next); onResult(found.size) }
+    }
     fun setFades(inSec: Float, outSec: Float) = commit(plan.withFades((inSec * rate).toLong(), (outSec * rate).toLong()), resetSel = false)
     fun setFx(fx: Fx) = commit(plan.withFx(fx), resetSel = false)
     fun setGain(db: Float) = commit(plan.withGain(db), resetSel = false)
@@ -367,6 +376,8 @@ fun EditorScreen(song: SongEntry, others: List<SongEntry>, onSaved: (List<Edited
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedBtn("✂ " + stringResource(R.string.ed_trim), { model.trim() })
                         OutlinedBtn("🗑 " + stringResource(R.string.ed_cut), { model.cut() })
+                        OutlinedBtn("⏪ " + stringResource(R.string.ed_reverse), { model.reverse() })
+                        OutlinedBtn("🔇 " + stringResource(R.string.ed_rm_silence), { model.removeSilences { n -> onFailedToast(if (n == 0) R.string.ed_no_silence else R.string.ed_silence_done) } })
                         OutlinedBtn(if (model.busyJoin) stringResource(R.string.ed_joining) else "➕ " + stringResource(R.string.ed_join), { if (!model.busyJoin) picking = true })
                         val v = model.version
                         OutlinedBtn("↶ " + stringResource(R.string.ed_undo), { model.undo() }, Modifier.alpha(if (model.canUndo || v < 0) 1f else 0.4f))
@@ -482,8 +493,9 @@ private fun FxControls(model: EditorModel, onFail: (Int) -> Unit) {
     var echo by remember(model.version) { mutableStateOf(fx.echoMix) }; var ms by remember(model.version) { mutableStateOf(fx.echoMs.toFloat()) }; var rep by remember(model.version) { mutableStateOf(fx.echoFeedback) }
     var rev by remember(model.version) { mutableStateOf(fx.reverbMix) }; var room by remember(model.version) { mutableStateOf(fx.reverbRoom) }
     var pitch by remember(model.version) { mutableStateOf(fx.pitchSemis) }
+    var even by remember(model.version) { mutableStateOf(fx.evenOut) }
     var bass by remember(model.version) { mutableStateOf(fx.bassDb) }; var treble by remember(model.version) { mutableStateOf(fx.trebleDb) }
-    fun apply() = model.setFx(Fx(echo, ms.toInt(), rep, rev, room, bass, treble, pitch))
+    fun apply() = model.setFx(Fx(echo, ms.toInt(), rep, rev, room, bass, treble, pitch, even))
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(stringResource(R.string.ed_pitch, "%+.0f".format(pitch)), style = MaterialTheme.typography.bodyMedium)
         Slider(pitch, { pitch = it }, valueRange = -12f..12f, steps = 23, onValueChangeFinished = { apply() })
@@ -505,6 +517,8 @@ private fun FxControls(model: EditorModel, onFail: (Int) -> Unit) {
         Slider(bass, { bass = it }, valueRange = -12f..12f, steps = 23, onValueChangeFinished = { apply() })
         Text(stringResource(R.string.ed_treble, "%+.0f".format(treble)), style = MaterialTheme.typography.bodyMedium)
         Slider(treble, { treble = it }, valueRange = -12f..12f, steps = 23, onValueChangeFinished = { apply() })
+        Text(stringResource(R.string.ed_even, (even * 100).toInt()), style = MaterialTheme.typography.bodyMedium)
+        Slider(even, { even = it }, valueRange = 0f..1f, onValueChangeFinished = { apply() })
         OutlinedBtn(stringResource(R.string.ed_fx_off), { model.setFx(Fx()) }, Modifier.fillMaxWidth())
         Text(stringResource(R.string.ed_speed, (speed * 100).toInt(), editTime((model.frames / speed).toLong())), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
         Slider(speed, { speed = it }, valueRange = 0.5f..2f)

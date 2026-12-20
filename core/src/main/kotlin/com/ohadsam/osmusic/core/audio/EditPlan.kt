@@ -22,7 +22,8 @@ class ArrayPcmSource(private val data: ShortArray) : PcmSource {
 }
 
 /** A stretch [from, to) of source number [src] (an index into the list of sources the plan is rendered with). */
-data class Piece(val src: Int, val from: Long, val to: Long) { val frames: Long get() = to - from }
+/** [rev] = played backwards (last frame of the stretch first). */
+data class Piece(val src: Int, val from: Long, val to: Long, val rev: Boolean = false) { val frames: Long get() = to - from }
 
 /** A second sound mixed over the song: source [src] starts at output frame [atFrame] (it may be negative: the sound is then entered part way) and is [gainDb] louder or quieter. */
 data class Layer(val src: Int, val atFrame: Long, val gainDb: Float = 0f)
@@ -42,7 +43,7 @@ data class EditPlan(val pieces: List<Piece>, val fadeInFrames: Long = 0, val fad
         for (p in pieces) {
             val ps = at; val pe = at + p.frames; at = pe
             val a = maxOf(s, ps); val b = minOf(e, pe)
-            if (b > a) out += Piece(p.src, p.from + (a - ps), p.from + (b - ps))
+            if (b > a) out += if (p.rev) Piece(p.src, p.to - (b - ps), p.to - (a - ps), true) else Piece(p.src, p.from + (a - ps), p.from + (b - ps))
         }
         return out
     }
@@ -80,6 +81,14 @@ data class EditPlan(val pieces: List<Piece>, val fadeInFrames: Long = 0, val fad
         if (sourceFrames <= 0) return this
         val a = at.coerceIn(0, frames)
         return clampFades(copy(pieces = slice(0, a) + Piece(src, 0, sourceFrames) + slice(a, frames), layers = layers.map { if (it.atFrame >= a) it.copy(atFrame = it.atFrame + sourceFrames) else it }))
+    }
+
+    /** Plays [start, end) backwards (every piece in it flips and their order reverses). Doing it twice gives the original back. */
+    fun reverse(start: Long, end: Long): EditPlan {
+        val s = start.coerceIn(0, frames); val e = end.coerceIn(s, frames)
+        if (e - s < 2) return this
+        val middle = slice(s, e).reversed().map { it.copy(rev = !it.rev) }
+        return copy(pieces = slice(0, s) + middle + slice(e, frames))
     }
 
     fun withFades(inFrames: Long, outFrames: Long): EditPlan = clampFades(copy(fadeInFrames = inFrames.coerceAtLeast(0), fadeOutFrames = outFrames.coerceAtLeast(0)))
@@ -133,9 +142,14 @@ object EditRenderer {
                 val a = maxOf(pos, ps); val b = minOf(pos + n, pe)
                 if (b <= a) continue
                 val src = sources.getOrNull(p.src) ?: continue
-                val got = src.read(p.from + (a - ps), tmp, (b - a).toInt())
                 val o = (a - pos).toInt()
-                for (i in 0 until got * 2) mix[o * 2 + i] += tmp[i] / 32768f
+                if (p.rev) {
+                    val got = src.read(p.to - (b - ps), tmp, (b - a).toInt())
+                    for (j in 0 until got) { val k = (got - 1 - j) * 2; mix[(o + j) * 2] += tmp[k] / 32768f; mix[(o + j) * 2 + 1] += tmp[k + 1] / 32768f }
+                } else {
+                    val got = src.read(p.from + (a - ps), tmp, (b - a).toInt())
+                    for (i in 0 until got * 2) mix[o * 2 + i] += tmp[i] / 32768f
+                }
             }
             for (layer in plan.layers) {
                 val src = sources.getOrNull(layer.src) ?: continue
