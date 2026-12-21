@@ -196,6 +196,6 @@ fun VideoScreen(songs: List<SongEntry>, onFailedToast: (Int) -> Unit, onBack: ()
             text = { Text(stringResource(if (d.inGallery) R.string.vid_done_gallery else R.string.vid_done_local)) },
             confirmButton = { TextButton(onClick = { done = null; ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "video/mp4").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }, Modifier.heightIn(min = 48.dp)) { Text("▶ " + stringResource(R.string.vid_play)) } },
             dismissButton = { Row { TextButton(onClick = { done = null; ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("video/mp4").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.vid_share)) }
-                TextButton(onClick = { done = null }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.vid_close)) } } })
+                TextButton(onClick = { done = null }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.close)) } } })
     }
 }
