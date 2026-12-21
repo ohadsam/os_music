@@ -136,6 +136,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Prefs(this).autoUpdateCheck) runCatching { com.ohadsam.osmusic.update.UpdateWatch.schedule(this) } // the background update check (Robolectric tests have no WorkManager)
         prefs = Prefs(this)
         if (prefs.autoBackupUri.isNotEmpty() && com.ohadsam.osmusic.core.backup.AutoBackup.due(prefs.lastAutoBackup, System.currentTimeMillis())) Thread { com.ohadsam.osmusic.backup.AutoBackupRunner.runNow(this) }.start() // catch up when the weekly job was late
         val stations = RadioStations.load(this)
