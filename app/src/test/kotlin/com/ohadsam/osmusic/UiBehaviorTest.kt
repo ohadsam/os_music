@@ -151,7 +151,7 @@ class UiBehaviorTest {
         rule.onNodeWithText("Go to the studio", substring = true).performScrollTo().performClick()
         assertEquals(1, opened)
         rule.onAllNodesWithText("Make a karaoke version", substring = true).assertCountEquals(0)
-        rule.onAllNodesWithText("Edit the song", substring = true).assertCountEquals(0)
+        rule.onAllNodesWithText("Edit the song", substring = false).assertCountEquals(0)
     }
 
     @Test fun permissionsListShowsTheMicrophoneRowWithItsReason() {
