@@ -100,6 +100,8 @@ class PlayStationAction : ActionCallback {
 class TransportAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val cmd = parameters[CMD] ?: return
+        // after a restart the player is empty but the widget still shows the last song: Play then continues it
+        if (cmd == "toggle" && withController(context) { c -> c.mediaItemCount == 0 } == true) { continueLast(context); return }
         withController(context) { c ->
             when (cmd) {
                 "toggle" -> if (c.isPlaying || c.playWhenReady) c.pause() else if (c.mediaItemCount > 0) { c.prepare(); c.play() }
@@ -111,6 +113,43 @@ class TransportAction : ActionCallback {
             }
         }
         if (cmd == "close") { val prefs = Prefs(context); prefs.widgetSnap = ""; prefs.resume = ""; runCatching { updateWidgets(context) } } // nothing left to "continue" either
+    }
+}
+
+/** "Continue" on the player widgets: starts what was playing last (a radio station, or a song from where it stopped) without opening the app. */
+class ContinueAction : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) = continueLast(context)
+}
+
+internal suspend fun continueLast(context: Context) {
+        val prefs = Prefs(context)
+        val r = ResumeSnapshot.decode(prefs.resume)?.takeIf { it.shouldOffer(System.currentTimeMillis()) } ?: return
+        AppLog.i("widget", "continue ${r.source}:${r.id}")
+        if (r.source == "radio") {
+            val st = RadioStations.load(context).firstOrNull { it.id == r.id } ?: return
+            withController(context) { c ->
+                val item = MediaItem.Builder().setMediaId("radio:${st.id}").setUri(st.urls.first())
+                    .setMediaMetadata(MediaMetadata.Builder().setTitle(st.name(prefs.lang)).setArtist(LocaleHelper.wrap(context).getString(R.string.radio_artist)).setIsPlayable(true).build()).build()
+                c.setMediaItem(item); c.prepare(); c.play()
+            }
+        } else {
+            val song = readLibrary(context).song(r.id) ?: return
+            withController(context) { c -> c.setMediaItems(listOf(trackItem(song.toTrack())), 0, r.positionMs); c.setPlaybackSpeed(r.speed); c.prepare(); c.play() }
+        }
+}
+
+/** The line for the "Continue" button, or null when there is nothing to continue (something already plays, or nothing was playing lately). */
+private fun continueTitle(ctx: Context, prefs: Prefs, snap: WidgetSnapshot): String? {
+    if (snap.active) return null
+    val r = ResumeSnapshot.decode(prefs.resume)?.takeIf { it.shouldOffer(System.currentTimeMillis()) } ?: return null
+    return prefs.resumeTitle.ifBlank { if (r.source == "radio") RadioStations.load(ctx).firstOrNull { it.id == r.id }?.name(prefs.lang).orEmpty() else "" }.ifBlank { r.id }
+}
+
+@Composable
+private fun ContinueBtn(label: String) {
+    Box(GlanceModifier.fillMaxWidth().height(44.dp).padding(2.dp).background(Violet).cornerRadius(18.dp)
+        .clickable(actionRunCallback<ContinueAction>()), contentAlignment = Alignment.Center) {
+        Text(label, style = TextStyle(color = ColorProvider(Ink), fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center), maxLines = 1)
     }
 }
 
@@ -155,8 +194,10 @@ class PlayerWidget : GlanceAppWidget() {
         val snap = WidgetSnapshot.decode(prefs.widgetSnap)
         val dancer = if (!prefs.visualizer || prefs.dancer == "off") null else if (prefs.dancer == "auto") Dancers.forSong(snap.mediaId.ifEmpty { null }) else prefs.dancer
         val pose = dancer?.let { poseBitmap(context, it, snap) }
-        val idle = LocaleHelper.wrap(context).getString(R.string.widget_player_idle)
-        provideContent { PlayerContent(snap, pose, idle) }
+        val t = LocaleHelper.wrap(context)
+        val idle = t.getString(R.string.widget_player_idle)
+        val cont = continueTitle(context, prefs, snap)?.let { t.getString(R.string.widget_continue, it) }
+        provideContent { PlayerContent(snap, pose, idle, cont) }
     }
 }
 
@@ -172,7 +213,7 @@ private fun poseBitmap(ctx: Context, dancer: String, snap: WidgetSnapshot, px: I
 }.onFailure { AppLog.w("widget", "pose not loaded: ${it.message}") }.getOrNull()
 
 @Composable
-private fun PlayerContent(snap: WidgetSnapshot, pose: Bitmap?, idleText: String) {
+private fun PlayerContent(snap: WidgetSnapshot, pose: Bitmap?, idleText: String, continueLabel: String? = null) {
     Row(GlanceModifier.fillMaxSize().background(Night).cornerRadius(20.dp).padding(8.dp).clickable(openApp(LocalContext.current)), verticalAlignment = Alignment.CenterVertically) {
         if (pose != null) { Image(ImageProvider(pose), contentDescription = null, modifier = GlanceModifier.size(64.dp)); Spacer(GlanceModifier.width(6.dp)) }
         Column(GlanceModifier.defaultWeight()) {
@@ -182,6 +223,7 @@ private fun PlayerContent(snap: WidgetSnapshot, pose: Bitmap?, idleText: String)
             }
             if (snap.subtitle.isNotEmpty()) Text(snap.subtitle, style = TextStyle(color = ColorProvider(Muted), fontSize = 12.sp), maxLines = 1)
             Spacer(GlanceModifier.height(4.dp))
+            if (continueLabel != null) ContinueBtn(continueLabel) else
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Btn("⏮", "prev"); Btn("↺", "back"); Btn(if (snap.playing) "❚❚" else "▶", "toggle", big = true); Btn("↻", "forward"); Btn("⏭", "next")
             }
@@ -264,12 +306,13 @@ class BigPlayerWidget : GlanceAppWidget() {
         val dancer = if (!prefs.visualizer || prefs.dancer == "off") null else if (prefs.dancer == "auto") Dancers.forSong(snap.mediaId.ifEmpty { null }) else prefs.dancer
         val pose = dancer?.let { poseBitmap(context, it, snap, 240) }
         val t = LocaleHelper.wrap(context)
-        provideContent { BigPlayerContent(snap, pose, t.getString(R.string.widget_player_idle), t.getString(R.string.widget_next_label)) }
+        val cont = continueTitle(context, prefs, snap)?.let { t.getString(R.string.widget_continue, it) }
+        provideContent { BigPlayerContent(snap, pose, t.getString(R.string.widget_player_idle), t.getString(R.string.widget_next_label), cont) }
     }
 }
 
 @Composable
-private fun BigPlayerContent(snap: WidgetSnapshot, pose: Bitmap?, idleText: String, nextLabel: String) {
+private fun BigPlayerContent(snap: WidgetSnapshot, pose: Bitmap?, idleText: String, nextLabel: String, continueLabel: String? = null) {
     Row(GlanceModifier.fillMaxSize().background(Night).cornerRadius(24.dp).padding(12.dp).clickable(openApp(LocalContext.current)), verticalAlignment = Alignment.CenterVertically) {
         if (pose != null) { Image(ImageProvider(pose), contentDescription = null, modifier = GlanceModifier.size(110.dp)); Spacer(GlanceModifier.width(8.dp)) }
         Column(GlanceModifier.defaultWeight()) {
@@ -280,6 +323,7 @@ private fun BigPlayerContent(snap: WidgetSnapshot, pose: Bitmap?, idleText: Stri
             if (snap.subtitle.isNotEmpty()) Text(snap.subtitle, style = TextStyle(color = ColorProvider(Muted), fontSize = 13.sp), maxLines = 1)
             if (snap.next.isNotEmpty()) { Spacer(GlanceModifier.height(2.dp)); Text("$nextLabel ${snap.next}", style = TextStyle(color = ColorProvider(Cyan), fontSize = 12.sp), maxLines = 1) }
             Spacer(GlanceModifier.height(6.dp))
+            if (continueLabel != null) ContinueBtn(continueLabel) else
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Btn("⏮", "prev"); Btn(if (snap.playing) "❚❚" else "▶", "toggle", big = true); Btn("⏭", "next")
                 Box(GlanceModifier.size(36.dp).padding(2.dp).background(Surface).cornerRadius(16.dp).clickable(openApp(LocalContext.current, "playlists")), contentAlignment = Alignment.Center) {

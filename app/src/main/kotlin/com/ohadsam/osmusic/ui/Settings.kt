@@ -248,7 +248,7 @@ private fun UpdateSection(prefs: SettingsStore, updater: UpdateSource, pending: 
         }, Modifier.fillMaxWidth(), enabled = !busy)
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.update_auto), Modifier.weight(1f).padding(end = 12.dp))
-            Switch(checked = auto, onCheckedChange = { auto = it; prefs.autoUpdateCheck = it })
+            Switch(checked = auto, onCheckedChange = { auto = it; prefs.autoUpdateCheck = it; if (it) com.ohadsam.osmusic.update.UpdateWatch.schedule(ctx) else com.ohadsam.osmusic.update.UpdateWatch.cancel(ctx) })
         }
     }
 }

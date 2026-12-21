@@ -9,6 +9,7 @@ class OsMusicApp : Application() {
         super.onCreate()
         AppLog.init(this)
         AppLog.i("app", "start ${BuildConfig.VERSION_NAME}")
+        if (Prefs(this).autoUpdateCheck) com.ohadsam.osmusic.update.UpdateWatch.schedule(this)
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
             AppLog.e("crash", "${t.name}: ${e::class.java.simpleName}: ${e.message} @ ${e.stackTrace.firstOrNull()}")

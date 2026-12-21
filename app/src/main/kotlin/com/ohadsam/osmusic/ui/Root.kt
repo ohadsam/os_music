@@ -75,7 +75,7 @@ import kotlinx.coroutines.withContext
 import com.ohadsam.osmusic.player.PlayerController
 import com.ohadsam.osmusic.update.Updater
 
-private enum class Sub { History, Stats, Radio, Logs, YouTube, Now, Library, Playlists, Playlist, Search, Storage, Smart, Schedule, Driving, Kids, Dark, Feed, Sing, Import, Artist, Words, Editor, Remix, Studio }
+private enum class Sub { History, Stats, Radio, Logs, YouTube, Now, Library, Playlists, Playlist, Search, Storage, Smart, Schedule, Driving, Kids, Dark, Feed, Sing, Import, Artist, Words, Editor, Remix, Studio, Video }
 
 /** A song from search that we already have in another form: ask which one to play. */
 private class DupAsk(val list: List<Track>, val index: Int, val have: SongEntry)
@@ -248,7 +248,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         Sub.YouTube -> ctx.getString(if (arg.startsWith("v:")) R.string.crumb_versions else R.string.src_youtube)
         Sub.Now -> ctx.getString(R.string.crumb_now); Sub.Library -> ctx.getString(R.string.src_library)
         Sub.Playlists -> ctx.getString(R.string.playlists_title); Sub.Playlist -> library.lib.playlist(arg)?.name ?: ctx.getString(R.string.playlists_title)
-        Sub.Studio -> ctx.getString(R.string.studio_title); Sub.Search -> ctx.getString(R.string.crumb_search); Sub.Storage -> ctx.getString(R.string.crumb_storage); Sub.Smart -> ctx.getString(R.string.smart_title); Sub.Import -> ctx.getString(R.string.imp_title); Sub.Feed -> ctx.getString(R.string.feed_title); Sub.Sing -> ctx.getString(R.string.sing_btn); Sub.Schedule -> ctx.getString(R.string.sched_title); Sub.Driving -> ctx.getString(R.string.drive_title); Sub.Kids -> ctx.getString(R.string.kids_title); Sub.Dark -> ctx.getString(R.string.dark_title); Sub.Logs -> ctx.getString(R.string.crumb_logs); Sub.Stats -> ctx.getString(R.string.stats_title); Sub.History -> ctx.getString(R.string.history_title); Sub.Artist -> arg.ifBlank { ctx.getString(R.string.art_btn) }; Sub.Words -> ctx.getString(R.string.words_title); Sub.Editor -> ctx.getString(R.string.ed_title); Sub.Remix -> ctx.getString(R.string.rx_title)
+        Sub.Studio -> ctx.getString(R.string.studio_title); Sub.Search -> ctx.getString(R.string.crumb_search); Sub.Storage -> ctx.getString(R.string.crumb_storage); Sub.Smart -> ctx.getString(R.string.smart_title); Sub.Import -> ctx.getString(R.string.imp_title); Sub.Feed -> ctx.getString(R.string.feed_title); Sub.Sing -> ctx.getString(R.string.sing_btn); Sub.Schedule -> ctx.getString(R.string.sched_title); Sub.Driving -> ctx.getString(R.string.drive_title); Sub.Kids -> ctx.getString(R.string.kids_title); Sub.Dark -> ctx.getString(R.string.dark_title); Sub.Logs -> ctx.getString(R.string.crumb_logs); Sub.Stats -> ctx.getString(R.string.stats_title); Sub.History -> ctx.getString(R.string.history_title); Sub.Artist -> arg.ifBlank { ctx.getString(R.string.art_btn) }; Sub.Words -> ctx.getString(R.string.words_title); Sub.Editor -> ctx.getString(R.string.ed_title); Sub.Remix -> ctx.getString(R.string.rx_title); Sub.Video -> ctx.getString(R.string.vid_title)
     }
     fun applyTrail() { val c = trail.current; sub = c?.let { Sub.valueOf(it.screen) }; if (c != null && c.screen == Sub.Playlist.name) playlistId = c.arg }
     var budgetMb by remember { mutableStateOf(prefs.storageBudgetMb) }
@@ -258,7 +258,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     fun goTo(i: Int) { if (i <= 0) { trail = Trail(); sub = null } else { trail = trail.backTo(i - 1); applyTrail() } }
     val say = { r: Int -> Toast.makeText(ctx, r, Toast.LENGTH_SHORT).show() }
     LaunchedEffect(Unit) { library.update { Playlists.pruneTemp(it, System.currentTimeMillis()) } }
-    LaunchedEffect(Unit) { kotlinx.coroutines.withContext(Dispatchers.IO) { val used = library.lib.songs.mapNotNull { it.fileUri }.toSet(); com.ohadsam.osmusic.library.KaraokeMaker.sweep(ctx, used); com.ohadsam.osmusic.edit.EditExporter.sweep(ctx, used); com.ohadsam.osmusic.edit.PcmDecoder.sweep(ctx) } } // karaoke files of songs that were removed
+    LaunchedEffect(Unit) { kotlinx.coroutines.withContext(Dispatchers.IO) { val used = library.lib.songs.mapNotNull { it.fileUri }.toSet(); com.ohadsam.osmusic.library.KaraokeMaker.sweep(ctx, used); com.ohadsam.osmusic.edit.EditExporter.sweep(ctx, used); com.ohadsam.osmusic.edit.PcmDecoder.sweep(ctx); com.ohadsam.osmusic.edit.VideoExporter.sweep(ctx) } } // karaoke files of songs that were removed
     // Saving songs on the phone: progress labels from the background work, and the library always agrees with the files on disk.
     val infos by remember { WorkManager.getInstance(ctx).getWorkInfosByTagFlow(Saves.TAG) }.collectAsState(emptyList())
     val saveLabels = remember(infos, library.lib) {
@@ -323,6 +323,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         }
     }
     var promptUpdate by remember { mutableStateOf(false) }
+    var moreOpen by remember { mutableStateOf(false) }
     val resumes = remember { mutableStateOf(0) }
     val clipLink = remember(resumes.value, ytResults.isEmpty()) { if (ytQuery.isBlank() && ytResults.isEmpty()) clipboardLink() else null }
     val lifeOwner = ctx as? androidx.lifecycle.LifecycleOwner
@@ -332,7 +333,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     }
     LaunchedEffect(resumes.value) {
         if (prefs.lastSeenVersion.isEmpty()) prefs.lastSeenVersion = BuildConfig.VERSION_NAME // fresh install: nothing "new" to show
-        if (prefs.autoUpdateCheck && UpdateMath.checkDue(prefs.lastUpdateCheck, System.currentTimeMillis())) {
+        if (prefs.autoUpdateCheck && UpdateMath.checkDue(prefs.lastUpdateCheck, System.currentTimeMillis(), 6)) {
             val r = updater.check()
             prefs.lastUpdateCheck = System.currentTimeMillis()
             if (r is Updater.Check.Available) pending = r
@@ -601,7 +602,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     Triple("🔎" to R.string.nav_search, tab == Tab.Home && sub == Sub.YouTube) { if (sub != Sub.YouTube) goMain(Sub.YouTube) },
                     Triple("🎵" to R.string.nav_library, tab == Tab.Home && sub == Sub.Library) { if (sub != Sub.Library) goMain(Sub.Library) },
                     Triple("🗂" to R.string.nav_playlists, tab == Tab.Home && (sub == Sub.Playlists || sub == Sub.Playlist)) { if (sub != Sub.Playlists) goMain(Sub.Playlists) },
-                    Triple("⋯" to R.string.nav_more, tab != Tab.Home) { tab = Tab.Settings; sub = null; trail = Trail() },
+                    Triple("⋯" to R.string.nav_more, tab != Tab.Home || moreOpen) { moreOpen = true },
                 )
                 main.forEach { (gl, on, go) -> NavigationBarItem(selected = on, onClick = go, icon = { Text(gl.first) }, label = { androidx.compose.animation.AnimatedVisibility(LiveLook.labels, enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.expandVertically(), exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.shrinkVertically()) { Text(stringResource(gl.second), maxLines = 1) } }, modifier = Modifier.semantics { contentDescription = ctx.getString(gl.second) }) }
             }
@@ -683,8 +684,9 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     StudioScreen(ss, library.lib.songs, onPick = { studioId = it.id },
                         onEditor = { open(Sub.Editor, studioId) }, onRemix = { open(Sub.Remix, studioId) },
                         onKaraoke = if (ss == null || (ss.device && com.ohadsam.osmusic.library.KaraokeMaker.isKaraokeFile(ctx, ss.fileUri))) null else { { makeKaraoke(studioId) } },
-                        onBack = { back() })
+                        onBack = { back() }, onVideo = { open(Sub.Video) })
                 }
+                d.sub == Sub.Video -> VideoScreen(library.lib.songs, onFailedToast = { say(it) }, onBack = { back() })
                 d.sub == Sub.Editor -> library.lib.song(d.arg)?.let { es ->
                     EditorScreen(es, library.lib.songs, onSaved = { parts, split ->
                         val now = System.currentTimeMillis()
@@ -836,6 +838,13 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     if (tagListDialog) TagPlaylistDialog(library.lib.tagDefs, prefs.lang, { tags, all -> library.lib.list(View.All, "", now(), tagFilter = tags, matchAll = all).size },
         { n, tags, all -> val id = library.newFolderId(); library.update { l -> Playlists.create(l, id, n, l.list(View.All, "", now(), tagFilter = tags, matchAll = all).map { it.videoId }, now(), origin = "tags") }; madeList(id, n) }) { tagListDialog = false }
     if (clearHistoryAsk) ConfirmDialog(stringResource(R.string.hist_clear_confirm), stringResource(R.string.hist_clear), { setHistory(history.clear()); say(R.string.hist_cleared) }) { clearHistoryAsk = false }
+    if (moreOpen) AlertDialog(onDismissRequest = { moreOpen = false }, title = { Text(stringResource(R.string.nav_more)) },
+        text = { Column {
+            listOf(Triple("⚙", R.string.nav_settings) { tab = Tab.Settings; sub = null; trail = Trail() }, Triple("🎛", R.string.studio_title) { tab = Tab.Home; sub = null; trail = Trail(); open(Sub.Studio) },
+                Triple("?", R.string.nav_guide) { tab = Tab.Guide; sub = null; trail = Trail() }, Triple("i", R.string.nav_about) { tab = Tab.About; sub = null; trail = Trail() }).forEach { (g, label, go) ->
+                TextButton(onClick = { moreOpen = false; go() }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(g + "  " + stringResource(label), Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium) }
+            }
+        } }, confirmButton = {}, dismissButton = { TextButton(onClick = { moreOpen = false }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.close)) } })
     shareAsk?.let { f -> ConfirmDialog(stringResource(R.string.share_file_note), stringResource(R.string.share_file_ok), { runCatching { Saves.share(ctx, f) } }) { shareAsk = null } }
     pending?.let { f ->
         if (promptUpdate && !showWelcome) UpdatePrompt(updater, f, onLater = { prefs.updateLater = f.version; promptUpdate = false }, onDone = { promptUpdate = false })

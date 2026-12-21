@@ -25,7 +25,7 @@ fun studioReady(song: SongEntry?): Boolean = song != null && (song.file != null 
  * ("Go to the studio", with that song already chosen) or from the Home screen (then it asks which song). [onKaraoke] is null when the song already is a karaoke version.
  */
 @Composable
-fun StudioScreen(song: SongEntry?, songs: List<SongEntry>, onPick: (SongEntry) -> Unit, onEditor: () -> Unit, onRemix: () -> Unit, onKaraoke: (() -> Unit)?, onBack: () -> Unit) {
+fun StudioScreen(song: SongEntry?, songs: List<SongEntry>, onPick: (SongEntry) -> Unit, onEditor: () -> Unit, onRemix: () -> Unit, onKaraoke: (() -> Unit)?, onBack: () -> Unit, onVideo: (() -> Unit)? = null) {
     var picking by remember { mutableStateOf(false) }
     val ready = studioReady(song)
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -49,6 +49,7 @@ fun StudioScreen(song: SongEntry?, songs: List<SongEntry>, onPick: (SongEntry) -
             if (song != null && !ready) Text(stringResource(R.string.studio_need_file), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
             StudioCard("✂", stringResource(R.string.ed_title), stringResource(R.string.ed_btn_hint), ready, onEditor)
             StudioCard("🎛", stringResource(R.string.rx_btn), stringResource(R.string.rx_btn_hint), ready, onRemix)
+            if (onVideo != null) StudioCard("🎬", stringResource(R.string.video_card), stringResource(R.string.video_card_sub), true, onVideo)
             StudioCard("🎤", stringResource(R.string.karaoke_make), stringResource(if (ready && onKaraoke == null) R.string.studio_is_karaoke else R.string.karaoke_hint), ready && onKaraoke != null, { onKaraoke?.invoke() })
         }
     }

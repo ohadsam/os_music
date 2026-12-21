@@ -177,6 +177,19 @@ class UiBehaviorTest {
         assertEquals(listOf(1, 1, 1), listOf(editor, remix, kara))
     }
 
+    @Test fun studioFilmsCardOpensWithoutAnySongAndIsHiddenWithoutItsCallback() {
+        var films = 0
+        rule.setContent { com.ohadsam.osmusic.ui.StudioScreen(null, emptyList(), {}, {}, {}, null, {}, { films++ }) }
+        rule.onNodeWithText("Films").assertExists()
+        rule.onAllNodesWithText("Open")[2].performScrollTo().performClick()
+        assertEquals(1, films)
+    }
+
+    @Test fun studioHasNoFilmsCardWithoutItsCallback() {
+        rule.setContent { com.ohadsam.osmusic.ui.StudioScreen(null, emptyList(), {}, {}, {}, null, {}) }
+        rule.onAllNodesWithText("Films").assertCountEquals(0)
+    }
+
     @Test fun studioExplainsThatAnOnlineSongMustBeSavedFirst() {
         val online = com.ohadsam.osmusic.core.library.SongEntry("a", "aaaaaaaaaaa", "Online song", "X", 200, 0)
         rule.setContent { com.ohadsam.osmusic.ui.StudioScreen(online, listOf(online), {}, {}, {}, {}, {}) }

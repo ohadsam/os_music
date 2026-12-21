@@ -161,6 +161,10 @@ class Prefs(context: Context) : SettingsStore {
     var resumeList: String
         get() = sp.getString("resume_list", "") ?: ""
         set(v) { sp.edit().putString("resume_list", v.take(60)).apply() }
+    /** The version a background check already told the person about (one notification per version). */
+    var updateNotified: String
+        get() = sp.getString("update_notified", "") ?: ""
+        set(v) { sp.edit().putString("update_notified", v.take(20)).apply() }
     /** The version the person said "later" to in the update prompt (asked again only for a newer one). */
     var updateLater: String
         get() = sp.getString("update_later", "") ?: ""
