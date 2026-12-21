@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.94.0
+- Request 128 (owner): everything that edits music lives in its own wing, the **Studio** (`ui/Studio.kt`, `Sub.Studio`). It holds three tools as big cards: the song editor, the multi-track mix and the karaoke maker. The song menu now has ONE button, "Go to the studio", which opens the Studio with that song already chosen (the three separate buttons are gone from the song menu); the Home screen has a "Studio" row that opens it and asks which song. In the Studio you can change the song, and the tools open with it. Online-only songs are told to be saved to the phone first.
+- Tests: `UiBehaviorTest` (the song menu has one Studio button and no old buttons; none without the callback; the Studio opens each tool; an online song gets the "save first" explanation).
+- Honest limits: not run on a real phone; the karaoke maker keeps its own progress dialog and result.
+
 ## 0.93.0
 - Request 127 (owner): more advanced editing tools, taken from song editors such as Audacity and WavePad. In the editor: "Reverse the part" (plays the selection backwards; again undoes it), "Remove silences" (shortens every quiet stretch, under -45 dB for 0.4 s, to 0.15 s and says how many it found), and in the effects part "Even out the volume" (a compressor: loud parts come down, the whole comes back up).
 - Pure and tested (`core/.../audio/Silence.kt`, `EditPlan.reverse` + `Piece.rev`, `Fx.evenOut` in `Effects.kt`, `AdvancedEditTest`, 4 tests): reverse twice gives the original, cut and trim still read the right frames after a reverse, silences are found at the right seconds and shortened, the compressor narrows the gap between loud and quiet.

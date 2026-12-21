@@ -56,3 +56,5 @@ New logic => unit test in `:core`; new screen => screenshot test; fixed bug => r
 0.92.0: `MultiTrackTest` (clips, move to another track, trim start / end keeping place and giving back, split sounds the same, duplicate, mix of two tracks with lane and clip volume, mute / solo, exact clip fades, render from the middle, normalize, snapping, history). Phone-only: drag blocks and edges, snap, zoom, solo, preview, save and play the remix.
 
 0.93.0: `AdvancedEditTest` (reverse, reverse then cut / trim, silence finding and shortening, compressor). Phone-only: reverse a vocal phrase and listen, run Remove silences on a podcast-like recording, Even out the volume on a song with quiet and loud parts.
+
+0.94.0: `UiBehaviorTest` Studio tests (one button in the song menu, the Studio's three tools, online song explanation). Phone-only: song menu > Go to the studio > each tool opens with the song; Home > Studio > choose a song; back returns to the Studio.

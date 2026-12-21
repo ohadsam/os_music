@@ -39,3 +39,5 @@ Time stretch (0.91.0): `TimeStretch` (WSOLA) is not part of the live render beca
 Multi-track (0.92.0): a `MultiTrack` (lanes of `Clip`s that point into decoded `PcmSource`s) is plain data like `EditPlan`; `MixRenderer` renders it for the preview (`PlanPlayer.playRender`) and the export (`EditExporter.exportRender`). The screen keeps a draft while a finger drags, and one drag is one undo step.
 
 Advanced tools (0.93.0): a `Piece` can be `rev` (read backwards: the renderer reads the mirrored source range and flips the block); `Silence` scans the rendered plan (fades, gain and effects off) and `shorten` cuts from the end; `Fx.evenOut` is the last step of `FxProcessor` (a stereo-linked level follower with a gain above 0.25).
+
+Studio (0.94.0): `Sub.Studio` is a hub; its argument is the song id (empty = ask). The tools stay separate screens (`Sub.Editor`, `Sub.Remix`) and the karaoke maker its dialog; the Studio only chooses the song and navigates, so back from a tool returns to the Studio.

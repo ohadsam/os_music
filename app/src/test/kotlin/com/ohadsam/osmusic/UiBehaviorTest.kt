@@ -141,22 +141,17 @@ class UiBehaviorTest {
         assertEquals(1, cancelled)
     }
 
-    private fun songMenu(song: com.ohadsam.osmusic.core.library.SongEntry, onKaraoke: (() -> Unit)?) = rule.setContent {
-        com.ohadsam.osmusic.ui.SongDialog(song, emptyList(), emptyList(), "en", { _, _ -> }, {}, {}, {}, {}, {}, {}, {}, onKaraoke = onKaraoke)
+    private fun songMenu(song: com.ohadsam.osmusic.core.library.SongEntry, onStudio: (() -> Unit)?) = rule.setContent {
+        com.ohadsam.osmusic.ui.SongDialog(song, emptyList(), emptyList(), "en", { _, _ -> }, {}, {}, {}, {}, {}, {}, {}, onStudio = onStudio)
     }
 
-    @Test fun songMenuOffersKaraokeOnlyForSongsWithAFile() {
-        var made = 0
-        songMenu(com.ohadsam.osmusic.core.library.SongEntry("a", "aaaaaaaaaaa", "Saved song", "X", 200, 0, file = "file:///x/a.m4a"), { made++ })
-        rule.onNodeWithText("Make a karaoke version", substring = true).performScrollTo().performClick()
-        assertEquals(1, made)
-    }
-
-    @Test fun songMenuOffersTheEditorOnlyWhenGivenAndItOpens() {
-        var edit = 0
-        rule.setContent { com.ohadsam.osmusic.ui.SongDialog(com.ohadsam.osmusic.core.library.SongEntry("a", "aaaaaaaaaaa", "Saved song", "X", 200, 0, file = "file:///x/a.m4a"), emptyList(), emptyList(), "en", { _, _ -> }, {}, {}, {}, {}, {}, {}, {}, onEdit = { edit++ }) }
-        rule.onNodeWithText("Edit the song", substring = true).performScrollTo().performClick()
-        assertEquals(1, edit)
+    @Test fun songMenuHasOneStudioButtonThatOpensTheStudio() {
+        var opened = 0
+        songMenu(com.ohadsam.osmusic.core.library.SongEntry("a", "aaaaaaaaaaa", "Saved song", "X", 200, 0, file = "file:///x/a.m4a"), { opened++ })
+        rule.onNodeWithText("Go to the studio", substring = true).performScrollTo().performClick()
+        assertEquals(1, opened)
+        rule.onAllNodesWithText("Make a karaoke version", substring = true).assertCountEquals(0)
+        rule.onAllNodesWithText("Edit the song", substring = true).assertCountEquals(0)
     }
 
     @Test fun permissionsListShowsTheMicrophoneRowWithItsReason() {
@@ -167,16 +162,25 @@ class UiBehaviorTest {
         rule.onNodeWithText("Allow", substring = true).performClick(); assertEquals(1, opened)
     }
 
-    @Test fun songMenuOffersTheMultiTrackMixWhenGivenAndItOpens() {
-        var mix = 0
-        rule.setContent { com.ohadsam.osmusic.ui.SongDialog(com.ohadsam.osmusic.core.library.SongEntry("a", "aaaaaaaaaaa", "Saved song", "X", 200, 0, file = "file:///x/a.m4a"), emptyList(), emptyList(), "en", { _, _ -> }, {}, {}, {}, {}, {}, {}, {}, onRemix = { mix++ }) }
-        rule.onNodeWithText("Multi-track mix", substring = true).performScrollTo().performClick()
-        assertEquals(1, mix)
+    @Test fun songMenuHasNoStudioButtonWithoutTheCallback() {
+        songMenu(com.ohadsam.osmusic.core.library.SongEntry("a", "aaaaaaaaaaa", "Online song", "X", 200, 0), null)
+        rule.onAllNodesWithText("Go to the studio", substring = true).assertCountEquals(0)
     }
 
-    @Test fun songMenuHasNoEditorWithoutTheCallback() {
-        songMenu(com.ohadsam.osmusic.core.library.SongEntry("a", "aaaaaaaaaaa", "Online song", "X", 200, 0), null)
-        rule.onAllNodesWithText("Edit the song", substring = true).assertCountEquals(0)
+    @Test fun studioShowsTheChosenSongAndOpensEachToolOnlyForUsableSongs() {
+        var editor = 0; var remix = 0; var kara = 0
+        val song = com.ohadsam.osmusic.core.library.SongEntry("a", "aaaaaaaaaaa", "Saved song", "X", 200, 0, file = "file:///x/a.m4a")
+        rule.setContent { com.ohadsam.osmusic.ui.StudioScreen(song, listOf(song), {}, { editor++ }, { remix++ }, { kara++ }, {}) }
+        rule.onNodeWithText("Saved song").assertExists()
+        rule.onAllNodesWithText("Open").assertCountEquals(3)
+        rule.onAllNodesWithText("Open")[0].performScrollTo().performClick(); rule.onAllNodesWithText("Open")[1].performScrollTo().performClick(); rule.onAllNodesWithText("Open")[2].performScrollTo().performClick()
+        assertEquals(listOf(1, 1, 1), listOf(editor, remix, kara))
+    }
+
+    @Test fun studioExplainsThatAnOnlineSongMustBeSavedFirst() {
+        val online = com.ohadsam.osmusic.core.library.SongEntry("a", "aaaaaaaaaaa", "Online song", "X", 200, 0)
+        rule.setContent { com.ohadsam.osmusic.ui.StudioScreen(online, listOf(online), {}, {}, {}, {}, {}) }
+        rule.onNodeWithText("Save it to the phone first", substring = true).assertExists()
     }
 
     @Test fun waveformDescribesTheChosenPartForScreenReaders() {

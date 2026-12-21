@@ -529,7 +529,7 @@ private fun FxControls(model: EditorModel, onFail: (Int) -> Unit) {
 }
 
 @Composable
-private fun JoinPicker(list: List<SongEntry>, onPick: (SongEntry) -> Unit, onClose: () -> Unit, title: Int = R.string.ed_join_title) {
+internal fun JoinPicker(list: List<SongEntry>, onPick: (SongEntry) -> Unit, onClose: () -> Unit, title: Int = R.string.ed_join_title) {
     val usable = remember(list) { list.filter { it.fileUri != null || it.file != null } }
     AlertDialog(onDismissRequest = onClose, title = { Text(stringResource(title)) },
         text = {
