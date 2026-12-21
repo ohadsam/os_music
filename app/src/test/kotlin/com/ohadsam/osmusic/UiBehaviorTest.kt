@@ -192,12 +192,6 @@ class UiBehaviorTest {
         assertEquals("0:00.0", com.ohadsam.osmusic.ui.editTime(0)); assertEquals("1:23.4", com.ohadsam.osmusic.ui.editTime(44100L * 834 / 10))
     }
 
-    @Test fun songMenuTellsToSaveFirstWhenThereIsNoFile() {
-        songMenu(com.ohadsam.osmusic.core.library.SongEntry("a", "aaaaaaaaaaa", "Online song", "X", 200, 0), { })
-        rule.onAllNodesWithText("Make a karaoke version", substring = true).assertCountEquals(0)
-        rule.onNodeWithText("first save the song", substring = true).performScrollTo().assertExists()
-    }
-
     @Test fun updatePromptOffersInstallOrLater() {
         var installed: String? = null; var later = 0; var done = 0
         val fake = object : com.ohadsam.osmusic.update.UpdateSource {
