@@ -66,6 +66,49 @@ class UiBehaviorTest {
         assertEquals(2, jumped)
     }
 
+    private fun qi(i: Int, title: String, cur: Boolean = false) = com.ohadsam.osmusic.player.PlayerController.QueueItem(i, title, cur, "yt:id$i", "Artist $i")
+
+    @Test fun upNextPanelListsOnlyWhatComesNextAndEachRowActs() {
+        var jumped = -1; var removed = -1; var rolled = -1; var moved = 0
+        val q = listOf(qi(0, "Played song"), qi(1, "Now song", true), qi(2, "Third song"), qi(3, "Fourth song"))
+        rule.setContent { com.ohadsam.osmusic.ui.UpNextPanel(q, emptyList(), false, 2, null, com.ohadsam.osmusic.ui.UpNextActions(jump = { jumped = it }, remove = { removed = it }, reroll = { rolled = it }, move = { _, d -> moved += d })) }
+        rule.onAllNodesWithText("Played song").assertCountEquals(0); rule.onAllNodesWithText("Now song").assertCountEquals(0)
+        rule.onNodeWithText("Third song").performClick(); assertEquals(2, jumped)
+        rule.onAllNodesWithContentDescription("Remove from the queue")[1].performClick(); assertEquals(3, removed)
+        rule.onAllNodesWithContentDescription("Another song instead")[0].performClick(); assertEquals(2, rolled)
+    }
+
+    @Test fun upNextPanelSavesWhatPlayedThenAddsToTheSameList() {
+        var saved = 0; var added = 0; var picked = 0
+        val q = listOf(qi(0, "A"), qi(1, "B", true))
+        val a = com.ohadsam.osmusic.ui.UpNextActions(save = { saved++ }, addNew = { added++ }, pickList = { picked++ })
+        var name by mutableStateOf<String?>(null)
+        rule.setContent { com.ohadsam.osmusic.ui.UpNextPanel(q, emptyList(), false, 2, name, a) }
+        rule.onNodeWithText("Save what played as a playlist (2)", substring = true).performClick(); assertEquals(1, saved)
+        name = "Cooking"; rule.waitForIdle()
+        rule.onAllNodesWithText("Save what played", substring = true).assertCountEquals(0)
+        rule.onNodeWithText("Add new songs to", substring = true).performClick(); assertEquals(1, added)
+        rule.onNodeWithText("Add to a playlist", substring = true).performClick(); assertEquals(1, picked)
+    }
+
+    @Test fun upNextPanelShowsSuggestedSongsAndAddsOneWithATap() {
+        var got: Track? = null
+        val sug = listOf(Track("sugaaaaaaaa", "Suggested one", "Band", 200), Track("sugbbbbbbbb", "Suggested two", "Band", 200))
+        rule.setContent { com.ohadsam.osmusic.ui.UpNextPanel(listOf(qi(0, "Now", true)), sug, false, 1, null, com.ohadsam.osmusic.ui.UpNextActions(addSuggestion = { got = it })) }
+        rule.onNodeWithText("Suggested for you").assertExists()
+        rule.onNodeWithText("Suggested two").performClick(); assertEquals("sugbbbbbbbb", got?.id)
+    }
+
+    @Test fun historyRowMenuOffersEverythingOneTapAway() {
+        var played = 0; var next = 0; var removed = 0
+        val e = com.ohadsam.osmusic.core.history.PlayEntry("aaaaaaaaaaa", "A played song", "Singer", System.currentTimeMillis())
+        rule.setContent { com.ohadsam.osmusic.ui.HistoryScreen(com.ohadsam.osmusic.core.history.PlayLog(listOf(e)), emptyList(), { played++ }, {}, { removed++ }, {}, {}, {}, {}, onPlayNext = { next++ }) }
+        rule.onNodeWithContentDescription("More").performClick()
+        for (t in listOf("Play", "Play next", "Add to the queue", "Add to playlist", "Save to my library", "Remove from the history")) rule.onNodeWithText(t, substring = true).assertExists()
+        rule.onNodeWithText("Play next", substring = true).performClick(); assertEquals(1, next)
+        rule.onNodeWithContentDescription("More").performClick(); rule.onNodeWithText("Remove from the history", substring = true).performClick(); assertEquals(1, removed)
+    }
+
     @Test fun upNextListIsEmptyWhenThereIsNothingNext() {
         rule.setContent { com.ohadsam.osmusic.ui.UpNextList(emptyList()) {} }
         rule.onAllNodesWithText("Up next").assertCountEquals(0)

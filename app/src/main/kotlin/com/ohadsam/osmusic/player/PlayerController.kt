@@ -126,6 +126,8 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
     }
     fun moveInQueue(index: Int, delta: Int) { val c = controller ?: return; com.ohadsam.osmusic.core.queue.QueueRules.moveTarget(index, delta, c.mediaItemCount)?.let { c.moveMediaItem(index, it) } }
     fun removeFromQueue(index: Int) { controller?.let { if (it.mediaItemCount > 1 && index != it.currentMediaItemIndex) it.removeMediaItem(index) } }
+    /** Swaps the queued song at [index] for [t] (the playing one stays). */
+    fun replaceInQueue(index: Int, t: Track) { controller?.let { if (index != it.currentMediaItemIndex && index in 0 until it.mediaItemCount) it.replaceMediaItem(index, toItem(t)) } }
     fun jumpInQueue(index: Int) { controller?.let { it.seekTo(index, 0); it.play() } }
 
     /** "Play next": the song goes right after the one playing (or starts, when nothing is playing). */

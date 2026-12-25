@@ -62,6 +62,7 @@ fun NowPlayingScreen(
     lyricsSlot: @Composable (Long) -> Unit = {},
     suggestSlot: @Composable () -> Unit = {},
     nextSlot: @Composable () -> Unit = {},
+    upNextSlot: @Composable () -> Unit = {},
 ) {
     val ambient = rememberAmbient(player)
     val stageCd = stringResource(R.string.stage_cd)
@@ -131,6 +132,7 @@ fun NowPlayingScreen(
         }
         }
         if (player.isYouTube) VideoSection(actions)
+        if (player.isSong) upNextSlot() // the next songs and the suggestions, right under the controls
         var showQueue by remember { mutableStateOf(false) }
         if (showQueue) QueueDialog(actions) { showQueue = false }
         // The things people do with a song, as compact chips that wrap (one tap each); the rarely used settings fold away under "More options".
@@ -149,8 +151,6 @@ fun NowPlayingScreen(
         if (player.isSong) lyricsSlot(positionMs)
         if (player.isSong) suggestSlot()
         if (player.isSong) nextSlot()
-        if (player.isSong) AutoNextChip(actions.autoNext) { actions.onAutoNext(it) }
-        if (player.isSong) UpNextList(remember(player.mediaId, player.hasNext) { actions.queue() }.let { q -> val cur = q.indexOfFirst { it.current }; if (cur < 0) emptyList() else q.drop(cur + 1).take(3) }, actions.queueJump)
         var more by rememberSaveable { mutableStateOf(false) }
         val showMore = more || !player.isSong
         if (player.isSong) OutlinedBtn((if (more) "⌃ " else "⌄ ") + stringResource(R.string.player_more), { more = !more }, Modifier.fillMaxWidth())

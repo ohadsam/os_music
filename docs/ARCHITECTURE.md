@@ -40,5 +40,6 @@ Multi-track (0.92.0): a `MultiTrack` (lanes of `Clip`s that point into decoded `
 
 Advanced tools (0.93.0): a `Piece` can be `rev` (read backwards: the renderer reads the mirrored source range and flips the block); `Silence` scans the rendered plan (fades, gain and effects off) and `shorten` cuts from the end; `Fx.evenOut` is the last step of `FxProcessor` (a stereo-linked level follower with a gain above 0.25).
 
+Player queue (0.96.0): Root keeps `queueRev` (bumped on every queue change), `suggested` (songs found by `suggestMore`, built from `AutoNext.seeds`) and `sessionList` (the playlist that got this session's songs); `UpNextPanel` draws them under the controls. With autoplay on the queue keeps `AutoNext.BUFFER` songs ahead.
 Films (0.95.0): `VideoPlan` (pure) -> `VideoExporter` (MediaExtractor/MediaMuxer remux, no re-encode) -> `videos/` + MediaStore copy; song sound is rendered by `EditExporter`. Updates (0.95.0): `UpdateWatch` periodic WorkManager (12 h, network only) -> `Updater.check()` -> one notification per version (`Prefs.updateNotified`).
 Studio (0.94.0): `Sub.Studio` is a hub; its argument is the song id (empty = ask). The tools stay separate screens (`Sub.Editor`, `Sub.Remix`) and the karaoke maker its dialog; the Studio only chooses the song and navigates, so back from a tool returns to the Studio.

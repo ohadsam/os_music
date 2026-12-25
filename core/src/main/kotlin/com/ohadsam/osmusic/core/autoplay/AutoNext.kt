@@ -16,9 +16,32 @@ object AutoNext {
     const val MAX_SEC = 1_200L
     const val REMEMBER = 40
 
+    /** How many upcoming songs are kept ready while "pick the next song for me" is on. */
+    const val BUFFER = 5
+
     /** Search phrases for songs like this one (same artist, similar artists, style, mood, topic, language); karaoke and instrumental versions are never "similar". */
     fun phrases(title: String, artist: String, hebrewUi: Boolean): List<String> =
         Suggestions.forSong(title, artist, hebrewUi, 12).filter { it.kind != SuggestKind.VERSION }.map { it.query }.distinct()
+
+    /** The artists played most in [recentArtists] (newest plays of the history), without [skip] (the song that plays now): the taste the next songs lean on. */
+    fun favoriteArtists(recentArtists: List<String>, skip: String, max: Int = 3): List<String> {
+        val no = Norm.text(skip)
+        return recentArtists.filter { it.isNotBlank() && Norm.text(it) != no }.groupingBy { Norm.text(it) }.eachCount().entries.sortedByDescending { it.value }.take(max)
+            .mapNotNull { e -> recentArtists.firstOrNull { Norm.text(it) == e.key } }
+    }
+
+    /**
+     * Search phrases for the next songs: those of the song itself ([phrases]), plus its own tags ([tagNames]: style, mood, topic you gave it) and the artists you
+     * listen to most ([favorites]), so the music follows your taste as well as the song. Order: the song's own first, then one of each of the others.
+     */
+    fun seeds(title: String, artist: String, hebrewUi: Boolean, tagNames: List<String>, favorites: List<String>): List<String> {
+        val own = phrases(title, artist, hebrewUi)
+        val tags = tagNames.filter { it.isNotBlank() }.map { if (artist.isBlank()) it else "$it $artist" }
+        val favs = favorites.filter { it.isNotBlank() }
+        val out = ArrayList<String>(); val n = maxOf(own.size, tags.size, favs.size)
+        for (i in 0 until n) { own.getOrNull(i)?.let { out += it }; tags.getOrNull(i)?.let { out += it }; favs.getOrNull(i)?.let { out += it } }
+        return out.distinct()
+    }
 
     private fun key(title: String) = Norm.text(NameSuggester.clean(title))
 

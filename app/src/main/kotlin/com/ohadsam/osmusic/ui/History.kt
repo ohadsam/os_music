@@ -28,6 +28,7 @@ import java.time.ZoneId
 fun HistoryScreen(
     plays: PlayLog, searches: List<SearchEntry>, onPlay: (PlayEntry) -> Unit, onSearch: (SearchEntry) -> Unit,
     onRemovePlay: (PlayEntry) -> Unit, onRemoveSearch: (SearchEntry) -> Unit, onClearPlays: () -> Unit, onClearSearches: () -> Unit, onBack: () -> Unit,
+    onPlayNext: (PlayEntry) -> Unit = {}, onAddToQueue: (PlayEntry) -> Unit = {}, onAddToList: (PlayEntry) -> Unit = {}, onSaveSong: (PlayEntry) -> Unit = {}, isSaved: (PlayEntry) -> Boolean = { false },
 ) {
     var tab by remember { mutableIntStateOf(0) }
     val zone = remember { ZoneId.systemDefault() }
@@ -63,7 +64,7 @@ fun HistoryScreen(
                                         Text(e.title.ifBlank { e.videoId }, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                         Text(listOf(e.artist, Instant.ofEpochMilli(e.atMs).atZone(zone).format(timeFmt)).filter { it.isNotBlank() }.joinToString("  ·  "), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                                     }
-                                    IconButton(onClick = { onRemovePlay(e) }, Modifier.size(52.dp).semantics { contentDescription = rm }) { Text("✕", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                                    PlayMenu(e, onPlay, onPlayNext, onAddToQueue, onAddToList, onSaveSong, isSaved(e), onRemovePlay)
                                 }
                             }
                         }
@@ -89,6 +90,22 @@ fun HistoryScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+/** The ⋮ button of a played song: everything you may want to do with it in one place, each a big line (play, play next, queue, playlist, save, remove from the history). */
+@Composable
+private fun PlayMenu(e: PlayEntry, onPlay: (PlayEntry) -> Unit, onNext: (PlayEntry) -> Unit, onQueue: (PlayEntry) -> Unit, onList: (PlayEntry) -> Unit, onSave: (PlayEntry) -> Unit, saved: Boolean, onRemove: (PlayEntry) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val cd = stringResource(R.string.cd_more)
+    Box {
+        IconButton(onClick = { open = true }, Modifier.size(52.dp).semantics { contentDescription = cd }) { Text("⋮", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        DropdownMenu(open, { open = false }) {
+            val items = listOfNotNull<Triple<String, Int, (PlayEntry) -> Unit>>(
+                Triple("▶", R.string.hist_m_play, onPlay), Triple("⏭", R.string.play_next, onNext), Triple("➕", R.string.hist_m_queue, onQueue), Triple("📋", R.string.bulk_playlist, onList),
+                if (saved) null else Triple("💾", R.string.lib_save, onSave), Triple("🗑", R.string.hist_m_remove, onRemove))
+            items.forEach { (glyph, label, go) -> DropdownMenuItem(text = { Text("$glyph  " + stringResource(label), style = MaterialTheme.typography.bodyLarge) }, onClick = { open = false; go(e) }, modifier = Modifier.heightIn(min = 52.dp)) }
         }
     }
 }

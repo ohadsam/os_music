@@ -350,30 +350,70 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     // "Pick the next song for me": when the song that plays is the last in the queue, one similar song is found and added, so the music never stops.
     var autoNext by remember { mutableStateOf(prefs.autoNext) }
     val recentIds = remember { ArrayDeque<String>() }; val recentTitles = remember { ArrayDeque<String>() }; val recentArtists = remember { ArrayDeque<String>() }
-    LaunchedEffect(ui.songId, ui.hasNext, autoNext) {
+    var queueRev by remember { mutableIntStateOf(0) } // bumped whenever the queue is changed, so the list under the player redraws
+    var suggested by remember { mutableStateOf<List<Track>>(emptyList()) }
+    var sugLoading by remember { mutableStateOf(false) }
+    var sessionList by remember { mutableStateOf<String?>(null) } // the playlist that already got this listening session's songs
+    var saveSessionAsk by remember { mutableStateOf(false) }
+    var pickSessionList by remember { mutableStateOf(false) }
+    /** Up to [n] songs that fit the one playing (its own style and tags, and the artists you play most), none played lately or already queued. Null-safe: offline gives an empty list. */
+    suspend fun suggestMore(n: Int): List<Track> {
+        val queued = player.queue()
+        val ids = ArrayDeque(recentIds); queued.forEach { ids.addLast(com.ohadsam.osmusic.core.queue.SessionList.idOf(it.mediaId)) }
+        val titles = ArrayDeque(recentTitles); queued.forEach { titles.addLast(it.title) }
+        val artists = ArrayDeque(recentArtists)
+        val tagNames = library.lib.song(ui.songId.orEmpty())?.tags.orEmpty().mapNotNull { id -> library.lib.tagDefs.firstOrNull { it.id == id && !it.hidden }?.name(prefs.lang) }.take(3)
+        val favs = com.ohadsam.osmusic.core.autoplay.AutoNext.favoriteArtists(playLog.entries.map { it.artist }, ui.artist)
+        val out = ArrayList<Track>()
+        for (q in com.ohadsam.osmusic.core.autoplay.AutoNext.seeds(ui.title, ui.artist, prefs.lang == "he", tagNames, favs).shuffled().take(6)) {
+            if (out.size >= n) break
+            val found = smartFind(listOf(q), 15) ?: break // offline or blocked: try again at the next song
+            repeat(3) { if (out.size < n) com.ohadsam.osmusic.core.autoplay.AutoNext.pick(found, ids, titles, kotlin.random.Random(System.nanoTime()), artists.takeLast(2))?.let { t -> out += t; ids.addLast(t.id); titles.addLast(t.title); artists.addLast(t.artist) } }
+        }
+        return out
+    }
+    val refreshSuggestions: () -> Unit = { scope.launch { sugLoading = true; suggested = suggestMore(6); sugLoading = false } }
+    // The queue always shows what comes next: with the switch on, five songs are kept ready (one is added as each song starts); with it off, suggested songs are listed to add with a tap.
+    LaunchedEffect(ui.songId, autoNext) {
         val id = ui.songId ?: return@LaunchedEffect
         if (recentIds.lastOrNull() != id) { recentIds.addLast(id); recentTitles.addLast(ui.title); recentArtists.addLast(ui.artist); while (recentArtists.size > 3) recentArtists.removeFirst(); while (recentIds.size > com.ohadsam.osmusic.core.autoplay.AutoNext.REMEMBER) { recentIds.removeFirst(); recentTitles.removeFirst() } }
-        if (!autoNext || ui.hasNext) return@LaunchedEffect
-        val phrases = com.ohadsam.osmusic.core.autoplay.AutoNext.phrases(ui.title, ui.artist, prefs.lang == "he").shuffled()
-        for (q in phrases.take(3)) {
-            val found = smartFind(listOf(q), 15) ?: return@LaunchedEffect // offline or blocked: try again at the next song
-            val t = com.ohadsam.osmusic.core.autoplay.AutoNext.pick(found, recentIds, recentTitles, kotlin.random.Random(System.nanoTime()), recentArtists)
-            if (t != null) { AppLog.i("autonext", "adding ${t.id} for ${ui.songId} ($q)"); player.addToQueue(t); return@LaunchedEffect }
-        }
+        val q = player.queue(); val cur = q.indexOfFirst { it.current }
+        val upcoming = if (cur < 0) 0 else q.size - cur - 1
+        if (autoNext) {
+            suggested = emptyList()
+            if (upcoming < com.ohadsam.osmusic.core.autoplay.AutoNext.BUFFER) {
+                val more = suggestMore(com.ohadsam.osmusic.core.autoplay.AutoNext.BUFFER - upcoming)
+                more.forEach { t -> AppLog.i("autonext", "adding ${t.id} for $id"); player.addToQueue(t) }
+                if (more.isNotEmpty()) queueRev++
+            }
+        } else { sugLoading = true; suggested = suggestMore(6); sugLoading = false }
     }
-    // "Song radio": one tap turns the switch on and fills the queue with eight songs like this one (never played lately, mixed artists); the switch then keeps it going.
+    // "Song radio": one tap turns the switch on and fills the queue with eight songs like this one; the switch then keeps it going.
     val songRadio: () -> Unit = {
         autoNext = true; prefs.autoNext = true
-        val title = ui.title; val artist = ui.artist
         scope.launch {
             say(R.string.song_radio_started)
-            val ids = ArrayDeque(recentIds); val titles = ArrayDeque(recentTitles); val artists = ArrayDeque(recentArtists); var added = 0
-            for (q in com.ohadsam.osmusic.core.autoplay.AutoNext.phrases(title, artist, prefs.lang == "he").shuffled().take(4)) {
-                if (added >= 8) break
-                val found = smartFind(listOf(q), 15) ?: break
-                repeat(3) { if (added < 8) com.ohadsam.osmusic.core.autoplay.AutoNext.pick(found, ids, titles, kotlin.random.Random(System.nanoTime()), artists.takeLast(2))?.let { t -> player.addToQueue(t); ids.addLast(t.id); titles.addLast(t.title); artists.addLast(t.artist); added++ } }
-            }
-            if (added == 0) say(R.string.similar_none)
+            val more = suggestMore(8)
+            more.forEach { t -> player.addToQueue(t) }
+            if (more.isEmpty()) say(R.string.similar_none) else queueRev++
+        }
+    }
+    /** Puts what played so far (and the current song) into a playlist: a new one named [name], or the existing one [id]; the songs it already has are not added twice. The person stays on the player. */
+    fun saveSession(id: String?, name: String) {
+        val q = player.queue()
+        val tr = com.ohadsam.osmusic.core.queue.SessionList.songs(q.map { com.ohadsam.osmusic.core.queue.SessionList.Item(it.mediaId, it.title, it.artist) }, q.indexOfFirst { it.current }.coerceAtLeast(0))
+            .map { Track(com.ohadsam.osmusic.core.queue.SessionList.idOf(it.mediaId), it.title, it.artist, 0) }
+        if (tr.isEmpty()) { say(R.string.nearby_none); return }
+        val t0 = now()
+        val withSongs = { l: com.ohadsam.osmusic.core.library.Library -> tr.fold(l) { a, t -> if (a.contains(t.id)) a else a.add(t, t0) } }
+        if (id == null) {
+            val nid = library.newFolderId(); library.update { l -> Playlists.create(withSongs(l), nid, name, tr.map { it.id }, t0, origin = "smart") }; sessionList = nid
+            Toast.makeText(ctx, ctx.getString(R.string.upn_saved, name, tr.size), Toast.LENGTH_SHORT).show()
+        } else {
+            val have = library.lib.playlist(id)?.videoIds.orEmpty(); val fresh = tr.filter { it.id !in have }
+            if (fresh.isEmpty()) { say(R.string.upn_none_new); sessionList = id; return }
+            library.update { l -> Playlists.add(withSongs(l), id, fresh.map { it.id }) }; sessionList = id
+            Toast.makeText(ctx, ctx.getString(R.string.upn_added, fresh.size, library.lib.playlist(id)?.name.orEmpty()), Toast.LENGTH_SHORT).show()
         }
     }
     LaunchedEffect(sub, ui.songId, lyricsOn, wordsGen) {
@@ -658,7 +698,19 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         NextListsRow(picks) { pk -> val tr = pk.songIds.mapNotNull { library.lib.song(it)?.toTrack() }; tr.forEach { t -> player.addToQueue(t) }; Toast.makeText(ctx, ctx.getString(R.string.next_added, tr.size), Toast.LENGTH_SHORT).show() }
                     },
                     suggestSlot = { SuggestRow(remember(ui.title, ui.artist, prefs.lang) { com.ohadsam.osmusic.core.suggest.Suggestions.forSong(ui.title, ui.artist, prefs.lang == "he") }, prefs.lang == "he", runSuggest) },
-                    lyricsSlot = { p -> LiveLyricsCard(lyricsOn, { prefs.syncedLyrics = true; lyricsOn = true }, lrcLoading, lrc, p) })
+                    lyricsSlot = { p -> LiveLyricsCard(lyricsOn, { prefs.syncedLyrics = true; lyricsOn = true }, lrcLoading, lrc, p) },
+                    upNextSlot = {
+                        val q = remember(ui.mediaId, ui.hasNext, queueRev) { player.queue() }
+                        val played = remember(q) { com.ohadsam.osmusic.core.queue.SessionList.songs(q.map { com.ohadsam.osmusic.core.queue.SessionList.Item(it.mediaId, it.title, it.artist) }, q.indexOfFirst { it.current }.coerceAtLeast(0)).size }
+                        LaunchedEffect(q.firstOrNull()?.mediaId) { sessionList = null } // a new queue is a new listening session
+                        UpNextPanel(q, suggested, sugLoading, played, sessionList?.let { library.lib.playlist(it)?.name }, UpNextActions(
+                            jump = { player.jumpInQueue(it) }, move = { i, d -> player.moveInQueue(i, d); queueRev++ }, remove = { player.removeFromQueue(it); queueRev++ },
+                            reroll = { i -> scope.launch { val t = suggestMore(1).firstOrNull(); if (t != null) { player.replaceInQueue(i, t); queueRev++ } else say(R.string.similar_none) } },
+                            autoNext = autoNext, onAutoNext = { autoNext = it; prefs.autoNext = it; say(if (it) R.string.auto_next_on else R.string.auto_next_off) },
+                            addSuggestion = { t -> player.addToQueue(t); suggested = suggested - t; queueRev++ },
+                            addAllSuggestions = { suggested.forEach { t -> player.addToQueue(t) }; suggested = emptyList(); queueRev++ }, refreshSuggestions = refreshSuggestions,
+                            save = { saveSessionAsk = true }, addNew = { saveSession(sessionList, "") }, pickList = { pickSessionList = true }))
+                    })
                 d.sub == Sub.Dark -> DarkScreen(ui, PlayerActions(toggle = player::toggle, next = player::next, previous = player::previous), onExit = { back() })
                 d.sub == Sub.Kids -> KidsScreen(remember(library.lib) { Mixes.forKids(library.lib.songs) }, ui.songId, ui.isPlaying, onPlay = { s -> player.playTracks(listOf(s.toTrack()), 0) }, onToggle = player::toggle, onExit = { player.stop(); back() })
                 d.sub == Sub.Driving -> { var awake by remember { mutableStateOf(prefs.driveAwake) }; var dim by remember { mutableStateOf(prefs.driveDim) }
@@ -713,6 +765,11 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     playLog, history.entries.sortedByDescending { it.lastMs },
                     onPlay = { e -> val s = library.lib.songs.firstOrNull { it.videoId == e.videoId }; player.playTracks(listOf(s?.toTrack() ?: Track(e.videoId, e.title, e.artist, 0)), 0); open(Sub.Now) },
                     onSearch = { e -> ytQuery = e.query; ytLocal = null; open(Sub.YouTube); runSearch(false) },
+                    onPlayNext = { e -> player.playNext(Track(e.videoId, e.title, e.artist, 0)); queueRev++; say(R.string.play_next_done) },
+                    onAddToQueue = { e -> player.addToQueue(Track(e.videoId, e.title, e.artist, 0)); queueRev++; say(R.string.hist_m_queued) },
+                    onAddToList = { e -> if (!library.lib.contains(e.videoId)) library.update { it.add(Track(e.videoId, e.title, e.artist, 0), now()) }; bulk = Bulk.PLAYLIST to listOf(e.videoId) },
+                    onSaveSong = { e -> library.update { if (it.contains(e.videoId)) it else it.add(Track(e.videoId, e.title, e.artist, 0), now()) }; say(R.string.hist_m_saved) },
+                    isSaved = { e -> library.lib.contains(e.videoId) },
                     onRemovePlay = { setPlayLog(playLog.remove(it)) }, onRemoveSearch = { setHistory(history.remove(it.query, it.scope)) },
                     onClearPlays = { setPlayLog(playLog.clear()); say(R.string.history_cleared) }, onClearSearches = { setHistory(history.clear()); say(R.string.hist_cleared) }, onBack = { back() })
                 d.sub == Sub.Stats -> ListeningScreen(library.lib.songs, now(), onPlay = { s -> player.playTracks(listOf(s.toTrack()), 0); open(Sub.Now) }, onBack = { back() },
@@ -845,6 +902,9 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                 TextButton(onClick = { moreOpen = false; go() }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(g + "  " + stringResource(label), Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium) }
             }
         } }, confirmButton = {}, dismissButton = { TextButton(onClick = { moreOpen = false }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.close)) } })
+    if (saveSessionAsk) NameDialog(stringResource(R.string.queue_save), stringResource(R.string.pl_new_name_hint), stringResource(R.string.queue_save_name), stringResource(R.string.pl_create), { n -> saveSessionAsk = false; saveSession(null, n) }) { saveSessionAsk = false }
+    if (pickSessionList) PickPlaylistDialog(library.lib.playlists, null, onPick = { id -> pickSessionList = false; saveSession(id, "") },
+        onNew = { n -> pickSessionList = false; saveSession(null, n) }, onClose = { pickSessionList = false })
     shareAsk?.let { f -> ConfirmDialog(stringResource(R.string.share_file_note), stringResource(R.string.share_file_ok), { runCatching { Saves.share(ctx, f) } }) { shareAsk = null } }
     pending?.let { f ->
         if (promptUpdate && !showWelcome) UpdatePrompt(updater, f, onLater = { prefs.updateLater = f.version; promptUpdate = false }, onDone = { promptUpdate = false })
