@@ -75,7 +75,7 @@ import kotlinx.coroutines.withContext
 import com.ohadsam.osmusic.player.PlayerController
 import com.ohadsam.osmusic.update.Updater
 
-private enum class Sub { History, Stats, Radio, Logs, YouTube, Now, Library, Playlists, Playlist, Search, Storage, Smart, Schedule, Driving, Kids, Dark, Feed, Sing, Import, Artist, Words, Editor, Remix, Studio, Video }
+private enum class Sub { History, Stats, Radio, Logs, YouTube, Now, Library, Playlists, Playlist, Search, Storage, Smart, Schedule, Driving, Kids, Dark, Feed, Sing, Import, Artist, Words, Editor, Remix, Studio, Video, Mix }
 
 /** A song from search that we already have in another form: ask which one to play. */
 private class DupAsk(val list: List<Track>, val index: Int, val have: SongEntry)
@@ -248,7 +248,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         Sub.YouTube -> ctx.getString(if (arg.startsWith("v:")) R.string.crumb_versions else R.string.src_youtube)
         Sub.Now -> ctx.getString(R.string.crumb_now); Sub.Library -> ctx.getString(R.string.src_library)
         Sub.Playlists -> ctx.getString(R.string.playlists_title); Sub.Playlist -> library.lib.playlist(arg)?.name ?: ctx.getString(R.string.playlists_title)
-        Sub.Studio -> ctx.getString(R.string.studio_title); Sub.Search -> ctx.getString(R.string.crumb_search); Sub.Storage -> ctx.getString(R.string.crumb_storage); Sub.Smart -> ctx.getString(R.string.smart_title); Sub.Import -> ctx.getString(R.string.imp_title); Sub.Feed -> ctx.getString(R.string.feed_title); Sub.Sing -> ctx.getString(R.string.sing_btn); Sub.Schedule -> ctx.getString(R.string.sched_title); Sub.Driving -> ctx.getString(R.string.drive_title); Sub.Kids -> ctx.getString(R.string.kids_title); Sub.Dark -> ctx.getString(R.string.dark_title); Sub.Logs -> ctx.getString(R.string.crumb_logs); Sub.Stats -> ctx.getString(R.string.stats_title); Sub.History -> ctx.getString(R.string.history_title); Sub.Artist -> arg.ifBlank { ctx.getString(R.string.art_btn) }; Sub.Words -> ctx.getString(R.string.words_title); Sub.Editor -> ctx.getString(R.string.ed_title); Sub.Remix -> ctx.getString(R.string.rx_title); Sub.Video -> ctx.getString(R.string.vid_title)
+        Sub.Studio -> ctx.getString(R.string.studio_title); Sub.Search -> ctx.getString(R.string.crumb_search); Sub.Storage -> ctx.getString(R.string.crumb_storage); Sub.Smart -> ctx.getString(R.string.smart_title); Sub.Import -> ctx.getString(R.string.imp_title); Sub.Feed -> ctx.getString(R.string.feed_title); Sub.Sing -> ctx.getString(R.string.sing_btn); Sub.Schedule -> ctx.getString(R.string.sched_title); Sub.Driving -> ctx.getString(R.string.drive_title); Sub.Kids -> ctx.getString(R.string.kids_title); Sub.Dark -> ctx.getString(R.string.dark_title); Sub.Logs -> ctx.getString(R.string.crumb_logs); Sub.Stats -> ctx.getString(R.string.stats_title); Sub.History -> ctx.getString(R.string.history_title); Sub.Artist -> arg.ifBlank { ctx.getString(R.string.art_btn) }; Sub.Words -> ctx.getString(R.string.words_title); Sub.Editor -> ctx.getString(R.string.ed_title); Sub.Remix -> ctx.getString(R.string.rx_title); Sub.Video -> ctx.getString(R.string.vid_title); Sub.Mix -> ctx.getString(R.string.mix_title)
     }
     fun applyTrail() { val c = trail.current; sub = c?.let { Sub.valueOf(it.screen) }; if (c != null && c.screen == Sub.Playlist.name) playlistId = c.arg }
     var budgetMb by remember { mutableStateOf(prefs.storageBudgetMb) }
@@ -470,6 +470,20 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     }
     val runSuggest: (com.ohadsam.osmusic.core.suggest.Suggestion) -> Unit = { s -> tab = Tab.Home; ytQuery = s.query; ytLocal = null; open(Sub.YouTube); runSearch(false) }
     var feedRefresh by remember { mutableIntStateOf(0) }
+    var feedSeed by remember { mutableIntStateOf(0) }
+    // What the Suggestions menu learned (FeedTaste): kept on the phone, changed by dismissing, saving or editing suggested lists.
+    var taste by remember { mutableStateOf(com.ohadsam.osmusic.core.suggest.FeedTaste.decode(prefs.feedTaste)) }
+    fun learn(f: (com.ohadsam.osmusic.core.suggest.FeedTaste) -> com.ohadsam.osmusic.core.suggest.FeedTaste) { taste = f(taste); prefs.feedTaste = taste.encode(); feedRefresh++ }
+    // A YouTube Mix link read into a list the person can tick, play and save as a playlist of their own.
+    var mixState by remember { mutableStateOf<MixState>(MixState.Loading) }
+    var mixLink by remember { mutableStateOf("") }
+    fun loadMix(link: String) {
+        val url = YouTubeLink.listUrl(link) ?: return
+        mixLink = link; mixState = MixState.Loading
+        scope.launch {
+            mixState = withContext(Dispatchers.IO) { runCatching { YouTube.playlist(url) }.fold({ MixState.Ready(it.name, it.tracks) }, { MixState.Failed(YouTube.isBlocked(it)) }) }
+        }
+    }
     // Home shelves: recently played, top of the week, and daily mixes from the person's biggest tags (a tap plays).
     val homeShelves = remember(library.lib, playLog, ui.songId) {
         val now = System.currentTimeMillis(); val lib = library.lib
@@ -521,12 +535,13 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     }
     fun madeList(id: String, name: String) { Toast.makeText(ctx, ctx.getString(R.string.pl_made, name), Toast.LENGTH_SHORT).show(); open(Sub.Playlist, id) }
     /** Smart search / wizard result: the songs join the library (so the playlist can hold them) and become a normal playlist. */
-    fun makeSmart(name: String, tracks: List<Track>) {
+    fun makeSmartFrom(name: String, tracks: List<Track>, origin: String) {
         if (tracks.isEmpty()) return
         val id = library.newFolderId(); val t0 = now()
-        library.update { l -> Playlists.create(tracks.fold(l) { a, t -> if (a.contains(t.id)) a else a.add(t, t0) }, id, name, tracks.map { it.id }, t0, origin = "smart") }
+        library.update { l -> Playlists.create(tracks.fold(l) { a, t -> if (a.contains(t.id)) a else a.add(t, t0) }, id, name, tracks.map { it.id }, t0, origin = origin) }
         madeList(id, name)
     }
+    fun makeSmart(name: String, tracks: List<Track>) = makeSmartFrom(name, tracks, "smart")
     val queueSave: (String) -> Unit = { name -> val tr = player.queue().filter { it.mediaId.startsWith("yt:") }.map { Track(it.mediaId.removePrefix("yt:"), it.title, it.artist, 0) }; if (tr.isEmpty()) say(R.string.nearby_none) else makeSmart(name, tr) }
     /** Text shared to the app: a playlist from another phone becomes a playlist here; a YouTube link opens the search with it; anything else is politely ignored. */
     LaunchedEffect(incoming, spoken) {
@@ -722,8 +737,13 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     { list, i -> player.playTracks(list, i); open(Sub.Now) }, { open(Sub.Smart, "wizard") }, { back() })
                 d.sub == Sub.Sing -> SingAlongScreen(ui.title, ui.artist, lyricsOn, lrcLoading, lrc, pos.first, { prefs.syncedLyrics = true; lyricsOn = true },
                     { val q = (if (prefs.lang == "he") "קריוקי " else "") + ui.title + (if (prefs.lang == "he") "" else " karaoke"); tab = Tab.Home; ytQuery = q; ytLocal = null; open(Sub.YouTube); runSearch(false) }, { back() })
-                d.sub == Sub.Feed -> SuggestFeedScreen(remember(feedRefresh, prefs.lang, library.lib.songs.size) { com.ohadsam.osmusic.core.suggest.SuggestFeed.build(library.lib.songs, java.time.LocalDateTime.now(), com.ohadsam.osmusic.core.suggest.SuggestFeed.seedFor(System.currentTimeMillis(), feedRefresh), prefs.lang == "he") },
-                    prefs.lang == "he", library.lib.playlists, { feedRefresh++ }, { list -> player.playTracks(list, 0); open(Sub.Now) }, ::addSmart, ::makeSmart, { back() }, onPlayFrom = { l, i -> player.playTracks(l, i); open(Sub.Now) })
+                d.sub == Sub.Feed -> SuggestFeedScreen(remember(feedRefresh, prefs.lang, library.lib.songs.size) { com.ohadsam.osmusic.core.suggest.SuggestFeed.build(library.lib.songs, java.time.LocalDateTime.now(), com.ohadsam.osmusic.core.suggest.SuggestFeed.seedFor(System.currentTimeMillis(), feedSeed), prefs.lang == "he", taste = taste, listed = library.lib.playlists.flatMap { it.videoIds }.toSet(), nowMs = System.currentTimeMillis()) },
+                    prefs.lang == "he", library.lib.playlists, { feedSeed++; feedRefresh++ }, { list -> player.playTracks(list, 0); open(Sub.Now) }, ::addSmart, ::makeSmart, { back() }, onPlayFrom = { l, i -> player.playTracks(l, i); open(Sub.Now) },
+                    onDismiss = { c -> learn { it.dismiss(c, System.currentTimeMillis()) } }, onSavedCard = { c -> learn { it.saved(c) } },
+                    onReviewed = { c, kept, left -> learn { it.reviewed(c, kept, left, System.currentTimeMillis()) } },
+                    onMixLink = { link -> loadMix(link); open(Sub.Mix) }, clip = clipboardLink())
+                d.sub == Sub.Mix -> MixImportScreen(mixState, onPlay = { l, i -> player.playTracks(l, i); open(Sub.Now) },
+                    onCreate = { n, tr -> learn { it.artists(tr.map { t -> t.artist }, true) }; makeSmartFrom(n, tr, "yt-mix") }, onRetry = { loadMix(mixLink) }, onBack = { back() })
                 d.sub == Sub.Artist -> d.arg.let { who ->
                     val list = remember(library.lib, who) { com.ohadsam.osmusic.core.library.HomeShelves.songsBy(library.lib.songs, who) }
                     ArtistScreen(who, list, remember(who, prefs.lang) { com.ohadsam.osmusic.core.suggest.Suggestions.forSong("", who, prefs.lang == "he", 10).filter { it.kind != com.ohadsam.osmusic.core.suggest.SuggestKind.VERSION } }, prefs.lang == "he",
@@ -793,7 +813,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         onDownloadAll = { downloadList(p.id) },
                         onDeleteWithSongs = { val gone = SongRepo.exclusive(library.lib, p.id).map { it.videoId }; library.update { Playlists.delete(it, p.id) }; removeSongs(gone); back() }, onKeep = { library.update { Playlists.keep(it, p.id) } },
                         onSort = { by -> library.update { Playlists.sorted(it, p.id, by) } }, onReverse = { library.update { Playlists.reversed(it, p.id) } },
-                        onRemove = { ids -> undoable(R.string.undo_removed) { library.update { Playlists.remove(it, p.id, ids) } } }, onMove = { f, t -> library.update { Playlists.move(it, p.id, f, t) } },
+                        onRemove = { ids -> if (p.origin == "smart" || p.origin == "yt-mix") { val gone = ids.mapNotNull { library.lib.song(it)?.artist }; val stay = library.lib.playlistSongs(p.id).filter { it.videoId !in ids }.map { it.artist }; learn { t -> t.artists(gone, false).artists(stay.take(30), true) } }; undoable(R.string.undo_removed) { library.update { Playlists.remove(it, p.id, ids) } } }, onMove = { f, t -> library.update { Playlists.move(it, p.id, f, t) } },
                         onExtract = { ids, n -> val nid = library.newFolderId(); library.update { Playlists.extractChosen(it, p.id, nid, n, ids, now()) }; madeList(nid, n) },
                         onAddToOther = { ids -> bulk = Bulk.PLAYLIST to ids.toList() }, onTag = { ids -> bulk = Bulk.TAG to ids.toList() },
                         onShare = { shareChooser(ctx, ctx.getString(R.string.share_pl_head, p.name) + "\n" + PlaylistShare.encode(p.name, library.lib.playlistSongs(p.id).map { it.toTrack() })) }, onBack = { back() }, onSuggest = runSuggest, onNearby = { if (!com.ohadsam.osmusic.share.NearbyShare.send(ctx, p.name, library.lib.playlistSongs(p.id).map { it.toTrack() })) say(R.string.nearby_none) }), hebrew = prefs.lang == "he")

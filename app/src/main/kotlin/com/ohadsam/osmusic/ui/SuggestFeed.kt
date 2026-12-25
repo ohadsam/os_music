@@ -32,10 +32,12 @@ fun SuggestFeedScreen(
     onPlay: (List<Track>) -> Unit, onAddTo: (String, List<Track>) -> Unit, onMake: (String, List<Track>) -> Unit, onBack: () -> Unit,
     find: suspend (List<String>, Int) -> List<Track>? = { q, n -> smartFind(q, n) },
     onPlayFrom: (List<Track>, Int) -> Unit = { l, _ -> onPlay(l) },
+    onDismiss: (FeedCard) -> Unit = {}, onSavedCard: (FeedCard) -> Unit = {}, onReviewed: (FeedCard, List<Track>, List<Track>) -> Unit = { _, _, _ -> }, onMixLink: (String) -> Unit = {}, clip: String? = null,
 ) {
     val loaded = remember(cards) { mutableStateMapOf<String, List<Track>?>() } // null value = the search failed
     var addFor by remember { mutableStateOf<List<Track>?>(null) }
-    var nameFor by remember { mutableStateOf<Pair<String, List<Track>>?>(null) }
+    var nameFor by remember { mutableStateOf<Triple<FeedCard, String, List<Track>>?>(null) }
+    var addCard by remember { mutableStateOf<FeedCard?>(null) }
     var review by remember { mutableStateOf<String?>(null) }
     var picked by remember { mutableStateOf(setOf<String>()) }
     var round by remember { mutableIntStateOf(0) }
@@ -43,7 +45,8 @@ fun SuggestFeedScreen(
     val scope = rememberCoroutineScope()
     val open = cards.firstOrNull { it.id == review }
     if (open != null) FeedReview(open, loaded[open.id].orEmpty(), picked, { picked = it }, loadingMore, hebrew, lists,
-        onBack = { review = null }, onPlayFrom = onPlayFrom, onAdd = { addFor = it }, onSave = { nameFor = open.title(hebrew) to it },
+        onBack = { review = null }, onPlayFrom = onPlayFrom, onAdd = { addFor = it; addCard = open; onReviewed(open, it, loaded[open.id].orEmpty().filter { t -> it.none { k -> k.id == t.id } }) },
+        onSave = { nameFor = Triple(open, open.title(hebrew), it); onReviewed(open, it, loaded[open.id].orEmpty().filter { t -> it.none { k -> k.id == t.id } }) },
         onMore = {
             if (!loadingMore) { loadingMore = true; round++
                 scope.launch {
@@ -56,6 +59,7 @@ fun SuggestFeedScreen(
         Row(verticalAlignment = Alignment.CenterVertically) { BackPill(onBack); Text(stringResource(R.string.feed_title), style = MaterialTheme.typography.headlineSmall) }
         Text(stringResource(R.string.feed_intro), color = MaterialTheme.colorScheme.onSurfaceVariant)
         BigButton("🔄 " + stringResource(R.string.feed_refresh), onRefresh, Modifier.fillMaxWidth())
+        MixLinkBox(clip, onMixLink)
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(cards, key = { it.id }) { c ->
                 LaunchedEffect(c.id) { if (!loaded.containsKey(c.id)) loaded[c.id] = find(c.queries, 20) }
@@ -63,7 +67,10 @@ fun SuggestFeedScreen(
                 Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(if (c.kind == FeedKind.PLAYLIST) R.string.feed_kind_list else R.string.feed_kind_songs), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
-                        Text(c.title(hebrew), style = MaterialTheme.typography.titleLarge)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(c.title(hebrew), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                            TextButton(onClick = { onDismiss(c) }, Modifier.heightIn(min = 48.dp)) { Text("✕ " + stringResource(R.string.feed_not_for_me)) }
+                        }
                         when {
                             busy -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp); Text(stringResource(R.string.yt_searching)) }
                             songs == null -> Text(stringResource(R.string.yt_failed), color = MaterialTheme.colorScheme.error)
@@ -77,8 +84,8 @@ fun SuggestFeedScreen(
                                 }
                                 OutlinedBtn("👁 " + stringResource(R.string.feed_view), { review = c.id; picked = songs.map { it.id }.toSet(); round = 0 }, Modifier.fillMaxWidth())
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    OutlinedBtn(stringResource(R.string.feed_add), { addFor = songs }, Modifier.weight(1f))
-                                    OutlinedBtn(stringResource(R.string.feed_save), { nameFor = c.title(hebrew) to songs }, Modifier.weight(1f))
+                                    OutlinedBtn(stringResource(R.string.feed_add), { addFor = songs; addCard = c }, Modifier.weight(1f))
+                                    OutlinedBtn(stringResource(R.string.feed_save), { nameFor = Triple(c, c.title(hebrew), songs) }, Modifier.weight(1f))
                                 }
                             }
                         }
@@ -87,8 +94,8 @@ fun SuggestFeedScreen(
             }
         }
     }
-    addFor?.let { list -> PickPlaylistDialog(lists, null, { id -> addFor = null; onAddTo(id, list) }, { n -> addFor = null; onMake(n, list) }) { addFor = null } }
-    nameFor?.let { (n, list) -> NameDialog(stringResource(R.string.smart_name_title), stringResource(R.string.pl_new_name_hint), n.take(40), stringResource(R.string.pl_create), { name -> nameFor = null; onMake(name, list) }) { nameFor = null } }
+    addFor?.let { list -> PickPlaylistDialog(lists, null, { id -> addFor = null; addCard?.let(onSavedCard); onAddTo(id, list) }, { n -> addFor = null; addCard?.let(onSavedCard); onMake(n, list) }) { addFor = null } }
+    nameFor?.let { (card, n, list) -> NameDialog(stringResource(R.string.smart_name_title), stringResource(R.string.pl_new_name_hint), n.take(40), stringResource(R.string.pl_create), { name -> nameFor = null; onSavedCard(card); onMake(name, list) }) { nameFor = null } }
 }
 
 /** Looking inside a suggestion before using it: every song with a tick box (all ticked at first), play from any row, select all / none, and "more songs in the same style". */
@@ -137,6 +144,23 @@ private fun FeedReview(
                 OutlinedBtn(stringResource(R.string.feed_add_chosen, chosen.size), { onAdd(chosen) }, Modifier.weight(1f))
                 OutlinedBtn(stringResource(R.string.feed_save_chosen, chosen.size), { onSave(chosen) }, Modifier.weight(1f))
             }
+        }
+    }
+}
+
+/** "Make a playlist from a YouTube Mix": paste (or accept the link found on the clipboard) and open it; a link that is not a mix / playlist says so kindly. */
+@Composable
+private fun MixLinkBox(clip: String?, onMixLink: (String) -> Unit) {
+    var text by rememberSaveable { mutableStateOf("") }
+    var bad by remember { mutableStateOf(false) }
+    val clipMix = clip?.takeIf { com.ohadsam.osmusic.core.youtube.YouTubeLink.listId(it) != null }
+    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("🔗 " + stringResource(R.string.mix_box_title), style = MaterialTheme.typography.titleMedium)
+            if (clipMix != null && text.isBlank()) BigButton(stringResource(R.string.mix_use_clip), { onMixLink(clipMix) }, Modifier.fillMaxWidth())
+            OutlinedTextField(text, { text = it; bad = false }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.mix_box_hint)) }, isError = bad)
+            if (bad) Text(stringResource(R.string.mix_bad_link), color = MaterialTheme.colorScheme.error)
+            OutlinedBtn(stringResource(R.string.mix_open), { if (com.ohadsam.osmusic.core.youtube.YouTubeLink.listId(text) != null) onMixLink(text.trim()) else if (text.isNotBlank()) bad = true }, Modifier.fillMaxWidth())
         }
     }
 }

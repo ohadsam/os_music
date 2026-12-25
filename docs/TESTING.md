@@ -57,6 +57,7 @@ New logic => unit test in `:core`; new screen => screenshot test; fixed bug => r
 
 0.93.0: `AdvancedEditTest` (reverse, reverse then cut / trim, silence finding and shortening, compressor). Phone-only: reverse a vocal phrase and listen, run Remove silences on a podcast-like recording, Even out the volume on a song with quiet and loud parts.
 
+0.97.0: `FeedTasteTest` (core, 7), `SuggestFeedTest`, `YouTubeLinkTest` (list links), `UiBehaviorTest` (dismiss a card, clipboard mix link, tick and create from a mix). Not run on a real phone: the real YouTube mix read.
 0.96.0: `SessionListTest` (core, 4), `UiBehaviorTest` (UpNextPanel x3, history row menu). Not run on a real phone: the suggestion search, dragging in the player page.
 0.95.0: `VideoPlanTest` (5, core), `UiBehaviorTest` (More opens a list, not Settings; the Studio shows the Films card only with its callback). Not run on a real phone: film export, widget Continue and the background update notification are checked only by CI compile/lint.
 0.94.0: `UiBehaviorTest` Studio tests (one button in the song menu, the Studio's three tools, online song explanation). Phone-only: song menu > Go to the studio > each tool opens with the song; Home > Studio > choose a song; back returns to the Studio.

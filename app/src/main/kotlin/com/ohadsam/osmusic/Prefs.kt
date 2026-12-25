@@ -161,6 +161,10 @@ class Prefs(context: Context) : SettingsStore {
     var resumeList: String
         get() = sp.getString("resume_list", "") ?: ""
         set(v) { sp.edit().putString("resume_list", v.take(60)).apply() }
+    /** What the Suggestions menu learned about the person (see FeedTaste); stays on the phone. */
+    var feedTaste: String
+        get() = sp.getString("feed_taste", "") ?: ""
+        set(v) { sp.edit().putString("feed_taste", v.take(12_000)).apply() }
     /** The version a background check already told the person about (one notification per version). */
     var updateNotified: String
         get() = sp.getString("update_notified", "") ?: ""

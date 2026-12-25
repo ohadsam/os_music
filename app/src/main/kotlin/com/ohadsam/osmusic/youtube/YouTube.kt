@@ -13,6 +13,7 @@ import org.schabi.newpipe.extractor.downloader.Request
 import org.schabi.newpipe.extractor.downloader.Response
 import org.schabi.newpipe.extractor.exceptions.ReCaptchaException
 import org.schabi.newpipe.extractor.localization.Localization
+import org.schabi.newpipe.extractor.playlist.PlaylistInfo
 import org.schabi.newpipe.extractor.search.SearchInfo
 import org.schabi.newpipe.extractor.stream.DeliveryMethod
 import org.schabi.newpipe.extractor.stream.StreamInfo
@@ -99,6 +100,23 @@ object YouTube {
             return merge(got)
         }
         private companion object { val WIDEN = listOf("official", "live", "lyrics", "audio", "hits", "mix") }
+    }
+
+    /** A playlist or a YouTube Mix: its name and its songs (up to [max], without repeats). Blocking: call off the main thread. [url] comes from [YouTubeLink.listUrl]. */
+    class ListData(val name: String, val tracks: List<Track>)
+    fun playlist(url: String, max: Int = 100): ListData {
+        init(); val svc = ServiceList.YouTube
+        val info = PlaylistInfo.getInfo(svc, url)
+        val out = LinkedHashMap<String, Track>()
+        fun take(items: List<StreamInfoItem>) { items.mapNotNull { toTrack(it) }.forEach { if (out.size < max) out.putIfAbsent(it.id, it) } }
+        take(info.relatedItems)
+        var page = info.nextPage; var pages = 0
+        while (page != null && out.size < max && pages++ < 8) {
+            val more = try { PlaylistInfo.getMoreItems(svc, url, page) } catch (e: Exception) { AppLog.w("youtube", "list page failed: ${e.javaClass.simpleName}: ${e.message}"); break }
+            take(more.items); page = more.nextPage
+        }
+        AppLog.i("youtube", "list: ${out.size} songs")
+        return ListData(TrackText.clean(info.name.orEmpty(), 60), out.values.toList())
     }
 
     /** When a video was added to YouTube, read from its page (search results of music songs carry no date); 0 when unknown. Blocking. */

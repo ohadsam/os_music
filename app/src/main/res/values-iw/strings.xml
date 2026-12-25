@@ -720,7 +720,7 @@
     <string name="migrate_subject">SoundLikeIt - גיבוי למעבר לטלפון חדש</string>
     <string name="sug_title">דברים דומים</string>
     <string name="feed_title">הצעות</string>
-    <string name="feed_intro">שירים ורשימות השמעה חדשות שנבחרו בשבילך. הן מתחלפות כל כמה שעות, או לחצו על הכפתור לקבלת אחרות.</string>
+    <string name="feed_intro">שירים ורשימות חדשים שנבחרו בשבילכם, כחמש בכל פעם. הם מתחלפים כל כמה שעות. לחצו על לא בשבילי והוא יוחלף בהצעה אחרת, והאפליקציה לומדת מה אתם אוהבים. אפשר גם להדביק למטה קישור של מיקס מיוטיוב.</string>
     <string name="feed_refresh">חפש הצעות חדשות</string>
     <string name="feed_kind_list">רשימת השמעה מוצעת</string>
     <string name="feed_kind_songs">שירים מוצעים</string>
@@ -1031,4 +1031,16 @@
     <string name="hist_m_remove">הסר מההיסטוריה</string>
     <string name="hist_m_queued">נוסף לתור</string>
     <string name="hist_m_saved">נשמר בספרייה</string>
+    <string name="feed_not_for_me">לא בשבילי</string>
+    <string name="mix_box_title">יצירת רשימה ממיקס של יוטיוב</string>
+    <string name="mix_box_hint">הדביקו כאן את קישור המיקס</string>
+    <string name="mix_use_clip">השתמשו בקישור שהעתקתי</string>
+    <string name="mix_open">פתחו את המיקס</string>
+    <string name="mix_bad_link">זה לא קישור למיקס או לרשימה ביוטיוב. העתיקו את הקישור של המיקס ונסו שוב.</string>
+    <string name="mix_title">מיקס מיוטיוב</string>
+    <string name="mix_loading">קוראים את המיקס...</string>
+    <string name="mix_failed">אי אפשר לקרוא את המיקס. בדקו את האינטרנט והקישור ונסו שוב.</string>
+    <string name="mix_retry">נסו שוב</string>
+    <string name="mix_empty">לא נמצאו שירים במיקס הזה.</string>
+    <string name="mix_create">יצירת רשימה (%1$d)</string>
 </resources>

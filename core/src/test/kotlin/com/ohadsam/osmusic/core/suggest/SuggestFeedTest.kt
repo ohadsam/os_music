@@ -13,7 +13,7 @@ class SuggestFeedTest {
 
     @Test fun emptyLibraryStillGivesCards() {
         val c = SuggestFeed.build(emptyList(), tue, 1, true)
-        assertEquals(6, c.size); assertEquals(c.size, c.map { it.id }.distinct().size); assertTrue(c.all { it.queries.isNotEmpty() })
+        assertEquals(5, c.size); assertEquals(c.size, c.map { it.id }.distinct().size); assertTrue(c.all { it.queries.isNotEmpty() })
     }
     @Test fun sameSeedSameCardsNewSeedDifferent() {
         val a = SuggestFeed.build(emptyList(), tue, 5, false); val b = SuggestFeed.build(emptyList(), tue, 5, false); val c = SuggestFeed.build(emptyList(), tue, 6, false)

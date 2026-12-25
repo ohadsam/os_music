@@ -30,6 +30,27 @@ object YouTubeLink {
     fun watchUrl(id: String) = "https://www.youtube.com/watch?v=$id"
 
     /** True when the text looks like a link rather than a search phrase (so the search box can accept both). */
+    private val LIST = Regex("^[A-Za-z0-9_-]{10,64}$")
+
+    /**
+     * The list id of a pasted link that means a WHOLE list: a /playlist link, or a YouTube Mix (list id starting with RD, usually next to a video). A video link that merely
+     * sits inside a normal playlist (watch?v=...&list=PL...) stays a video. Null for everything else.
+     */
+    fun listId(text: String): String? {
+        val t = text.trim().trimEnd('.', ',', ')', ' ')
+        val m = Regex("^(?:https?://)?([^/?#]+)([^?#]*)(?:\\?([^#]*))?").find(t) ?: return null
+        if (m.groupValues[1].lowercase().substringBefore(':') !in HOSTS) return null
+        val list = m.groupValues[3].split('&').firstOrNull { it.startsWith("list=") }?.substring(5)?.takeIf { LIST.matches(it) } ?: return null
+        return if (m.groupValues[2].startsWith("/playlist") || list.startsWith("RD")) list else null
+    }
+
+    /** The address the playlist reader needs: a mix is read from its video ("watch?v=..&list=RD.."), anything else from its /playlist page. */
+    fun listUrl(text: String): String? {
+        val id = listId(text) ?: return null
+        val v = videoId(text) ?: if (id.startsWith("RD") && id.length >= 13) id.substring(2, 13).takeIf { isVideoId(it) } else null
+        return if (id.startsWith("RD") && v != null) "https://www.youtube.com/watch?v=$v&list=$id" else "https://www.youtube.com/playlist?list=$id"
+    }
+
     fun looksLikeLink(text: String) = text.trim().let { it.startsWith("http://") || it.startsWith("https://") || videoId(it) != null }
 }
 

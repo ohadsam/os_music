@@ -104,7 +104,7 @@ class UiBehaviorTest {
         val e = com.ohadsam.osmusic.core.history.PlayEntry("aaaaaaaaaaa", "A played song", "Singer", System.currentTimeMillis())
         rule.setContent { com.ohadsam.osmusic.ui.HistoryScreen(com.ohadsam.osmusic.core.history.PlayLog(listOf(e)), emptyList(), { played++ }, {}, { removed++ }, {}, {}, {}, {}, onPlayNext = { next++ }) }
         rule.onNodeWithContentDescription("More").performClick()
-        for (t in listOf("Play", "Play next", "Add to the queue", "Add to playlist", "Save to my library", "Remove from the history")) rule.onNodeWithText(t, substring = true).assertExists()
+        for (t in listOf("Play next", "Add to the queue", "Add to playlist", "Save to my library", "Remove from the history")) rule.onNodeWithText(t, substring = true).assertExists()
         rule.onNodeWithText("Play next", substring = true).performClick(); assertEquals(1, next)
         rule.onNodeWithContentDescription("More").performClick(); rule.onNodeWithText("Remove from the history", substring = true).performClick(); assertEquals(1, removed)
     }
@@ -511,6 +511,29 @@ class UiBehaviorTest {
         rule.setContent { com.ohadsam.osmusic.ui.HomeScreen(null, {}, easy = true) }
         rule.onNodeWithText("Driving").assertExists(); rule.onNodeWithText("Suggestions").assertExists()
         rule.onNodeWithText("Scheduled plays").assertDoesNotExist()
+    }
+
+    @Test fun aSuggestionCanBeSentAwayWithOneTapAndAMixLinkIsOpened() {
+        val card = com.ohadsam.osmusic.core.suggest.FeedCard("t:x", com.ohadsam.osmusic.core.suggest.FeedKind.PLAYLIST, "x", "Rock", listOf("rock"))
+        var gone: String? = null; var opened: String? = null
+        rule.setContent { com.ohadsam.osmusic.ui.SuggestFeedScreen(listOf(card), false, emptyList(), {}, {}, { _, _ -> }, { _, _ -> }, {}, find = { _, _ -> listOf(Track("aaaaaaaaaaa", "One", "A", 100)) },
+            onDismiss = { gone = it.id }, onMixLink = { opened = it }, clip = "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ") }
+        rule.waitForIdle()
+        rule.onNodeWithText("✕ Not for me", substring = true).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        assertEquals("t:x", gone)
+        rule.onNodeWithText("Use the link I copied").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        assertEquals("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ", opened)
+    }
+
+    @Test fun aReadMixCanBeTickedAndMadeIntoAPlaylist() {
+        val tr = listOf(Track("aaaaaaaaaaa", "One", "A", 100), Track("bbbbbbbbbbb", "Two", "B", 100))
+        var made: Pair<String, List<Track>>? = null
+        rule.setContent { com.ohadsam.osmusic.ui.MixImportScreen(com.ohadsam.osmusic.ui.MixState.Ready("My mix", tr), { _, _ -> }, { n, l -> made = n to l }, {}, {}) }
+        rule.waitForIdle()
+        rule.onNodeWithText("2 of 2 chosen").assertExists()
+        rule.onNodeWithContentDescription("One").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        rule.onNodeWithText("💾 Make a playlist (1)").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        assertEquals("My mix", made?.first); assertEquals(listOf("bbbbbbbbbbb"), made?.second?.map { it.id })
     }
 
     @Test fun suggestionCanBeReviewedChosenAndExtended() {

@@ -40,4 +40,18 @@ class YouTubeLinkTest {
         assertEquals("3:05", TrackText.duration(185)); assertEquals("1:01:01", TrackText.duration(3661)); assertEquals("", TrackText.duration(0))
         assertEquals(120, TrackText.clean("x".repeat(500)).length)
     }
+
+    @Test fun aWholeListIsRecognisedButAVideoInsideAListIsNot() {
+        assertEquals("RDdQw4w9WgXcQ", YouTubeLink.listId("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1"))
+        assertEquals("PLabcdefghijk12", YouTubeLink.listId("https://www.youtube.com/playlist?list=PLabcdefghijk12"))
+        assertEquals("RDEMabcdefghijk12", YouTubeLink.listId("https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=RDEMabcdefghijk12"))
+        assertNull(YouTubeLink.listId("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLabcdefghijk12&index=3")) // one video of a normal list
+        assertNull(YouTubeLink.listId("https://www.youtube.com/watch?v=dQw4w9WgXcQ")); assertNull(YouTubeLink.listId("https://example.com/playlist?list=PLabcdefghijk12")); assertNull(YouTubeLink.listId("hello"))
+    }
+
+    @Test fun theListAddressIsBuiltFromTheLink() {
+        assertEquals("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ", YouTubeLink.listUrl("youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1"))
+        assertEquals("https://www.youtube.com/playlist?list=PLabcdefghijk12", YouTubeLink.listUrl("https://www.youtube.com/playlist?list=PLabcdefghijk12&si=x"))
+        assertNull(YouTubeLink.listUrl("https://youtu.be/dQw4w9WgXcQ"))
+    }
 }
