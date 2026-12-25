@@ -404,7 +404,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
         val tr = com.ohadsam.osmusic.core.queue.SessionList.songs(q.map { com.ohadsam.osmusic.core.queue.SessionList.Item(it.mediaId, it.title, it.artist) }, q.indexOfFirst { it.current }.coerceAtLeast(0))
             .map { Track(com.ohadsam.osmusic.core.queue.SessionList.idOf(it.mediaId), it.title, it.artist, 0) }
         if (tr.isEmpty()) { say(R.string.nearby_none); return }
-        val t0 = now()
+        val t0 = System.currentTimeMillis()
         val withSongs = { l: com.ohadsam.osmusic.core.library.Library -> tr.fold(l) { a, t -> if (a.contains(t.id)) a else a.add(t, t0) } }
         if (id == null) {
             val nid = library.newFolderId(); library.update { l -> Playlists.create(withSongs(l), nid, name, tr.map { it.id }, t0, origin = "smart") }; sessionList = nid
