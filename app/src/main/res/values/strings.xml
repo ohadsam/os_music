@@ -47,7 +47,8 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• A wide search box on Home and a simpler Playlists screen
+    <string name="whatsnew_body">• History dates in your language and a clearer add-to-queue button
+• A wide search box on Home and a simpler Playlists screen
 • Queue: search from the player, Add to queue buttons, clear the queue or from a song on, and Shrink the player to see the queue
 • The keyboard Search key now searches
 • Suggestions: five cards that learn from what you save, keep or remove; Not for me replaces a card

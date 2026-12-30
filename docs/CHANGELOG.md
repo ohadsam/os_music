@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.98.2
+- UI/UX review rounds 2 and 3 (from the screenshots of 0.98.1: Home, Playlists, Settings, History, Playlist, Radio, Library, Search). Round 1 results confirmed: the wide Home search box and the shorter Playlists screen read clearly. Fixes: **History dates follow the app language** (they showed "Dec 29, 2025" in the Hebrew screen); the quick "add to queue" button on library and playlist rows is now a tinted ＋ (the colour emoji looked grey and unclickable). Looked at and left as they are: Radio, Settings, Library selection bar, Search everywhere (clear and consistent).
+- Honest limits: judged from screenshots only; more ideas for later (a thumbnail and a Next button in the mini player; fold the search filters by default).
 ## 0.98.1
 - UI/UX review round 1 (from the CI screenshots, in the style of Spotify / YouTube Music). **Home**: the small round search icon is now one wide, big search box under the app name ("Search songs, artists, playlists..."). **Playlists**: the two things people do most come first ("＋ New playlist", "🎲 Surprise me"); the other six ways to make a list (smart search, wizard, by tags, from my searches, receive, import) fold under one "More ways to make a playlist" button, so the lists themselves start higher. **Player**: shuffle and repeat buttons are bigger.
 - Honest limits: judged from the screenshots only, not on a real phone.

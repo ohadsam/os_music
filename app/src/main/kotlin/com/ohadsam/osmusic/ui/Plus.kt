@@ -298,7 +298,7 @@ fun PlaylistScreen(lib: Library, p: Playlist, playingId: String?, sel: Selection
                             Text(s.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Text(listOf(s.artist, TrackText.duration(s.durationSec)).filter { it.isNotEmpty() }.joinToString("  ·  "), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
-                        if (!sel.active) { val qd = stringResource(R.string.menu_queue); IconButton(onClick = { a.onQueue(s.videoId) }, Modifier.size(48.dp).semantics { contentDescription = qd }) { Text("➕", style = MaterialTheme.typography.titleLarge) } }
+                        if (!sel.active) { val qd = stringResource(R.string.menu_queue); IconButton(onClick = { a.onQueue(s.videoId) }, Modifier.size(48.dp).semantics { contentDescription = qd }) { Text("＋", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.secondary) } }
                         if (reorder && !sel.active && canMove) {
                             val grab = stringResource(R.string.pl_drag)
                             Text("☰", Modifier.size(48.dp).wrapContentSize().semantics { contentDescription = grab }.pointerInput(s.videoId) {

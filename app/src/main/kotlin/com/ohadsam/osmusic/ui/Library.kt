@@ -97,7 +97,7 @@ fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideo
                             listOfNotNull(folder, tagText).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         }
                         val qd = stringResource(R.string.menu_queue)
-                        TextButton(onClick = { actions.onQueue(s) }, Modifier.size(48.dp).semantics { contentDescription = qd }, contentPadding = PaddingValues(0.dp)) { Text("➕", style = MaterialTheme.typography.titleLarge) }
+                        TextButton(onClick = { actions.onQueue(s) }, Modifier.size(48.dp).semantics { contentDescription = qd }, contentPadding = PaddingValues(0.dp)) { Text("＋", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.secondary) }
                         HeartButton(s.favorite, stringResource(R.string.cd_favorite)) { actions.onFavorite(s) }
                         val more = stringResource(R.string.cd_more)
                         TextButton(onClick = { actions.onMenu(s) }, Modifier.size(48.dp).semantics { contentDescription = more }, contentPadding = PaddingValues(0.dp)) {

@@ -46,7 +46,8 @@ fun HistoryScreen(
             else {
                 TextButton(onClick = onClearPlays, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.history_clear_plays)) }
                 val today = LocalDate.now(zone)
-                val fmt = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
+                val loc = androidx.compose.ui.platform.LocalConfiguration.current.locales[0] // the date follows the app language, not the JVM default
+                val fmt = remember(loc) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(loc) }
                 val timeFmt = remember { DateTimeFormatter.ofPattern("HH:mm") }
                 LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     plays.byDay(zone).forEach { (day, list) ->
@@ -82,7 +83,7 @@ fun HistoryScreen(
                             Row(Modifier.fillMaxWidth().padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f).clickable(role = androidx.compose.ui.semantics.Role.Button) { onSearch(e) }.padding(vertical = 10.dp)) {
                                     Text("🔍 " + e.query, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                    Text(stringResource(R.string.history_search_meta, e.count, Instant.ofEpochMilli(e.lastMs).atZone(zone).toLocalDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(stringResource(R.string.history_search_meta, e.count, Instant.ofEpochMilli(e.lastMs).atZone(zone).toLocalDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]))), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 IconButton(onClick = { onRemoveSearch(e) }, Modifier.size(52.dp).semantics { contentDescription = rm }) { Text("✕", color = MaterialTheme.colorScheme.onSurfaceVariant) }
                             }
