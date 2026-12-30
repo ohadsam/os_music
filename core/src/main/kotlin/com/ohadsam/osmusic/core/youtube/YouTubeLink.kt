@@ -47,7 +47,7 @@ object YouTubeLink {
     /** The address the playlist reader needs: a mix is read from its video ("watch?v=..&list=RD.."), anything else from its /playlist page. */
     fun listUrl(text: String): String? {
         val id = listId(text) ?: return null
-        val v = videoId(text) ?: if (id.startsWith("RD") && id.length >= 13) id.substring(2, 13).takeIf { isVideoId(it) } else null
+        val v = videoId(text) ?: if (id.startsWith("RD") && id.length == 13) id.substring(2, 13).takeIf { isVideoId(it) } else null
         return if (id.startsWith("RD") && v != null) "https://www.youtube.com/watch?v=$v&list=$id" else "https://www.youtube.com/playlist?list=$id"
     }
 

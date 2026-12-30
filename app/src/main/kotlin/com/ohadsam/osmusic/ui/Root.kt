@@ -353,6 +353,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     var queueRev by remember { mutableIntStateOf(0) } // bumped whenever the queue is changed, so the list under the player redraws
     var suggested by remember { mutableStateOf<List<Track>>(emptyList()) }
     var sugLoading by remember { mutableStateOf(false) }
+    var sessionFirst by remember { mutableStateOf<String?>(null) } // the first song of the queue the saved list belongs to
     var sessionList by remember { mutableStateOf<String?>(null) } // the playlist that already got this listening session's songs
     var saveSessionAsk by remember { mutableStateOf(false) }
     var pickSessionList by remember { mutableStateOf(false) }
@@ -374,19 +375,19 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     }
     val refreshSuggestions: () -> Unit = { scope.launch { sugLoading = true; suggested = suggestMore(6); sugLoading = false } }
     // The queue always shows what comes next: with the switch on, five songs are kept ready (one is added as each song starts); with it off, suggested songs are listed to add with a tap.
-    LaunchedEffect(ui.songId, autoNext) {
+    LaunchedEffect(ui.songId, autoNext, if (autoNext) queueRev else 0) { // with the switch on, an emptied queue (cleared, last song removed) is filled again
         val id = ui.songId ?: return@LaunchedEffect
         if (recentIds.lastOrNull() != id) { recentIds.addLast(id); recentTitles.addLast(ui.title); recentArtists.addLast(ui.artist); while (recentArtists.size > 3) recentArtists.removeFirst(); while (recentIds.size > com.ohadsam.osmusic.core.autoplay.AutoNext.REMEMBER) { recentIds.removeFirst(); recentTitles.removeFirst() } }
-        val q = player.queue(); val cur = q.indexOfFirst { it.current }
-        val upcoming = if (cur < 0) 0 else q.size - cur - 1
         if (autoNext) {
-            suggested = emptyList()
+            suggested = emptyList(); sugLoading = false
+            delay(600) // the songs a button just added (song radio) must be in the queue before we count what is missing
+            val q = player.queue(); val cur = q.indexOfFirst { it.current }; val upcoming = if (cur < 0) 0 else q.size - cur - 1
             if (upcoming < com.ohadsam.osmusic.core.autoplay.AutoNext.BUFFER) {
                 val more = suggestMore(com.ohadsam.osmusic.core.autoplay.AutoNext.BUFFER - upcoming)
                 more.forEach { t -> AppLog.i("autonext", "adding ${t.id} for $id"); player.addToQueue(t) }
                 if (more.isNotEmpty()) queueRev++
             }
-        } else { sugLoading = true; suggested = suggestMore(6); sugLoading = false }
+        } else { sugLoading = true; try { suggested = suggestMore(6) } finally { sugLoading = false } }
     }
     // "Song radio": one tap turns the switch on and fills the queue with eight songs like this one; the switch then keeps it going.
     val songRadio: () -> Unit = {
@@ -402,7 +403,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     fun saveSession(id: String?, name: String) {
         val q = player.queue()
         val tr = com.ohadsam.osmusic.core.queue.SessionList.songs(q.map { com.ohadsam.osmusic.core.queue.SessionList.Item(it.mediaId, it.title, it.artist) }, q.indexOfFirst { it.current }.coerceAtLeast(0))
-            .map { Track(com.ohadsam.osmusic.core.queue.SessionList.idOf(it.mediaId), it.title, it.artist, 0) }
+            .mapNotNull { if (it.mediaId.startsWith("file:")) library.lib.song(com.ohadsam.osmusic.core.queue.SessionList.idOf(it.mediaId))?.toTrack() else Track(com.ohadsam.osmusic.core.queue.SessionList.idOf(it.mediaId), it.title, it.artist, 0) }
         if (tr.isEmpty()) { say(R.string.nearby_none); return }
         val t0 = System.currentTimeMillis()
         val withSongs = { l: com.ohadsam.osmusic.core.library.Library -> tr.fold(l) { a, t -> if (a.contains(t.id)) a else a.add(t, t0) } }
@@ -473,7 +474,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
     var feedSeed by remember { mutableIntStateOf(0) }
     // What the Suggestions menu learned (FeedTaste): kept on the phone, changed by dismissing, saving or editing suggested lists.
     var taste by remember { mutableStateOf(com.ohadsam.osmusic.core.suggest.FeedTaste.decode(prefs.feedTaste)) }
-    fun learn(f: (com.ohadsam.osmusic.core.suggest.FeedTaste) -> com.ohadsam.osmusic.core.suggest.FeedTaste) { taste = f(taste); prefs.feedTaste = taste.encode(); feedRefresh++ }
+    fun learn(refresh: Boolean = false, f: (com.ohadsam.osmusic.core.suggest.FeedTaste) -> com.ohadsam.osmusic.core.suggest.FeedTaste) { taste = f(taste); prefs.feedTaste = taste.encode(); if (refresh) feedRefresh++ } // only a sent-away card redraws the menu at once: saving or editing just teaches
     // A YouTube Mix link read into a list the person can tick, play and save as a playlist of their own.
     var mixState by remember { mutableStateOf<MixState>(MixState.Loading) }
     var mixLink by remember { mutableStateOf("") }
@@ -698,7 +699,8 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         onFilter = { f -> libView = f.viewKey; libQuery = f.query; libTags = f.tags.joinToString(","); libMatchAll = f.matchAll },
                         onPlay = { list, i -> player.playTracks(list.map { it.toTrack() }, i); open(Sub.Now) },
                         onFavorite = { s -> library.update { it.toggleFavorite(s.videoId) } }, onMenu = { songDialog = it.videoId }, sel = libSel, onSel = { libSel = it }, onBulk = ::bulkLib,
-                        onFolders = { foldersDialog = true }, onTags = { tagsDialog = true }, onImport = onPickFiles, onBack = { back() }), labels = saveLabels)
+                        onFolders = { foldersDialog = true }, onTags = { tagsDialog = true }, onImport = onPickFiles, onBack = { back() },
+                        onQueue = { s -> player.addToQueue(s.toTrack()); queueRev++; say(R.string.bulk_queued) }), labels = saveLabels)
                 d.sub == Sub.Now -> NowPlayingScreen(ui, pos.first, pos.second, player.volume, saved = ui.songId?.let { library.lib.contains(it) } == true,
                     PlayerActions(player::toggle, player::next, player::previous, { player.seekBy(-PlaybackRules.BACK_MS) }, { player.seekBy(PlaybackRules.FORWARD_MS) },
                         player::seekTo, { player.cycleSpeed(); persistPlayback() }, player::toggleShuffle, player::cycleRepeat, { player.volume = it }, openYt, shareSong, { player.stop(); back() }, saveCurrent, volumeDone = { persistPlayback() }, shareCard = shareCard, addSongs = { tab = Tab.Home; open(Sub.YouTube) }, queueFill = { k ->
@@ -717,7 +719,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     upNextSlot = {
                         val q = remember(ui.mediaId, ui.hasNext, queueRev) { player.queue() }
                         val played = remember(q) { com.ohadsam.osmusic.core.queue.SessionList.songs(q.map { com.ohadsam.osmusic.core.queue.SessionList.Item(it.mediaId, it.title, it.artist) }, q.indexOfFirst { it.current }.coerceAtLeast(0)).size }
-                        LaunchedEffect(q.firstOrNull()?.mediaId) { sessionList = null } // a new queue is a new listening session
+                        LaunchedEffect(q.firstOrNull()?.mediaId) { if (sessionFirst != null && sessionFirst != q.firstOrNull()?.mediaId) sessionList = null; sessionFirst = q.firstOrNull()?.mediaId } // a new queue is a new listening session (coming back to the player keeps it)
                         UpNextPanel(q, suggested, sugLoading, played, sessionList?.let { library.lib.playlist(it)?.name }, UpNextActions(
                             jump = { player.jumpInQueue(it) }, move = { i, d -> player.moveInQueue(i, d); queueRev++ }, remove = { player.removeFromQueue(it); queueRev++ },
                             reroll = { i -> scope.launch { val t = suggestMore(1).firstOrNull(); if (t != null) { player.replaceInQueue(i, t); queueRev++ } else say(R.string.similar_none) } },
@@ -742,7 +744,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     { val q = (if (prefs.lang == "he") "קריוקי " else "") + ui.title + (if (prefs.lang == "he") "" else " karaoke"); tab = Tab.Home; ytQuery = q; ytLocal = null; open(Sub.YouTube); runSearch(false) }, { back() })
                 d.sub == Sub.Feed -> SuggestFeedScreen(remember(feedRefresh, prefs.lang, library.lib.songs.size) { com.ohadsam.osmusic.core.suggest.SuggestFeed.build(library.lib.songs, java.time.LocalDateTime.now(), com.ohadsam.osmusic.core.suggest.SuggestFeed.seedFor(System.currentTimeMillis(), feedSeed), prefs.lang == "he", taste = taste, listed = library.lib.playlists.flatMap { it.videoIds }.toSet(), nowMs = System.currentTimeMillis()) },
                     prefs.lang == "he", library.lib.playlists, { feedSeed++; feedRefresh++ }, { list -> player.playTracks(list, 0); open(Sub.Now) }, ::addSmart, ::makeSmart, { back() }, onPlayFrom = { l, i -> player.playTracks(l, i); open(Sub.Now) },
-                    onDismiss = { c -> learn { it.dismiss(c, System.currentTimeMillis()) } }, onSavedCard = { c -> learn { it.saved(c) } },
+                    onDismiss = { c -> learn(true) { it.dismiss(c, System.currentTimeMillis()) } }, onSavedCard = { c -> learn { it.saved(c) } },
                     onReviewed = { c, kept, left -> learn { it.reviewed(c, kept, left, System.currentTimeMillis()) } },
                     onMixLink = { link -> loadMix(link); open(Sub.Mix) }, clip = clipboardLink())
                 d.sub == Sub.Mix -> MixImportScreen(mixState, onPlay = { l, i -> player.playTracks(l, i); open(Sub.Now) },
@@ -788,8 +790,8 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                     playLog, history.entries.sortedByDescending { it.lastMs },
                     onPlay = { e -> val s = library.lib.songs.firstOrNull { it.videoId == e.videoId }; player.playTracks(listOf(s?.toTrack() ?: Track(e.videoId, e.title, e.artist, 0)), 0); open(Sub.Now) },
                     onSearch = { e -> ytQuery = e.query; ytLocal = null; open(Sub.YouTube); runSearch(false) },
-                    onPlayNext = { e -> player.playNext(Track(e.videoId, e.title, e.artist, 0)); queueRev++; say(R.string.play_next_done) },
-                    onAddToQueue = { e -> player.addToQueue(Track(e.videoId, e.title, e.artist, 0)); queueRev++; say(R.string.hist_m_queued) },
+                    onPlayNext = { e -> player.playNext(library.lib.song(e.videoId)?.toTrack() ?: Track(e.videoId, e.title, e.artist, 0)); queueRev++; say(R.string.play_next_done) },
+                    onAddToQueue = { e -> player.addToQueue(library.lib.song(e.videoId)?.toTrack() ?: Track(e.videoId, e.title, e.artist, 0)); queueRev++; say(R.string.hist_m_queued) },
                     onAddToList = { e -> if (!library.lib.contains(e.videoId)) library.update { it.add(Track(e.videoId, e.title, e.artist, 0), now()) }; bulk = Bulk.PLAYLIST to listOf(e.videoId) },
                     onSaveSong = { e -> library.update { if (it.contains(e.videoId)) it else it.add(Track(e.videoId, e.title, e.artist, 0), now()) }; say(R.string.hist_m_saved) },
                     isSaved = { e -> library.lib.contains(e.videoId) },

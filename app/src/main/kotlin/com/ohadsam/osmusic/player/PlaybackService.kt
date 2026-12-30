@@ -26,8 +26,21 @@ import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import android.media.AudioManager
 import android.os.Bundle
+import androidx.media3.session.LibraryResult
+import androidx.media3.session.MediaLibraryService
+import androidx.media3.session.MediaLibraryService.LibraryParams
+import androidx.media3.session.MediaLibraryService.MediaLibrarySession
 import androidx.media3.session.MediaSession
-import androidx.media3.session.MediaSessionService
+import com.google.common.collect.ImmutableList
+import com.ohadsam.osmusic.core.auto.AutoBrowse
+import com.ohadsam.osmusic.core.auto.AutoNode
+import com.ohadsam.osmusic.core.library.Library
+import com.ohadsam.osmusic.core.library.LibraryCodec
+import com.ohadsam.osmusic.core.radio.RadioStation
+import com.ohadsam.osmusic.radio.RadioStations
+import java.io.File
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
 import com.ohadsam.osmusic.Prefs
 import com.ohadsam.osmusic.R
 import com.ohadsam.osmusic.core.sleep.SleepPlan
@@ -49,8 +62,17 @@ import java.io.IOException
 
 /** Owns the ExoPlayer and the media session in a foreground service, so music keeps playing with the screen off and the app closed. */
 @OptIn(UnstableApi::class)
-class PlaybackService : MediaSessionService() {
-    private var session: MediaSession? = null
+/**
+ * The one playback service: the phone's player/notification AND, through the media library part, what Android Auto (or any car / media browser) shows: a short tree of
+ * folders and songs ([AutoBrowse]) and voice search. Songs from the car are turned into the same items the app plays.
+ */
+class PlaybackService : MediaLibraryService() {
+    private var session: MediaLibrarySession? = null
+    private val io = com.google.common.util.concurrent.MoreExecutors.listeningDecorator(Executors.newCachedThreadPool())
+    private var stations: List<RadioStation> = emptyList()
+    @Volatile private var lastNodes: List<AutoNode> = emptyList() // the songs of the list the car showed last (folder or search): picking one there queues the list from it
+    /** Only the system, the car (Android Auto) and Google's own apps may browse the library; any other app that binds to this service gets nothing. */
+    private fun allowed(session: MediaSession, c: MediaSession.ControllerInfo) = c.isTrusted || session.isAutoCompanionController(c) || session.isMediaNotificationController(c) || c.packageName == packageName || c.packageName.startsWith("com.google.android.")
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     /** Tells the home-screen widgets what plays (one small line in preferences, then a redraw only when it changed). */
@@ -124,9 +146,10 @@ class PlaybackService : MediaSessionService() {
             }
         }
         setMediaNotificationProvider(AppNotificationProvider(this))
-        session = MediaSession.Builder(this, player).setCustomLayout(NotifCommands.layout(this)).setCallback(object : MediaSession.Callback {
+        stations = RadioStations.load(this)
+        session = MediaLibrarySession.Builder(this, player, object : MediaLibrarySession.Callback {
             override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
-                val cmds = MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon().also { b -> NotifCommands.all.forEach { b.add(it) } }.build()
+                val cmds = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon().also { b -> NotifCommands.all.forEach { b.add(it) } }.build()
                 return MediaSession.ConnectionResult.AcceptedResultBuilder(session).setAvailableSessionCommands(cmds).build()
             }
             override fun onCustomCommand(session: MediaSession, controller: MediaSession.ControllerInfo, customCommand: SessionCommand, args: Bundle): ListenableFuture<SessionResult> {
@@ -140,7 +163,46 @@ class PlaybackService : MediaSessionService() {
                 }
                 return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
             }
-        }).build()
+            // ---- the car screen (Android Auto): a short browse tree, playing from it, and voice search
+            override fun onGetLibraryRoot(session: MediaLibrarySession, browser: MediaSession.ControllerInfo, params: LibraryParams?): ListenableFuture<LibraryResult<MediaItem>> =
+                if (!allowed(session, browser)) Futures.immediateFuture(LibraryResult.ofError(LibraryResult.RESULT_ERROR_PERMISSION_DENIED)) else Futures.immediateFuture(LibraryResult.ofItem(folderItem(AutoBrowse.ROOT, "SoundLikeIt", ""), params))
+            override fun onGetItem(session: MediaLibrarySession, browser: MediaSession.ControllerInfo, mediaId: String): ListenableFuture<LibraryResult<MediaItem>> =
+                io.submit(Callable {
+                    if (!allowed(session, browser)) return@Callable LibraryResult.ofError<MediaItem>(LibraryResult.RESULT_ERROR_PERMISSION_DENIED)
+                    val lib = readLibrary()
+                    AutoBrowse.item(mediaId, lib, stations, hebrew())?.let { LibraryResult.ofItem(nodeItem(it, lib), null) } ?: LibraryResult.ofError<MediaItem>(LibraryResult.RESULT_ERROR_BAD_VALUE)
+                })
+            override fun onGetChildren(session: MediaLibrarySession, browser: MediaSession.ControllerInfo, parentId: String, page: Int, pageSize: Int, params: LibraryParams?): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> =
+                io.submit(Callable {
+                    if (!allowed(session, browser)) return@Callable LibraryResult.ofError<ImmutableList<MediaItem>>(LibraryResult.RESULT_ERROR_PERMISSION_DENIED)
+                    val lib = readLibrary()
+                    val nodes = AutoBrowse.children(parentId, lib, stations, hebrew())
+                    if (nodes == null) LibraryResult.ofError<ImmutableList<MediaItem>>(LibraryResult.RESULT_ERROR_BAD_VALUE)
+                    else { if (nodes.any { it.kind == AutoNode.Kind.SONG }) lastNodes = nodes.filter { it.kind == AutoNode.Kind.SONG }
+                        LibraryResult.ofItemList(ImmutableList.copyOf(nodes.drop(page * pageSize).take(pageSize.coerceAtLeast(1)).map { nodeItem(it, lib) }), params) }
+                })
+            override fun onSearch(session: MediaLibrarySession, browser: MediaSession.ControllerInfo, query: String, params: LibraryParams?): ListenableFuture<LibraryResult<Void>> {
+                session.notifySearchResultChanged(browser, query, AutoBrowse.search(query, readLibrary()).size, params)
+                return Futures.immediateFuture(LibraryResult.ofVoid())
+            }
+            override fun onGetSearchResult(session: MediaLibrarySession, browser: MediaSession.ControllerInfo, query: String, page: Int, pageSize: Int, params: LibraryParams?): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> =
+                io.submit(Callable { if (!allowed(session, browser)) return@Callable LibraryResult.ofError<ImmutableList<MediaItem>>(LibraryResult.RESULT_ERROR_PERMISSION_DENIED); val lib = readLibrary(); val hits = AutoBrowse.search(query, lib); lastNodes = hits; LibraryResult.ofItemList(ImmutableList.copyOf(hits.map { nodeItem(it, lib) }), params) })
+            /** Items from a browser carry only an id (or a voice query): fill in what ExoPlayer needs. A single song picked from a list queues the whole list from there. */
+            override fun onSetMediaItems(mediaSession: MediaSession, controller: MediaSession.ControllerInfo, mediaItems: MutableList<MediaItem>, startIndex: Int, startPositionMs: Long): ListenableFuture<MediaSession.MediaItemsWithStartPosition> =
+                io.submit(Callable {
+                    val lib = readLibrary()
+                    val ready = mediaItems.mapNotNull { resolve(it, lib) }
+                    val single = mediaItems.singleOrNull()
+                    val list = if (single != null && single.localConfiguration == null && ready.size == 1 && (single.mediaId.startsWith("yt:") || single.mediaId.startsWith("file:"))) {
+                        val siblings = lastNodes
+                        val at = siblings.indexOfFirst { it.id == single.mediaId }
+                        if (at >= 0) MediaSession.MediaItemsWithStartPosition(siblings.map { nodeItem(it, lib) }, at, startPositionMs) else null
+                    } else null
+                    list ?: MediaSession.MediaItemsWithStartPosition(ready, if (startIndex == C.INDEX_UNSET) C.INDEX_UNSET else startIndex.coerceIn(0, (ready.size - 1).coerceAtLeast(0)), startPositionMs)
+                })
+            override fun onAddMediaItems(mediaSession: MediaSession, controller: MediaSession.ControllerInfo, mediaItems: MutableList<MediaItem>): ListenableFuture<MutableList<MediaItem>> =
+                io.submit(Callable { val lib = readLibrary(); mediaItems.mapNotNull { resolve(it, lib) }.toMutableList() })
+        }).setCustomLayout(NotifCommands.layout(this)).build()
         // other apps of the owner (ClockWise's music banner) get the session token through a permission-guarded provider
         com.ohadsam.osmusic.integration.NowPlaying.token = runCatching { session?.sessionCompatToken?.token as? android.os.Parcelable }.getOrNull()
         com.ohadsam.osmusic.integration.NowPlaying.notifyChanged(this)
@@ -211,7 +273,40 @@ class PlaybackService : MediaSessionService() {
 
     private fun adjustVolume(direction: Int) = getSystemService(AudioManager::class.java)?.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, AudioManager.FLAG_SHOW_UI)
 
-    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
+
+    private fun hebrew() = Prefs(applicationContext).lang == "he"
+    private fun readLibrary(): Library = LibraryCodec.decode(runCatching { File(filesDir, "library.txt").takeIf { it.exists() }?.readText() }.getOrNull())
+
+    private fun folderItem(id: String, title: String, sub: String) = MediaItem.Builder().setMediaId(id)
+        .setMediaMetadata(androidx.media3.common.MediaMetadata.Builder().setTitle(title).setSubtitle(sub).setIsBrowsable(true).setIsPlayable(false).setMediaType(androidx.media3.common.MediaMetadata.MEDIA_TYPE_FOLDER_MIXED).build()).build()
+
+    /** One line of the car screen as a media item: a folder, a song (the same item the app plays) or a radio station. */
+    private fun nodeItem(n: AutoNode, lib: Library): MediaItem = when (n.kind) {
+        AutoNode.Kind.FOLDER -> folderItem(n.id, n.title, n.subtitle)
+        AutoNode.Kind.RADIO -> radioItem(n.id.removePrefix("radio:")) ?: folderItem(n.id, n.title, n.subtitle)
+        AutoNode.Kind.SONG -> lib.song(n.videoId)?.let { trackItem(it.toTrack()) } ?: trackItem(com.ohadsam.osmusic.core.youtube.Track(n.videoId, n.title, n.subtitle, 0))
+    }
+
+    private fun radioItem(id: String): MediaItem? = stations.firstOrNull { it.id == id }?.let { st ->
+        MediaItem.Builder().setMediaId("radio:${st.id}").setUri(st.urls.first())
+            .setMediaMetadata(androidx.media3.common.MediaMetadata.Builder().setTitle(st.name(Prefs(applicationContext).lang)).setArtist(getString(R.string.radio_artist)).setIsPlayable(true).setIsBrowsable(false).build()).build()
+    }
+
+    /** An id from a browser, or a voice query ("play X"), into something playable; null when it means nothing we have (a folder, an unknown id). */
+    private fun resolve(item: MediaItem, lib: Library): MediaItem? {
+        if (item.localConfiguration != null) return item                // the app's own items are complete already
+        val id = item.mediaId
+        val q = item.requestMetadata.searchQuery
+        return when {
+            id.startsWith("radio:") -> radioItem(id.removePrefix("radio:"))
+            id.startsWith("yt:") || id.startsWith("file:") -> AutoBrowse.item(id, lib, stations, hebrew())?.let { nodeItem(it, lib) }
+                ?: if (id.startsWith("yt:")) trackItem(com.ohadsam.osmusic.core.youtube.Track(id.removePrefix("yt:"), item.mediaMetadata.title?.toString().orEmpty().ifEmpty { id }, item.mediaMetadata.artist?.toString().orEmpty(), 0)) else null
+            !q.isNullOrBlank() -> AutoBrowse.search(q, lib, 1).firstOrNull()?.let { nodeItem(it, lib) }
+                ?: runCatching { YouTube.search(q).firstOrNull() }.getOrNull()?.let { trackItem(it) } // nothing saved matches: the best YouTube result
+            else -> null
+        }
+    }
 
     /** Swiping the app away keeps music playing; when nothing plays the service stops itself. */
     override fun onTaskRemoved(rootIntent: Intent?) {

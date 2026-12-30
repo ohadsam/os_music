@@ -54,4 +54,8 @@ class YouTubeLinkTest {
         assertEquals("https://www.youtube.com/playlist?list=PLabcdefghijk12", YouTubeLink.listUrl("https://www.youtube.com/playlist?list=PLabcdefghijk12&si=x"))
         assertNull(YouTubeLink.listUrl("https://youtu.be/dQw4w9WgXcQ"))
     }
+
+    @Test fun aLongMixListIdIsReadFromItsPlaylistPageNotFromAMadeUpVideo() {
+        assertEquals("https://www.youtube.com/playlist?list=RDCLAK5uy_abcdefghijklmno", YouTubeLink.listUrl("https://music.youtube.com/playlist?list=RDCLAK5uy_abcdefghijklmno"))
+    }
 }

@@ -7,8 +7,8 @@ package com.ohadsam.osmusic.core.queue
 object SessionList {
     data class Item(val mediaId: String, val title: String, val artist: String)
 
-    /** The song id a queue entry stands for: the YouTube prefix is dropped; phone songs keep their own id. */
-    fun idOf(mediaId: String) = mediaId.removePrefix("yt:")
+    /** The song id a queue entry stands for: the YouTube prefix is dropped; phone songs (file:) too; the library holds both kinds under that id. */
+    fun idOf(mediaId: String) = mediaId.removePrefix("yt:").removePrefix("file:")
 
     /** What played so far (up to and including the current song, at [current]); with [withUpcoming] also what is queued next. No repeats, blanks skipped, radio streams skipped. */
     fun songs(items: List<Item>, current: Int, withUpcoming: Boolean = false): List<Item> {

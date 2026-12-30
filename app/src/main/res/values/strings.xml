@@ -47,7 +47,9 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• History dates in your language and a clearer add-to-queue button
+    <string name="whatsnew_body">• Android Auto: browse and play your songs, playlists and radio on the car screen
+• Fixes: the plus button in the library, saving phone songs, refilling the queue and more
+• History dates in your language and a clearer add-to-queue button
 • A wide search box on Home and a simpler Playlists screen
 • Queue: search from the player, Add to queue buttons, clear the queue or from a song on, and Shrink the player to see the queue
 • The keyboard Search key now searches

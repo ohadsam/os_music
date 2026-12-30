@@ -57,6 +57,7 @@ New logic => unit test in `:core`; new screen => screenshot test; fixed bug => r
 
 0.93.0: `AdvancedEditTest` (reverse, reverse then cut / trim, silence finding and shortening, compressor). Phone-only: reverse a vocal phrase and listen, run Remove silences on a podcast-like recording, Even out the volume on a song with quiet and loud parts.
 
+0.99.0: `AutoBrowseTest` (core, 6), `SessionListTest`, `YouTubeLinkTest`. NOT tested: Android Auto itself (needs a car or the Desktop Head Unit), the service callbacks (compiled only).
 0.98.0: `QueueRulesTest` (clearRange), `UiBehaviorTest` (queue search/clear/cut, shrink). Not run on a real phone.
 0.97.0: `FeedTasteTest` (core, 7), `SuggestFeedTest`, `YouTubeLinkTest` (list links), `UiBehaviorTest` (dismiss a card, clipboard mix link, tick and create from a mix). Not run on a real phone: the real YouTube mix read.
 0.96.0: `SessionListTest` (core, 4), `UiBehaviorTest` (UpNextPanel x3, history row menu). Not run on a real phone: the suggestion search, dragging in the player page.

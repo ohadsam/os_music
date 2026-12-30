@@ -70,6 +70,12 @@ fun stateText(p: PlayerUi): String = when (p.state) {
 fun MiniPlayer(player: PlayerUi, onToggle: () -> Unit, onStop: () -> Unit, onOpen: () -> Unit = {}, modifier: Modifier = Modifier, onNext: (() -> Unit)? = null, progress: Float = -1f, onPrevious: (() -> Unit)? = null) {
     Box(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = BrandViolet, spotColor = BrandViolet).clip(RoundedCornerShape(28.dp)).background(BrandBrush)) {
         Row(Modifier.swipeSongs(onNext != null && player.isSong, player.hasPrevious, player.hasNext, { onPrevious?.invoke() }, { onNext?.invoke() }).padding(start = 20.dp, end = 8.dp).heightIn(min = 68.dp), verticalAlignment = Alignment.CenterVertically) {
+            player.videoId?.takeIf { player.isSong }?.let { vid -> // the song's picture, like the mini players of Spotify and YouTube Music
+                Box(Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.18f))) {
+                    coil.compose.AsyncImage("https://i.ytimg.com/vi/$vid/default.jpg", null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                }
+                Spacer(Modifier.width(10.dp))
+            }
             if (player.isPlaying) { SoundBars(true, Color.White); Spacer(Modifier.width(12.dp)) }
             Column(Modifier.weight(1f).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen)) {
                 Text(player.title, Modifier.slidingTitle(), style = MaterialTheme.typography.titleMedium, color = Color.White, maxLines = 1)

@@ -37,4 +37,11 @@ class SessionListTest {
         assertTrue(s.indexOf("rock Queen") < s.size && s.isNotEmpty())
         assertEquals(AutoNext.phrases("Bohemian Rhapsody", "Queen", false), AutoNext.seeds("Bohemian Rhapsody", "Queen", false, emptyList(), emptyList()))
     }
+
+    @Test fun phoneSongsAreIdentifiedByTheirOwnIdWithoutThePrefix() {
+        assertEquals("abc", SessionList.idOf("file:abc")); assertEquals("abc", SessionList.idOf("yt:abc"))
+        val items = listOf(SessionList.Item("file:abc", "Phone", "A"), SessionList.Item("yt:abc", "Same id", "A"))
+        assertEquals(1, SessionList.songs(items, 1).size) // the same id is one song
+        assertEquals(emptyList(), SessionList.fresh(SessionList.songs(items, 1), listOf("abc")))
+    }
 }

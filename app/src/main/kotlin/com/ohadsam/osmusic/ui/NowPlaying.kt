@@ -79,7 +79,7 @@ fun NowPlayingScreen(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             BackPill(onBack)
             Spacer(Modifier.weight(1f))
-            if (player.isSong) TextButton(onClick = { compact = !compact }, Modifier.heightIn(min = 48.dp)) { Text(if (compact) "⤢ " + stringResource(R.string.np_expand) else "⤡ " + stringResource(R.string.np_shrink)) }
+            if (player.isSong) FilledTonalButton(onClick = { compact = !compact }, Modifier.heightIn(min = 48.dp), shape = RoundedCornerShape(24.dp), contentPadding = PaddingValues(horizontal = 16.dp)) { Text(if (compact) "⤢ " + stringResource(R.string.np_expand) else "⤡ " + stringResource(R.string.np_shrink), maxLines = 1) } // a clear pill, like the back button
             val closeCd = stringResource(R.string.player_stop)
             IconButton(onClick = actions.stop, Modifier.size(52.dp).semantics { contentDescription = closeCd }) { Text("✕", style = MaterialTheme.typography.titleLarge) }
         }
