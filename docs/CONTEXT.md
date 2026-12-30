@@ -63,6 +63,7 @@ No Android SDK in the sandbox. Pure logic: `./gradlew :core:test --no-daemon --m
 - P18e (0.89.0): `core/.../audio/Effects.kt` (`Fx`, `FxProcessor`, + `EffectsTest.kt`), `EditPlan.fx / withFx`, effects section in `ui/Editor.kt` (`FxControls`), `Prefs.editorEffects` + Settings card.
 - P18f (0.90.0): pitch in `Effects.kt` (`Fx.pitchSemis`, `FxProcessor` pitch taps), pitch slider in `FxControls`.
 - P18g (0.91.0): `core/.../audio/TimeStretch.kt` (+ `TimeStretchTest` in `EffectsTest.kt`), `EditorModel.changeSpeed` and the Speed slider in `FxControls`.
+- P18o (0.98.1): UX round 1: wide search box in `ui/Home.kt`, folded tools in `PlaylistsScreen` (`ui/Plus.kt`), larger player glyphs.
 - P18n (0.98.0): `ui/UpNext.kt` (search box, clear all / from here, row ⋮ menu, labelled add button), `ui/NowPlaying.kt` (`CompactBar`, shrink), `QueueRules.clearRange`, `PlayerController.clearUpcoming`, `SearchTextField` Search key, ➕ in `ui/Library.kt` and `ui/Plus.kt` rows.
 - P18m (0.97.0): `core/suggest/FeedTaste.kt` (+ `FeedTasteTest.kt`), `SuggestFeed.build` with taste, `YouTubeLink.listId/listUrl`, `YouTube.playlist`, `ui/MixImport.kt` (`MixImportScreen`, `MixState`), `Sub.Mix`, Prefs `feedTaste`, dismiss/save/review learning in `ui/SuggestFeed.kt` and `Root.kt`.
 - P18l (0.96.0): `ui/UpNext.kt` (`UpNextPanel`, `UpNextActions`: next songs, suggestions, save/add-to-list), `core/.../queue/SessionList.kt` (+ `SessionListTest.kt`), `AutoNext.seeds/favoriteArtists/BUFFER`, `PlayerController.replaceInQueue`, history `PlayMenu` in `ui/History.kt`.

@@ -45,8 +45,13 @@ fun HomeScreen(updateBanner: String?, onUpdate: () -> Unit, resumeLabel: String?
                 Text(stringResource(R.string.home_title), style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.home_sub), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            val cd = stringResource(R.string.home_search_cd)
-            Box(Modifier.size(52.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onSearch).semantics { contentDescription = cd }, contentAlignment = androidx.compose.ui.Alignment.Center) { Text("🔍", style = MaterialTheme.typography.titleLarge) }
+        }
+        // The search is the first thing people want (like Spotify / YouTube): one wide, big box right under the name.
+        val cd = stringResource(R.string.home_search_cd)
+        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f))
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onSearch).padding(horizontal = 18.dp).semantics { contentDescription = cd },
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("🔍", style = MaterialTheme.typography.titleLarge); Text(stringResource(R.string.home_search_hint), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, style = MaterialTheme.typography.bodyLarge)
         }
         if (updateBanner != null) {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiary), modifier = Modifier.fillMaxWidth()) {

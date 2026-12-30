@@ -184,7 +184,7 @@ fun NowPlayingScreen(
 @Composable
 private fun Glyph(text: String, description: String, onClick: () -> Unit, on: Boolean = false, enabled: Boolean = true) {
     TextButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(52.dp).semantics { contentDescription = description }, contentPadding = PaddingValues(0.dp)) {
-        Text(text, style = MaterialTheme.typography.titleMedium, color = if (on) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface)
+        Text(text, style = MaterialTheme.typography.titleLarge, color = if (on) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface)
     }
 }
 

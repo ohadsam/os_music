@@ -47,7 +47,8 @@
     <string name="about_problems">נתקלת בבעיה? ספר לנו כאן:</string>
     <string name="about_report">דווח על בעיה</string>
     <string name="whatsnew_title">מה חדש בגרסה %1$s</string>
-    <string name="whatsnew_body">• תור ההשמעה: חיפוש מתוך הנגן, כפתורי הוסף לתור, ניקוי התור או מנקודה מסוימת, וכיווץ הנגן כדי לראות את התור
+    <string name="whatsnew_body">• תיבת חיפוש רחבה במסך הבית ומסך רשימות השמעה פשוט יותר
+• תור ההשמעה: חיפוש מתוך הנגן, כפתורי הוסף לתור, ניקוי התור או מנקודה מסוימת, וכיווץ הנגן כדי לראות את התור
 • מקש החיפוש במקלדת מבצע עכשיו חיפוש
 • הצעות: חמישה כרטיסים שלומדים ממה ששומרים, משאירים או מוחקים; לא בשבילי מחליף כרטיס
 • הדביקו קישור של מיקס מיוטיוב ועשו ממנו רשימה שאפשר לערוך
@@ -1059,4 +1060,6 @@
     <string name="upn_add_btn">הוסף לתור</string>
     <string name="np_shrink">כווץ</string>
     <string name="np_expand">הרחב</string>
+    <string name="home_search_hint">חיפוש שירים, אמנים, רשימות...</string>
+    <string name="pl_more_ways">עוד דרכים ליצור רשימה</string>
 </resources>

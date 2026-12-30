@@ -47,7 +47,8 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• Queue: search from the player, Add to queue buttons, clear the queue or from a song on, and Shrink the player to see the queue
+    <string name="whatsnew_body">• A wide search box on Home and a simpler Playlists screen
+• Queue: search from the player, Add to queue buttons, clear the queue or from a song on, and Shrink the player to see the queue
 • The keyboard Search key now searches
 • Suggestions: five cards that learn from what you save, keep or remove; Not for me replaces a card
 • Paste a YouTube Mix link and make it a playlist you can edit
@@ -1059,4 +1060,6 @@
     <string name="upn_add_btn">Add to queue</string>
     <string name="np_shrink">Shrink</string>
     <string name="np_expand">Enlarge</string>
+    <string name="home_search_hint">Search songs, artists, playlists...</string>
+    <string name="pl_more_ways">More ways to make a playlist</string>
 </resources>

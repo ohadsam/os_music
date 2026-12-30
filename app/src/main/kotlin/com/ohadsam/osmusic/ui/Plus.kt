@@ -21,6 +21,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -174,18 +175,23 @@ fun PlaylistsScreen(lib: Library, a: PlaylistsActions) {
             BackPill(a.onBack)
             Text(stringResource(R.string.playlists_title), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
         }
+        // The two things people do most come first (like Spotify's "Create"); every other way to make a list folds under one button.
         Duo(Modifier.fillMaxWidth(),
-            { m -> BigButton("🎲 " + stringResource(R.string.pl_surprise), a.onSurprise, m) },
-            { m -> BigButton("✨ " + stringResource(R.string.smart_title), a.onSmart, m) })
-        Duo(Modifier.fillMaxWidth(),
-            { m -> OutlinedBtn("🧙 " + stringResource(R.string.smart_wizard), a.onWizard, m) },
-            { m -> OutlinedBtn("＋ " + stringResource(R.string.pl_new), a.onNew, m) })
-        Duo(Modifier.fillMaxWidth(),
-            { m -> OutlinedBtn("🏷 " + stringResource(R.string.pl_from_tags), a.onFromTags, m) },
-            { m -> OutlinedBtn("🔎 " + stringResource(R.string.pl_from_searches), a.onFromSearches, m) })
-        Duo(Modifier.fillMaxWidth(),
-            { m -> OutlinedBtn("📲 " + stringResource(R.string.nearby_receive), a.onReceive, m) },
-            { m -> OutlinedBtn("🎧 " + stringResource(R.string.imp_btn), a.onImport, m) })
+            { m -> BigButton("＋ " + stringResource(R.string.pl_new), a.onNew, m) },
+            { m -> BigButton("🎲 " + stringResource(R.string.pl_surprise), a.onSurprise, m) })
+        var tools by rememberSaveable { mutableStateOf(false) }
+        TextButton(onClick = { tools = !tools }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text((if (tools) "▴ " else "▾ ") + stringResource(R.string.pl_more_ways)) }
+        if (tools) {
+            Duo(Modifier.fillMaxWidth(),
+                { m -> OutlinedBtn("✨ " + stringResource(R.string.smart_title), a.onSmart, m) },
+                { m -> OutlinedBtn("🧙 " + stringResource(R.string.smart_wizard), a.onWizard, m) })
+            Duo(Modifier.fillMaxWidth(),
+                { m -> OutlinedBtn("🏷 " + stringResource(R.string.pl_from_tags), a.onFromTags, m) },
+                { m -> OutlinedBtn("🔎 " + stringResource(R.string.pl_from_searches), a.onFromSearches, m) })
+            Duo(Modifier.fillMaxWidth(),
+                { m -> OutlinedBtn("📲 " + stringResource(R.string.nearby_receive), a.onReceive, m) },
+                { m -> OutlinedBtn("🎧 " + stringResource(R.string.imp_btn), a.onImport, m) })
+        }
         if (lib.playlists.isEmpty()) EmptyState(Scene.Library, stringResource(R.string.pl_empty))
         else LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(lib.playlists.sortedByDescending { it.createdAt }, key = { it.id }) { p ->
