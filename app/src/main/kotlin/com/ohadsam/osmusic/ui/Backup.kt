@@ -26,6 +26,6 @@ fun RestoreDialog(s: BackupSummary, date: String, onConfirm: () -> Unit, onCance
             }
         },
         confirmButton = { TextButton(onClick = onConfirm, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.restore_go)) } },
-        dismissButton = { TextButton(onClick = onCancel, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.bed_close)) } },
+        dismissButton = { TextButton(onClick = onCancel, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.dialog_cancel)) } },
     )
 }

@@ -47,7 +47,8 @@
     <string name="about_problems">נתקלת בבעיה? ספר לנו כאן:</string>
     <string name="about_report">דווח על בעיה</string>
     <string name="whatsnew_title">מה חדש בגרסה %1$s</string>
-    <string name="whatsnew_body">• תפריט שיר פשוט יותר ותיבות דו-שיח ברורות (ביטול, המקלדת נפתחת מיד)
+    <string name="whatsnew_body">• עריכת שיר מחולקת לחלקים; הווידג׳ט מציג גם את השיר הבא
+• תפריט שיר פשוט יותר ותיבות דו-שיח ברורות (ביטול, המקלדת נפתחת מיד)
 • אנדרואיד אוטו: גלישה והשמעה של השירים, הרשימות והרדיו שלכם על מסך הרכב
 • תיקונים: כפתור הפלוס בספרייה, שמירת שירים מהטלפון, מילוי התור ועוד
 • תאריכי ההיסטוריה בשפה שלכם וכפתור הוספה לתור ברור יותר
@@ -177,6 +178,9 @@
     <string name="song_remove">הסר מהספרייה שלי</string>
     <string name="song_remove_confirm">כן, הסר</string>
     <string name="close">סגור</string>
+    <string name="song_tab_actions">פעולות</string>
+    <string name="song_tab_name">שם</string>
+    <string name="queue_fill_btn">שירים שמתאימים</string>
     <string name="dialog_cancel">ביטול</string>
     <string name="menu_more_options">עוד אפשרויות</string>
     <string name="menu_fewer_options">פחות אפשרויות</string>

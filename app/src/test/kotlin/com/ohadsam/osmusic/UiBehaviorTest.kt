@@ -232,6 +232,18 @@ class UiBehaviorTest {
         rule.onNodeWithText("Allow", substring = true).performClick(); assertEquals(1, opened)
     }
 
+    @Test fun songEditorIsSplitIntoPartsShownOneAtATime() {
+        songMenu(com.ohadsam.osmusic.core.library.SongEntry("a", "aaaaaaaaaaa", "Saved song", "X", 200, 0), null)
+        val click = androidx.compose.ui.semantics.SemanticsActions.OnClick
+        rule.onNodeWithText("Play next", substring = true).assertExists()   // the first part: actions
+        rule.onAllNodesWithText("Speed", substring = true).assertCountEquals(0)
+        rule.onNodeWithText("Playback").performSemanticsAction(click)
+        rule.onNodeWithText("Speed", substring = true).assertExists()
+        rule.onAllNodesWithText("Play next", substring = true).assertCountEquals(0)
+        rule.onNodeWithText("Tags").performSemanticsAction(click)
+        rule.onAllNodesWithText("Speed", substring = true).assertCountEquals(0)
+    }
+
     @Test fun songMenuHasNoStudioButtonWithoutTheCallback() {
         songMenu(com.ohadsam.osmusic.core.library.SongEntry("a", "aaaaaaaaaaa", "Online song", "X", 200, 0), null)
         rule.onAllNodesWithText("Go to the studio", substring = true).assertCountEquals(0)

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.99.2
+- Request 134 (owner): **Song editor split into parts** - the long "Song" dialog (`SongDialog`) now shows one part at a time, chosen with chips: Actions (default), Name, Tags, Playback (speed / volume), Folder.
+- **Small player widget** now also shows the next song in small type ("Next: ..."), like the big one (`PlayerWidget`).
+- **UI/UX pass over the remaining dialogs and screens** (read in code; dialogs have no screenshots): the restore-backup question ends with Cancel; the player's old queue dialog duplicated the inline Up next list, so the chip is now "Songs that fit" and opens only the quick fill (sleep / driving / ...); touch targets of all dialogs checked (>= 48 dp, no change needed).
+- Tests: `songEditorIsSplitIntoPartsShownOneAtATime`.
 ## 0.99.1
 - UI/UX pass over the dialogs (request 133, second part): question dialogs now end with **Cancel** instead of "Close" (`ConfirmDialog`, `NameDialog`); the name dialog opens the keyboard at once and its Done key confirms; the **song menu** (long press / more) shows the everyday actions first (play, add to queue, later, save, add to playlist, share) and the rest (phone copy, other versions, select several, tags and speed, send nearby, open on YouTube) behind "More options", instead of 14 equal buttons. Tests: song menu fold, confirm dialog Cancel.
 ## 0.99.0

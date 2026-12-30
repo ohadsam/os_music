@@ -197,7 +197,7 @@ class PlayerWidget : GlanceAppWidget() {
         val t = LocaleHelper.wrap(context)
         val idle = t.getString(R.string.widget_player_idle)
         val cont = continueTitle(context, prefs, snap)?.let { t.getString(R.string.widget_continue, it) }
-        provideContent { PlayerContent(snap, pose, idle, cont) }
+        provideContent { PlayerContent(snap, pose, idle, t.getString(R.string.widget_next_label), cont) }
     }
 }
 
@@ -213,7 +213,7 @@ private fun poseBitmap(ctx: Context, dancer: String, snap: WidgetSnapshot, px: I
 }.onFailure { AppLog.w("widget", "pose not loaded: ${it.message}") }.getOrNull()
 
 @Composable
-private fun PlayerContent(snap: WidgetSnapshot, pose: Bitmap?, idleText: String, continueLabel: String? = null) {
+private fun PlayerContent(snap: WidgetSnapshot, pose: Bitmap?, idleText: String, nextLabel: String, continueLabel: String? = null) {
     Row(GlanceModifier.fillMaxSize().background(Night).cornerRadius(20.dp).padding(8.dp).clickable(openApp(LocalContext.current)), verticalAlignment = Alignment.CenterVertically) {
         if (pose != null) { Image(ImageProvider(pose), contentDescription = null, modifier = GlanceModifier.size(64.dp)); Spacer(GlanceModifier.width(6.dp)) }
         Column(GlanceModifier.defaultWeight()) {
@@ -222,6 +222,7 @@ private fun PlayerContent(snap: WidgetSnapshot, pose: Bitmap?, idleText: String,
                 if (snap.active) CloseBtn()
             }
             if (snap.subtitle.isNotEmpty()) Text(snap.subtitle, style = TextStyle(color = ColorProvider(Muted), fontSize = 12.sp), maxLines = 1)
+            if (snap.active && snap.next.isNotEmpty()) Text("$nextLabel ${snap.next}", style = TextStyle(color = ColorProvider(Cyan), fontSize = 10.sp), maxLines = 1) // what comes after, small
             Spacer(GlanceModifier.height(4.dp))
             if (continueLabel != null) ContinueBtn(continueLabel) else
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

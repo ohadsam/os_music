@@ -47,7 +47,8 @@
     <string name="about_problems">Found a problem? Tell us here:</string>
     <string name="about_report">Report a problem</string>
     <string name="whatsnew_title">What\'s new in %1$s</string>
-    <string name="whatsnew_body">• Simpler song menu and clearer dialogs (Cancel, keyboard opens at once)
+    <string name="whatsnew_body">• The song editor is split into parts; the widget shows the next song
+• Simpler song menu and clearer dialogs (Cancel, keyboard opens at once)
 • Android Auto: browse and play your songs, playlists and radio on the car screen
 • Fixes: the plus button in the library, saving phone songs, refilling the queue and more
 • History dates in your language and a clearer add-to-queue button
@@ -177,6 +178,9 @@
     <string name="song_remove">Remove from my library</string>
     <string name="song_remove_confirm">Yes, remove it</string>
     <string name="close">Close</string>
+    <string name="song_tab_actions">Actions</string>
+    <string name="song_tab_name">Name and title</string>
+    <string name="queue_fill_btn">Songs that fit</string>
     <string name="dialog_cancel">Cancel</string>
     <string name="menu_more_options">More options</string>
     <string name="menu_fewer_options">Fewer options</string>

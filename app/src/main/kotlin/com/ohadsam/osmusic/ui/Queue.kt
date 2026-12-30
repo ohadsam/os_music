@@ -24,14 +24,14 @@ import com.ohadsam.osmusic.R
 
 /** The play queue: tap a song to jump to it, nudge it up or down, or take it out (the playing one stays). Up / down buttons rather than dragging, so it works with TalkBack and big fingers. */
 @Composable
-fun QueueDialog(actions: PlayerActions, onClose: () -> Unit) {
+fun QueueDialog(actions: PlayerActions, onClose: () -> Unit, fillOnly: Boolean = false) { // fillOnly: the song player lists the queue inline, so here only the "songs that fit" quick fill remains
     var tick by remember { mutableIntStateOf(0) }
     val items = remember(tick) { actions.queue() }
     var saveAs by remember { mutableStateOf(false) }
     val up = stringResource(R.string.queue_up); val down = stringResource(R.string.queue_down); val remove = stringResource(R.string.queue_remove); val dragCd = stringResource(R.string.queue_drag)
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text(stringResource(R.string.queue_title)) },
+        title = { Text(stringResource(if (fillOnly) R.string.queue_fill_btn else R.string.queue_title)) },
         text = { Column {
             val suggested = remember { com.ohadsam.osmusic.core.queue.ContextQueue.suggest(java.time.LocalDateTime.now()) }
             Text(stringResource(R.string.queue_fill), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
@@ -40,9 +40,9 @@ fun QueueDialog(actions: PlayerActions, onClose: () -> Unit) {
                     AppChip(suggested == k, { actions.queueFill(k.name); tick++ }, { Text(label, maxLines = 1) })
                 }
             }
-            OutlinedBtn("🔎 " + stringResource(R.string.queue_add_songs), { onClose(); actions.addSongs() }, Modifier.fillMaxWidth())
-            OutlinedBtn("💾 " + stringResource(R.string.queue_save), { saveAs = true }, Modifier.fillMaxWidth())
-            LazyColumn(Modifier.heightIn(max = 380.dp)) {
+            if (!fillOnly) OutlinedBtn("🔎 " + stringResource(R.string.queue_add_songs), { onClose(); actions.addSongs() }, Modifier.fillMaxWidth())
+            if (!fillOnly) OutlinedBtn("💾 " + stringResource(R.string.queue_save), { saveAs = true }, Modifier.fillMaxWidth())
+            if (!fillOnly) LazyColumn(Modifier.heightIn(max = 380.dp)) {
                 items(items, key = { it.index }) { q ->
                     var dy by remember(q.index) { mutableFloatStateOf(0f) }; var rowPx by remember { mutableFloatStateOf(1f) }
                     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).onSizeChanged { rowPx = it.height.toFloat() }.graphicsLayer { translationY = dy; shadowElevation = if (dy != 0f) 16f else 0f }

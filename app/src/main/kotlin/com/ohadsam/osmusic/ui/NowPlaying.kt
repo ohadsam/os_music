@@ -137,10 +137,10 @@ fun NowPlayingScreen(
         if (player.isYouTube) VideoSection(actions)
         if (player.isSong) upNextSlot() // the next songs and the suggestions, right under the controls
         var showQueue by remember { mutableStateOf(false) }
-        if (showQueue) QueueDialog(actions) { showQueue = false }
+        if (showQueue) QueueDialog(actions, { showQueue = false }, fillOnly = player.isSong)
         // The things people do with a song, as compact chips that wrap (one tap each); the rarely used settings fold away under "More options".
         if (player.isSong) FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            PlayerChip("☰", stringResource(R.string.queue_title)) { showQueue = true }
+            PlayerChip("🎯", stringResource(R.string.queue_fill_btn)) { showQueue = true }
             PlayerChip("📝", stringResource(R.string.lyrics_btn), actions.lyrics)
             PlayerChip("🎤", stringResource(R.string.sing_btn), actions.sing)
             PlayerChip("📻", stringResource(R.string.song_radio_btn), actions.songRadio)

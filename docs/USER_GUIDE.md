@@ -12,6 +12,7 @@
 10. **My library and folders** - Save a song (search or player); Home -> My library: Recent, Favorites, Most played, folders. Heart = favorite; the three dots rename (suggestions, original name), move, share, remove. Moving a song teaches the artist's folder.
 11. **Tags** - Songs are tagged automatically by name (birthday, holidays, kids, style...), searchable in Hebrew and English; filter with the tag chips; edit a song's tags in its menu; Tags button manages your own.
 12. **Songs from the phone** - My library -> Add songs from this phone: pick audio files; they are tagged/filed like the rest; 📱 marks them; nothing is copied.
+13c. **Song editor** - one part at a time: Actions, Name, Tags, Playback, Folder. The small widget shows the next song too.
 13b. **Song menu** - the common actions are shown first; tap "More options" for the rest.
 13a. **Android Auto** - the phone appears as a music app on the car screen: Recently played, My favourites, Playlists, All my songs, Radio; say "play ..." to search. Because the app is not from Google Play, turn on Unknown sources once: Android Auto settings -> tap Version ten times -> three-dot menu -> Developer settings -> Unknown sources.
 13. **The play queue** - (0.98: under the player controls, press the big search box to find a song and add it with the ➕ button; the ⋮ on a queued song offers Play next, Another song instead and Clear this song and all after it; the 🗑 button clears the queue; Shrink makes the player a slim bar so the queue fits on the screen.)

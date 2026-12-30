@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -120,21 +121,18 @@ fun SongDialog(
 ) {
     var name by remember(song.videoId) { mutableStateOf(song.title) }
     var confirmRemove by remember(song.videoId) { mutableStateOf(false) }
+    var part by rememberSaveable(song.videoId) { mutableStateOf(0) } // 0 actions, 1 name, 2 tags, 3 playback, 4 folder
     val suggestions = remember(song) { NameSuggester.suggest(song.originalTitle, song.artist, song.title) }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(stringResource(R.string.song_menu_title), maxLines = 1) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.song_name)) }, maxLines = 3)
-                if (suggestions.isNotEmpty()) {
-                    Text(stringResource(R.string.song_suggestions), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
-                    suggestions.forEach { sg -> TextButton(onClick = { name = sg }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(sg, Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurface) } }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { // one part at a time instead of one very long list
+                    listOf(R.string.song_tab_actions, R.string.song_tab_name, R.string.song_tags, R.string.song_playback, R.string.song_folder).forEachIndexed { i, r -> AppChip(part == i, { part = i }, { Text(stringResource(r)) }) }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    BigButton(stringResource(R.string.song_save_name), { onRename(name) }, Modifier.weight(1f))
-                    if (song.customTitle != null) OutlinedBtn(stringResource(R.string.song_restore), { onRestore(); name = song.originalTitle }, Modifier.weight(1f))
-                }
+                when (part) {
+                    0 -> {
                 OutlinedBtn("⏭ " + stringResource(R.string.play_next), onPlayNext, Modifier.fillMaxWidth())
                 OutlinedBtn(stringResource(R.string.lib_menu_playlist), onPlaylist, Modifier.fillMaxWidth())
                 if (song.archived) OutlinedBtn(stringResource(R.string.unarchive), onUnarchive, Modifier.fillMaxWidth())
@@ -145,6 +143,23 @@ fun SongDialog(
                     Text(stringResource(R.string.studio_go_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (song.file != null) OutlinedBtn(stringResource(R.string.delete_file), onDeleteFile, Modifier.fillMaxWidth())
+                if (!song.device) OutlinedBtn(stringResource(R.string.yt_open), onOpenYt, Modifier.fillMaxWidth())
+                OutlinedBtn(stringResource(R.string.logs_share), onShare, Modifier.fillMaxWidth())
+                if (!confirmRemove) OutlinedBtn(stringResource(R.string.song_remove), { confirmRemove = true }, Modifier.fillMaxWidth())
+                else BigButton(stringResource(R.string.song_remove_confirm), onRemove, Modifier.fillMaxWidth())
+                    }
+                    1 -> {
+                OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.song_name)) }, maxLines = 3)
+                if (suggestions.isNotEmpty()) {
+                    Text(stringResource(R.string.song_suggestions), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+                    suggestions.forEach { sg -> TextButton(onClick = { name = sg }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(sg, Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurface) } }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    BigButton(stringResource(R.string.song_save_name), { onRename(name) }, Modifier.weight(1f))
+                    if (song.customTitle != null) OutlinedBtn(stringResource(R.string.song_restore), { onRestore(); name = song.originalTitle }, Modifier.weight(1f))
+                }
+                    }
+                    2 -> {
                 Text(stringResource(R.string.song_tags), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
                 Text(stringResource(R.string.song_tags_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -154,6 +169,8 @@ fun SongDialog(
                             label = { Text(t.name(lang) + if (on && t.id in song.autoTags && t.id !in song.manualTags) " ⚙" else "") })
                     }
                 }
+                    }
+                    3 -> {
                 Text(stringResource(R.string.song_playback), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
                 Text(stringResource(R.string.song_playback_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 val speeds = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
@@ -167,13 +184,13 @@ fun SongDialog(
                 androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
                     Slider(vol, { vol = it }, onValueChangeFinished = { onPlayback(speeds[speedIdx], vol) })
                 }
+                    }
+                    else -> {
                 Text(stringResource(R.string.song_folder), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
                 FolderPick(stringResource(R.string.folder_none), song.folderId == null) { onMove(null) }
                 folders.forEach { f -> FolderPick("📁 " + f.name, song.folderId == f.id) { onMove(f.id) } }
-                if (!song.device) OutlinedBtn(stringResource(R.string.yt_open), onOpenYt, Modifier.fillMaxWidth())
-                OutlinedBtn(stringResource(R.string.logs_share), onShare, Modifier.fillMaxWidth())
-                if (!confirmRemove) OutlinedBtn(stringResource(R.string.song_remove), { confirmRemove = true }, Modifier.fillMaxWidth())
-                else BigButton(stringResource(R.string.song_remove_confirm), onRemove, Modifier.fillMaxWidth())
+                    }
+                }
             }
         },
         confirmButton = { TextButton(onClick = onClose, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.close)) } },
