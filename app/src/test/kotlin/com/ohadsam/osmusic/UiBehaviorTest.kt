@@ -86,8 +86,8 @@ class UiBehaviorTest {
     }
 
     @Test fun thePlayerCanBeShrunkToOneBarToMakeRoomForTheQueue() {
-        val ps = com.ohadsam.osmusic.player.PlayerUi(title = "Big song title", artist = "Singer", state = com.ohadsam.osmusic.player.PlayState.PLAYING, mediaId = "yt:aaaaaaaaaaa")
-        rule.setContent { com.ohadsam.osmusic.ui.NowPlayingScreen(ps, 1000, 100000, 1f, false, com.ohadsam.osmusic.ui.PlayerActions(), {}, upNextSlot = { androidx.compose.material3.Text("QUEUE HERE") }) }
+        val ps = com.ohadsam.osmusic.player.PlayerUi(title = "Big song title", artist = "Singer", state = com.ohadsam.osmusic.player.PlayState.PAUSED, mediaId = "yt:aaaaaaaaaaa")
+        rule.setContent { com.ohadsam.osmusic.ui.NowPlayingScreen(ps, 1000, 100000, 1f, false, com.ohadsam.osmusic.ui.PlayerActions(), {}, liveGlow = false, showArt = false, upNextSlot = { androidx.compose.material3.Text("QUEUE HERE") }) }
         rule.onNodeWithContentDescription("position").assertExists()
         rule.onNodeWithText("Shrink", substring = true).performClick()
         rule.onAllNodesWithContentDescription("position").assertCountEquals(0)      // the big slider is gone
@@ -123,7 +123,7 @@ class UiBehaviorTest {
         val sug = listOf(Track("sugaaaaaaaa", "Suggested one", "Band", 200), Track("sugbbbbbbbb", "Suggested two", "Band", 200))
         rule.setContent { com.ohadsam.osmusic.ui.UpNextPanel(listOf(qi(0, "Now", true)), sug, false, 1, null, com.ohadsam.osmusic.ui.UpNextActions(addSuggestion = { got = it })) }
         rule.onNodeWithText("Suggested for you").assertExists()
-        rule.onNodeWithText("Suggested two").performClick(); assertEquals("sugbbbbbbbb", got?.id)
+        rule.onAllNodesWithText("➕ Add to queue", substring = true)[1].performClick(); assertEquals("sugbbbbbbbb", got?.id)
     }
 
     @Test fun historyRowMenuOffersEverythingOneTapAway() {
