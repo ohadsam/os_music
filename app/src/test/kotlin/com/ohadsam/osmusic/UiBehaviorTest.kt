@@ -432,7 +432,7 @@ class UiBehaviorTest {
         rule.setContent { com.ohadsam.osmusic.ui.TrackMenuDialog(Track("aaaaaaaaaaa", "Menu song", "Band", 100), false, emptyList(), {}, {}, {}, {}, {}, {}, {}) }
         rule.onNodeWithText("Add to queue", substring = true).assertExists()
         rule.onNodeWithText("Other versions of this song").assertDoesNotExist()
-        rule.onNodeWithText("More options", substring = true).performClick()
+        rule.onNodeWithText("More options", substring = true).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         rule.onNodeWithText("Other versions of this song").assertExists()
         rule.onNodeWithText("Fewer options", substring = true).assertExists()
     }
