@@ -43,7 +43,7 @@ data class LibraryFilter(val viewKey: String = "recent", val query: String = "",
 
 class LibraryActions(
     val onFilter: (LibraryFilter) -> Unit = {}, val onPlay: (List<SongEntry>, Int) -> Unit = { _, _ -> }, val onFavorite: (SongEntry) -> Unit = {},
-    val onMenu: (SongEntry) -> Unit = {}, val sel: Selection = Selection(), val onSel: (Selection) -> Unit = {}, val onBulk: (String, Set<String>) -> Unit = { _, _ -> }, val onFolders: () -> Unit = {}, val onTags: () -> Unit = {}, val onImport: () -> Unit = {}, val onBack: () -> Unit = {},
+    val onMenu: (SongEntry) -> Unit = {}, val sel: Selection = Selection(), val onSel: (Selection) -> Unit = {}, val onBulk: (String, Set<String>) -> Unit = { _, _ -> }, val onFolders: () -> Unit = {}, val onTags: () -> Unit = {}, val onImport: () -> Unit = {}, val onBack: () -> Unit = {}, val onQueue: (SongEntry) -> Unit = {},
 )
 
 /** My library: search, smart views, folders and tags as chips, songs with a favourite heart and a menu. Plain state in, lambdas out. */
@@ -96,6 +96,8 @@ fun LibraryScreen(lib: Library, filter: LibraryFilter, nowMs: Long, playingVideo
                             val tagText = s.tags.mapNotNull { lib.tagDef(it)?.name(lang) }.joinToString(", ").takeIf { it.isNotEmpty() }?.let { "🏷 $it" }
                             listOfNotNull(folder, tagText).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         }
+                        val qd = stringResource(R.string.menu_queue)
+                        TextButton(onClick = { actions.onQueue(s) }, Modifier.size(48.dp).semantics { contentDescription = qd }, contentPadding = PaddingValues(0.dp)) { Text("➕", style = MaterialTheme.typography.titleLarge) }
                         HeartButton(s.favorite, stringResource(R.string.cd_favorite)) { actions.onFavorite(s) }
                         val more = stringResource(R.string.cd_more)
                         TextButton(onClick = { actions.onMenu(s) }, Modifier.size(48.dp).semantics { contentDescription = more }, contentPadding = PaddingValues(0.dp)) {

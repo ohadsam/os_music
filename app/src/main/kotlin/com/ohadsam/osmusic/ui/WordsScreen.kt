@@ -54,7 +54,9 @@ fun WordsScreen(title: String, artist: String, state: WordsState, text: String, 
             WordsState.OFFLINE -> Text(stringResource(R.string.words_offline), style = MaterialTheme.typography.bodyLarge)
         }
         if (state != WordsState.ASK) {
-            OutlinedTextField(query, onQuery, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.words_query)) }, singleLine = true)
+            OutlinedTextField(query, onQuery, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.words_query)) }, singleLine = true,
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { if (query.isNotBlank() && state != WordsState.LOADING) onSearch() }))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 BigButton("🔎 " + stringResource(R.string.words_search), onSearch, Modifier.weight(1f), enabled = query.isNotBlank() && state != WordsState.LOADING)
                 OutlinedBtn("🌐 " + stringResource(R.string.words_web), onWeb, Modifier.weight(1f))

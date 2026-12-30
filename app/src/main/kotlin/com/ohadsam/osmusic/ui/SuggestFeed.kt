@@ -153,14 +153,17 @@ private fun FeedReview(
 private fun MixLinkBox(clip: String?, onMixLink: (String) -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
     var bad by remember { mutableStateOf(false) }
+    fun go() { if (com.ohadsam.osmusic.core.youtube.YouTubeLink.listId(text) != null) onMixLink(text.trim()) else if (text.isNotBlank()) bad = true }
     val clipMix = clip?.takeIf { com.ohadsam.osmusic.core.youtube.YouTubeLink.listId(it) != null }
     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("🔗 " + stringResource(R.string.mix_box_title), style = MaterialTheme.typography.titleMedium)
             if (clipMix != null && text.isBlank()) BigButton(stringResource(R.string.mix_use_clip), { onMixLink(clipMix) }, Modifier.fillMaxWidth())
-            OutlinedTextField(text, { text = it; bad = false }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.mix_box_hint)) }, isError = bad)
+            OutlinedTextField(text, { text = it; bad = false }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.mix_box_hint)) }, isError = bad,
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { go() }))
             if (bad) Text(stringResource(R.string.mix_bad_link), color = MaterialTheme.colorScheme.error)
-            OutlinedBtn(stringResource(R.string.mix_open), { if (com.ohadsam.osmusic.core.youtube.YouTubeLink.listId(text) != null) onMixLink(text.trim()) else if (text.isNotBlank()) bad = true }, Modifier.fillMaxWidth())
+            OutlinedBtn(stringResource(R.string.mix_open), { go() }, Modifier.fillMaxWidth())
         }
     }
 }

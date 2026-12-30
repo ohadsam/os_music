@@ -110,7 +110,7 @@ fun YouTubeScreen(
             results.isEmpty() -> Text(stringResource(R.string.yt_intro), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (results.size > 1) AnimatedVisibility(!collapsed, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedTextField(narrow, onNarrow, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.yt_narrow_hint)) })
+            SearchTextField(narrow, onNarrow, stringResource(R.string.yt_narrow_hint), Modifier.fillMaxWidth())
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 items(SearchSort.entries.size) { i ->
                     val s = SearchSort.entries[i]

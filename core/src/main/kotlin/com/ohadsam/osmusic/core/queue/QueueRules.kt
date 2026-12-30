@@ -9,6 +9,16 @@ object QueueRules {
         return Math.round(offsetPx / rowPx).coerceIn(-index, size - 1 - index)
     }
 
+    /**
+     * The part of a queue to clear: from [from] to the end, but never the song playing or anything before it ([current]); [from] = null means "everything that comes next".
+     * Null when there is nothing to clear. The range is [first, endExclusive).
+     */
+    fun clearRange(size: Int, current: Int, from: Int? = null): IntRange? {
+        if (size <= 0 || current !in 0 until size) return null
+        val start = maxOf(current + 1, from ?: (current + 1))
+        return if (start < size) start until size else null
+    }
+
     fun moveTarget(index: Int, delta: Int, size: Int): Int? {
         if (index !in 0 until size) return null
         val to = index + delta

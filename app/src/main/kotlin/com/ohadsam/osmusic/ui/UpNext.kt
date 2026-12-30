@@ -35,6 +35,7 @@ class UpNextActions(
     val autoNext: Boolean = false, val onAutoNext: (Boolean) -> Unit = {},
     val addSuggestion: (Track) -> Unit = {}, val addAllSuggestions: () -> Unit = {}, val refreshSuggestions: () -> Unit = {},
     val save: () -> Unit = {}, val addNew: () -> Unit = {}, val pickList: () -> Unit = {},
+    val search: () -> Unit = {}, val clearAll: () -> Unit = {}, val clearFrom: (Int) -> Unit = {},
 )
 
 private const val SHOWN = 6
@@ -60,7 +61,18 @@ fun UpNextPanel(queue: List<QueueItem>, suggestions: List<Track>, loading: Boole
     var all by rememberSaveable { mutableStateOf(false) }
     val shown = if (all) upcoming else upcoming.take(SHOWN)
     Column(Modifier.fillMaxWidth().animateContentSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(R.string.up_next), style = MaterialTheme.typography.titleMedium)
+        var confirmClear by remember { mutableStateOf(false) }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.up_next) + if (upcoming.isNotEmpty()) " (${upcoming.size})" else "", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            if (upcoming.isNotEmpty()) TextButton(onClick = { confirmClear = true }, Modifier.heightIn(min = 48.dp)) { Text("🗑 " + stringResource(R.string.upn_clear_all)) }
+        }
+        if (confirmClear) AlertDialog(onDismissRequest = { confirmClear = false }, title = { Text(stringResource(R.string.upn_clear_title)) }, text = { Text(stringResource(R.string.upn_clear_body, upcoming.size)) },
+            confirmButton = { TextButton({ confirmClear = false; a.clearAll() }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.upn_clear_yes)) } }, dismissButton = { TextButton({ confirmClear = false }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.upn_clear_no)) } })
+        // Search without leaving the player: a big box that opens the search; each result has an "Add to queue" button.
+        Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = a.search).padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("🔍"); Text(stringResource(R.string.upn_search), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
         AutoNextChip(a.autoNext, a.onAutoNext)
         if (a.autoNext) Text(stringResource(R.string.upn_auto_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (shown.isEmpty()) Text(stringResource(R.string.upn_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -87,7 +99,7 @@ fun UpNextPanel(queue: List<QueueItem>, suggestions: List<Track>, loading: Boole
 private fun UpNextRow(q: QueueItem, pos: Int, count: Int, a: UpNextActions) {
     var dy by remember(q.index) { mutableFloatStateOf(0f) }; var rowPx by remember { mutableFloatStateOf(1f) }
     val drag = stringResource(R.string.queue_drag); val up = stringResource(R.string.queue_up); val down = stringResource(R.string.queue_down)
-    val reroll = stringResource(R.string.upn_reroll); val remove = stringResource(R.string.queue_remove)
+    val remove = stringResource(R.string.queue_remove); val more = stringResource(R.string.cd_more_options); var menu by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(14.dp)).onSizeChanged { rowPx = it.height.toFloat() }
         .graphicsLayer { translationY = dy; shadowElevation = if (dy != 0f) 16f else 0f }
         .semantics { customActions = listOfNotNull(if (pos > 0) CustomAccessibilityAction(up) { a.move(q.index, -1); true } else null, if (pos < count - 1) CustomAccessibilityAction(down) { a.move(q.index, 1); true } else null) },
@@ -102,7 +114,14 @@ private fun UpNextRow(q: QueueItem, pos: Int, count: Int, a: UpNextActions) {
                 if (q.artist.isNotBlank()) Text(q.artist, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        IconButton({ a.reroll(q.index) }, Modifier.size(48.dp).semantics { contentDescription = reroll }) { Text("🎲") }
+        Box {
+            IconButton({ menu = true }, Modifier.size(48.dp).semantics { contentDescription = more }) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
+            DropdownMenu(menu, { menu = false }) {
+                if (pos > 0) DropdownMenuItem({ Text("⏫ " + stringResource(R.string.upn_to_top)) }, { menu = false; a.move(q.index, -pos) }, Modifier.heightIn(min = 48.dp))
+                DropdownMenuItem({ Text("🎲 " + stringResource(R.string.upn_reroll)) }, { menu = false; a.reroll(q.index) }, Modifier.heightIn(min = 48.dp))
+                DropdownMenuItem({ Text("✂ " + stringResource(R.string.upn_clear_from)) }, { menu = false; a.clearFrom(q.index) }, Modifier.heightIn(min = 48.dp))
+            }
+        }
         IconButton({ a.remove(q.index) }, Modifier.size(48.dp).semantics { contentDescription = remove }) { Text("✕", color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }
@@ -110,12 +129,12 @@ private fun UpNextRow(q: QueueItem, pos: Int, count: Int, a: UpNextActions) {
 @Composable
 private fun SuggestionRow(t: Track, onAdd: (Track) -> Unit) {
     val add = stringResource(R.string.upn_sug_add)
-    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(14.dp)).clickable(role = androidx.compose.ui.semantics.Role.Button) { onAdd(t) }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(14.dp)), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Thumb("yt:" + t.id)
         Column(Modifier.weight(1f)) {
             Text(t.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             if (t.artist.isNotBlank()) Text(t.artist, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Box(Modifier.size(48.dp).semantics { contentDescription = add }, contentAlignment = Alignment.Center) { Text("➕", color = MaterialTheme.colorScheme.secondary) }
+        FilledTonalButton({ onAdd(t) }, Modifier.heightIn(min = 48.dp).semantics { contentDescription = add }, shape = RoundedCornerShape(24.dp), contentPadding = PaddingValues(horizontal = 12.dp)) { Text("➕ " + stringResource(R.string.upn_add_btn), maxLines = 1) }
     }
 }

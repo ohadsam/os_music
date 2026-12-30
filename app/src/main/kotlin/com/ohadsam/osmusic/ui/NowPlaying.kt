@@ -65,6 +65,7 @@ fun NowPlayingScreen(
     upNextSlot: @Composable () -> Unit = {},
 ) {
     val ambient = rememberAmbient(player)
+    var compact by rememberSaveable { mutableStateOf(false) } // "Shrink": the player becomes one slim bar so the queue, search and suggestions fit on the screen
     val stageCd = stringResource(R.string.stage_cd)
     var dir by remember { mutableIntStateOf(1) } // which way the card slides when the song changes (1 = next)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -78,9 +79,11 @@ fun NowPlayingScreen(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             BackPill(onBack)
             Spacer(Modifier.weight(1f))
+            if (player.isSong) TextButton(onClick = { compact = !compact }, Modifier.heightIn(min = 48.dp)) { Text(if (compact) "⤢ " + stringResource(R.string.np_expand) else "⤡ " + stringResource(R.string.np_shrink)) }
             val closeCd = stringResource(R.string.player_stop)
             IconButton(onClick = actions.stop, Modifier.size(52.dp).semantics { contentDescription = closeCd }) { Text("✕", style = MaterialTheme.typography.titleLarge) }
         }
+        if (compact && player.isSong) { CompactBar(player, positionMs, durationMs, actions); upNextSlot() } else {
         if (player.state == PlayState.ERROR && player.error == "YT_BLOCKED") EmptyState(Scene.YouTube, stringResource(R.string.player_yt_blocked)) else Box(Modifier.fillMaxWidth().then(cardModifier).swipeSongs(player.isSong, player.hasPrevious, player.hasNext, { dir = -1; actions.previous() }, { dir = 1; actions.next() }).semantics(mergeDescendants = true) { contentDescription = stageCd }.clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.background).background(Brush.verticalGradient(listOf(ambient.first.copy(alpha = 0.45f), ambient.second.copy(alpha = 0.12f)))).padding(vertical = 18.dp), contentAlignment = Alignment.Center) {
             if (still) stage() else androidx.compose.animation.AnimatedContent(player.mediaId, transitionSpec = {
                 val s = (if (dir > 0) 1 else -1) * (if (rtl) -1 else 1)
@@ -172,9 +175,11 @@ fun NowPlayingScreen(
             QuickVolume(volume) { actions.volume(it); actions.volumeDone() }
         }
         OutlinedBtn(stringResource(R.string.player_stop), actions.stop, Modifier.fillMaxWidth())
+        }
     }
     }
 }
+
 
 @Composable
 private fun Glyph(text: String, description: String, onClick: () -> Unit, on: Boolean = false, enabled: Boolean = true) {
@@ -196,8 +201,8 @@ private fun IconGlyph(icon: Int, label: String?, description: String, onClick: (
 }
 
 @Composable
-private fun BigGlyph(text: String, description: String, onClick: () -> Unit, brush: Brush = BrandBrush, glow: Color = BrandViolet) {
-    Box(Modifier.size(76.dp).shadow(12.dp, CircleShape, ambientColor = glow, spotColor = glow).clip(CircleShape).background(brush)
+private fun BigGlyph(text: String, description: String, onClick: () -> Unit, brush: Brush = BrandBrush, glow: Color = BrandViolet, size: androidx.compose.ui.unit.Dp = 76.dp) {
+    Box(Modifier.size(size).shadow(12.dp, CircleShape, ambientColor = glow, spotColor = glow).clip(CircleShape).background(brush)
         .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).semantics { contentDescription = description }, contentAlignment = Alignment.Center) {
         Text(text, style = MaterialTheme.typography.headlineSmall, color = Color.White)
     }
@@ -241,6 +246,30 @@ fun UpNextList(next: List<com.ohadsam.osmusic.player.PlayerController.QueueItem>
                     if (q.artist.isNotBlank()) Text(q.artist, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+        }
+    }
+}
+
+/** The shrunk player: picture, title, artist, previous / play / next and a thin progress line in one narrow card. */
+@Composable
+private fun CompactBar(player: PlayerUi, positionMs: Long, durationMs: Long, actions: PlayerActions) {
+    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)), contentAlignment = Alignment.Center) {
+                    val id = player.videoId
+                    if (id != null) coil.compose.AsyncImage("https://i.ytimg.com/vi/$id/default.jpg", null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop) else Text("🎵")
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(player.title, Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (player.artist.isNotBlank()) Text(player.artist, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    BigGlyph(if (player.isPlaying) "❚❚" else "▶", stringResource(if (player.isPlaying) R.string.cd_pause else R.string.cd_play), actions.toggle, size = 52.dp)
+                    Glyph("⏭", stringResource(R.string.cd_next), actions.next, enabled = player.hasNext)
+                }
+            }
+            LinearProgressIndicator(progress = { if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f }, Modifier.fillMaxWidth().padding(top = 6.dp))
         }
     }
 }

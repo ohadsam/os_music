@@ -30,7 +30,7 @@ fun LogsScreen(entries: List<LogEntry>, level: Level, query: String, onLevel: (L
             listOf(Level.DEBUG.name to stringResource(R.string.logs_all), Level.INFO.name to stringResource(R.string.logs_info), Level.WARN.name to stringResource(R.string.logs_warn), Level.ERROR.name to stringResource(R.string.logs_error)),
             level.name,
         ) { onLevel(Level.valueOf(it)) }
-        OutlinedTextField(query, onQuery, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.logs_search)) })
+        SearchTextField(query, onQuery, stringResource(R.string.logs_search), Modifier.fillMaxWidth())
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedBtn(stringResource(R.string.logs_copy), onCopy, Modifier.weight(1f))
             OutlinedBtn(stringResource(R.string.logs_share), onShare, Modifier.weight(1f))

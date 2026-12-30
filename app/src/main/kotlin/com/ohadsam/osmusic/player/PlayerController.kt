@@ -128,6 +128,12 @@ class PlayerController(private val ctx: Context, private val prefs: Prefs, priva
     fun removeFromQueue(index: Int) { controller?.let { if (it.mediaItemCount > 1 && index != it.currentMediaItemIndex) it.removeMediaItem(index) } }
     /** Swaps the queued song at [index] for [t] (the playing one stays). */
     fun replaceInQueue(index: Int, t: Track) { controller?.let { if (index != it.currentMediaItemIndex && index in 0 until it.mediaItemCount) it.replaceMediaItem(index, toItem(t)) } }
+    /** Clears the songs that come after the playing one, from [from] on (or all of them when null); returns how many were removed. */
+    fun clearUpcoming(from: Int? = null): Int {
+        val c = controller ?: return 0
+        val r = com.ohadsam.osmusic.core.queue.QueueRules.clearRange(c.mediaItemCount, c.currentMediaItemIndex, from) ?: return 0
+        c.removeMediaItems(r.first, r.last + 1); return r.last - r.first + 1
+    }
     fun jumpInQueue(index: Int) { controller?.let { it.seekTo(index, 0); it.play() } }
 
     /** "Play next": the song goes right after the one playing (or starts, when nothing is playing). */

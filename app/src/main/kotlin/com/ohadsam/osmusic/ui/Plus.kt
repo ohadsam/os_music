@@ -214,7 +214,7 @@ class PlaylistActions(
     val onPlay: (Boolean, String?) -> Unit = { _, _ -> }, val onRename: (String) -> Unit = {}, val onDuplicate: () -> Unit = {}, val onDelete: () -> Unit = {}, val onKeep: () -> Unit = {},
     val onSort: (PlaylistSort) -> Unit = {}, val onReverse: () -> Unit = {}, val onRemove: (Set<String>) -> Unit = {}, val onMove: (Int, Int) -> Unit = { _, _ -> },
     val onExtract: (Set<String>, String) -> Unit = { _, _ -> }, val onAddToOther: (Set<String>) -> Unit = {}, val onTag: (Set<String>) -> Unit = {}, val onShare: () -> Unit = {}, val onBack: () -> Unit = {},
-    val onSuggest: (com.ohadsam.osmusic.core.suggest.Suggestion) -> Unit = {}, val onNearby: () -> Unit = {},
+    val onSuggest: (com.ohadsam.osmusic.core.suggest.Suggestion) -> Unit = {}, val onNearby: () -> Unit = {}, val onQueue: (String) -> Unit = {},
     val onDownloadAll: () -> Unit = {}, val onDeleteWithSongs: () -> Unit = {},
 )
 
@@ -275,7 +275,7 @@ fun PlaylistScreen(lib: Library, p: Playlist, playingId: String?, sel: Selection
             else Text("✓ " + stringResource(R.string.pl_all_saved), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (!sel.active) SuggestRow(remember(songs.map { it.videoId }, hebrew) { com.ohadsam.osmusic.core.suggest.Suggestions.forPlaylist(songs.map { it.title to it.artist }, hebrew, 6) }, hebrew, a.onSuggest)
-        if (songs.size > 5) OutlinedTextField(inner, { inner = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.pl_inner_search)) })
+        if (songs.size > 5) SearchTextField(inner, { inner = it }, stringResource(R.string.pl_inner_search), Modifier.fillMaxWidth())
         val shown = if (inner.isBlank()) songs else songs.filter { s -> inner.trim().lowercase().split(' ').all { w -> w in (s.title + " " + s.artist).lowercase() } }
         if (songs.isEmpty()) EmptyState(Scene.Library, stringResource(R.string.pl_empty_list))
         else LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -292,6 +292,7 @@ fun PlaylistScreen(lib: Library, p: Playlist, playingId: String?, sel: Selection
                             Text(s.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Text(listOf(s.artist, TrackText.duration(s.durationSec)).filter { it.isNotEmpty() }.joinToString("  ·  "), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
+                        if (!sel.active) { val qd = stringResource(R.string.menu_queue); IconButton(onClick = { a.onQueue(s.videoId) }, Modifier.size(48.dp).semantics { contentDescription = qd }) { Text("➕", style = MaterialTheme.typography.titleLarge) } }
                         if (reorder && !sel.active && canMove) {
                             val grab = stringResource(R.string.pl_drag)
                             Text("☰", Modifier.size(48.dp).wrapContentSize().semantics { contentDescription = grab }.pointerInput(s.videoId) {

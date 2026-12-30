@@ -68,6 +68,33 @@ class UiBehaviorTest {
 
     private fun qi(i: Int, title: String, cur: Boolean = false) = com.ohadsam.osmusic.player.PlayerController.QueueItem(i, title, cur, "yt:id$i", "Artist $i")
 
+    @Test fun theQueueCanBeSearchedClearedAndCutFromASong() {
+        var searched = 0; var cleared = 0; var from = -1; var moved = 0; var added: String? = null
+        val q = listOf(qi(0, "Now song", true), qi(1, "Second song"), qi(2, "Third song"), qi(3, "Fourth song"))
+        rule.setContent { com.ohadsam.osmusic.ui.UpNextPanel(q, listOf(Track("sssssssssss", "Suggested song", "S", 100)), false, 0, null,
+            com.ohadsam.osmusic.ui.UpNextActions(search = { searched++ }, clearAll = { cleared++ }, clearFrom = { from = it }, move = { _, d -> moved = d }, addSuggestion = { added = it.id })) }
+        rule.onNodeWithText("Up next (3)").assertExists()
+        rule.onNodeWithText("Search a song to add to the queue", substring = true).performClick(); assertEquals(1, searched)
+        rule.onNodeWithText("Add to queue", substring = true).performClick(); assertEquals("sssssssssss", added)       // the suggestion has its own labelled button
+        rule.onAllNodesWithContentDescription("More options")[2].performClick()                                          // the third upcoming song
+        rule.onNodeWithText("Play next", substring = true).performClick(); assertEquals(-2, moved)                       // moved up past the two before it
+        rule.onAllNodesWithContentDescription("More options")[1].performClick()
+        rule.onNodeWithText("Clear this song and all after it", substring = true).performClick(); assertEquals(2, from)
+        rule.onNodeWithText("Clear the queue", substring = true).performClick()
+        rule.onNodeWithText("The 3 songs that come next will be removed", substring = true).assertExists(); assertEquals(0, cleared)  // asks first
+        rule.onNodeWithText("Clear", substring = false).performClick(); assertEquals(1, cleared)
+    }
+
+    @Test fun thePlayerCanBeShrunkToOneBarToMakeRoomForTheQueue() {
+        val ps = com.ohadsam.osmusic.player.PlayerUi(title = "Big song title", artist = "Singer", state = com.ohadsam.osmusic.player.PlayState.PLAYING, mediaId = "yt:aaaaaaaaaaa")
+        rule.setContent { com.ohadsam.osmusic.ui.NowPlayingScreen(ps, 1000, 100000, 1f, false, com.ohadsam.osmusic.ui.PlayerActions(), {}, upNextSlot = { androidx.compose.material3.Text("QUEUE HERE") }) }
+        rule.onNodeWithContentDescription("position").assertExists()
+        rule.onNodeWithText("Shrink", substring = true).performClick()
+        rule.onAllNodesWithContentDescription("position").assertCountEquals(0)      // the big slider is gone
+        rule.onNodeWithText("Big song title").assertExists(); rule.onNodeWithText("QUEUE HERE").assertExists()
+        rule.onNodeWithText("Enlarge", substring = true).performClick(); rule.onNodeWithContentDescription("position").assertExists()
+    }
+
     @Test fun upNextPanelListsOnlyWhatComesNextAndEachRowActs() {
         var jumped = -1; var removed = -1; var rolled = -1; var moved = 0
         val q = listOf(qi(0, "Played song"), qi(1, "Now song", true), qi(2, "Third song"), qi(3, "Fourth song"))
@@ -75,7 +102,7 @@ class UiBehaviorTest {
         rule.onAllNodesWithText("Played song").assertCountEquals(0); rule.onAllNodesWithText("Now song").assertCountEquals(0)
         rule.onNodeWithText("Third song").performClick(); assertEquals(2, jumped)
         rule.onAllNodesWithContentDescription("Remove from the queue")[1].performClick(); assertEquals(3, removed)
-        rule.onAllNodesWithContentDescription("Another song instead")[0].performClick(); assertEquals(2, rolled)
+        rule.onAllNodesWithContentDescription("More options")[0].performClick(); rule.onNodeWithText("Another song instead", substring = true).performClick(); assertEquals(2, rolled)
     }
 
     @Test fun upNextPanelSavesWhatPlayedThenAddsToTheSameList() {

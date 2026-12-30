@@ -722,9 +722,12 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                             jump = { player.jumpInQueue(it) }, move = { i, d -> player.moveInQueue(i, d); queueRev++ }, remove = { player.removeFromQueue(it); queueRev++ },
                             reroll = { i -> scope.launch { val t = suggestMore(1).firstOrNull(); if (t != null) { player.replaceInQueue(i, t); queueRev++ } else say(R.string.similar_none) } },
                             autoNext = autoNext, onAutoNext = { autoNext = it; prefs.autoNext = it; say(if (it) R.string.auto_next_on else R.string.auto_next_off) },
-                            addSuggestion = { t -> player.addToQueue(t); suggested = suggested - t; queueRev++ },
+                            addSuggestion = { t -> player.addToQueue(t); suggested = suggested - t; queueRev++; say(R.string.bulk_queued) },
                             addAllSuggestions = { suggested.forEach { t -> player.addToQueue(t) }; suggested = emptyList(); queueRev++ }, refreshSuggestions = refreshSuggestions,
-                            save = { saveSessionAsk = true }, addNew = { saveSession(sessionList, "") }, pickList = { pickSessionList = true }))
+                            save = { saveSessionAsk = true }, addNew = { saveSession(sessionList, "") }, pickList = { pickSessionList = true },
+                            search = { tab = Tab.Home; ytQuery = ""; ytLocal = null; open(Sub.YouTube) },
+                            clearAll = { val n = player.clearUpcoming(); queueRev++; Toast.makeText(ctx, ctx.getString(R.string.upn_cleared, n), Toast.LENGTH_SHORT).show() },
+                            clearFrom = { i -> val n = player.clearUpcoming(i); queueRev++; Toast.makeText(ctx, ctx.getString(R.string.upn_cleared, n), Toast.LENGTH_SHORT).show() }))
                     })
                 d.sub == Sub.Dark -> DarkScreen(ui, PlayerActions(toggle = player::toggle, next = player::next, previous = player::previous), onExit = { back() })
                 d.sub == Sub.Kids -> KidsScreen(remember(library.lib) { Mixes.forKids(library.lib.songs) }, ui.songId, ui.isPlaying, onPlay = { s -> player.playTracks(listOf(s.toTrack()), 0) }, onToggle = player::toggle, onExit = { player.stop(); back() })
@@ -816,7 +819,7 @@ fun AppRoot(prefs: Prefs, library: LibraryStore, player: PlayerController, stati
                         onRemove = { ids -> if (p.origin == "smart" || p.origin == "yt-mix") { val gone = ids.mapNotNull { library.lib.song(it)?.artist }; val stay = library.lib.playlistSongs(p.id).filter { it.videoId !in ids }.map { it.artist }; learn { t -> t.artists(gone, false).artists(stay.take(30), true) } }; undoable(R.string.undo_removed) { library.update { Playlists.remove(it, p.id, ids) } } }, onMove = { f, t -> library.update { Playlists.move(it, p.id, f, t) } },
                         onExtract = { ids, n -> val nid = library.newFolderId(); library.update { Playlists.extractChosen(it, p.id, nid, n, ids, now()) }; madeList(nid, n) },
                         onAddToOther = { ids -> bulk = Bulk.PLAYLIST to ids.toList() }, onTag = { ids -> bulk = Bulk.TAG to ids.toList() },
-                        onShare = { shareChooser(ctx, ctx.getString(R.string.share_pl_head, p.name) + "\n" + PlaylistShare.encode(p.name, library.lib.playlistSongs(p.id).map { it.toTrack() })) }, onBack = { back() }, onSuggest = runSuggest, onNearby = { if (!com.ohadsam.osmusic.share.NearbyShare.send(ctx, p.name, library.lib.playlistSongs(p.id).map { it.toTrack() })) say(R.string.nearby_none) }), hebrew = prefs.lang == "he")
+                        onQueue = { id -> library.lib.song(id)?.let { s -> player.addToQueue(s.toTrack()); queueRev++; say(R.string.bulk_queued) } }, onShare = { shareChooser(ctx, ctx.getString(R.string.share_pl_head, p.name) + "\n" + PlaylistShare.encode(p.name, library.lib.playlistSongs(p.id).map { it.toTrack() })) }, onBack = { back() }, onSuggest = runSuggest, onNearby = { if (!com.ohadsam.osmusic.share.NearbyShare.send(ctx, p.name, library.lib.playlistSongs(p.id).map { it.toTrack() })) say(R.string.nearby_none) }), hebrew = prefs.lang == "he")
                 }
                 d.sub == Sub.Search -> GlobalSearchScreen(gQuery, { gQuery = it }, remember(gQuery, library.lib, history, prefs.lang) { GlobalSearch.run(library.lib, history, gActions, gQuery, prefs.lang) },
                     history.recent("yt", 6), onHit = ::onHit, onBack = { back() },

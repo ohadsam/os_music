@@ -59,6 +59,7 @@ fun SearchTextField(
     onSearch: (() -> Unit)? = null, shape: Shape = MaterialTheme.shapes.small, leading: (@Composable () -> Unit)? = null,
 ) {
     val ctx = LocalContext.current
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current; val focus = androidx.compose.ui.platform.LocalFocusManager.current
     // Screenshot previews have no activity to host the voice screen: the microphone is simply left out there.
     val canVoice = onVoice != null && androidx.activity.compose.LocalActivityResultRegistryOwner.current != null
     val launcher = if (canVoice) rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -84,7 +85,7 @@ fun SearchTextField(
                 }.semantics { contentDescription = micCd }, contentAlignment = Alignment.Center) { Text("🎤", style = MaterialTheme.typography.titleMedium) }
             }
         },
-        keyboardOptions = KeyboardOptions(imeAction = if (onSearch != null) ImeAction.Search else ImeAction.Default),
-        keyboardActions = if (onSearch != null) KeyboardActions(onSearch = { onSearch() }) else KeyboardActions.Default,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { onSearch?.invoke(); keyboard?.hide(); focus.clearFocus() }), // the keyboard's own Search key runs the search (or, for a filter that shows results as you type, just closes the keyboard)
     )
 }
