@@ -27,6 +27,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import android.media.AudioManager
 import android.os.Bundle
 import androidx.media3.session.LibraryResult
+import androidx.media3.session.SessionError
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaLibraryService.LibraryParams
 import androidx.media3.session.MediaLibraryService.MediaLibrarySession
@@ -165,19 +166,19 @@ class PlaybackService : MediaLibraryService() {
             }
             // ---- the car screen (Android Auto): a short browse tree, playing from it, and voice search
             override fun onGetLibraryRoot(session: MediaLibrarySession, browser: MediaSession.ControllerInfo, params: LibraryParams?): ListenableFuture<LibraryResult<MediaItem>> =
-                if (!allowed(session, browser)) Futures.immediateFuture(LibraryResult.ofError(LibraryResult.RESULT_ERROR_PERMISSION_DENIED)) else Futures.immediateFuture(LibraryResult.ofItem(folderItem(AutoBrowse.ROOT, "SoundLikeIt", ""), params))
+                if (!allowed(session, browser)) Futures.immediateFuture(LibraryResult.ofError(SessionError.ERROR_PERMISSION_DENIED)) else Futures.immediateFuture(LibraryResult.ofItem(folderItem(AutoBrowse.ROOT, "SoundLikeIt", ""), params))
             override fun onGetItem(session: MediaLibrarySession, browser: MediaSession.ControllerInfo, mediaId: String): ListenableFuture<LibraryResult<MediaItem>> =
                 io.submit(Callable {
-                    if (!allowed(session, browser)) return@Callable LibraryResult.ofError<MediaItem>(LibraryResult.RESULT_ERROR_PERMISSION_DENIED)
+                    if (!allowed(session, browser)) return@Callable LibraryResult.ofError<MediaItem>(SessionError.ERROR_PERMISSION_DENIED)
                     val lib = readLibrary()
-                    AutoBrowse.item(mediaId, lib, stations, hebrew())?.let { LibraryResult.ofItem(nodeItem(it, lib), null) } ?: LibraryResult.ofError<MediaItem>(LibraryResult.RESULT_ERROR_BAD_VALUE)
+                    AutoBrowse.item(mediaId, lib, stations, hebrew())?.let { LibraryResult.ofItem(nodeItem(it, lib), null) } ?: LibraryResult.ofError<MediaItem>(SessionError.ERROR_BAD_VALUE)
                 })
             override fun onGetChildren(session: MediaLibrarySession, browser: MediaSession.ControllerInfo, parentId: String, page: Int, pageSize: Int, params: LibraryParams?): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> =
                 io.submit(Callable {
-                    if (!allowed(session, browser)) return@Callable LibraryResult.ofError<ImmutableList<MediaItem>>(LibraryResult.RESULT_ERROR_PERMISSION_DENIED)
+                    if (!allowed(session, browser)) return@Callable LibraryResult.ofError<ImmutableList<MediaItem>>(SessionError.ERROR_PERMISSION_DENIED)
                     val lib = readLibrary()
                     val nodes = AutoBrowse.children(parentId, lib, stations, hebrew())
-                    if (nodes == null) LibraryResult.ofError<ImmutableList<MediaItem>>(LibraryResult.RESULT_ERROR_BAD_VALUE)
+                    if (nodes == null) LibraryResult.ofError<ImmutableList<MediaItem>>(SessionError.ERROR_BAD_VALUE)
                     else { if (nodes.any { it.kind == AutoNode.Kind.SONG }) lastNodes = nodes.filter { it.kind == AutoNode.Kind.SONG }
                         LibraryResult.ofItemList(ImmutableList.copyOf(nodes.drop(page * pageSize).take(pageSize.coerceAtLeast(1)).map { nodeItem(it, lib) }), params) }
                 })
@@ -186,7 +187,7 @@ class PlaybackService : MediaLibraryService() {
                 return Futures.immediateFuture(LibraryResult.ofVoid())
             }
             override fun onGetSearchResult(session: MediaLibrarySession, browser: MediaSession.ControllerInfo, query: String, page: Int, pageSize: Int, params: LibraryParams?): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> =
-                io.submit(Callable { if (!allowed(session, browser)) return@Callable LibraryResult.ofError<ImmutableList<MediaItem>>(LibraryResult.RESULT_ERROR_PERMISSION_DENIED); val lib = readLibrary(); val hits = AutoBrowse.search(query, lib); lastNodes = hits; LibraryResult.ofItemList(ImmutableList.copyOf(hits.map { nodeItem(it, lib) }), params) })
+                io.submit(Callable { if (!allowed(session, browser)) return@Callable LibraryResult.ofError<ImmutableList<MediaItem>>(SessionError.ERROR_PERMISSION_DENIED); val lib = readLibrary(); val hits = AutoBrowse.search(query, lib); lastNodes = hits; LibraryResult.ofItemList(ImmutableList.copyOf(hits.map { nodeItem(it, lib) }), params) })
             /** Items from a browser carry only an id (or a voice query): fill in what ExoPlayer needs. A single song picked from a list queues the whole list from there. */
             override fun onSetMediaItems(mediaSession: MediaSession, controller: MediaSession.ControllerInfo, mediaItems: MutableList<MediaItem>, startIndex: Int, startPositionMs: Long): ListenableFuture<MediaSession.MediaItemsWithStartPosition> =
                 io.submit(Callable {
