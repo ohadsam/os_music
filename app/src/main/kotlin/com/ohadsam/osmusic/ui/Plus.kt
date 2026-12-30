@@ -93,17 +93,20 @@ fun Modifier.tapOrSelect(sel: Selection, id: String, onSel: (Selection) -> Unit,
 @Composable
 fun NameDialog(title: String, label: String, initial: String, okLabel: String, onOk: (String) -> Unit, onClose: () -> Unit) {
     var v by remember { mutableStateOf(initial) }
+    val focus = remember { FocusRequester() }
+    val ok = { if (v.isNotBlank()) { onOk(v); onClose() } }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } } // the keyboard is ready at once, like the dialogs of YouTube and Spotify
     AlertDialog(onDismissRequest = onClose, title = { Text(title) },
-        text = { OutlinedTextField(v, { v = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(label) }) },
-        confirmButton = { TextButton(onClick = { if (v.isNotBlank()) { onOk(v); onClose() } }, Modifier.heightIn(min = 48.dp)) { Text(okLabel) } },
-        dismissButton = { TextButton(onClick = onClose, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.close)) } })
+        text = { OutlinedTextField(v, { v = it }, Modifier.fillMaxWidth().focusRequester(focus), singleLine = true, label = { Text(label) }, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { ok() })) },
+        confirmButton = { TextButton(onClick = { ok() }, Modifier.heightIn(min = 48.dp)) { Text(okLabel) } },
+        dismissButton = { TextButton(onClick = onClose, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.dialog_cancel)) } })
 }
 
 @Composable
 fun ConfirmDialog(text: String, okLabel: String, onOk: () -> Unit, onClose: () -> Unit) {
     AlertDialog(onDismissRequest = onClose, text = { Text(text) },
         confirmButton = { TextButton(onClick = { onOk(); onClose() }, Modifier.heightIn(min = 48.dp)) { Text(okLabel) } },
-        dismissButton = { TextButton(onClick = onClose, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.close)) } })
+        dismissButton = { TextButton(onClick = onClose, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.dialog_cancel)) } }) // a question is answered with Cancel, not "Close"
 }
 
 /** Pick one of several things (playlists, tags, folders); [extra] can add a "new..." field under the list. */

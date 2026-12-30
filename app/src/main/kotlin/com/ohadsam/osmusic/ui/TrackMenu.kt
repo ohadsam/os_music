@@ -21,6 +21,7 @@ fun TrackMenuDialog(
     suggestions: List<com.ohadsam.osmusic.core.suggest.Suggestion> = emptyList(), hebrew: Boolean = true, onSuggest: (com.ohadsam.osmusic.core.suggest.Suggestion) -> Unit = {}, onNearby: () -> Unit = {},
 ) {
     var pickFolder by remember { mutableStateOf(false) }
+    var more by remember { mutableStateOf(false) } // the everyday actions first; the rest one tap away (like the menus of YouTube Music and Spotify)
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(track.title, maxLines = 2) },
@@ -36,14 +37,17 @@ fun TrackMenuDialog(
                         OutlinedBtn(stringResource(R.string.menu_save), { onSave(null); onClose() }, Modifier.fillMaxWidth())
                         if (folders.isNotEmpty()) OutlinedBtn(stringResource(R.string.menu_save_folder), { pickFolder = true }, Modifier.fillMaxWidth())
                     }
-                    OutlinedBtn(stringResource(R.string.save_phone), { onSaveFile(); onClose() }, Modifier.fillMaxWidth())
                     OutlinedBtn(stringResource(R.string.lib_menu_playlist), { onPlaylist(); onClose() }, Modifier.fillMaxWidth())
-                    OutlinedBtn(stringResource(R.string.menu_versions), { onVersions(); onClose() }, Modifier.fillMaxWidth())
-                    OutlinedBtn(stringResource(R.string.menu_select), { onSelect(); onClose() }, Modifier.fillMaxWidth())
-                    OutlinedBtn(stringResource(R.string.menu_more), { onMore(); onClose() }, Modifier.fillMaxWidth())
                     OutlinedBtn(stringResource(R.string.menu_share), { onShare(); onClose() }, Modifier.fillMaxWidth())
-                    OutlinedBtn("📲 " + stringResource(R.string.nearby_send), { onNearby(); onClose() }, Modifier.fillMaxWidth())
-                    OutlinedBtn(stringResource(R.string.yt_open), { onOpenYt(); onClose() }, Modifier.fillMaxWidth())
+                    TextButton(onClick = { more = !more }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text((if (more) "▴ " else "▾ ") + stringResource(if (more) R.string.menu_fewer_options else R.string.menu_more_options)) }
+                    if (more) {
+                        OutlinedBtn(stringResource(R.string.save_phone), { onSaveFile(); onClose() }, Modifier.fillMaxWidth())
+                        OutlinedBtn(stringResource(R.string.menu_versions), { onVersions(); onClose() }, Modifier.fillMaxWidth())
+                        OutlinedBtn(stringResource(R.string.menu_select), { onSelect(); onClose() }, Modifier.fillMaxWidth())
+                        OutlinedBtn(stringResource(R.string.menu_more), { onMore(); onClose() }, Modifier.fillMaxWidth())
+                        OutlinedBtn("📲 " + stringResource(R.string.nearby_send), { onNearby(); onClose() }, Modifier.fillMaxWidth())
+                        OutlinedBtn(stringResource(R.string.yt_open), { onOpenYt(); onClose() }, Modifier.fillMaxWidth())
+                    }
                 } else {
                     Text(stringResource(R.string.menu_save_folder), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
                     folders.forEach { f -> OutlinedBtn("📁 " + f.name, { onSave(f.id); onClose() }, Modifier.fillMaxWidth()) }

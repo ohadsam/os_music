@@ -428,6 +428,21 @@ class UiBehaviorTest {
         rule.onNodeWithText("Create").performClick(); assertEquals("Road trip", got); assertEquals(1, closed)
     }
 
+    @Test fun songMenuShowsEverydayActionsFirstAndTheRestOnRequest() {
+        rule.setContent { com.ohadsam.osmusic.ui.TrackMenuDialog(Track("aaaaaaaaaaa", "Menu song", "Band", 100), false, emptyList(), {}, {}, {}, {}, {}, {}, {}) }
+        rule.onNodeWithText("Add to queue", substring = true).assertExists()
+        rule.onNodeWithText("Other versions of this song").assertDoesNotExist()
+        rule.onNodeWithText("More options", substring = true).performClick()
+        rule.onNodeWithText("Other versions of this song").assertExists()
+        rule.onNodeWithText("Fewer options", substring = true).assertExists()
+    }
+
+    @Test fun confirmDialogIsAnsweredWithCancel() {
+        var ok = 0; var closed = 0
+        rule.setContent { com.ohadsam.osmusic.ui.ConfirmDialog("Sure?", "Yes", { ok++ }, { closed++ }) }
+        rule.onNodeWithText("Cancel").performClick(); assertEquals(0, ok); assertEquals(1, closed)
+    }
+
     @Test fun storageCleanupNeverDeletesEverythingWithoutAsking() {
         val l = Cleanup.markSaved(Library().add(Track("aaaaaaaaaaa", "Old song", "A", 200), 0), "aaaaaaaaaaa", "file:///x", 4_000_000, 0)
         var del = ""; var arch = ""; var all = ""
